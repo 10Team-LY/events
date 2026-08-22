@@ -32,7 +32,7 @@ Backend/
 ```
 
 ## 4. Current State & Implemented Modules
-- **Docker Infrastructure:** Fully configured and verified (`web`, `celery_worker`, `db`, `rabbitmq`). Includes automated `entrypoint.sh` for running migrations and initializing the default superuser account.
+- **Docker Infrastructure:** Fully configured and verified (`web`, `celery_worker`, `db`, `rabbitmq`). `entrypoint.sh` is installed at `/entrypoint.sh` (outside the `./app:/app` bind mount) so web/celery still boot and emit logs. Gunicorn writes access/error logs to stdout (`--access-logfile - --error-logfile - --capture-output`). Django `LOGGING` uses a `StreamHandler` to stdout.
 - **Automated Superuser Setup:**
   - Idempotent management command `python manage.py init_admin` reads `DJANGO_SUPERUSER_*` from `.env` and provisions/refreshes the `admin` role platform account on every container boot.
 - **Authentication & Accounts (`accounts` app):**

@@ -46,7 +46,10 @@ services:
 
     restart: unless-stopped
 
-    command: gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    command: gunicorn core.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile - --error-logfile - --capture-output --enable-stdio-inheritance --log-level info
+
+    environment:
+      PYTHONUNBUFFERED: "1"
 
     volumes:
       # Development: mount local source code into the container
@@ -75,6 +78,9 @@ services:
     restart: unless-stopped
 
     command: celery -A core worker --loglevel=info
+
+    environment:
+      PYTHONUNBUFFERED: "1"
 
     volumes:
       # Use the same source code as the Django container

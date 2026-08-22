@@ -19,12 +19,13 @@ RUN touch requirements.txt
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application source code and entrypoint
+# Copy application source code and entrypoint.
+# Keep entrypoint outside /app so docker-compose bind-mounts of ./app do not hide it.
 COPY ./app /app
 COPY .env /app/.env
-COPY entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 EXPOSE 8000
-ENTRYPOINT ["/app/entrypoint.sh"]
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
