@@ -86,6 +86,7 @@ PUBLIC_SCHEMA_URLCONF = 'core.urls_public'
 ROOT_URLCONF = 'core.urls'
 
 MIDDLEWARE = [
+    'core.middleware.RequestLoggingMiddleware',
     'core.middleware.TenantIDHeaderMiddleware',
     'django_tenants.middleware.main.TenantMainMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -198,12 +199,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ------------------------------------------------------------------
 # Logging (ensure Docker captures logs to stdout)
+# Default log level is INFO; override via LOG_LEVEL in .env.
+# Set LOG_LEVEL=DEBUG in dev for full SQL/django.db queries (verbose).
 # ------------------------------------------------------------------
+LOG_LEVEL = config('LOG_LEVEL', default='INFO').upper()
+_SQL_DEBUG = config('LOG_SQL', default=False, cast=bool)
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {
         'console': {
+            'format': '[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s',
+        },
+        'jsonish': {
             'format': '[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s',
         },
     },
@@ -213,25 +222,50 @@ LOGGING = {
             'stream': 'ext://sys.stdout',
             'formatter': 'console',
         },
+        'console_stderr': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stderr',
+            'formatter': 'console',
+        },
     },
     'root': {
         'handlers': ['console'],
-        'level': 'INFO',
+        'level': LOG_LEVEL,
     },
     'loggers': {
+        'core.requests': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+            'propagate': False,
+        },
         'django': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': LOG_LEVEL,
             'propagate': False,
         },
         'django.request': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': 'DEBUG',
+            'propagate': False,
+        },
+        'django.security.*': {
+            'handlers': ['console_stderr'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'DEBUG' if _SQL_DEBUG else 'WARNING',
+            'propagate': False,
+        },
+        'rest_framework': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
             'propagate': False,
         },
         'gunicorn.error': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': LOG_LEVEL,
             'propagate': False,
         },
         'gunicorn.access': {
@@ -239,19 +273,24 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'celery': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
         'accounts': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': LOG_LEVEL,
             'propagate': False,
         },
         'events': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': LOG_LEVEL,
             'propagate': False,
         },
         'tenants': {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level': LOG_LEVEL,
             'propagate': False,
         },
     },

@@ -1,9 +1,16 @@
+import json
+import logging
+import time
+import uuid
+
 from django.conf import settings
 from django.db import connection
 from django.http import JsonResponse
+from django.utils.deprecation import MiddlewareMixin
 from tenants.models import Client
 from django_tenants.utils import get_public_schema_name
-import uuid
+
+request_logger = logging.getLogger('core.requests')
 
 class TenantIDHeaderMiddleware:
     """
@@ -60,3 +67,136 @@ class TenantIDHeaderMiddleware:
                 
         # Header not present, let downstream (TenantMainMiddleware) handle it
         return self.get_response(request)
+
+
+class RequestLoggingMiddleware(MiddlewareMixin):
+    """
+    Logs every HTTP request/response to Docker stdout with:
+      method, full URL, status_code, duration_ms, client_ip,
+      tenant_schema, user (if authenticated), and error detail (if any).
+
+    Runs FIRST in the MIDDLEWARE stack so it wraps all downstream
+    middleware (including TenantIDHeaderMiddleware short-circuits).
+    """
+
+    MAX_BODY_BYTES = 4096
+    EXCLUDE_PATHS = ('/healthz', '/health', '/favicon.ico')
+    SENSITIVE_PATHS = ('/login', '/token', '/password', '/auth')
+
+    def process_request(self, request):
+        request._start_time = time.perf_counter()
+        request._remote_addr = self._get_client_ip(request)
+        return None
+
+    def process_response(self, request, response):
+        if request.path_info.startswith(self.EXCLUDE_PATHS):
+            return response
+
+        try:
+            duration_ms = int((time.perf_counter() - getattr(request, '_start_time', time.perf_counter())) * 1000)
+        except Exception:
+            duration_ms = -1
+
+        tenant_schema = 'unknown'
+        try:
+            if hasattr(request, 'tenant') and request.tenant is not None:
+                tenant_schema = getattr(request.tenant, 'schema_name', 'unknown')
+            elif connection and hasattr(connection, 'schema_name'):
+                tenant_schema = connection.schema_name
+        except Exception:
+            pass
+
+        user_id = '-'
+        user_role = '-'
+        try:
+            if hasattr(request, 'user') and request.user is not None and request.user.is_authenticated:
+                user_id = str(getattr(request.user, 'pk', '-'))
+                user_role = str(getattr(request.user, 'role', '-'))
+        except Exception:
+            pass
+
+        method = request.method
+        path = request.get_full_path()
+        status = response.status_code
+        remote_addr = getattr(request, '_remote_addr', '-')
+
+        extra = {
+            'method': method,
+            'path': path,
+            'status': status,
+            'duration_ms': duration_ms,
+            'client_ip': remote_addr,
+            'tenant_schema': tenant_schema,
+            'user_id': user_id,
+            'user_role': user_role,
+        }
+
+        is_sensitive = any(s in path.lower() for s in self.SENSITIVE_PATHS)
+
+        if 400 <= status < 500:
+            if not is_sensitive and status in (400, 401, 403, 404, 405, 422):
+                try:
+                    content_type = response.get('Content-Type', '')
+                    if 'json' in content_type.lower() and hasattr(response, 'content') and response.content:
+                        snippet = response.content[: self.MAX_BODY_BYTES].decode('utf-8', errors='replace')
+                        extra['response'] = snippet
+                except Exception:
+                    pass
+            request_logger.warning(
+                '%s %s -> %s (%dms) tenant=%s user=%s:%s ip=%s',
+                method, path, status, duration_ms, tenant_schema, user_id, user_role, remote_addr,
+                extra=extra,
+            )
+        elif status >= 500:
+            request_logger.error(
+                '%s %s -> %s (%dms) tenant=%s user=%s:%s ip=%s',
+                method, path, status, duration_ms, tenant_schema, user_id, user_role, remote_addr,
+                extra=extra,
+            )
+        else:
+            request_logger.info(
+                '%s %s -> %s (%dms) tenant=%s user=%s:%s ip=%s',
+                method, path, status, duration_ms, tenant_schema, user_id, user_role, remote_addr,
+                extra=extra,
+            )
+
+        return response
+
+    def process_exception(self, request, exception):
+        try:
+            duration_ms = int((time.perf_counter() - getattr(request, '_start_time', time.perf_counter())) * 1000)
+        except Exception:
+            duration_ms = -1
+
+        tenant_schema = 'unknown'
+        try:
+            if hasattr(request, 'tenant') and request.tenant is not None:
+                tenant_schema = getattr(request.tenant, 'schema_name', 'unknown')
+            elif connection and hasattr(connection, 'schema_name'):
+                tenant_schema = connection.schema_name
+        except Exception:
+            pass
+
+        user_id = '-'
+        user_role = '-'
+        try:
+            if hasattr(request, 'user') and request.user is not None and request.user.is_authenticated:
+                user_id = str(getattr(request.user, 'pk', '-'))
+                user_role = str(getattr(request.user, 'role', '-'))
+        except Exception:
+            pass
+
+        request_logger.exception(
+            'EXCEPTION %s %s (%dms) tenant=%s user=%s:%s ip=%s : %s',
+            request.method, request.get_full_path(), duration_ms, tenant_schema,
+            user_id, user_role, getattr(request, '_remote_addr', '-'),
+            str(exception),
+        )
+        return None
+
+    @staticmethod
+    def _get_client_ip(request):
+        forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
+        if forwarded:
+            return forwarded.split(',')[0].strip()
+        return request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR') or '-'
