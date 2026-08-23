@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from django.db import connection
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -69,6 +70,11 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     Adds role + basic profile info into the JWT payload, so both the
     Next.js web dashboard and the Flutter mobile app can route the user
     to the right screen right after login without an extra API call.
+
+    Also stamps the ISSUING schema_name into the token — this is what
+    accounts.authentication.TenantJWTAuthentication checks on every
+    request to prevent a token from one Organizer's tenant being used
+    against a different tenant's subdomain.
     """
 
     @classmethod
@@ -77,6 +83,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['role'] = user.role
         token['username'] = user.username
         token['full_name'] = f"{user.first_name} {user.last_name}".strip()
+        token['schema_name'] = connection.schema_name
         return token
 
     def validate(self, attrs):
@@ -84,4 +91,5 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         data['role'] = self.user.role
         data['user_id'] = self.user.id
         data['username'] = self.user.username
+        data['schema_name'] = connection.schema_name
         return data

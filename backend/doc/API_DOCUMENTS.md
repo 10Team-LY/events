@@ -8,6 +8,7 @@ This document serves as the single source of truth for all REST API endpoints pr
 
 - **Base URL:** `http://<host>:8000/`
 - **Auth Header:** `Authorization: Bearer <access_token>` (JWT via SimpleJWT)
+- **Tenant Header (Optional):** `X-Tenant-ID: <slug | schema_name>` (Use to bypass domain-based routing for testing or mobile apps)
 - **Content-Type:** `application/json`
 
 ---
@@ -330,3 +331,64 @@ This document serves as the single source of truth for all REST API endpoints pr
     }
   ]
   ```
+
+## 3. Tenants (Multi-tenant SaaS)
+
+### 3.1 Register Tenant (`/api/tenants/register/`)
+
+- **Endpoint:** POST
+- **Auth:** Public (`AllowAny`)
+- **Description:** Creates a new tenant (company) and queues background schema provisioning.
+- **Request Body:**
+```json
+{
+  "first_name": "John",
+  "last_name": "Doe",
+  "contact_email": "admin@acme.com",
+  "contact_phone": "+123456789",
+  "organizer_username": "admin",
+  "organizer_password": "securePass123"
+}
+```
+- **Response (202 Accepted):**
+```json
+{
+  "message": "Your account is being created — this usually takes a few seconds.",
+  "slug": "123e4567-e89b-12d3-a456-426614174000",
+  "schema_name": "john_doe_123e4567",
+  "provisioning_status": "pending",
+  "status_check_url": "/api/tenants/status/john_doe_123e4567/"
+}
+```
+
+### 3.2 Tenant Provisioning Status (`/api/tenants/status/<schema_name>/`)
+
+- **Endpoint:** GET
+- **Auth:** Public (`AllowAny`)
+- **Description:** Poll to get current provisioning status.
+- **Response (200 OK):** Fields from `ClientSerializer` (see model). Example:
+```json
+{
+  "id": 5,
+  "slug": "123e4567-e89b-12d3-a456-426614174000",
+  "schema_name": "john_doe_123e4567",
+  "name": "John Doe",
+  "first_name": "John",
+  "last_name": "Doe",
+  "contact_email": "admin@acme.com",
+  "contact_phone": "+123456789",
+  "paid_until": null,
+  "on_trial": true,
+  "is_active": false,
+  "created_on": "2026-08-22",
+  "provisioning_status": "ready",
+  "provisioning_error": ""
+}
+```
+
+### 3.3 List Tenants (`/api/tenants/`)
+
+- **Endpoint:** GET
+- **Auth:** Authenticated Admin (platform owner) (`IsAuthenticated` with admin role)
+- **Description:** Returns all tenant records (excluding the public schema).
+- **Response (200 OK):** List of tenant objects as above.

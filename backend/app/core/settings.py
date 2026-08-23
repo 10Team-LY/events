@@ -1,6 +1,7 @@
 """
 Django settings for core project — Event Planner & Check-in SaaS Platform.
-Backend stack: Django 5.2 LTS + DRF + PostgreSQL + Celery + RabbitMQ.
+Backend stack: Django 5.2 LTS + django-tenants (schema-per-organizer) + DRF +
+PostgreSQL + Celery + RabbitMQ.
 """
 
 from pathlib import Path
@@ -14,30 +15,79 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ------------------------------------------------------------------
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-me-in-env')
 DEBUG = config('DEBUG', default=True, cast=bool)
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+# Leading-dot hosts (e.g. .localhost) allow organizer subdomains like acme.localhost.
+# 'web' is the docker-compose service name, needed for internal/healthcheck requests.
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1,web,.localhost',
+    cast=Csv(),
+)
+
+# Host used for the public schema and as the suffix for tenant subdomains
+# (acme.localhost when TENANT_BASE_DOMAIN=localhost).
+TENANT_BASE_DOMAIN = config('TENANT_BASE_DOMAIN', default='localhost')
 
 # ------------------------------------------------------------------
-# Applications
+# Applications — django-tenants (schema-per-organizer)
+# Public schema : platform Admin + tenant registry
+# Tenant schema : Organizer/Staff users + events (isolated per Organizer)
+#
+# accounts/auth/admin/sessions/messages/staticfiles/rest_framework are
+# listed in BOTH: this makes the public schema get these tables directly
+# via `migrate_schemas --shared` (so /admin/ and Admin login work on the
+# public domain immediately), while every Organizer's schema gets its own
+# independent copies via the tenant migration loop. Django migrations are
+# idempotent, so the public schema being touched by both paths is safe.
 # ------------------------------------------------------------------
-INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
+SHARED_APPS = (
+    'django_tenants',
+    'tenants',
+
     'django.contrib.contenttypes',
+    'django.contrib.auth',
+    'django.contrib.admin',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Third-party
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'django_celery_results',
 
-    # Local apps
+    'accounts',
+)
+
+TENANT_APPS = (
+    'django.contrib.contenttypes',
+    'django.contrib.auth',
+    'django.contrib.admin',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',  # required by BLACKLIST_AFTER_ROTATION below
+
     'accounts',
     'events',
-]
+)
+
+INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
+
+TENANT_MODEL = 'tenants.Client'
+TENANT_DOMAIN_MODEL = 'tenants.Domain'
+PUBLIC_SCHEMA_NAME = 'public'
+SHOW_PUBLIC_IF_NO_TENANT_FOUND = True
+
+# Public domain (platform) vs organizer subdomain routing
+PUBLIC_SCHEMA_URLCONF = 'core.urls_public'
+ROOT_URLCONF = 'core.urls'
 
 MIDDLEWARE = [
+    'core.middleware.TenantIDHeaderMiddleware',
+    'django_tenants.middleware.main.TenantMainMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -46,8 +96,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
-ROOT_URLCONF = 'core.urls'
 
 TEMPLATES = [
     {
@@ -67,12 +115,11 @@ TEMPLATES = [
 WSGI_APPLICATION = 'core.wsgi.application'
 
 # ------------------------------------------------------------------
-# Database — PostgreSQL (falls back to sqlite only if DB_HOST is unset,
-# handy for quick local checks without docker-compose)
+# Database — PostgreSQL via django-tenants' schema-aware backend
 # ------------------------------------------------------------------
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django_tenants.postgresql_backend',
         'NAME': config('POSTGRES_DB', default='event_saas'),
         'USER': config('POSTGRES_USER', default='event_saas_user'),
         'PASSWORD': config('POSTGRES_PASSWORD', default='change-me'),
@@ -80,6 +127,8 @@ DATABASES = {
         'PORT': config('POSTGRES_PORT', default='5432'),
     }
 }
+
+DATABASE_ROUTERS = ('django_tenants.routers.TenantSyncRouter',)
 
 # ------------------------------------------------------------------
 # Custom user model — role-based (admin / organizer / staff)
@@ -98,7 +147,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # ------------------------------------------------------------------
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'accounts.authentication.TenantJWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -115,7 +164,11 @@ SIMPLE_JWT = {
 }
 
 # ------------------------------------------------------------------
-# Celery + RabbitMQ (async WhatsApp sending, etc.)
+# Celery + RabbitMQ (async WhatsApp sending, tenant provisioning, etc.)
+# NOTE: Celery tasks run outside any HTTP request, so there's no Host
+# header to resolve a tenant from. Any task that touches tenant data
+# MUST wrap its DB work in `django_tenants.utils.schema_context(schema_name)`
+# and be given the schema_name explicitly as a task argument.
 # ------------------------------------------------------------------
 CELERY_BROKER_URL = config(
     'CELERY_BROKER_URL',
@@ -144,7 +197,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ------------------------------------------------------------------
-# Logging Setup (Ensure Docker captures logs)
+# Logging (ensure Docker captures logs to stdout)
 # ------------------------------------------------------------------
 LOGGING = {
     'version': 1,
@@ -192,6 +245,11 @@ LOGGING = {
             'propagate': False,
         },
         'events': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'tenants': {
             'handlers': ['console'],
             'level': 'INFO',
             'propagate': False,

@@ -6,11 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies
+# Install system dependencies (including postgresql-client for pg_isready in migration scripts)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
+    postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
@@ -24,7 +25,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY ./app /app
 COPY .env /app/.env
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY migrate_entrypoint.sh /migrate_entrypoint.sh
+RUN chmod +x /entrypoint.sh /migrate_entrypoint.sh
 
 EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]
