@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "appTitle": "Events",
+  "loginTitle": "Welcome Back",
+  "loginSubtitle": "Manage your event check-ins seamlessly",
+  "usernameLabel": "Username",
+  "usernameHint": "Enter your username",
+  "passwordLabel": "Password",
+  "passwordHint": "Enter your password",
+  "loginButton": "Login",
+  "usernameRequired": "Username is required",
+  "passwordRequired": "Password is required",
+  "invalidCredentials": "Invalid username or password",
+  "serverError": "Server connection failed",
+  "loading": "Loading..."
+}

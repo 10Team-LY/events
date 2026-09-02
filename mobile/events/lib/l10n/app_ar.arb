@@ -1,0 +1,16 @@
+{
+  "@@locale": "ar",
+  "appTitle": "فعاليات",
+  "loginTitle": "تسجيل الدخول",
+  "loginSubtitle": "قم بجميع خطوات التنظيم وإدارة البوابة بسهولة",
+  "usernameLabel": "اسم المستخدم",
+  "usernameHint": "أدخل اسم المستخدم",
+  "passwordLabel": "كلمة المرور",
+  "passwordHint": "أدخل كلمة المرور",
+  "loginButton": "تسجيل الدخول",
+  "usernameRequired": "يرجى إدخال اسم المستخدم",
+  "passwordRequired": "يرجى إدخال كلمة المرور",
+  "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "serverError": "حدث خطأ في الاتصال بالسيرفر",
+  "loading": "جاري التحميل..."
+}

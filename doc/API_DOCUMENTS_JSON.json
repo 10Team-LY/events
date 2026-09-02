@@ -1,0 +1,2100 @@
+{
+  "info": {
+    "_postman_id": "10033ce6-6f7d-4b2b-a6d5-578e2e40551e",
+    "name": "GuestFlow API",
+    "description": "# GuestFlow API\n\nSingle source of truth for all REST API endpoints provided by the GuestFlow Backend.\n\n## Base URL\n`http://<host>:8000/`\n\n## Authentication\nAll protected endpoints require:\n`Authorization: Bearer <access_token>` (JWT via SimpleJWT)\n\n## Content-Type\n`application/json`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52381203"
+  },
+  "item": [
+    {
+      "name": "Auth & Accounts",
+      "item": [
+        {
+          "name": "Users",
+          "item": [
+            {
+              "name": "List Users",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/users/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "users",
+                    ""
+                  ]
+                },
+                "description": "Lists users based on role permissions.\n\n**Permissions:**\n- Admin: All users\n- Organizer: Self + Staff they created\n- Staff: Own profile only\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"username\": \"gate_staff_1\", \"email\": \"staff1@example.com\", \"first_name\": \"Alex\", \"last_name\": \"Smith\", \"phone_number\": \"+1987654321\", \"role\": \"staff\", \"password\": \"staff_secure_password\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/users/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "users",
+                    ""
+                  ]
+                },
+                "description": "Creates a new user account. Organizers can create Staff accounts.\n\n**Auth:** Bearer token required"
+              },
+              "response": [
+                {
+                  "name": "Create User - 201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"username\": \"gate_staff_1\", \"email\": \"staff1@example.com\", \"first_name\": \"Alex\", \"last_name\": \"Smith\", \"phone_number\": \"+1987654321\", \"role\": \"staff\", \"password\": \"staff_secure_password\"}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/accounts/users/",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "accounts",
+                        "users",
+                        ""
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Authorization",
+                      "value": "Bearer {{access_token}}",
+                      "description": "",
+                      "enabled": true
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json",
+                      "description": "",
+                      "enabled": true
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\"id\": 2, \"username\": \"gate_staff_1\", \"email\": \"staff1@example.com\", \"first_name\": \"Alex\", \"last_name\": \"Smith\", \"phone_number\": \"+1987654321\", \"role\": \"staff\", \"created_by\": 1, \"date_joined\": \"2026-08-18T13:00:00Z\", \"is_active\": true}"
+                }
+              ]
+            },
+            {
+              "name": "Get User",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/users/{{user_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "users",
+                    "{{user_id}}",
+                    ""
+                  ]
+                },
+                "description": "Retrieves a specific user by ID.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Update User",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"first_name\": \"Updated\", \"last_name\": \"Name\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/users/{{user_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "users",
+                    "{{user_id}}",
+                    ""
+                  ]
+                },
+                "description": "Partially updates a user's information.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete User",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/users/{{user_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "users",
+                    "{{user_id}}",
+                    ""
+                  ]
+                },
+                "description": "Deletes a user account.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"admin1234\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/accounts/login/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "puplic",
+                "accounts",
+                "login",
+                ""
+              ]
+            },
+            "description": "Authenticates user and returns JWT token pair along with basic user profile and role.\n\n**Auth:** Public (no token required)"
+          },
+          "response": [
+            {
+              "name": "Login - 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"username\": \"organizer_user\", \"password\": \"secure_password\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/login/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "login",
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"access\": \"<jwt_access_token>\", \"refresh\": \"<jwt_refresh_token>\", \"role\": \"organizer\", \"user_id\": 1, \"username\": \"organizer_user\"}"
+            }
+          ]
+        },
+        {
+          "name": "Token Refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refresh\": \"<jwt_refresh_token>\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/login/refresh/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "login",
+                "refresh",
+                ""
+              ]
+            },
+            "description": "Refreshes the JWT access token using a valid refresh token.\n\n**Auth:** Public (no token required)"
+          },
+          "response": [
+            {
+              "name": "Token Refresh - 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"refresh\": \"<jwt_refresh_token>\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/login/refresh/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "login",
+                    "refresh",
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"access\": \"<new_jwt_access_token>\"}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/users/me/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "me",
+                ""
+              ]
+            },
+            "description": "Returns the authenticated user's profile.\n\n**Auth:** Bearer token required"
+          },
+          "response": [
+            {
+              "name": "Get My Profile - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/accounts/users/me/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "accounts",
+                    "users",
+                    "me",
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\": 1, \"username\": \"organizer_user\", \"email\": \"organizer@example.com\", \"first_name\": \"John\", \"last_name\": \"Doe\", \"phone_number\": \"+1234567890\", \"role\": \"organizer\", \"created_by\": null, \"date_joined\": \"2026-08-18T12:00:00Z\", \"is_active\": true}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Events & Gate Check-in",
+      "item": [
+        {
+          "name": "Events",
+          "item": [
+            {
+              "name": "List Events",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/events/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "events",
+                    ""
+                  ]
+                },
+                "description": "Lists all events for the authenticated organizer.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Event",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Annual Gala Dinner 2026\",\"description\":\"Exclusive celebration and awards gala.\",\"date\":\"2026-10-15T19:00:00Z\",\"venue_name\":\"Grand Palace Ballroom\",\"venue_address\":\"123 Royal Ave, Metropolis\",\"is_active\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/events/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "events",
+                    ""
+                  ]
+                },
+                "description": "Creates a new event.\n\n**Auth:** Bearer token required (Organizer only)"
+              },
+              "response": [
+                {
+                  "name": "Create Event - 201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"title\":\"Annual Gala Dinner 2026\",\"description\":\"Exclusive celebration and awards gala.\",\"date\":\"2026-10-15T19:00:00Z\",\"venue_name\":\"Grand Palace Ballroom\",\"venue_address\":\"123 Royal Ave, Metropolis\",\"is_active\":true}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/events/events/",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "events",
+                        "events",
+                        ""
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Authorization",
+                      "value": "Bearer {{access_token}}",
+                      "description": "",
+                      "enabled": true
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json",
+                      "description": "",
+                      "enabled": true
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\"id\":1,\"organizer\":1,\"title\":\"Annual Gala Dinner 2026\",\"description\":\"Exclusive celebration and awards gala.\",\"date\":\"2026-10-15T19:00:00Z\",\"venue_name\":\"Grand Palace Ballroom\",\"venue_address\":\"123 Royal Ave, Metropolis\",\"is_active\":true,\"created_at\":\"2026-08-18T14:00:00Z\",\"guest_count\":0,\"confirmed_count\":0,\"checked_in_count\":0}"
+                }
+              ]
+            },
+            {
+              "name": "Get Event",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/events/{{event_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "events",
+                    "{{event_id}}",
+                    ""
+                  ]
+                },
+                "description": "Retrieves a specific event with stats (guest count, confirmed count, checked-in count).\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Event",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Updated Event Title\",\"is_active\":false}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/events/{{event_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "events",
+                    "{{event_id}}",
+                    ""
+                  ]
+                },
+                "description": "Partially updates an event.\n\n**Auth:** Bearer token required (Organizer only)"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Event",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/events/{{event_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "events",
+                    "{{event_id}}",
+                    ""
+                  ]
+                },
+                "description": "Deletes an event.\n\n**Auth:** Bearer token required (Organizer only)"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Tables",
+          "item": [
+            {
+              "name": "List Tables",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/tables/?event={{event_id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "tables",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "event",
+                      "value": "{{event_id}}"
+                    }
+                  ]
+                },
+                "description": "Lists tables, optionally filtered by event.\n\n**Query Params:** `?event={event_id}`\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Table",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"event\":1,\"table_number\":\"VIP-1\",\"capacity\":8}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/tables/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "tables",
+                    ""
+                  ]
+                },
+                "description": "Creates a new table for an event.\n\n**Auth:** Bearer token required"
+              },
+              "response": [
+                {
+                  "name": "Create Table - 201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"event\":1,\"table_number\":\"VIP-1\",\"capacity\":8}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/events/tables/",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "events",
+                        "tables",
+                        ""
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Authorization",
+                      "value": "Bearer {{access_token}}",
+                      "description": "",
+                      "enabled": true
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json",
+                      "description": "",
+                      "enabled": true
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\"id\":1,\"event\":1,\"table_number\":\"VIP-1\",\"capacity\":8,\"seated_count\":0,\"is_full\":false}"
+                }
+              ]
+            },
+            {
+              "name": "Get Table",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/tables/{{table_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "tables",
+                    "{{table_id}}",
+                    ""
+                  ]
+                },
+                "description": "Retrieves a specific table.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Table",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"capacity\":10}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/tables/{{table_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "tables",
+                    "{{table_id}}",
+                    ""
+                  ]
+                },
+                "description": "Partially updates a table.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Table",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/tables/{{table_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "tables",
+                    "{{table_id}}",
+                    ""
+                  ]
+                },
+                "description": "Deletes a table.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Guests",
+          "item": [
+            {
+              "name": "List Guests",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/guests/?event={{event_id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "guests",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "event",
+                      "value": "{{event_id}}"
+                    }
+                  ]
+                },
+                "description": "Lists guests, optionally filtered by event.\n\n**Query Params:** `?event={event_id}`\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Create Guest",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"event\":1,\"table\":1,\"name\":\"Sarah Connor\",\"phone\":\"+1234567890\",\"allowed_companions\":1}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/guests/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "guests",
+                    ""
+                  ]
+                },
+                "description": "Creates a new guest for an event. A QR token is auto-generated.\n\n**Auth:** Bearer token required"
+              },
+              "response": [
+                {
+                  "name": "Create Guest - 201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{access_token}}"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\"event\":1,\"table\":1,\"name\":\"Sarah Connor\",\"phone\":\"+1234567890\",\"allowed_companions\":1}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/events/guests/",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "events",
+                        "guests",
+                        ""
+                      ]
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Authorization",
+                      "value": "Bearer {{access_token}}",
+                      "description": "",
+                      "enabled": true
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json",
+                      "description": "",
+                      "enabled": true
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\"id\":1,\"event\":1,\"table\":1,\"name\":\"Sarah Connor\",\"phone\":\"+1234567890\",\"allowed_companions\":1,\"qr_token\":\"aBcD1234EfGh5678\",\"is_confirmed\":false,\"is_checked_in\":false,\"confirmed_at\":null,\"created_at\":\"2026-08-18T14:30:00Z\"}"
+                }
+              ]
+            },
+            {
+              "name": "Get Guest",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/guests/{{guest_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "guests",
+                    "{{guest_id}}",
+                    ""
+                  ]
+                },
+                "description": "Retrieves a specific guest.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Update Guest",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"allowed_companions\":2}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/guests/{{guest_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "guests",
+                    "{{guest_id}}",
+                    ""
+                  ]
+                },
+                "description": "Partially updates a guest's information.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Guest",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/guests/{{guest_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "guests",
+                    "{{guest_id}}",
+                    ""
+                  ]
+                },
+                "description": "Deletes a guest.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "RSVP",
+          "item": [
+            {
+              "name": "View RSVP Details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/rsvp/{{qr_token}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "rsvp",
+                    "{{qr_token}}",
+                    ""
+                  ]
+                },
+                "description": "Returns guest and event info for the public invitation page.\n\n**Auth:** Public (no token required)"
+              },
+              "response": [
+                {
+                  "name": "View RSVP Details - 200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": ""
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/events/rsvp/{{qr_token}}/",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "events",
+                        "rsvp",
+                        "{{qr_token}}",
+                        ""
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"name\":\"Sarah Connor\",\"allowed_companions\":1,\"is_confirmed\":false,\"qr_token\":\"aBcD1234EfGh5678\",\"event_title\":\"Annual Gala Dinner 2026\",\"event_date\":\"2026-10-15T19:00:00Z\",\"venue_name\":\"Grand Palace Ballroom\",\"table_number\":\"VIP-1\"}"
+                }
+              ]
+            },
+            {
+              "name": "Confirm Attendance",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/rsvp/{{qr_token}}/confirm/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "rsvp",
+                    "{{qr_token}}",
+                    "confirm",
+                    ""
+                  ]
+                },
+                "description": "Confirms guest attendance when they click 'Confirm RSVP' on the invitation page.\n\n**Auth:** Public (no token required)"
+              },
+              "response": [
+                {
+                  "name": "Confirm Attendance - 200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": ""
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/events/rsvp/{{qr_token}}/confirm/",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "events",
+                        "rsvp",
+                        "{{qr_token}}",
+                        "confirm",
+                        ""
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [],
+                  "cookie": [],
+                  "body": "{\"name\":\"Sarah Connor\",\"allowed_companions\":1,\"is_confirmed\":true,\"qr_token\":\"aBcD1234EfGh5678\",\"event_title\":\"Annual Gala Dinner 2026\",\"event_date\":\"2026-10-15T19:00:00Z\",\"venue_name\":\"Grand Palace Ballroom\",\"table_number\":\"VIP-1\"}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Check-in Logs",
+          "item": [
+            {
+              "name": "List Check-in Logs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/checkin-logs/?event={{event_id}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "checkin-logs",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "event",
+                      "value": "{{event_id}}"
+                    }
+                  ]
+                },
+                "description": "Lists check-in logs, optionally filtered by event.\n\n**Query Params:** `?event={event_id}`\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            },
+            {
+              "name": "Get Check-in Log",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/checkin-logs/{{log_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "checkin-logs",
+                    "{{log_id}}",
+                    ""
+                  ]
+                },
+                "description": "Retrieves a specific check-in log entry.\n\n**Auth:** Bearer token required"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Gate Check-in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"qr_token\":\"aBcD1234EfGh5678\",\"companions_count\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/check-in/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "check-in",
+                ""
+              ]
+            },
+            "description": "Scans QR code and checks in a guest. Uses database locking to prevent double-scanning.\n\n**Auth:** Bearer token required (Gate Staff or Organizer)"
+          },
+          "response": [
+            {
+              "name": "Gate Check-in - 200 OK Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"qr_token\":\"aBcD1234EfGh5678\",\"companions_count\":1}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/events/check-in/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "events",
+                    "check-in",
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"detail\":\"Checked in successfully.\",\"guest\":{\"id\":1,\"event\":1,\"table\":1,\"name\":\"Sarah Connor\",\"phone\":\"+1234567890\",\"allowed_companions\":1,\"qr_token\":\"aBcD1234EfGh5678\",\"is_confirmed\":true,\"is_checked_in\":true,\"confirmed_at\":\"2026-08-18T14:35:00Z\",\"created_at\":\"2026-08-18T14:30:00Z\"},\"checkin_log\":{\"id\":1,\"guest\":1,\"guest_name\":\"Sarah Connor\",\"staff\":2,\"staff_username\":\"gate_staff_1\",\"companions_count\":1,\"timestamp\":\"2026-08-18T15:00:00Z\"}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tenants",
+      "item": [
+        {
+          "name": "Register Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"first_name\": \"John\", \"last_name\": \"Doe\", \"contact_email\": \"admin@acme.com\", \"contact_phone\": \"+123456789\", \"organizer_username\": \"admin\", \"organizer_password\": \"securePass123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/register/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                "register",
+                ""
+              ]
+            },
+            "description": "Creates a new tenant (company) and queues background schema provisioning.\n\n**Auth:** Public (no authentication required)\n\n**Response (202 Accepted):**\n```json\n{\n  \"message\": \"Your account is being created — this usually takes a few seconds.\",\n  \"schema_name\": \"acme\",\n  \"provisioning_status\": \"pending\",\n  \"status_check_url\": \"/api/tenants/status/acme/\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "202 Accepted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"company_name\": \"Acme Corp\", \"subdomain\": \"acme\", \"contact_email\": \"admin@acme.com\", \"contact_phone\": \"+123456789\", \"organizer_username\": \"admin\", \"organizer_password\": \"securePass123\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/tenants/register/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tenants",
+                    "register",
+                    ""
+                  ]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"message\": \"Your account is being created — this usually takes a few seconds.\", \"schema_name\": \"acme\", \"provisioning_status\": \"pending\", \"status_check_url\": \"/api/tenants/status/acme/\"}"
+            }
+          ]
+        },
+        {
+          "name": "Tenant Provisioning Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/status/{{schema_name}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                "status",
+                "{{schema_name}}",
+                ""
+              ]
+            },
+            "description": "Poll to get the current provisioning status of a tenant after registration.\n\n**Auth:** Public (no authentication required)\n\n**Path Variable:** `schema_name` — the subdomain/schema name of the tenant (e.g. `acme`)\n\n**Response (200 OK):**\n```json\n{\n  \"id\": 5,\n  \"schema_name\": \"acme\",\n  \"name\": \"Acme Corp\",\n  \"contact_email\": \"admin@acme.com\",\n  \"contact_phone\": \"+123456789\",\n  \"paid_until\": null,\n  \"on_trial\": true,\n  \"is_active\": false,\n  \"created_on\": \"2026-08-22\",\n  \"provisioning_status\": \"ready\",\n  \"provisioning_error\": \"\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK - Ready",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/tenants/status/{{schema_name}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tenants",
+                    "status",
+                    "{{schema_name}}",
+                    ""
+                  ],
+                  "variable": [
+                    {
+                      "key": "schema_name",
+                      "value": "acme",
+                      "description": "The subdomain/schema name of the tenant",
+                      "enabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\"id\": 5, \"schema_name\": \"acme\", \"name\": \"Acme Corp\", \"contact_email\": \"admin@acme.com\", \"contact_phone\": \"+123456789\", \"paid_until\": null, \"on_trial\": true, \"is_active\": false, \"created_on\": \"2026-08-22\", \"provisioning_status\": \"ready\", \"provisioning_error\": \"\"}"
+            }
+          ]
+        },
+        {
+          "name": "List Tenants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tenants/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tenants",
+                ""
+              ]
+            },
+            "description": "Returns all tenant records (excluding the public schema). Only accessible by authenticated platform admins.\n\n**Auth:** Bearer token required (Admin role only)\n\n**Response (200 OK):** List of tenant objects.\n```json\n[\n  {\n    \"id\": 5,\n    \"schema_name\": \"acme\",\n    \"name\": \"Acme Corp\",\n    \"contact_email\": \"admin@acme.com\",\n    \"contact_phone\": \"+123456789\",\n    \"paid_until\": null,\n    \"on_trial\": true,\n    \"is_active\": true,\n    \"created_on\": \"2026-08-22\",\n    \"provisioning_status\": \"ready\",\n    \"provisioning_error\": \"\"\n  }\n]\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/tenants/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tenants",
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "[{\"id\": 5, \"schema_name\": \"acme\", \"name\": \"Acme Corp\", \"contact_email\": \"admin@acme.com\", \"contact_phone\": \"+123456789\", \"paid_until\": null, \"on_trial\": true, \"is_active\": true, \"created_on\": \"2026-08-22\", \"provisioning_status\": \"ready\", \"provisioning_error\": \"\"}]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "News",
+      "item": [
+        {
+          "name": "List News Articles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/news/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "news",
+                ""
+              ]
+            },
+            "description": "Returns a paginated list of published news articles for the tenant. Accessible by authenticated organizers and their staff.\n\n**Auth:** Bearer token required (Organizer / Staff)\n\n**Response (200 OK):**\n```json\n{\n  \"count\": 2,\n  \"next\": null,\n  \"previous\": null,\n  \"results\": [\n    {\n      \"id\": 1,\n      \"title\": \"Welcome to GuestFlow News\",\n      \"slug\": \"welcome-to-guestflow-news\",\n      \"summary\": \"A short summary of the article.\",\n      \"content\": \"Full article content here...\",\n      \"author\": \"admin\",\n      \"is_published\": true,\n      \"published_at\": \"2026-08-22T10:00:00Z\",\n      \"created_at\": \"2026-08-22T09:00:00Z\"\n    }\n  ]\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/news/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "news",
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"count\": 2, \"next\": null, \"previous\": null, \"results\": [{\"id\": 1, \"title\": \"Welcome to GuestFlow News\", \"slug\": \"welcome-to-guestflow-news\", \"summary\": \"A short summary of the article.\", \"content\": \"Full article content here...\", \"author\": \"admin\", \"is_published\": true, \"published_at\": \"2026-08-22T10:00:00Z\", \"created_at\": \"2026-08-22T09:00:00Z\"}]}"
+            }
+          ]
+        },
+        {
+          "name": "Create News Article",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"New Feature Announcement\",\"summary\":\"We just launched a new feature.\",\"content\":\"Full details about the new feature...\",\"is_published\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/news/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "news",
+                ""
+              ]
+            },
+            "description": "Creates a new news article. Only organizers can create articles. The author is automatically set to the authenticated user.\n\n**Auth:** Bearer token required (Organizer only)\n\n**Response (201 Created):**\n```json\n{\n  \"id\": 3,\n  \"title\": \"New Feature Announcement\",\n  \"slug\": \"new-feature-announcement\",\n  \"summary\": \"We just launched a new feature.\",\n  \"content\": \"Full details about the new feature...\",\n  \"author\": \"admin\",\n  \"is_published\": true,\n  \"published_at\": \"2026-08-22T15:00:00Z\",\n  \"created_at\": \"2026-08-22T15:00:00Z\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"New Feature Announcement\",\"summary\":\"We just launched a new feature.\",\"content\":\"Full details about the new feature...\",\"is_published\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/news/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "news",
+                    ""
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\": 3, \"title\": \"New Feature Announcement\", \"slug\": \"new-feature-announcement\", \"summary\": \"We just launched a new feature.\", \"content\": \"Full details about the new feature...\", \"author\": \"admin\", \"is_published\": true, \"published_at\": \"2026-08-22T15:00:00Z\", \"created_at\": \"2026-08-22T15:00:00Z\"}"
+            }
+          ]
+        },
+        {
+          "name": "Get News Article",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/news/{{news_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "news",
+                "{{news_id}}",
+                ""
+              ]
+            },
+            "description": "Retrieves a single news article by ID.\n\n**Auth:** Bearer token required (Organizer / Staff)\n\n**Path Variable:** `news_id` — the ID of the news article\n\n**Response (200 OK):**\n```json\n{\n  \"id\": 1,\n  \"title\": \"Welcome to GuestFlow News\",\n  \"slug\": \"welcome-to-guestflow-news\",\n  \"summary\": \"A short summary of the article.\",\n  \"content\": \"Full article content here...\",\n  \"author\": \"admin\",\n  \"is_published\": true,\n  \"published_at\": \"2026-08-22T10:00:00Z\",\n  \"created_at\": \"2026-08-22T09:00:00Z\"\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/news/{{news_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "news",
+                    "{{news_id}}",
+                    ""
+                  ],
+                  "variable": [
+                    {
+                      "key": "news_id",
+                      "value": "1",
+                      "enabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\": 1, \"title\": \"Welcome to GuestFlow News\", \"slug\": \"welcome-to-guestflow-news\", \"summary\": \"A short summary of the article.\", \"content\": \"Full article content here...\", \"author\": \"admin\", \"is_published\": true, \"published_at\": \"2026-08-22T10:00:00Z\", \"created_at\": \"2026-08-22T09:00:00Z\"}"
+            }
+          ]
+        },
+        {
+          "name": "Update News Article",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Updated Feature Announcement\",\"summary\":\"Updated summary.\",\"content\":\"Updated full content...\",\"is_published\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/news/{{news_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "news",
+                "{{news_id}}",
+                ""
+              ]
+            },
+            "description": "Fully updates a news article. Only the organizer who created the article (or an admin) can update it.\n\n**Auth:** Bearer token required (Organizer / Admin)\n\n**Path Variable:** `news_id` — the ID of the news article\n\n**Response (200 OK):** Updated article object."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"title\":\"Updated Feature Announcement\",\"summary\":\"Updated summary.\",\"content\":\"Updated full content...\",\"is_published\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/news/{{news_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "news",
+                    "{{news_id}}",
+                    ""
+                  ],
+                  "variable": [
+                    {
+                      "key": "news_id",
+                      "value": "1",
+                      "enabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\": 1, \"title\": \"Updated Feature Announcement\", \"slug\": \"updated-feature-announcement\", \"summary\": \"Updated summary.\", \"content\": \"Updated full content...\", \"author\": \"admin\", \"is_published\": true, \"published_at\": \"2026-08-22T10:00:00Z\", \"created_at\": \"2026-08-22T09:00:00Z\"}"
+            }
+          ]
+        },
+        {
+          "name": "Delete News Article",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/news/{{news_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "news",
+                "{{news_id}}",
+                ""
+              ]
+            },
+            "description": "Deletes a news article. Only the organizer who created the article (or an admin) can delete it.\n\n**Auth:** Bearer token required (Organizer / Admin)\n\n**Path Variable:** `news_id` — the ID of the news article\n\n**Response (204 No Content):** Empty body."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/news/{{news_id}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "news",
+                    "{{news_id}}",
+                    ""
+                  ],
+                  "variable": [
+                    {
+                      "key": "news_id",
+                      "value": "1",
+                      "enabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "raw",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Bearer {{access_token}}",
+                  "description": "",
+                  "enabled": true
+                }
+              ],
+              "cookie": [],
+              "body": "{}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://farming-simulator.pstmn.io"
+    }
+  ]
+}
