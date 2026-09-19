@@ -1,16 +1,103 @@
 {
   "@@locale": "ar",
   "appTitle": "فعاليات",
-  "loginTitle": "تسجيل الدخول",
-  "loginSubtitle": "قم بجميع خطوات التنظيم وإدارة البوابة بسهولة",
-  "usernameLabel": "اسم المستخدم",
-  "usernameHint": "أدخل اسم المستخدم",
+  "welcomeBack": "مرحباً بعودتك",
+  "loginSubtitle": "قم بتسجيل الدخول لمتابعة إدارة فعالياتك.",
+  "emailLabel": "البريد الإلكتروني",
+  "emailHint": "أدخل بريدك الإلكتروني",
   "passwordLabel": "كلمة المرور",
   "passwordHint": "أدخل كلمة المرور",
-  "loginButton": "تسجيل الدخول",
-  "usernameRequired": "يرجى إدخال اسم المستخدم",
-  "passwordRequired": "يرجى إدخال كلمة المرور",
-  "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "forgotPassword": "هل نسيت كلمة المرور؟",
+  "or": "أو",
+  "continueWithGoogle": "المتابعة باستخدام Google",
+  "createAccount": "إنشاء حساب",
+  "signIn": "تسجيل الدخول",
+  "signingIn": "جاري تسجيل الدخول...",
+  "validationRequired": "هذا الحقل مطلوب",
+  "validationEmail": "يرجى إدخال بريد إلكتروني صحيح",
+  "validationPassword": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
+  "stepXofY": "الخطوة {current} من {total}",
+  "@stepXofY": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "createYourAccount": "إنشاء حسابك",
+  "signupSubtitle": "ابدأ إدارة فعالياتك مع جيست فلو.",
+  "workspaceSlug": "رابط مساحة العمل",
+  "workspaceSlugHint": "مثال: شركتي",
+  "subdomainLabel": "نطاق فرعي",
+  "firstNameLabel": "الاسم الأول",
+  "firstNameHint": "مثال: أحمد",
+  "lastNameLabel": "اسم العائلة",
+  "lastNameHint": "مثال: محمد",
+  "checkingAvailability": "جاري التحقق من التوفر...",
+  "workspaceAvailable": "مساحة العمل متاحة!",
+  "workspaceTaken": "مساحة العمل مأخوذة بالفعل",
+  "continueBtn": "متابعة",
+  "accountDetails": "تفاصيل الحساب",
+  "accountDetailsSubtitle": "قم بإعداد بيانات الدخول الخاصة بك.",
+  "phoneTab": "هاتف",
+  "emailTab": "بريد",
+  "phoneLabel": "رقم الهاتف",
+  "phoneHint": "مثال: +1234567890",
+  "passwordCreateHint": "إنشاء كلمة مرور",
+  "sendCode": "إرسال الرمز",
+  "sendingCode": "جاري الإرسال...",
+  "verifyCode": "تحقق من الرمز",
+  "verifyCodeSubtitle": "أدخل الرمز المكون من 6 أرقام المرسل إلى {device}.",
+  "@verifyCodeSubtitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "provisioning": "جاري إعداد مساحة العمل الخاصة بك...",
+  "didntReceiveCode": "لم تتلقَ الرمز؟",
+  "resendIn": "إعادة الإرسال بعد {seconds}ث",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCode": "إعادة إرسال الرمز",
+  "verifyAndComplete": "تحقق وإكمال",
+  "onboarding1Title": "إدارة الفعاليات بسلاسة",
+  "onboarding1Desc": "قم بإنشاء وتنظيم ومراقبة فعالياتك في مكان واحد مع أدوات قوية.",
+  "onboarding2Title": "تحليلات في الوقت الفعلي",
+  "onboarding2Desc": "تتبع الحضور ومبيعات التذاكر ومقاييس التفاعل فور حدوثها.",
+  "onboarding3Title": "تسجيل دخول سريع بالاستجابة السريعة (QR)",
+  "onboarding3Desc": "امسح ضيوفك في ثوانٍ باستخدام ماسح الـ QR المدمج والسريع.",
+  "nextBtn": "التالي",
+  "getStartedBtn": "ابدأ الآن",
   "serverError": "حدث خطأ في الاتصال بالسيرفر",
-  "loading": "جاري التحميل..."
+  "loading": "جاري التحميل...",
+  "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "validationInvalidEmail": "الرجاء إدخال بريد إلكتروني صحيح",
+  "usernameLabel": "اسم المستخدم",
+  "usernameHint": "اختر اسم مستخدم",
+  "validationPasswordLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "confirmPasswordHint": "أعد إدخال كلمة المرور",
+  "validationPasswordMismatch": "كلمتا المرور غير متطابقتين",
+  "yourDevice": "جهازك",
+  "provisioningWorkspace": "جاري إعداد مساحة العمل الخاصة بك...",
+  "googleSignIn": "المتابعة باستخدام جوجل",
+  "homeTitle": "الرئيسية",
+  "roleLabel": "الدور",
+  "tenantLabel": "مساحة العمل",
+  "testApiCallBtn": "اختبار الاتصال",
+  "logoutTooltip": "تسجيل الخروج",
+  "toastSuccess": "نجاح",
+  "toastError": "خطأ",
+  "toastWarning": "تحذير",
+  "toastInfo": "معلومات"
 }

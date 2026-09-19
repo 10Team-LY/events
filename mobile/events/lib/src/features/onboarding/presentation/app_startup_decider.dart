@@ -27,7 +27,7 @@ class _AppStartupDeciderState extends State<AppStartupDecider> {
     if (!mounted) return;
 
     if (hasSeenOnboarding) {
-      context.go(RouteNames.login);
+      context.go(RouteNames.authGate);
     } else {
       context.go(RouteNames.onboarding);
     }

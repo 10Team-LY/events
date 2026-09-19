@@ -1,5 +1,5 @@
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart';
+// import 'dart:io' show Platform;
+// import 'package:flutter/foundation.dart';
 
 class ApiConstants {
   // Base URLs with fallback for Android Emulator vs Physical Device
@@ -9,10 +9,10 @@ class ApiConstants {
     if (envUrl.isNotEmpty) return envUrl;
 
     // Fallback defaults
-    if (!kIsWeb && Platform.isAndroid) {
-      return 'http://192.168.0.107:8000/api/';
-    }
-    return 'http://192.168.0.107:8000/api/'; // Default local network IP
+    // if (!kIsWeb && Platform.isAndroid) {
+    //   return 'http://192.168.0.110:8000/api/';
+    // }
+    return 'http://192.168.0.111:8000/api/'; // Default local network IP
   }
 
   static const String tenantHeaderKey = 'X-Tenant-ID';

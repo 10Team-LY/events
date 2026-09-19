@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_logo.dart';
+import '../../../core/widgets/evento_background.dart';
+import '../../../core/widgets/glass_container.dart';
+import '../../../core/widgets/glass_password_field.dart';
+import '../../../core/widgets/glass_text_field.dart';
+import '../../../core/widgets/language_toggle.dart';
+import '../../../core/widgets/theme_toggle.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../core/utils/validators.dart';
-import '../data/services/auth_service.dart';
-import 'auth_provider.dart';
+import '../../../routing/app_router.dart';
+import '../../../core/providers/auth_provider.dart';
+import 'login_provider.dart';
+import 'widgets/google_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,175 +29,237 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
+  final _formKey = GlobalKey<FormBuilderState>();
 
-  @override
-  void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
+  Future<void> _submitForm(BuildContext context) async {
+    // Unfocus keyboard
+    FocusScope.of(context).unfocus();
 
-  void _togglePasswordVisibility() {
-    setState(() {
-      _obscurePassword = !_obscurePassword;
-    });
-  }
+    if (_formKey.currentState?.saveAndValidate() ?? false) {
+      final values = _formKey.currentState!.value;
+      final provider = context.read<LoginProvider>();
 
-  Future<void> _submitForm() async {
-    if (!_formKey.currentState!.validate()) return;
+      final username = values['username']?.toString().trim() ?? '';
+      final password = values['password']?.toString().trim() ?? '';
 
-    final l10n = AppLocalizations.of(context)!;
-    final authProvider = context.read<AuthProvider>();
+      await provider.submitLogin(username, password);
 
-    await authProvider.login(
-      username: _usernameController.text,
-      password: _passwordController.text,
-    );
+      if (!context.mounted) return;
 
-    if (!mounted) return;
-
-    if (authProvider.status == AuthStatus.error) {
-      final error = authProvider.authError;
-      final String errorMessage;
-      final Color? snackColor;
-
-      if (error != null && error.isTenantIssue) {
-        final userMessage = switch (error) {
-          AuthError.tenantNotFound =>
-            '${l10n.serverError} — Tenant not recognized.',
-          AuthError.missingTenantSlug =>
-            '${l10n.serverError} — Please register your company first.',
-          _ => l10n.serverError,
-        };
-        errorMessage = userMessage;
-        snackColor = Colors.orange;
-      } else if (error != null && error.isCredentialIssue) {
-        errorMessage = l10n.invalidCredentials;
-        snackColor = null;
-      } else {
-        errorMessage = l10n.serverError;
-        snackColor = null;
+      if (provider.state == LoginState.success) {
+        context.read<AuthProvider>().setAuthenticated(
+          role: provider.role ?? 'user',
+          tenantSlug: provider.tenantSlug ?? '',
+        );
+      } else if (provider.state == LoginState.failure &&
+          provider.errorMessage != null) {
+        AppToast.error(
+          context,
+          provider.errorMessage ?? AppLocalizations.of(context)!.serverError,
+        );
       }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: snackColor ?? Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-      );
+    } else {
+      final errors = _formKey.currentState?.errors;
+      if (errors != null && errors.isNotEmpty) {
+        AppToast.error(context, errors.values.first);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final isLoading = context.select<AuthProvider, bool>(
-      (provider) => provider.isLoading,
-    );
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Icon(
-                    Icons.event_available_rounded,
-                    size: 80,
-                    color: colorScheme.primary,
+      body: EventoBackground(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.mobileHorizontalMargin,
+                    vertical: 40.0,
                   ),
-                  const SizedBox(height: 32),
-                  Text(
-                    l10n.loginTitle,
-                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      color: colorScheme.onSurface,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.loginSubtitle,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 48),
-                  TextFormField(
-                    controller: _usernameController,
-                    autocorrect: false,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      labelText: l10n.usernameLabel,
-                      hintText: l10n.usernameHint,
-                      prefixIcon: const Icon(Icons.person_outline),
-                    ),
-                    validator: (value) => Validators.validateUsername(
-                      value,
-                      l10n.usernameRequired,
-                    ),
-                    enabled: !isLoading,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    autocorrect: false,
-                    obscureText: _obscurePassword,
-                    keyboardType: TextInputType.visiblePassword,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) {
-                      if (!isLoading) _submitForm();
-                    },
-                    decoration: InputDecoration(
-                      labelText: l10n.passwordLabel,
-                      hintText: l10n.passwordHint,
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      suffixIcon: IconButton(
-                        onPressed: _togglePasswordVisibility,
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                  child: Consumer<LoginProvider>(
+                    builder: (context, loginProvider, child) {
+                      return GlassContainer(
+                        opacity: 0.5,
+                        padding: const EdgeInsets.all(24.0),
+                        child: FormBuilder(
+                          key: _formKey,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Align(
+                                alignment: Alignment.center,
+                                child: AppLogo(size: 40),
+                              ),
+
+                              const SizedBox(height: 32),
+
+                              Text(
+                                AppLocalizations.of(context)!.welcomeBack,
+                                style: AppTypography.headlineMd.copyWith(
+                                  color: colorScheme.onSurface,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              Text(
+                                AppLocalizations.of(context)!.loginSubtitle,
+                                style: AppTypography.bodyMd.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+
+                              const SizedBox(height: 40),
+
+                              // Email / Phone Field
+                              GlassTextField(
+                                name: 'username',
+                                labelText: AppLocalizations.of(
+                                  context,
+                                )!.emailLabel,
+                                hintText: AppLocalizations.of(
+                                  context,
+                                )!.emailHint,
+                                prefixIcon: Icons.person_outline,
+                                enabled: !loginProvider.isLoading,
+                                validator: FormBuilderValidators.compose([
+                                  FormBuilderValidators.required(
+                                    errorText: AppLocalizations.of(
+                                      context,
+                                    )!.validationRequired,
+                                  ),
+                                ]),
+                              ),
+
+                              const SizedBox(height: AppSpacing.md),
+
+                              // Password Field
+                              GlassPasswordField(
+                                name: 'password',
+
+                                labelText: AppLocalizations.of(
+                                  context,
+                                )!.passwordLabel,
+                                hintText: AppLocalizations.of(
+                                  context,
+                                )!.passwordHint,
+                                prefixIcon: Icons.lock_outline,
+                                enabled: !loginProvider.isLoading,
+                                validator: FormBuilderValidators.compose([
+                                  FormBuilderValidators.required(
+                                    errorText: AppLocalizations.of(
+                                      context,
+                                    )!.validationRequired,
+                                  ),
+                                ]),
+                              ),
+
+                              const SizedBox(height: AppSpacing.sm),
+
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: loginProvider.isLoading
+                                      ? null
+                                      : () {},
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: colorScheme.primary,
+                                    textStyle: AppTypography.labelMd,
+                                  ),
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.forgotPassword,
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: AppSpacing.lg),
+
+                              // Sign In Button
+                              AppButton(
+                                label: AppLocalizations.of(context)!.signIn,
+                                isLoading: loginProvider.isLoading,
+                                onPressed: () => _submitForm(context),
+                              ),
+
+                              const SizedBox(height: 32),
+
+                              // OR Divider
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Divider(
+                                      color: colorScheme.outlineVariant,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16.0,
+                                    ),
+                                    child: Text(
+                                      AppLocalizations.of(context)!.or,
+                                      style: AppTypography.labelSm.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Divider(
+                                      color: colorScheme.outlineVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 32),
+
+                              // Google Sign-In Button
+                              const GoogleSignInButton(),
+
+                              const SizedBox(height: 32),
+
+                              // Transition to Signup
+                              AppButton(
+                                label: AppLocalizations.of(
+                                  context,
+                                )!.createAccount,
+                                variant: AppButtonVariant.secondary,
+                                isLoading: loginProvider.isLoading,
+                                onPressed: () =>
+                                    context.push(RouteNames.signup),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
-                    validator: (value) => Validators.validatePassword(
-                      value,
-                      l10n.passwordRequired,
-                    ),
-                    enabled: !isLoading,
+                      );
+                    },
                   ),
-                  const SizedBox(height: 32),
-                  ElevatedButton(
-                    onPressed: isLoading ? null : _submitForm,
-                    child: isLoading
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colorScheme.onPrimary,
-                            ),
-                          )
-                        : Text(l10n.loginButton),
-                  ),
-                ],
+                ),
               ),
-            ),
+
+              // Language Toggle
+              const PositionedDirectional(
+                top: 16,
+                end: 16,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ThemeToggle(),
+                    SizedBox(width: 8),
+                    LanguageToggle(),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

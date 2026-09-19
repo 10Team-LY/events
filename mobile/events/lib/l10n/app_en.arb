@@ -1,16 +1,103 @@
 {
   "@@locale": "en",
   "appTitle": "Events",
-  "loginTitle": "Welcome Back",
-  "loginSubtitle": "Manage your event check-ins seamlessly",
-  "usernameLabel": "Username",
-  "usernameHint": "Enter your username",
+  "welcomeBack": "Welcome back",
+  "loginSubtitle": "Sign in to continue managing your events.",
+  "emailLabel": "Email Address",
+  "emailHint": "Enter your email",
   "passwordLabel": "Password",
   "passwordHint": "Enter your password",
-  "loginButton": "Login",
-  "usernameRequired": "Username is required",
-  "passwordRequired": "Password is required",
+  "forgotPassword": "Forgot password?",
+  "or": "OR",
+  "continueWithGoogle": "Continue with Google",
+  "createAccount": "Create Account",
+  "signIn": "Sign In",
+  "signingIn": "Signing in...",
+  "validationRequired": "This field is required",
+  "validationEmail": "Please enter a valid email",
+  "validationPassword": "Password must be at least 6 characters",
+  "stepXofY": "Step {current} of {total}",
+  "@stepXofY": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "createYourAccount": "Create your account",
+  "signupSubtitle": "Start managing your events with GuestFlow.",
+  "workspaceSlug": "Workspace Slug",
+  "workspaceSlugHint": "e.g., my-company",
+  "subdomainLabel": "Subdomain",
+  "firstNameLabel": "First Name",
+  "firstNameHint": "e.g., John",
+  "lastNameLabel": "Last Name",
+  "lastNameHint": "e.g., Doe",
+  "checkingAvailability": "Checking availability...",
+  "workspaceAvailable": "Workspace is available!",
+  "workspaceTaken": "Workspace is already taken",
+  "continueBtn": "Continue",
+  "accountDetails": "Account Details",
+  "accountDetailsSubtitle": "Set up your login credentials.",
+  "phoneTab": "Phone",
+  "emailTab": "Email",
+  "phoneLabel": "Phone Number",
+  "phoneHint": "e.g., +1234567890",
+  "passwordCreateHint": "Create a password",
+  "sendCode": "Send Code",
+  "sendingCode": "Sending...",
+  "verifyCode": "Verify Code",
+  "verifyCodeSubtitle": "Enter the 6-digit code sent to {device}.",
+  "@verifyCodeSubtitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "provisioning": "Provisioning your workspace...",
+  "didntReceiveCode": "Didn't receive code?",
+  "resendIn": "Resend in {seconds}s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCode": "Resend Code",
+  "verifyAndComplete": "Verify & Complete",
+  "onboarding1Title": "Manage Events Seamlessly",
+  "onboarding1Desc": "Create, organize, and monitor your events all in one place with powerful tools.",
+  "onboarding2Title": "Real-time Analytics",
+  "onboarding2Desc": "Track attendance, ticket sales, and engagement metrics as they happen.",
+  "onboarding3Title": "Quick QR Check-in",
+  "onboarding3Desc": "Scan guests in seconds using our lightning-fast built-in QR scanner.",
+  "nextBtn": "Next",
+  "getStartedBtn": "Get Started",
+  "serverError": "Connection to server failed",
+  "loading": "Loading...",
   "invalidCredentials": "Invalid username or password",
-  "serverError": "Server connection failed",
-  "loading": "Loading..."
+  "validationInvalidEmail": "Please enter a valid email",
+  "usernameLabel": "Username",
+  "usernameHint": "Choose a username",
+  "validationPasswordLength": "Password must be at least 8 characters",
+  "confirmPasswordLabel": "Confirm Password",
+  "confirmPasswordHint": "Re-enter your password",
+  "validationPasswordMismatch": "Passwords do not match",
+  "yourDevice": "your device",
+  "provisioningWorkspace": "Provisioning your workspace...",
+  "googleSignIn": "Continue with Google",
+  "homeTitle": "Home",
+  "roleLabel": "Role",
+  "tenantLabel": "Workspace",
+  "testApiCallBtn": "Test Protected Call",
+  "logoutTooltip": "Logout",
+  "toastSuccess": "Success",
+  "toastError": "Error",
+  "toastWarning": "Warning",
+  "toastInfo": "Info"
 }
