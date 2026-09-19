@@ -3,6 +3,7 @@ import os
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django_tenants.utils import get_public_schema_name, schema_context
+from tenants.models import UserDirectory
 
 User = get_user_model()
 
@@ -42,3 +43,13 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(
                     f"Superuser '{username}' already exists. Refreshed permissions and password."
                 ))
+
+            # Upsert into UserDirectory
+            UserDirectory.objects.update_or_create(
+                username=username,
+                defaults={
+                    'email': email,
+                    'role': User.Role.ADMIN,
+                    'tenant': None
+                }
+            )

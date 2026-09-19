@@ -67,3 +67,23 @@ class Domain(DomainMixin):
     """Maps a hostname (e.g. acme.yourapp.com) to a Client/tenant."""
     class Meta:
         db_table = 'tenants_domain'
+
+
+class UserDirectory(models.Model):
+    """
+    Global routing table living only in the public schema.
+    Used by the unified login endpoint to discover which tenant schema a user belongs to
+    based on their email or username, without needing an X-Tenant-ID header up front.
+    """
+    email = models.EmailField(unique=True, null=True, blank=True, help_text="Globally unique email across all schemas.")
+    phone_number = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    username = models.CharField(max_length=150)
+    role = models.CharField(max_length=20)
+    tenant = models.ForeignKey(Client, on_delete=models.CASCADE, null=True, blank=True, help_text="Null means Platform Admin in the public schema.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'tenants_userdirectory'
+
+    def __str__(self):
+        return f"{self.email} -> {self.tenant.schema_name if self.tenant else 'public'}"

@@ -2,13 +2,16 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import UserViewSet, CustomTokenObtainPairView
+from .views import UserViewSet, SendOTPView, VerifyOTPView, CheckAvailabilityView, GlobalUserListView
 
 router = DefaultRouter()
 router.register('users', UserViewSet, basename='user')
 
 urlpatterns = [
-    path('login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('login/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('otp/send/', SendOTPView.as_view(), name='send_otp'),
+    path('otp/verify/', VerifyOTPView.as_view(), name='verify_otp'),
+    path('check-availability/', CheckAvailabilityView.as_view(), name='check_availability'),
+    path('all-users/', GlobalUserListView.as_view(), name='all_users'),
     path('', include(router.urls)),
 ]

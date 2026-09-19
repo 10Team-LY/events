@@ -25,6 +25,20 @@ class TenantIDHeaderMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        # 1. First check: Is this an explicitly public API route?
+        if request.path_info.startswith('/api/public/'):
+            # Force the public schema
+            from django_tenants.utils import get_public_schema_urlconf
+            connection.set_schema_to_public()
+            request.urlconf = get_public_schema_urlconf()
+            # Set request.tenant to the public tenant row
+            public_schema_name = get_public_schema_name()
+            tenant = Client.objects.filter(schema_name=public_schema_name).first()
+            if tenant:
+                request.tenant = tenant
+            return self.get_response(request)
+
+        # 2. For all other routes, check X-Tenant-ID header
         tenant_id = request.META.get('HTTP_X_TENANT_ID')
         
         if tenant_id:
@@ -65,7 +79,7 @@ class TenantIDHeaderMiddleware:
                     status=400
                 )
                 
-        # Header not present, let downstream (TenantMainMiddleware) handle it
+        # Header not present, let downstream (or previously set tenant) handle it
         return self.get_response(request)
 
 

@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
     name='tenants.provision_tenant_schema',
 )
 def provision_tenant_schema(self, client_id, base_domain, organizer_username,
-                             organizer_email, hashed_password):
+                             organizer_email, organizer_phone, hashed_password):
     """
     Runs in a Celery worker — off the HTTP request path — so that many
     simultaneous signups each get their schema created and migrated one
@@ -24,7 +24,7 @@ def provision_tenant_schema(self, client_id, base_domain, organizer_username,
     .make_password) by the serializer BEFORE this task is queued, so a
     plaintext password never sits in the RabbitMQ broker or task logs.
     """
-    from .models import Client, Domain
+    from .models import Client, Domain, UserDirectory
     from accounts.models import User
 
     public = get_public_schema_name()
@@ -59,7 +59,8 @@ def provision_tenant_schema(self, client_id, base_domain, organizer_username,
         with schema_context(schema_name):
             user = User(
                 username=organizer_username,
-                email=organizer_email,
+                email=organizer_email if organizer_email else "",
+                phone_number=organizer_phone if organizer_phone else "",
                 role=User.Role.ORGANIZER,
             )
             user.password = hashed_password
@@ -75,6 +76,16 @@ def provision_tenant_schema(self, client_id, base_domain, organizer_username,
 
     with schema_context(public):
         client = Client.objects.get(id=client_id)
+        
+        # Dual-write Organizer to UserDirectory
+        UserDirectory.objects.create(
+            email=organizer_email if organizer_email else None,
+            phone_number=organizer_phone if organizer_phone else None,
+            username=organizer_username,
+            role=User.Role.ORGANIZER,
+            tenant=client
+        )
+
         client.provisioning_status = Client.ProvisioningStatus.READY
         client.is_active = True
         client.provisioning_error = ''

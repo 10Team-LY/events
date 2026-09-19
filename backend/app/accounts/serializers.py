@@ -1,9 +1,22 @@
 from django.contrib.auth.password_validation import validate_password
-from django.db import connection
-from rest_framework import serializers
+from django.db import connection, models as django_models
+from rest_framework import serializers, exceptions
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth import authenticate
+from django_tenants.utils import schema_context
 
+from tenants.models import UserDirectory
 from .models import User
+
+
+class UserDirectorySerializer(serializers.ModelSerializer):
+    tenant_name = serializers.CharField(source='tenant.name', read_only=True, default='Platform')
+    tenant_schema = serializers.CharField(source='tenant.schema_name', read_only=True, default='public')
+
+    class Meta:
+        model = UserDirectory
+        fields = ['id', 'email', 'username', 'role', 'tenant_name', 'tenant_schema', 'created_at']
+
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -29,13 +42,25 @@ class UserCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'id', 'username', 'email', 'first_name', 'last_name',
+            'id', 'email', 'first_name', 'last_name',
             'phone_number', 'role', 'password',
         ]
         read_only_fields = ['id']
 
+    def validate(self, attrs):
+        email = attrs.get('email')
+        phone = attrs.get('phone_number')
+        if not email and not phone:
+            raise serializers.ValidationError("Either email or phone_number must be provided.")
+        return attrs
+
     def create(self, validated_data):
         password = validated_data.pop('password')
+        
+        email = validated_data.get('email', '')
+        phone = validated_data.get('phone_number', '')
+        validated_data['username'] = email if email else phone
+        
         user = User(**validated_data)
         user.set_password(password)
         user.save()
@@ -65,16 +90,9 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return instance
 
 
-class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+class UnifiedLoginSerializer(TokenObtainPairSerializer):
     """
-    Adds role + basic profile info into the JWT payload, so both the
-    Next.js web dashboard and the Flutter mobile app can route the user
-    to the right screen right after login without an extra API call.
-
-    Also stamps the ISSUING schema_name into the token — this is what
-    accounts.authentication.TenantJWTAuthentication checks on every
-    request to prevent a token from one Organizer's tenant being used
-    against a different tenant's subdomain.
+    Unified login that resolves the tenant schema using UserDirectory before authenticating.
     """
 
     @classmethod
@@ -87,9 +105,75 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
-        data = super().validate(attrs)
-        data['role'] = self.user.role
-        data['user_id'] = self.user.id
-        data['username'] = self.user.username
-        data['schema_name'] = connection.schema_name
+        username_or_email = attrs.get(self.username_field)
+        password = attrs.get('password')
+
+        with schema_context('public'):
+            user_dir = UserDirectory.objects.filter(
+                django_models.Q(email__iexact=username_or_email) | 
+                django_models.Q(phone_number__iexact=username_or_email) | 
+                django_models.Q(username__iexact=username_or_email)
+            ).first()
+
+        if not user_dir:
+            raise exceptions.AuthenticationFailed("No active account found with the given credentials")
+
+        schema_name = user_dir.tenant.schema_name if user_dir.tenant else 'public'
+
+        with schema_context(schema_name):
+            authenticate_kwargs = {
+                self.username_field: username_or_email,
+                "password": password,
+            }
+            self.user = authenticate(request=self.context.get("request"), **authenticate_kwargs)
+
+            if not self.user or not self.user.is_active:
+                raise exceptions.AuthenticationFailed("No active account found with the given credentials")
+
+            data = {}
+            refresh = self.get_token(self.user)
+
+            data["refresh"] = str(refresh)
+            data["access"] = str(refresh.access_token)
+            
+            data['role'] = self.user.role
+            data['user_id'] = self.user.id
+            data['username'] = self.user.username
+            data['schema_name'] = connection.schema_name
+            data['tenant_slug'] = str(user_dir.tenant.slug) if user_dir.tenant else None
+
         return data
+
+
+class SendOTPSerializer(serializers.Serializer):
+    identifier = serializers.CharField(max_length=255)
+    purpose = serializers.ChoiceField(choices=['EMAIL_VERIFY', 'PHONE_VERIFY', 'PASSWORD_RESET', 'LOGIN_OTP'])
+
+
+class VerifyOTPSerializer(serializers.Serializer):
+    identifier = serializers.CharField(max_length=255)
+    otp_code = serializers.CharField(max_length=6)
+    purpose = serializers.ChoiceField(choices=['EMAIL_VERIFY', 'PHONE_VERIFY', 'PASSWORD_RESET', 'LOGIN_OTP'])
+
+
+class CheckAvailabilitySerializer(serializers.Serializer):
+    identifier = serializers.CharField(max_length=255)
+    type = serializers.ChoiceField(choices=['email', 'phone'])
+
+    def validate(self, attrs):
+        identifier = attrs.get('identifier')
+        id_type = attrs.get('type')
+        
+        if id_type == 'email':
+            from django.core.validators import validate_email
+            from django.core.exceptions import ValidationError as DjangoValidationError
+            try:
+                validate_email(identifier)
+            except DjangoValidationError:
+                raise serializers.ValidationError({"identifier": "Invalid email format."})
+        elif id_type == 'phone':
+            import re
+            if not re.match(r'^\+?1?\d{9,15}$', identifier):
+                raise serializers.ValidationError({"identifier": "Invalid phone number format."})
+        
+        return attrs

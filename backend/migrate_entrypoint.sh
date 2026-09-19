@@ -27,4 +27,7 @@ python manage.py migrate_schemas --noinput
 echo "==> Initializing default admin superuser (public schema)..."
 python manage.py init_admin
 
+echo "==> Initializing test organizer..."
+python manage.py init_organizer
+
 echo "==> Migration complete!"

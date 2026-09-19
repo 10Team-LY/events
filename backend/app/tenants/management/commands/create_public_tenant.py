@@ -26,7 +26,7 @@ class Command(BaseCommand):
 
         base_domain = getattr(settings, 'TENANT_BASE_DOMAIN', 'localhost')
         extra_hosts = getattr(settings, 'ALLOWED_HOSTS', [])
-        domain_names = [base_domain, 'localhost', '127.0.0.1', 'web']
+        domain_names = [base_domain, 'localhost', '127.0.0.1','192.168.0.111', 'web']
         for host in extra_hosts:
             if host and not host.startswith('.') and host not in domain_names:
                 domain_names.append(host)

@@ -26,51 +26,45 @@ class ClientSerializer(serializers.ModelSerializer):
 class TenantRegisterSerializer(serializers.Serializer):
     """
     Public signup: a new Organizer registers their company here.
-
-    IMPORTANT: this only inserts a Client row (fast, no schema work) and
-    hands off to Celery — see tenants/tasks.py provision_tenant_schema.
-    The actual CREATE SCHEMA, tenant migrations, Domain row, and first
-    Organizer user are all created in the background worker, never in
-    this request. This keeps signup responses fast and avoids concurrent
-    signups racing each other over schema creation.
     """
     first_name = serializers.CharField(max_length=30)
     last_name = serializers.CharField(max_length=30)
-    contact_email = serializers.EmailField()
+    contact_email = serializers.EmailField(required=False, allow_blank=True)
     contact_phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
-    organizer_username = serializers.CharField(max_length=150)
     organizer_password = serializers.CharField(write_only=True, min_length=8)
 
-    def validate_organizer_username(self, value):
-        value = value.strip()
-        if len(value) < 3:
-            raise serializers.ValidationError("Username must be at least 3 characters.")
-        return value
+    def validate(self, attrs):
+        email = attrs.get('contact_email')
+        phone = attrs.get('contact_phone')
+        if not email and not phone:
+            raise serializers.ValidationError("Either email or phone must be provided.")
+        return attrs
 
     def create(self, validated_data):
         base_domain = getattr(settings, 'TENANT_BASE_DOMAIN', 'localhost')
 
-        # Hash the password NOW, in the request, using Django's normal
-        # hasher — only the hash (never the plaintext) travels through
-        # RabbitMQ to the Celery worker.
+        email = validated_data.get('contact_email', '')
+        phone = validated_data.get('contact_phone', '')
+        organizer_username = email if email else phone
+
         hashed_password = make_password(validated_data['organizer_password'])
 
         tenant = Client(
             first_name=validated_data['first_name'],
             last_name=validated_data['last_name'],
-            contact_email=validated_data['contact_email'],
-            contact_phone=validated_data.get('contact_phone', ''),
+            contact_email=email,
+            contact_phone=phone,
             provisioning_status=Client.ProvisioningStatus.PENDING,
         )
-        # .save() will auto-generate name and schema_name based on first_name/last_name
         tenant.save()
 
         provision_tenant_schema.delay(
             client_id=tenant.id,
             base_domain=base_domain,
-            organizer_username=validated_data['organizer_username'],
-            organizer_email=validated_data['contact_email'],
+            organizer_username=organizer_username,
+            organizer_email=email,
+            organizer_phone=phone,
             hashed_password=hashed_password,
         )
 
-        return tenant
+        return tenant
