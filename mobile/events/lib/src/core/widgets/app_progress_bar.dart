@@ -21,7 +21,9 @@ class AppProgressBar extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
-            margin: EdgeInsets.only(right: index == totalSteps - 1 ? 0 : 8.0),
+            margin: EdgeInsetsDirectional.only(
+              end: index == totalSteps - 1 ? 0 : 8.0,
+            ),
             height: 4,
             decoration: BoxDecoration(
               color: isCompletedOrCurrent

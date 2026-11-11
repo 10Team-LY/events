@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
 
 class AppTypography {
   AppTypography._();
@@ -11,7 +10,6 @@ class AppTypography {
     fontSize: 32,
     height: 40 / 32,
     fontWeight: FontWeight.w700,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle headlineLgMobile = TextStyle(
@@ -19,7 +17,6 @@ class AppTypography {
     fontSize: 26,
     height: 32 / 26,
     fontWeight: FontWeight.w700,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle headlineMd = TextStyle(
@@ -27,7 +24,6 @@ class AppTypography {
     fontSize: 24,
     height: 32 / 24,
     fontWeight: FontWeight.w600,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle headlineSm = TextStyle(
@@ -35,7 +31,6 @@ class AppTypography {
     fontSize: 20,
     height: 28 / 20,
     fontWeight: FontWeight.w600,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle bodyLg = TextStyle(
@@ -43,7 +38,6 @@ class AppTypography {
     fontSize: 18,
     height: 28 / 18,
     fontWeight: FontWeight.w400,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle bodyMd = TextStyle(
@@ -51,7 +45,6 @@ class AppTypography {
     fontSize: 16,
     height: 24 / 16,
     fontWeight: FontWeight.w400,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle bodySm = TextStyle(
@@ -59,7 +52,6 @@ class AppTypography {
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w400,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle labelMd = TextStyle(
@@ -67,7 +59,6 @@ class AppTypography {
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.onSurface,
   );
 
   static const TextStyle labelSm = TextStyle(
@@ -75,6 +66,5 @@ class AppTypography {
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w500,
-    color: AppColors.onSurface,
   );
 }

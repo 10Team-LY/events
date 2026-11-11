@@ -4,48 +4,78 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../core/network/auth_repository.dart';
+import '../core/network/dio_client.dart';
 import '../core/utils/secure_storage_service.dart';
 import '../core/providers/auth_provider.dart';
 import '../features/auth/presentation/auth_gate.dart';
 import '../features/auth/presentation/signup_wizard_screen.dart';
 import '../features/auth/presentation/signup_provider.dart';
+import '../features/onboarding/data/repositories/onboarding_repository.dart';
 import '../features/onboarding/presentation/app_startup_decider.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/onboarding/presentation/organizer_onboarding_wizard_screen.dart';
+import '../features/onboarding/presentation/providers/organizer_onboarding_provider.dart';
+import '../features/settings/presentation/settings_screen.dart';
+import '../features/venues/presentation/screens/venues_hub_screen.dart';
+import '../features/events/presentation/screens/event_details_screen.dart';
+import '../features/events/presentation/screens/event_form_screen.dart';
+import '../features/home/data/models/event_summary_model.dart';
+import '../features/staff/presentation/screens/staff_list_screen.dart';
+import '../features/staff/presentation/screens/staff_form_screen.dart';
+import '../features/staff/presentation/screens/staff_details_screen.dart';
+import '../features/staff/presentation/screens/change_password_screen.dart';
+import '../features/help/presentation/screens/help_support_screen.dart';
+import '../features/profile/presentation/screens/profile_screen.dart';
+import '../features/analytics/presentation/screens/analytics_screen.dart';
+
+import 'app_page_transition.dart';
 
 class RouteNames {
   static const String decider = '/';
+  static const String intro = '/onboarding';
   static const String onboarding = '/onboarding';
+  static const String organizerOnboarding = '/organizer-onboarding';
   static const String authGate = '/auth';
   static const String signup = '/signup';
+  static const String settings = '/settings';
+  static const String venues = '/venues';
+  static const String newEvent = '/events/new';
+  static const String eventDetails = '/events/:id';
+  static const String editEvent = '/events/:id/edit';
+  static const String staff = '/staff';
+  static const String newStaff = '/staff/new';
+  static const String staffDetails = '/staff/:id';
+  static const String changePassword = '/change-password';
+  static const String profile = '/profile';
+  static const String help = '/help';
+  static const String analytics = '/analytics';
+}
+
+extension AppNavigationExtensions on BuildContext {
+  void pushSettings() => push(RouteNames.settings);
+  void pushNewEvent() => push(RouteNames.newEvent);
+  void pushEventDetails(int id) => push('/events/$id');
+  void pushEditEvent(int id) => push('/events/$id/edit');
+  void pushStaff() => push(RouteNames.staff);
+  void pushNewStaff() => push(RouteNames.newStaff);
+  void pushStaffDetails(int id) => push('/staff/$id');
+  void pushChangePassword() => push(RouteNames.changePassword);
+  void pushProfile() => push(RouteNames.profile);
+  void pushHelp() => push(RouteNames.help);
+  void pushAnalytics() => push(RouteNames.analytics);
 }
 
 class AppRouter {
-  static CustomTransitionPage<void> _buildPageWithTransition({
-    required Widget child,
-    required LocalKey key,
-  }) {
-    return CustomTransitionPage<void>(
-      key: key,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 300),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.05), // Starts slightly lower (~20dp relative)
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOut,
-              ),
-            ),
-            child: child,
-          ),
-        );
-      },
-    );
+  static void pushSettings(BuildContext context) {
+    context.push(RouteNames.settings);
+  }
+
+  static void pushNewEvent(BuildContext context) {
+    context.push(RouteNames.newEvent);
+  }
+
+  static void pushEventDetails(BuildContext context, int id) {
+    context.push('/events/$id');
   }
 
   static GoRouter createRouter(AuthProvider authProvider) {
@@ -61,15 +91,30 @@ class AppRouter {
         GoRoute(
           path: RouteNames.onboarding,
           name: 'onboarding',
-          pageBuilder: (context, state) => _buildPageWithTransition(
+          pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
-            child: const OnboardingScreen(),
+            child: const IntroScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.organizerOnboarding,
+          name: 'organizerOnboarding',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: ChangeNotifierProvider(
+              create: (_) => OrganizerOnboardingProvider(
+                OnboardingRepository(
+                  DioClient.getInstance(SecureStorageService(), () => authProvider.logout()),
+                ),
+              ),
+              child: const OrganizerOnboardingWizardScreen(),
+            ),
           ),
         ),
         GoRoute(
           path: RouteNames.authGate,
           name: 'authGate',
-          pageBuilder: (context, state) => _buildPageWithTransition(
+          pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
             child: const AuthGate(),
           ),
@@ -77,7 +122,7 @@ class AppRouter {
         GoRoute(
           path: RouteNames.signup,
           name: 'signup',
-          pageBuilder: (context, state) => _buildPageWithTransition(
+          pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
             child: ChangeNotifierProvider(
               create: (_) => SignupProvider(
@@ -86,6 +131,117 @@ class AppRouter {
               ),
               child: const SignupWizardScreen(),
             ),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.settings,
+          name: 'settings',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const SettingsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.venues,
+          name: 'venues',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const VenuesHubScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.newEvent,
+          name: 'newEvent',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const EventFormScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.eventDetails,
+          name: 'eventDetails',
+          pageBuilder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: EventDetailsScreen(eventId: id),
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.editEvent,
+          name: 'editEvent',
+          pageBuilder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: EventFormScreen(
+                initialEvent: EventSummaryModel(
+                  id: id,
+                  title: '',
+                  date: DateTime.now(),
+                ),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.staff,
+          name: 'staff',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const StaffListScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.newStaff,
+          name: 'newStaff',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const StaffFormScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.staffDetails,
+          name: 'staffDetails',
+          pageBuilder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: StaffDetailsScreen(staffId: id),
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.changePassword,
+          name: 'changePassword',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const ChangePasswordScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.profile,
+          name: 'profile',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const ProfileScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.help,
+          name: 'help',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const HelpSupportScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.analytics,
+          name: 'analytics',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const AnalyticsScreen(),
           ),
         ),
       ],

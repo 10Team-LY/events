@@ -377,38 +377,86 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding1Title.
   ///
   /// In ar, this message translates to:
-  /// **'إدارة الفعاليات بسلاسة'**
+  /// **'نظّم فعالياتك من مكان واحد'**
   String get onboarding1Title;
 
   /// No description provided for @onboarding1Desc.
   ///
   /// In ar, this message translates to:
-  /// **'قم بإنشاء وتنظيم ومراقبة فعالياتك في مكان واحد مع أدوات قوية.'**
+  /// **'الصالات والضيوف والدعوات، كلها من هاتفك.'**
   String get onboarding1Desc;
 
   /// No description provided for @onboarding2Title.
   ///
   /// In ar, this message translates to:
-  /// **'تحليلات في الوقت الفعلي'**
+  /// **'ادعُ ضيوفك عبر واتساب'**
   String get onboarding2Title;
 
   /// No description provided for @onboarding2Desc.
   ///
   /// In ar, this message translates to:
-  /// **'تتبع الحضور ومبيعات التذاكر ومقاييس التفاعل فور حدوثها.'**
+  /// **'أرسل دعوات شخصية واستلم التأكيدات مع تذكرة QR.'**
   String get onboarding2Desc;
 
   /// No description provided for @onboarding3Title.
   ///
   /// In ar, this message translates to:
-  /// **'تسجيل دخول سريع بالاستجابة السريعة (QR)'**
+  /// **'استقبال سريع حتى بدون إنترنت'**
   String get onboarding3Title;
 
   /// No description provided for @onboarding3Desc.
   ///
   /// In ar, this message translates to:
-  /// **'امسح ضيوفك في ثوانٍ باستخدام ماسح الـ QR المدمج والسريع.'**
+  /// **'امسح رموز QR عند البوابة، وتتم المزامنة عند عودة الاتصال.'**
   String get onboarding3Desc;
+
+  /// No description provided for @intro1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظّم فعالياتك من مكان واحد'**
+  String get intro1Title;
+
+  /// No description provided for @intro1Subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالات والضيوف والدعوات، كلها من هاتفك.'**
+  String get intro1Subtitle;
+
+  /// No description provided for @intro2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ ضيوفك عبر واتساب'**
+  String get intro2Title;
+
+  /// No description provided for @intro2Subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل دعوات شخصية واستلم التأكيدات مع تذكرة QR.'**
+  String get intro2Subtitle;
+
+  /// No description provided for @intro3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'استقبال سريع حتى بدون إنترنت'**
+  String get intro3Title;
+
+  /// No description provided for @intro3Subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح رموز QR عند البوابة، وتتم المزامنة عند عودة الاتصال.'**
+  String get intro3Subtitle;
+
+  /// No description provided for @skip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي'**
+  String get skip;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لدي حساب بالفعل'**
+  String get alreadyHaveAccount;
 
   /// No description provided for @nextBtn.
   ///
@@ -553,6 +601,3492 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'معلومات'**
   String get toastInfo;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفضيلات التطبيق وإعدادات مساحة العمل'**
+  String get settingsSubtitle;
+
+  /// No description provided for @appearanceSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get appearanceSection;
+
+  /// No description provided for @appearanceSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصص مظهر جيتس فلو على جهازك'**
+  String get appearanceSubtitle;
+
+  /// No description provided for @themeModeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نمط السمة'**
+  String get themeModeLabel;
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get darkTheme;
+
+  /// No description provided for @systemTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get systemTheme;
+
+  /// No description provided for @languageSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get languageSection;
+
+  /// No description provided for @languageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر لغة العرض المفضلة'**
+  String get languageSubtitle;
+
+  /// No description provided for @arabicLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get arabicLanguage;
+
+  /// No description provided for @englishLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get englishLanguage;
+
+  /// No description provided for @workspaceSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة العمل والحساب'**
+  String get workspaceSection;
+
+  /// No description provided for @aboutSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حول التطبيق'**
+  String get aboutSection;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار'**
+  String get versionLabel;
+
+  /// No description provided for @onboardingAddVenueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مكان الفعالية'**
+  String get onboardingAddVenueTitle;
+
+  /// No description provided for @onboardingAddVenueSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد موقع صالتك أو قاعتك على الخريطة لإنشاء روابط توجيه دقيقة للمدعوين.'**
+  String get onboardingAddVenueSubtitle;
+
+  /// No description provided for @onboardingCreateEventTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء أول فعالية'**
+  String get onboardingCreateEventTitle;
+
+  /// No description provided for @onboardingCreateEventSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد موعد فعاليتك القادمة واربطها بالقاعة التي قمت بإضافتها.'**
+  String get onboardingCreateEventSubtitle;
+
+  /// No description provided for @onboardingAddGuestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة المدعوين'**
+  String get onboardingAddGuestsTitle;
+
+  /// No description provided for @onboardingAddGuestsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق الأسماء وأرقام الهواتف أدناه. يمكنك مراجعة الدعوات وإرسالها لاحقاً.'**
+  String get onboardingAddGuestsSubtitle;
+
+  /// No description provided for @onboardingAddStaffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طاقم البوابة'**
+  String get onboardingAddStaffTitle;
+
+  /// No description provided for @onboardingAddStaffSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ حسابات لمنظمي البوابة. يمكنهم فقط استخدام ماسح الرمز لتسجيل الحضور.'**
+  String get onboardingAddStaffSubtitle;
+
+  /// No description provided for @onboardingDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة العمل جاهزة!'**
+  String get onboardingDoneTitle;
+
+  /// No description provided for @onboardingDoneSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إعداد مكان الفعالية بنجاح وأصبح جاهزاً لاستقبال الفعاليات.'**
+  String get onboardingDoneSubtitle;
+
+  /// No description provided for @skipForNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي الآن'**
+  String get skipForNow;
+
+  /// No description provided for @saveVenueAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المكان والمتابعة'**
+  String get saveVenueAndContinue;
+
+  /// No description provided for @createEventAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الفعالية والمتابعة'**
+  String get createEventAndContinue;
+
+  /// No description provided for @saveGuestsAndContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المدعوين والمتابعة'**
+  String get saveGuestsAndContinue;
+
+  /// No description provided for @addStaffAndFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الطاقم والإنهاء'**
+  String get addStaffAndFinish;
+
+  /// No description provided for @goToDashboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتقال إلى لوحة التحكم'**
+  String get goToDashboard;
+
+  /// No description provided for @selectLocationOnMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد الموقع على الخريطة *'**
+  String get selectLocationOnMap;
+
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الموقع الحالي'**
+  String get useCurrentLocation;
+
+  /// No description provided for @navHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// No description provided for @navEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات'**
+  String get navEvents;
+
+  /// No description provided for @navGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدعوين'**
+  String get navGuests;
+
+  /// No description provided for @navTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get navTasks;
+
+  /// No description provided for @navMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get navMore;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get navProfile;
+
+  /// No description provided for @navHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة والدعم'**
+  String get navHelp;
+
+  /// No description provided for @navStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الطاقم'**
+  String get navStaff;
+
+  /// No description provided for @navAnalytics.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحليلات'**
+  String get navAnalytics;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get navSettings;
+
+  /// No description provided for @logOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logOut;
+
+  /// No description provided for @workspace.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة العمل'**
+  String get workspace;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجراءات السريعة'**
+  String get quickActions;
+
+  /// No description provided for @createVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مكان'**
+  String get createVenue;
+
+  /// No description provided for @createEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء فعالية'**
+  String get createEvent;
+
+  /// No description provided for @scanTicket.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التذكرة'**
+  String get scanTicket;
+
+  /// No description provided for @gateLookup.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث البوابة'**
+  String get gateLookup;
+
+  /// No description provided for @addTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مهمة'**
+  String get addTask;
+
+  /// No description provided for @venueInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المكان'**
+  String get venueInfo;
+
+  /// No description provided for @eventLiveNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'🔴 الفعالية مباشرة الآن • البوابات مفتوحة'**
+  String get eventLiveNow;
+
+  /// No description provided for @startsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ اليوم'**
+  String get startsToday;
+
+  /// No description provided for @startsInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ خلال {days} أيام'**
+  String startsInDays(int days);
+
+  /// No description provided for @eventDashboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة الفعالية'**
+  String get eventDashboard;
+
+  /// No description provided for @postEventWrapUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير ما بعد الفعالية والحضور'**
+  String get postEventWrapUp;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج إلى انتباه'**
+  String get needsAttention;
+
+  /// No description provided for @allClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع مستقر'**
+  String get allClear;
+
+  /// No description provided for @alertsPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تنبيهات معلقة ←'**
+  String alertsPending(int count);
+
+  /// No description provided for @noPendingAlerts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تنبيهات معلقة'**
+  String get noPendingAlerts;
+
+  /// No description provided for @teamTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهام الفريق'**
+  String get teamTasks;
+
+  /// No description provided for @activeShiftView.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوردية النشطة • عرض ←'**
+  String get activeShiftView;
+
+  /// No description provided for @viewDuties.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المهام ←'**
+  String get viewDuties;
+
+  /// No description provided for @arrivedBreakdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلوا • التفاصيل ←'**
+  String get arrivedBreakdown;
+
+  /// No description provided for @venueTbd.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان قيد التحديد'**
+  String get venueTbd;
+
+  /// No description provided for @detailsArrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل ←'**
+  String get detailsArrow;
+
+  /// No description provided for @step1CreateFirstVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة 1: إنشاء المكان الأول'**
+  String get step1CreateFirstVenue;
+
+  /// No description provided for @step1CreateFirstVenueDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل إنشاء فعالياتك، قم بإضافة قاعتك أو مكان مناسبتك الأولى للبدء.'**
+  String get step1CreateFirstVenueDesc;
+
+  /// No description provided for @createFirstVenueBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة المكان الأول'**
+  String get createFirstVenueBtn;
+
+  /// No description provided for @step2CreateFirstEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة 2: إنشاء أول فعالية'**
+  String get step2CreateFirstEvent;
+
+  /// No description provided for @step2CreateFirstEventDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان فعاليتك جاهز! أنشئ فعاليتك الأولى لتنظيم الدعوات وتوزيع الطاولات وتسجيل الدخول.'**
+  String get step2CreateFirstEventDesc;
+
+  /// No description provided for @createFirstEventBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الفعالية الأولى'**
+  String get createFirstEventBtn;
+
+  /// No description provided for @noAssignedEventsStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تكليفك بأي فعاليات حتى الآن. اسحب للأسفل للتحديث أو تواصل مع المنظم.'**
+  String get noAssignedEventsStaff;
+
+  /// No description provided for @pullToRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب للأسفل للتحديث'**
+  String get pullToRefresh;
+
+  /// No description provided for @setupAddGuestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعداد: إضافة المدعوين'**
+  String get setupAddGuestsTitle;
+
+  /// No description provided for @setupAddGuestsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعاليتك جاهزة! أضف قائمة ضيوفك لبدء تتبع الدعوات وتأكيدات الحضور.'**
+  String get setupAddGuestsDesc;
+
+  /// No description provided for @addGuestsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مدعوين'**
+  String get addGuestsBtn;
+
+  /// No description provided for @setupReadyToInviteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعداد: جاهز لإرسال الدعوات'**
+  String get setupReadyToInviteTitle;
+
+  /// No description provided for @setupReadyToInviteDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك {count} من المدعوين الجاهزين. راجع التذاكر وأرسل الدعوات.'**
+  String setupReadyToInviteDesc(int count);
+
+  /// No description provided for @sendInvitesBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات'**
+  String get sendInvitesBtn;
+
+  /// No description provided for @scanTicketTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر: مسح الرمز QR | اضغط مطولاً: بحث يدوي'**
+  String get scanTicketTooltip;
+
+  /// No description provided for @eventsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات'**
+  String get eventsHeader;
+
+  /// No description provided for @createEventTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء فعالية'**
+  String get createEventTooltip;
+
+  /// No description provided for @noEventsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات'**
+  String get noEventsTitle;
+
+  /// No description provided for @noEventsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بإنشاء أي فعاليات بعد. ابدأ بإنشاء فعاليتك الأولى.'**
+  String get noEventsDesc;
+
+  /// No description provided for @guestsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدعوين'**
+  String get guestsHeader;
+
+  /// No description provided for @exportGuestsTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير قائمة المدعوين (المالك)'**
+  String get exportGuestsTooltip;
+
+  /// No description provided for @exportingGuestsToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تصدير قائمة المدعوين...'**
+  String get exportingGuestsToast;
+
+  /// No description provided for @tasksHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام والورديات'**
+  String get tasksHeader;
+
+  /// No description provided for @noTasksAssigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مهام معينة'**
+  String get noTasksAssigned;
+
+  /// No description provided for @noTasksAssignedDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع المهام مكتملة حالياً. اسحب للأسفل للتحديث عند تعيين مهام جديدة.'**
+  String get noTasksAssignedDesc;
+
+  /// No description provided for @refreshTasksBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث المهام'**
+  String get refreshTasksBtn;
+
+  /// No description provided for @scanTicketsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التذاكر'**
+  String get scanTicketsHeader;
+
+  /// No description provided for @alignQrCodeInstruction.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجّه رمز الـ QR داخل الإطار للتحقق من الحضور'**
+  String get alignQrCodeInstruction;
+
+  /// No description provided for @guestCheckedInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل حضور الضيف'**
+  String get guestCheckedInTitle;
+
+  /// No description provided for @tableLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطاولة: {table}'**
+  String tableLabel(String table);
+
+  /// No description provided for @allowedCompanionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرافقون المسموح بهم'**
+  String get allowedCompanionsLabel;
+
+  /// No description provided for @confirmCheckInBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد تسجيل الدخول'**
+  String get confirmCheckInBtn;
+
+  /// No description provided for @invalidTicketMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكرة غير صالحة'**
+  String get invalidTicketMsg;
+
+  /// No description provided for @venueNameValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال اسم القاعة / المكان'**
+  String get venueNameValidation;
+
+  /// No description provided for @cityValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال المدينة'**
+  String get cityValidation;
+
+  /// No description provided for @addressValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال عنوان المكان'**
+  String get addressValidation;
+
+  /// No description provided for @locationValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد موقع المكان على الخريطة'**
+  String get locationValidation;
+
+  /// No description provided for @eventTitleValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال عنوان الفعالية'**
+  String get eventTitleValidation;
+
+  /// No description provided for @staffFieldsValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إكمال جميع بيانات الطاقم أو النقر على تخطي'**
+  String get staffFieldsValidation;
+
+  /// No description provided for @venueCreatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المكان بنجاح!'**
+  String get venueCreatedSuccess;
+
+  /// No description provided for @eventScheduledSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم جدولة الفعالية بنجاح!'**
+  String get eventScheduledSuccess;
+
+  /// No description provided for @guestsAddedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة {count} ضيفاً بنجاح!'**
+  String guestsAddedSuccess(int count);
+
+  /// No description provided for @staffCreatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء حساب الطاقم بنجاح!'**
+  String get staffCreatedSuccess;
+
+  /// No description provided for @assignToCurrentEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعيين لهذه الفعالية'**
+  String get assignToCurrentEvent;
+
+  /// No description provided for @staffCanScanSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن للمنظم مسح التذاكر فوراً لـ \"{event}\"'**
+  String staffCanScanSubtitle(String event);
+
+  /// No description provided for @createNewEventTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء فعالية جديدة'**
+  String get createNewEventTitle;
+
+  /// No description provided for @eventTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الفعالية *'**
+  String get eventTitleLabel;
+
+  /// No description provided for @eventTitleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الحفل السنوي 2026'**
+  String get eventTitleHint;
+
+  /// No description provided for @venueHallLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان / القاعة *'**
+  String get venueHallLabel;
+
+  /// No description provided for @addNewVenueAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'+ إضافة مكان جديد'**
+  String get addNewVenueAction;
+
+  /// No description provided for @selectDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ *'**
+  String get selectDateLabel;
+
+  /// No description provided for @selectTimeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت *'**
+  String get selectTimeLabel;
+
+  /// No description provided for @createEventSubmitBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الفعالية'**
+  String get createEventSubmitBtn;
+
+  /// No description provided for @createVenueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مكان / قاعة'**
+  String get createVenueTitle;
+
+  /// No description provided for @venueHallNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المكان / القاعة *'**
+  String get venueHallNameLabel;
+
+  /// No description provided for @venueHallNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: قاعة الاحتفالات الكبرى'**
+  String get venueHallNameHint;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة *'**
+  String get cityLabel;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الرياض'**
+  String get cityHint;
+
+  /// No description provided for @capacityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعة (مقاعد)'**
+  String get capacityLabel;
+
+  /// No description provided for @capacityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 500'**
+  String get capacityHint;
+
+  /// No description provided for @streetAddressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان التفصيلي *'**
+  String get streetAddressLabel;
+
+  /// No description provided for @streetAddressHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: طريق الملك فهد، العليا'**
+  String get streetAddressHint;
+
+  /// No description provided for @contactPhoneOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف للتواصل (اختياري)'**
+  String get contactPhoneOptional;
+
+  /// No description provided for @saveVenueBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المكان'**
+  String get saveVenueBtn;
+
+  /// No description provided for @cancelBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancelBtn;
+
+  /// No description provided for @pickVenueLocationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد موقع القاعة'**
+  String get pickVenueLocationTitle;
+
+  /// No description provided for @confirmLocationBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الموقع'**
+  String get confirmLocationBtn;
+
+  /// No description provided for @streetAddressOptionalHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان التفصيلي (اختياري)'**
+  String get streetAddressOptionalHint;
+
+  /// No description provided for @searchPlacesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن الأماكن أو القاعات أو المعالم...'**
+  String get searchPlacesHint;
+
+  /// No description provided for @myVenuesHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعاتي'**
+  String get myVenuesHeader;
+
+  /// No description provided for @placesHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكن مقترحة'**
+  String get placesHeader;
+
+  /// No description provided for @offlineLocationModeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع تحديد الموقع غير المتصل'**
+  String get offlineLocationModeTitle;
+
+  /// No description provided for @offlineLocationModeDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة الخريطة غير متاحة، لكن لا يزال بإمكانك تسجيل إحداثياتك.'**
+  String get offlineLocationModeDesc;
+
+  /// No description provided for @useCurrentGpsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام موقع GPS الحالي'**
+  String get useCurrentGpsBtn;
+
+  /// No description provided for @latitudeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط العرض *'**
+  String get latitudeLabel;
+
+  /// No description provided for @longitudeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط الطول *'**
+  String get longitudeLabel;
+
+  /// No description provided for @confirmCoordinatesBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الإحداثيات'**
+  String get confirmCoordinatesBtn;
+
+  /// No description provided for @pasteGoogleMapsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو الصق رابط خرائط جوجل...'**
+  String get pasteGoogleMapsLink;
+
+  /// No description provided for @resolveLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخراج'**
+  String get resolveLink;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتجاهات:'**
+  String get getDirections;
+
+  /// No description provided for @phoneValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +966512345678 أو 0512345678).'**
+  String get phoneValidation;
+
+  /// No description provided for @capacityValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال سعة ضيوف صحيحة (أكبر من 0).'**
+  String get capacityValidation;
+
+  /// No description provided for @venueSelectValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار أو إنشاء قاعة أولاً'**
+  String get venueSelectValidation;
+
+  /// No description provided for @venueCoordinatesValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحداثيات غير صحيحة (0, 0). يرجى تحديد موقع القاعة على الخريطة.'**
+  String get venueCoordinatesValidation;
+
+  /// No description provided for @venueSaveSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ القاعة \"{name}\" بنجاح!'**
+  String venueSaveSuccess(String name);
+
+  /// No description provided for @venueSaveError.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل حفظ القاعة'**
+  String get venueSaveError;
+
+  /// No description provided for @eventCreateError.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل إنشاء الفعالية'**
+  String get eventCreateError;
+
+  /// No description provided for @venuesAndHalls.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعات والمقرات'**
+  String get venuesAndHalls;
+
+  /// No description provided for @newVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعة جديدة'**
+  String get newVenue;
+
+  /// No description provided for @editVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القاعة'**
+  String get editVenue;
+
+  /// No description provided for @deleteVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القاعة'**
+  String get deleteVenue;
+
+  /// No description provided for @archiveVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة القاعة'**
+  String get archiveVenue;
+
+  /// No description provided for @restoreVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة للنشاط'**
+  String get restoreVenue;
+
+  /// No description provided for @venueInUseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعة قيد الاستخدام'**
+  String get venueInUseTitle;
+
+  /// No description provided for @venueInUseDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف \"{name}\" لأنها مرتبطة بـ {count} فعالية.\n\nهل ترغب في أرشفتها بدلاً من ذلك؟'**
+  String venueInUseDesc(String name, int count);
+
+  /// No description provided for @searchVenuesTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث في القاعات'**
+  String get searchVenuesTooltip;
+
+  /// No description provided for @closeSearchTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق البحث'**
+  String get closeSearchTooltip;
+
+  /// No description provided for @collapseSearchTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'طي البحث'**
+  String get collapseSearchTooltip;
+
+  /// No description provided for @searchVenuesPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم، المدينة، العنوان...'**
+  String get searchVenuesPlaceholder;
+
+  /// No description provided for @allFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get allFilter;
+
+  /// No description provided for @withEventsFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع فعاليات'**
+  String get withEventsFilter;
+
+  /// No description provided for @noEventsFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون فعاليات'**
+  String get noEventsFilter;
+
+  /// No description provided for @activeFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get activeFilter;
+
+  /// No description provided for @archivedFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤرشفة'**
+  String get archivedFilter;
+
+  /// No description provided for @needsPinFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحاجة لموقع'**
+  String get needsPinFilter;
+
+  /// No description provided for @unlocatedVenuesWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قاعة بدون موقع محدد على الخريطة.'**
+  String unlocatedVenuesWarning(int count);
+
+  /// No description provided for @noVenuesFoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على قاعات'**
+  String get noVenuesFoundTitle;
+
+  /// No description provided for @noVenuesFoundDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تغيير عبارة البحث أو الفلتر لتجد ما تبحث عنه.'**
+  String get noVenuesFoundDesc;
+
+  /// No description provided for @clearFiltersBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفلاتر'**
+  String get clearFiltersBtn;
+
+  /// No description provided for @createFirstVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء أول قاعة'**
+  String get createFirstVenue;
+
+  /// No description provided for @createFirstVenueDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بإضافة قاعتك أو صالتك الأولى لجدولة الفعاليات.'**
+  String get createFirstVenueDesc;
+
+  /// No description provided for @myLocationTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعي الحالي'**
+  String get myLocationTooltip;
+
+  /// No description provided for @fitAllVenuesTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض جميع القاعات'**
+  String get fitAllVenuesTooltip;
+
+  /// No description provided for @zoomInTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير'**
+  String get zoomInTooltip;
+
+  /// No description provided for @zoomOutTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير'**
+  String get zoomOutTooltip;
+
+  /// No description provided for @legendLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباشر الآن'**
+  String get legendLive;
+
+  /// No description provided for @legendUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعالية قادمة'**
+  String get legendUpcoming;
+
+  /// No description provided for @legendNoEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون فعاليات'**
+  String get legendNoEvents;
+
+  /// No description provided for @legendSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحدد'**
+  String get legendSelected;
+
+  /// No description provided for @legendArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤرشفة'**
+  String get legendArchived;
+
+  /// No description provided for @venueDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل القاعة'**
+  String get venueDetailsTitle;
+
+  /// No description provided for @totalEventsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الفعاليات'**
+  String get totalEventsLabel;
+
+  /// No description provided for @liveNowLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباشر الآن'**
+  String get liveNowLabel;
+
+  /// No description provided for @upcomingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادمة'**
+  String get upcomingLabel;
+
+  /// No description provided for @capacityMetricLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعة'**
+  String get capacityMetricLabel;
+
+  /// No description provided for @liveEventsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات المباشرة'**
+  String get liveEventsSection;
+
+  /// No description provided for @upcomingEventsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات القادمة'**
+  String get upcomingEventsSection;
+
+  /// No description provided for @pastEventsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات السابقة'**
+  String get pastEventsSection;
+
+  /// No description provided for @noEventsScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات مجدولة حالياً'**
+  String get noEventsScheduled;
+
+  /// No description provided for @createEventHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء فعالية هنا'**
+  String get createEventHere;
+
+  /// No description provided for @showMoreBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get showMoreBtn;
+
+  /// No description provided for @missingLocationNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه القاعة بدون موقع محدد على الخريطة.'**
+  String get missingLocationNotice;
+
+  /// No description provided for @addLocationBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة موقع'**
+  String get addLocationBtn;
+
+  /// No description provided for @directionsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتجاهات'**
+  String get directionsBtn;
+
+  /// No description provided for @shareBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get shareBtn;
+
+  /// No description provided for @editBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get editBtn;
+
+  /// No description provided for @venueFormBasicInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات الأساسية'**
+  String get venueFormBasicInfo;
+
+  /// No description provided for @venueFormCapacityContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعة والتواصل'**
+  String get venueFormCapacityContact;
+
+  /// No description provided for @venueFormLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع القاعة'**
+  String get venueFormLocation;
+
+  /// No description provided for @venueFormDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف (اختياري)'**
+  String get venueFormDescription;
+
+  /// No description provided for @venueFormDescriptionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أي تفاصيل أو مرافق إضافية...'**
+  String get venueFormDescriptionHint;
+
+  /// No description provided for @tapToPickLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر لتحديد الموقع على الخريطة'**
+  String get tapToPickLocation;
+
+  /// No description provided for @locationSelectedBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get locationSelectedBadge;
+
+  /// No description provided for @updateVenueBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث القاعة'**
+  String get updateVenueBtn;
+
+  /// No description provided for @venueArchivedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم أرشفة القاعة.'**
+  String get venueArchivedToast;
+
+  /// No description provided for @venueRestoredToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت استعادة القاعة للنشاط.'**
+  String get venueRestoredToast;
+
+  /// No description provided for @venueDeletedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف القاعة.'**
+  String get venueDeletedToast;
+
+  /// No description provided for @dragDownToViewMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب لأسفل لعرض الخريطة'**
+  String get dragDownToViewMap;
+
+  /// No description provided for @dragUpForList.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب لأعلى لعرض القائمة'**
+  String get dragUpForList;
+
+  /// No description provided for @eventsAtVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات في هذه القاعة'**
+  String get eventsAtVenue;
+
+  /// No description provided for @finishedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية'**
+  String get finishedLabel;
+
+  /// No description provided for @eventsCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الفعاليات المشارك بها:'**
+  String get eventsCountLabel;
+
+  /// No description provided for @noPinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون موقع'**
+  String get noPinLabel;
+
+  /// No description provided for @shareDirections.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الاتجاهات'**
+  String get shareDirections;
+
+  /// No description provided for @scheduleNextEventHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول فعاليتك القادمة هنا بنقرة واحدة.'**
+  String get scheduleNextEventHere;
+
+  /// No description provided for @optionsTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get optionsTooltip;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض إذن الوصول للموقع'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @movedToCurrentLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الانتقال إلى موقعك الحالي'**
+  String get movedToCurrentLocation;
+
+  /// No description provided for @deleteBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get deleteBtn;
+
+  /// No description provided for @retryBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retryBtn;
+
+  /// No description provided for @legendVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعة'**
+  String get legendVenue;
+
+  /// No description provided for @deleteVenueConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رغبتك في حذف هذه القاعة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteVenueConfirm;
+
+  /// No description provided for @deleteVenueFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل حذف القاعة'**
+  String get deleteVenueFailed;
+
+  /// No description provided for @shareViaWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة عبر واتساب'**
+  String get shareViaWhatsApp;
+
+  /// No description provided for @copyDirectionsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ رابط الاتجاهات'**
+  String get copyDirectionsLink;
+
+  /// No description provided for @openInNavApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح في تطبيق الملاحة'**
+  String get openInNavApp;
+
+  /// No description provided for @directionsCopiedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ تفاصيل القاعة والاتجاهات!'**
+  String get directionsCopiedToast;
+
+  /// No description provided for @locationServicesDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمات الموقع معطلة على جهازك.'**
+  String get locationServicesDisabled;
+
+  /// No description provided for @locationPermissionsDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض أذونات الموقع.'**
+  String get locationPermissionsDenied;
+
+  /// No description provided for @locationPermissionsPermanentlyDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض أذونات الموقع بشكل دائم. يرجى تفعيلها من إعدادات النظام.'**
+  String get locationPermissionsPermanentlyDenied;
+
+  /// No description provided for @couldNotDetermineGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحديد موقع GPS: {error}'**
+  String couldNotDetermineGps(String error);
+
+  /// No description provided for @offlineLocationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع غير متصل'**
+  String get offlineLocationTitle;
+
+  /// No description provided for @tryMapBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة الخريطة'**
+  String get tryMapBtn;
+
+  /// No description provided for @switchToOfflineModeTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'التبديل إلى الوضع غير المتصل'**
+  String get switchToOfflineModeTooltip;
+
+  /// No description provided for @searchVenuesOrPlaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن قاعات أو أماكن أو عناوين...'**
+  String get searchVenuesOrPlaces;
+
+  /// No description provided for @myVenuesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعاتي'**
+  String get myVenuesSection;
+
+  /// No description provided for @placesAndAddressesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأماكن والعناوين'**
+  String get placesAndAddressesSection;
+
+  /// No description provided for @startTypingToSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بالكتابة للبحث عن قاعات أو أماكن'**
+  String get startTypingToSearch;
+
+  /// No description provided for @noMatchingPlacesFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على قاعات أو أماكن مطابقة'**
+  String get noMatchingPlacesFound;
+
+  /// No description provided for @newEventBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعالية جديدة'**
+  String get newEventBtn;
+
+  /// No description provided for @statusUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادمة'**
+  String get statusUpcoming;
+
+  /// No description provided for @statusLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارية الآن'**
+  String get statusLive;
+
+  /// No description provided for @statusFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهية'**
+  String get statusFinished;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get statusCancelled;
+
+  /// No description provided for @searchEventsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن الفعاليات بالاسم أو القاعة...'**
+  String get searchEventsHint;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التصفية'**
+  String get clearFilter;
+
+  /// No description provided for @noFilteredEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على فعاليات تطابق هذا الفلتر.'**
+  String get noFilteredEvents;
+
+  /// No description provided for @expectedGuestsFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'{actual} / {expected} متوقع'**
+  String expectedGuestsFormat(int actual, int expected);
+
+  /// No description provided for @guestsSimpleCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 ضيف} =1{ضيف واحد} =2{ضيفان} few{{count} ضيوف} other{{count} ضيف}}'**
+  String guestsSimpleCount(int count);
+
+  /// No description provided for @editEventAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get editEventAction;
+
+  /// No description provided for @duplicateEventAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الفعالية'**
+  String get duplicateEventAction;
+
+  /// No description provided for @cancelEventAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفعالية'**
+  String get cancelEventAction;
+
+  /// No description provided for @deleteEventAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفعالية'**
+  String get deleteEventAction;
+
+  /// No description provided for @addGuestsAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ضيوف'**
+  String get addGuestsAction;
+
+  /// No description provided for @confirmCancelEventTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفعالية؟'**
+  String get confirmCancelEventTitle;
+
+  /// No description provided for @confirmCancelEventDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تعيين حالة الفعالية كملغاة مع الاحتفاظ بجميع بيانات الضيوف والدعوات.'**
+  String get confirmCancelEventDesc;
+
+  /// No description provided for @cancelReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الإلغاء (اختياري)'**
+  String get cancelReasonLabel;
+
+  /// No description provided for @cancelEventConfirmBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، إلغاء الفعالية'**
+  String get cancelEventConfirmBtn;
+
+  /// No description provided for @confirmDeleteEventTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفعالية؟'**
+  String get confirmDeleteEventTitle;
+
+  /// No description provided for @confirmDeleteEventDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رغبتك في حذف هذه الفعالية نهائياً؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get confirmDeleteEventDesc;
+
+  /// No description provided for @eventDetailsChangedWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت دعوة {count} ضيف بالفعل. لن يؤدي تغيير التاريخ أو الوقت أو القاعة إلى إشعارهم تلقائياً.'**
+  String eventDetailsChangedWarning(int count);
+
+  /// No description provided for @continueAndUpdateBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة وحفظ'**
+  String get continueAndUpdateBtn;
+
+  /// No description provided for @guestsNeedUpdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف بحاجة لتحديث'**
+  String get guestsNeedUpdate;
+
+  /// No description provided for @eventDetailsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الفعالية'**
+  String get eventDetailsHeader;
+
+  /// No description provided for @overviewTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get overviewTab;
+
+  /// No description provided for @totalGuestsKpi.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المدعوين'**
+  String get totalGuestsKpi;
+
+  /// No description provided for @confirmedKpi.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get confirmedKpi;
+
+  /// No description provided for @declinedKpi.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتذر'**
+  String get declinedKpi;
+
+  /// No description provided for @noReplyKpi.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الرد'**
+  String get noReplyKpi;
+
+  /// No description provided for @checkedInKpi.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضروا'**
+  String get checkedInKpi;
+
+  /// No description provided for @sendInvitationsPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات'**
+  String get sendInvitationsPlaceholder;
+
+  /// No description provided for @comingNextBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً'**
+  String get comingNextBadge;
+
+  /// No description provided for @shareDirectionsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الموقع'**
+  String get shareDirectionsBtn;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @filterAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get filterAccepted;
+
+  /// No description provided for @filterDeclined.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتذر'**
+  String get filterDeclined;
+
+  /// No description provided for @filterNoReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يرد'**
+  String get filterNoReply;
+
+  /// No description provided for @searchGuestsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو رقم الهاتف...'**
+  String get searchGuestsHint;
+
+  /// No description provided for @callGuestTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callGuestTooltip;
+
+  /// No description provided for @whatsAppGuestTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get whatsAppGuestTooltip;
+
+  /// No description provided for @setRsvpManually.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الحضور يدوياً'**
+  String get setRsvpManually;
+
+  /// No description provided for @addGuestsSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ضيوف'**
+  String get addGuestsSheetTitle;
+
+  /// No description provided for @pickFromContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من جهات الاتصال'**
+  String get pickFromContacts;
+
+  /// No description provided for @pasteList.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق قائمة ضيوف'**
+  String get pasteList;
+
+  /// No description provided for @quickAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سريعة'**
+  String get quickAdd;
+
+  /// No description provided for @pasteListHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق سطور: الاسم الهاتف +المرافقين\nمثال: أحمد 0501234567 +1'**
+  String get pasteListHint;
+
+  /// No description provided for @validateAndPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدقيق ومعاينة'**
+  String get validateAndPreview;
+
+  /// No description provided for @addAnotherBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ضيف آخر'**
+  String get addAnotherBtn;
+
+  /// No description provided for @noGuestsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد ضيوف حتى الآن'**
+  String get noGuestsYet;
+
+  /// No description provided for @noGuestsYetDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ضيوفك من جهات الاتصال، أو الصق قائمة، أو أضفهم واحداً تلو الآخر.'**
+  String get noGuestsYetDesc;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع عدم الاتصال · عرض البيانات المحفوظة'**
+  String get offlineBanner;
+
+  /// No description provided for @onlineOnlyAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الإجراء يتطلب اتصالاً بالإنترنت.'**
+  String get onlineOnlyAction;
+
+  /// No description provided for @expectedGuestsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف المتوقعون (اختياري)'**
+  String get expectedGuestsLabel;
+
+  /// No description provided for @expectedGuestsHelper.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك تخطي هذا وإضافة الضيوف لاحقاً'**
+  String get expectedGuestsHelper;
+
+  /// No description provided for @duplicateSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'(نسخة)'**
+  String get duplicateSuffix;
+
+  /// No description provided for @guestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف'**
+  String get guestsTitle;
+
+  /// No description provided for @allEventsOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الفعاليات'**
+  String get allEventsOption;
+
+  /// No description provided for @selectEventPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد فعالية لإضافة الضيوف إليها'**
+  String get selectEventPrompt;
+
+  /// No description provided for @filterCheckedIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضروا'**
+  String get filterCheckedIn;
+
+  /// No description provided for @needsAttentionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحاجة لاهتمام'**
+  String get needsAttentionTitle;
+
+  /// No description provided for @unassignedConfirmedAlert.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مؤكد بدون طاولة'**
+  String unassignedConfirmedAlert(int count);
+
+  /// No description provided for @noReply3dAlert.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} لم يرد منذ 3 أيام أو أكثر'**
+  String noReply3dAlert(int count);
+
+  /// No description provided for @failedInvitesAlert.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تعذر تسليم الدعوة عبر واتساب'**
+  String failedInvitesAlert(int count);
+
+  /// No description provided for @invalidPhoneAlert.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أرقام هواتف غير صحيحة'**
+  String invalidPhoneAlert(int count);
+
+  /// No description provided for @peopleTotalsSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدعوون {invited} · المؤكدون {confirmed}'**
+  String peopleTotalsSummary(int invited, int confirmed);
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصفية والترتيب'**
+  String get filtersTitle;
+
+  /// No description provided for @rsvpStatusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الحضور'**
+  String get rsvpStatusLabel;
+
+  /// No description provided for @inviteStatusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الدعوة'**
+  String get inviteStatusLabel;
+
+  /// No description provided for @tableFilterLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطاولة'**
+  String get tableFilterLabel;
+
+  /// No description provided for @companionsFilterLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرافقون'**
+  String get companionsFilterLabel;
+
+  /// No description provided for @checkInStatusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة تسجيل الدخول'**
+  String get checkInStatusLabel;
+
+  /// No description provided for @issuesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات'**
+  String get issuesLabel;
+
+  /// No description provided for @sortOrderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب حسب'**
+  String get sortOrderLabel;
+
+  /// No description provided for @applyFiltersBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق التصفية'**
+  String get applyFiltersBtn;
+
+  /// No description provided for @resetFiltersBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط'**
+  String get resetFiltersBtn;
+
+  /// No description provided for @allTables.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الطاولات'**
+  String get allTables;
+
+  /// No description provided for @assignedOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'موزع على طاولة'**
+  String get assignedOnly;
+
+  /// No description provided for @unassignedOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون طاولة'**
+  String get unassignedOnly;
+
+  /// No description provided for @withCompanions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع مرافقين'**
+  String get withCompanions;
+
+  /// No description provided for @withoutCompanions.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون مرافقين'**
+  String get withoutCompanions;
+
+  /// No description provided for @checkedInOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلوا حضورهم فقط'**
+  String get checkedInOnly;
+
+  /// No description provided for @notCheckedInOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يسجلوا حضورهم'**
+  String get notCheckedInOnly;
+
+  /// No description provided for @sortNameAsc.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم (أ - ي)'**
+  String get sortNameAsc;
+
+  /// No description provided for @sortNameDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم (ي - أ)'**
+  String get sortNameDesc;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث إضافة'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقدم إضافة'**
+  String get sortOldest;
+
+  /// No description provided for @sortTableNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطاولة'**
+  String get sortTableNumber;
+
+  /// No description provided for @selectedCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {count}'**
+  String selectedCountLabel(int count);
+
+  /// No description provided for @selectAllBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get selectAllBtn;
+
+  /// No description provided for @deselectAllBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get deselectAllBtn;
+
+  /// No description provided for @assignTableAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين طاولة'**
+  String get assignTableAction;
+
+  /// No description provided for @bulkDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الضيوف المحددين؟'**
+  String get bulkDeleteTitle;
+
+  /// No description provided for @bulkDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رغبتك في حذف {count} ضيف محدد؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String bulkDeleteConfirm(int count);
+
+  /// No description provided for @sendReminderAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال تذكير'**
+  String get sendReminderAction;
+
+  /// No description provided for @exportCsvAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير إلى CSV'**
+  String get exportCsvAction;
+
+  /// No description provided for @tablesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطاولات'**
+  String get tablesTitle;
+
+  /// No description provided for @manageTablesBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الطاولات'**
+  String get manageTablesBtn;
+
+  /// No description provided for @generateTablesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء طاولات تسلسلياً'**
+  String get generateTablesTitle;
+
+  /// No description provided for @addTableBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طاولة'**
+  String get addTableBtn;
+
+  /// No description provided for @editTableBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطاولة'**
+  String get editTableBtn;
+
+  /// No description provided for @deleteTableBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الطاولة'**
+  String get deleteTableBtn;
+
+  /// No description provided for @tableNumberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم / رقم الطاولة'**
+  String get tableNumberLabel;
+
+  /// No description provided for @seatedCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاعد المشغولة'**
+  String get seatedCountLabel;
+
+  /// No description provided for @availableSeatsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {count} مقاعد'**
+  String availableSeatsLabel(int count);
+
+  /// No description provided for @tableFullBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get tableFullBadge;
+
+  /// No description provided for @generateTablesPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'البادئة (مثال: طاولة، VIP)'**
+  String get generateTablesPrefix;
+
+  /// No description provided for @generateTablesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطاولات المراد إنشاؤها'**
+  String get generateTablesCount;
+
+  /// No description provided for @generateTablesStartNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم البداية'**
+  String get generateTablesStartNumber;
+
+  /// No description provided for @tableHasGuestsConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف طاولة تحتوي على ضيوف. يرجى نقلهم أولاً.'**
+  String get tableHasGuestsConflict;
+
+  /// No description provided for @tableAssignedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعيين الطاولة بنجاح'**
+  String get tableAssignedSuccess;
+
+  /// No description provided for @unassignedTable.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون طاولة'**
+  String get unassignedTable;
+
+  /// No description provided for @copyFromEventTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ ضيوف من فعالية'**
+  String get copyFromEventTitle;
+
+  /// No description provided for @sourceEventLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعالية المصدر'**
+  String get sourceEventLabel;
+
+  /// No description provided for @targetEventLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعالية الهدف'**
+  String get targetEventLabel;
+
+  /// No description provided for @includeCompanionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تضمين المرافقين المسموح بهم'**
+  String get includeCompanionsLabel;
+
+  /// No description provided for @copyGuestsSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ {copied} ضيف (تم تخطي {skipped} رقم مكرر)'**
+  String copyGuestsSuccess(int copied, int skipped);
+
+  /// No description provided for @guestDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الضيف'**
+  String get guestDetailsTitle;
+
+  /// No description provided for @companionsCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرافقون'**
+  String get companionsCountLabel;
+
+  /// No description provided for @tableAssignedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطاولة المخصصة'**
+  String get tableAssignedLabel;
+
+  /// No description provided for @changeTableBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الطاولة'**
+  String get changeTableBtn;
+
+  /// No description provided for @timelineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل النشاط'**
+  String get timelineTitle;
+
+  /// No description provided for @addedAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الإضافة'**
+  String get addedAtLabel;
+
+  /// No description provided for @invitedAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت الدعوة'**
+  String get invitedAtLabel;
+
+  /// No description provided for @repliedAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الرد على الدعوة'**
+  String get repliedAtLabel;
+
+  /// No description provided for @checkedInAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الحضور'**
+  String get checkedInAtLabel;
+
+  /// No description provided for @deleteGuestConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إزالة {name} من هذه الفعالية؟'**
+  String deleteGuestConfirm(String name);
+
+  /// No description provided for @tableCapacityExceeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعة الطاولة لا تتسع لهذا العدد من الضيوف والمرافقين'**
+  String get tableCapacityExceeded;
+
+  /// No description provided for @exportingCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تصدير الملف...'**
+  String get exportingCsv;
+
+  /// No description provided for @groupsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعات والتصنيفات'**
+  String get groupsTitle;
+
+  /// No description provided for @addGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مجموعة'**
+  String get addGroup;
+
+  /// No description provided for @createGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء مجموعة جديدة'**
+  String get createGroup;
+
+  /// No description provided for @editGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المجموعة'**
+  String get editGroup;
+
+  /// No description provided for @groupName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المجموعة *'**
+  String get groupName;
+
+  /// No description provided for @colorTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون التصنيف'**
+  String get colorTag;
+
+  /// No description provided for @noGroupsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مجموعات بعد'**
+  String get noGroupsYet;
+
+  /// No description provided for @noGroupsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'قم بتنظيم ضيوفك في مجموعات مثل VIP، العائلة، الإعلام'**
+  String get noGroupsDesc;
+
+  /// No description provided for @membersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعضاء'**
+  String get membersCount;
+
+  /// No description provided for @groupCreatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المجموعة بنجاح'**
+  String get groupCreatedSuccess;
+
+  /// No description provided for @groupUpdatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث المجموعة'**
+  String get groupUpdatedSuccess;
+
+  /// No description provided for @groupDeletedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف المجموعة'**
+  String get groupDeletedSuccess;
+
+  /// No description provided for @deleteGroupConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المجموعة؟'**
+  String get deleteGroupConfirmTitle;
+
+  /// No description provided for @deleteGroupConfirmDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المجموعة لن يحذف الضيوف الموجودين بداخلها. سيتم فقط إزالة تصنيفهم من هذه المجموعة.'**
+  String get deleteGroupConfirmDesc;
+
+  /// No description provided for @selectGuestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ضيوف للفعالية'**
+  String get selectGuestsTitle;
+
+  /// No description provided for @selectGuestsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من الدليل أو المجموعات أو فعالية سابقة'**
+  String get selectGuestsSubtitle;
+
+  /// No description provided for @newContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهة جديدة'**
+  String get newContact;
+
+  /// No description provided for @directoryGuestsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الدليل'**
+  String get directoryGuestsTab;
+
+  /// No description provided for @groupsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعات'**
+  String get groupsTab;
+
+  /// No description provided for @previousEventTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعالية سابقة'**
+  String get previousEventTab;
+
+  /// No description provided for @alreadyInEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضاف مسبقاً'**
+  String get alreadyInEvent;
+
+  /// No description provided for @onlyConfirmedGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف المؤكدون فقط'**
+  String get onlyConfirmedGuests;
+
+  /// No description provided for @onlyConfirmedDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد من أكدوا حضورهم فقط في تلك الفعالية'**
+  String get onlyConfirmedDesc;
+
+  /// No description provided for @addSelectedToEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للفعالية'**
+  String get addSelectedToEvent;
+
+  /// No description provided for @dedupeAutoNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتم تخطي المضافين مسبقاً تلقائياً'**
+  String get dedupeAutoNote;
+
+  /// No description provided for @noOtherEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات سابقة للاستيراد منها'**
+  String get noOtherEvents;
+
+  /// No description provided for @guestUpdatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث بيانات الضيف'**
+  String get guestUpdatedSuccess;
+
+  /// No description provided for @deleteGuestConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الضيف من الدليل؟'**
+  String get deleteGuestConfirmTitle;
+
+  /// No description provided for @deleteGuestConfirmDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف جهة الاتصال من الدليل العام. سجلات حضوره في الفعاليات السابقة ستبقى محفوظة بأمان.'**
+  String get deleteGuestConfirmDesc;
+
+  /// No description provided for @guestDeletedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الضيف'**
+  String get guestDeletedSuccess;
+
+  /// No description provided for @defaultCompanions.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرافقون الافتراضيون'**
+  String get defaultCompanions;
+
+  /// No description provided for @defaultCompanionsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد المعتاد للمرافقين عند دعوة هذا الضيف'**
+  String get defaultCompanionsDesc;
+
+  /// No description provided for @assignGroups.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات والمجموعات'**
+  String get assignGroups;
+
+  /// No description provided for @noGroupsCreatedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مجموعات تم إنشاؤها بعد'**
+  String get noGroupsCreatedYet;
+
+  /// No description provided for @eventsCountShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعاليات'**
+  String get eventsCountShort;
+
+  /// No description provided for @addGuestsToDirectoryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة'**
+  String get addGuestsToDirectoryHint;
+
+  /// No description provided for @exportCsvSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تصدير ملف الضيوف بنجاح'**
+  String get exportCsvSuccess;
+
+  /// No description provided for @addedToGroupSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الضيوف للمجموعة بنجاح'**
+  String get addedToGroupSuccess;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدد'**
+  String get selectedCount;
+
+  /// No description provided for @manageGroupMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد ضيوف المجموعة'**
+  String get manageGroupMembers;
+
+  /// No description provided for @manageGroupMembersSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الضيوف لإضافتهم إلى {group}'**
+  String manageGroupMembersSubtitle(String group);
+
+  /// No description provided for @saveMembersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ ({count})'**
+  String saveMembersCount(int count);
+
+  /// No description provided for @groupMembersUpdatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث ضيوف المجموعة بنجاح'**
+  String get groupMembersUpdatedSuccess;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get deselectAll;
+
+  /// No description provided for @selectedOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {selected} من {total}'**
+  String selectedOfTotal(int selected, int total);
+
+  /// No description provided for @noGuestsInDirectory.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد ضيوف في الدليل'**
+  String get noGuestsInDirectory;
+
+  /// No description provided for @staffManagement.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الطاقم'**
+  String get staffManagement;
+
+  /// No description provided for @addStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة منظم'**
+  String get addStaff;
+
+  /// No description provided for @inviteStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة منظم'**
+  String get inviteStaff;
+
+  /// No description provided for @editStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات المنظم'**
+  String get editStaff;
+
+  /// No description provided for @staffDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المنظم'**
+  String get staffDetails;
+
+  /// No description provided for @staffMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'طاقم العمل'**
+  String get staffMembers;
+
+  /// No description provided for @staffName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get staffName;
+
+  /// No description provided for @staffPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get staffPhone;
+
+  /// No description provided for @staffEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get staffEmail;
+
+  /// No description provided for @staffStatusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get staffStatusActive;
+
+  /// No description provided for @staffStatusInvited.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الدعوة'**
+  String get staffStatusInvited;
+
+  /// No description provided for @staffStatusDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'معطل'**
+  String get staffStatusDisabled;
+
+  /// No description provided for @staffFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get staffFilterAll;
+
+  /// No description provided for @staffFilterActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطون'**
+  String get staffFilterActive;
+
+  /// No description provided for @staffFilterInvited.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت دعوتهم'**
+  String get staffFilterInvited;
+
+  /// No description provided for @staffFilterDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعطلون'**
+  String get staffFilterDisabled;
+
+  /// No description provided for @assignedEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات المعينة'**
+  String get assignedEvents;
+
+  /// No description provided for @assignedEventsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} فعاليات معينة'**
+  String assignedEventsCount(int count);
+
+  /// No description provided for @noAssignedEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات معينة'**
+  String get noAssignedEvents;
+
+  /// No description provided for @noStaffYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد منظمون حتى الآن'**
+  String get noStaffYet;
+
+  /// No description provided for @noStaffDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف منظمين ومشرفي بوابات لإدارة تسجيل الحضور ومسح التذاكر'**
+  String get noStaffDesc;
+
+  /// No description provided for @searchStaffHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث بالاسم أو رقم الهاتف...'**
+  String get searchStaffHint;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور؟'**
+  String get resetPasswordConfirmTitle;
+
+  /// No description provided for @resetPasswordConfirmDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إنشاء كلمة مرور مؤقتة جديدة وإنهاء جلسات الموظف الحالية.'**
+  String get resetPasswordConfirmDesc;
+
+  /// No description provided for @deactivateStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعطيل الحساب'**
+  String get deactivateStaff;
+
+  /// No description provided for @activateStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنشيط الحساب'**
+  String get activateStaff;
+
+  /// No description provided for @deactivateStaffConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعطيل حساب الموظف؟'**
+  String get deactivateStaffConfirmTitle;
+
+  /// No description provided for @deactivateStaffConfirmDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تسجيل خروج الموظف فوراً ولن يتمكن من مسح التذاكر حتى تتم إعادة تنشيطه.'**
+  String get deactivateStaffConfirmDesc;
+
+  /// No description provided for @deleteStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الموظف'**
+  String get deleteStaff;
+
+  /// No description provided for @deleteStaffConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حساب الموظف؟'**
+  String get deleteStaffConfirmTitle;
+
+  /// No description provided for @deleteStaffConfirmDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteStaffConfirmDesc;
+
+  /// No description provided for @staffHasHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف الموظف'**
+  String get staffHasHistoryTitle;
+
+  /// No description provided for @staffHasHistoryDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الموظف لديه سجلات حضور أو نشاطات سابقة في الفعاليات. يمكنك تعطيل حسابه بدلاً من الحذف.'**
+  String get staffHasHistoryDesc;
+
+  /// No description provided for @deactivateInstead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعطيل الحساب بدلاً من ذلك'**
+  String get deactivateInstead;
+
+  /// No description provided for @credentialsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الدخول للموظف'**
+  String get credentialsTitle;
+
+  /// No description provided for @credentialsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك بيانات الدخول هذه مع الموظف ليتمكن من تسجيل الدخول.'**
+  String get credentialsSubtitle;
+
+  /// No description provided for @tempPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور المؤقتة'**
+  String get tempPassword;
+
+  /// No description provided for @tempPasswordWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعرض كلمة المرور المؤقتة لمرة واحدة فقط ولن تظهر مجدداً. يرجى نسخها أو إرسالها الآن.'**
+  String get tempPasswordWarning;
+
+  /// No description provided for @copyCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ بيانات الدخول'**
+  String get copyCredentials;
+
+  /// No description provided for @credentialsCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ بيانات الدخول إلى الحافظة'**
+  String get credentialsCopied;
+
+  /// No description provided for @sendViaWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال عبر واتساب'**
+  String get sendViaWhatsApp;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إنشاء كلمة مرور جديدة وآمنة لحسابك للمتابعة.'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية (المؤقتة)'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة المرور الجديدة'**
+  String get confirmNewPassword;
+
+  /// No description provided for @passwordChangedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث كلمة المرور بنجاح!'**
+  String get passwordChangedSuccess;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا المرور غير متطابقتين'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب ألا تقل كلمة المرور عن 8 خانات'**
+  String get passwordTooShort;
+
+  /// No description provided for @selectStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المنظمين'**
+  String get selectStaff;
+
+  /// No description provided for @assignStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين المنظمين'**
+  String get assignStaff;
+
+  /// No description provided for @manageStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المنظمين'**
+  String get manageStaff;
+
+  /// No description provided for @staffPickerEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على منظمين نشطين'**
+  String get staffPickerEmpty;
+
+  /// No description provided for @moreMenuVenuesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة القاعات والمواقع والبوابات'**
+  String get moreMenuVenuesSubtitle;
+
+  /// No description provided for @moreMenuStaffSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة منظمي ومشرفي البوابات'**
+  String get moreMenuStaffSubtitle;
+
+  /// No description provided for @moreMenuProfileSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض وتعديل بيانات الحساب'**
+  String get moreMenuProfileSubtitle;
+
+  /// No description provided for @moreMenuHelpSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة والدعم الفني'**
+  String get moreMenuHelpSubtitle;
+
+  /// No description provided for @moreMenuAnalyticsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير والإحصائيات'**
+  String get moreMenuAnalyticsSubtitle;
+
+  /// No description provided for @moreMenuSettingsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفضيلات التطبيق والأمان'**
+  String get moreMenuSettingsSubtitle;
+
+  /// No description provided for @assignedGateStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'طاقم البوابة المعين'**
+  String get assignedGateStaff;
+
+  /// No description provided for @noStaffAssignedToEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تعيين أي منظم لهذه الفعالية'**
+  String get noStaffAssignedToEvent;
+
+  /// No description provided for @staffAssignedUpdatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث طاقم الفعالية بنجاح'**
+  String get staffAssignedUpdatedSuccess;
+
+  /// No description provided for @staffAccessRestricted.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاحية الوصول مقتصرة على المنظمين وملاك مساحة العمل فقط.'**
+  String get staffAccessRestricted;
+
+  /// No description provided for @noMatchingStaffFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على منظمين مطابقين للبحث'**
+  String get noMatchingStaffFound;
+
+  /// No description provided for @callAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callAction;
+
+  /// No description provided for @whatsAppAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get whatsAppAction;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get resetPasswordAction;
+
+  /// No description provided for @invitedPendingLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الدعوة (في انتظار أول دخول)'**
+  String get invitedPendingLogin;
+
+  /// No description provided for @assignedEventsUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات المعينة'**
+  String get assignedEventsUpper;
+
+  /// No description provided for @accountManagementUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الحساب'**
+  String get accountManagementUpper;
+
+  /// No description provided for @noEventsAssignedToStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات معينة لهذا المنظم حالياً.'**
+  String get noEventsAssignedToStaff;
+
+  /// No description provided for @venuePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع قيد التحديد'**
+  String get venuePending;
+
+  /// No description provided for @deactivateStaffSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الجلسات النشطة ومنع مسح تذاكر الدخول'**
+  String get deactivateStaffSubtitle;
+
+  /// No description provided for @activateStaffSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة إمكانية تسجيل الدخول ومسح التذاكر'**
+  String get activateStaffSubtitle;
+
+  /// No description provided for @deleteStaffSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح فقط في حال لم يسبق للمنظم تسجيل الدخول أو مسح أي تذاكر'**
+  String get deleteStaffSubtitle;
+
+  /// No description provided for @resetPasswordConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إنشاء كلمة مرور مؤقتة جديدة من 10 خانات وإنهاء كافة الجلسات النشطة لـ {name}.'**
+  String resetPasswordConfirmBody(String name);
+
+  /// No description provided for @deactivateStaffConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تسجيل خروج {name} فوراً ولن يتمكن من مسح التذاكر حتى تتم إعادة تنشيطه.'**
+  String deactivateStaffConfirmBody(String name);
+
+  /// No description provided for @activateStaffConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم استعادة وصول {name} إلى حسابه والفعاليات المعينة له.'**
+  String activateStaffConfirmBody(String name);
+
+  /// No description provided for @deleteStaffConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف حساب {name}؟ الحسابات التي لها سجل حضور لا يمكن حذفها ويجب تعطيلها بدلاً من ذلك.'**
+  String deleteStaffConfirmBody(String name);
+
+  /// No description provided for @couldNotLaunchPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل تطبيق الهاتف.'**
+  String get couldNotLaunchPhone;
+
+  /// No description provided for @couldNotOpenWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح تطبيق واتساب.'**
+  String get couldNotOpenWhatsApp;
+
+  /// No description provided for @staffDeactivatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعطيل حساب المنظم'**
+  String get staffDeactivatedSuccess;
+
+  /// No description provided for @staffActivatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تنشيط حساب المنظم'**
+  String get staffActivatedSuccess;
+
+  /// No description provided for @staffDeletedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف المنظم بنجاح'**
+  String get staffDeletedSuccess;
+
+  /// No description provided for @staffNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على المنظم'**
+  String get staffNotFound;
+
+  /// No description provided for @staffInfoUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات المنظم'**
+  String get staffInfoUpper;
+
+  /// No description provided for @staffNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: أحمد المنصور'**
+  String get staffNameHint;
+
+  /// No description provided for @fullNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل مطلوب'**
+  String get fullNameRequired;
+
+  /// No description provided for @nameMinLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب ألا يقل الاسم عن حرفين'**
+  String get nameMinLength;
+
+  /// No description provided for @staffPhoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'05xxxxxxxx أو +9665xxxxxxxx'**
+  String get staffPhoneHint;
+
+  /// No description provided for @phoneRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف مطلوب'**
+  String get phoneRequired;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال رقم هاتف صالح'**
+  String get invalidPhone;
+
+  /// No description provided for @staffEmailHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'staff@example.com'**
+  String get staffEmailHint;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني غير صالح'**
+  String get invalidEmail;
+
+  /// No description provided for @assignToEventsUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعيين للفعاليات'**
+  String get assignToEventsUpper;
+
+  /// No description provided for @selectedEventsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {count}'**
+  String selectedEventsCount(int count);
+
+  /// No description provided for @assignEventsDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتمكن المنظم فقط من مسح التذاكر وعرض قوائم الحضور للفعاليات المعينة له.'**
+  String get assignEventsDescription;
+
+  /// No description provided for @noUpcomingEventsToAssign.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات قادمة متاحة للتعيين.'**
+  String get noUpcomingEventsToAssign;
+
+  /// No description provided for @saveChangesBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get saveChangesBtn;
+
+  /// No description provided for @createStaffSubmitBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب وتوليد بيانات الدخول'**
+  String get createStaffSubmitBtn;
+
+  /// No description provided for @staffUpdatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث بيانات المنظم بنجاح'**
+  String get staffUpdatedSuccess;
+
+  /// No description provided for @shareCredentialsWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك بيانات الدخول هذه مع {name} للبدء في مسح تذاكر البوابة.'**
+  String shareCredentialsWith(String name);
+
+  /// No description provided for @loginIdentifierUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات تسجيل الدخول'**
+  String get loginIdentifierUpper;
+
+  /// No description provided for @tempPasswordUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور المؤقتة'**
+  String get tempPasswordUpper;
+
+  /// No description provided for @doneBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get doneBtn;
+
+  /// No description provided for @noActiveStaffToAssign.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف منظم بوابة لتتمكن من تعيينه للفعاليات.'**
+  String get noActiveStaffToAssign;
+
+  /// No description provided for @confirmSelectionCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التحديد ({count})'**
+  String confirmSelectionCount(int count);
+
+  /// No description provided for @tempPasswordInputHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور المؤقتة المكونة من 10 خانات'**
+  String get tempPasswordInputHint;
+
+  /// No description provided for @tempPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور المؤقتة مطلوبة'**
+  String get tempPasswordRequired;
+
+  /// No description provided for @newPasswordInputHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 خانات على الأقل تشمل حروفاً وأرقاماً'**
+  String get newPasswordInputHint;
+
+  /// No description provided for @newPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة مطلوبة'**
+  String get newPasswordRequired;
+
+  /// No description provided for @confirmPasswordInputHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إدخال كلمة المرور الجديدة'**
+  String get confirmPasswordInputHint;
+
+  /// No description provided for @setPasswordAndAccessGate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين كلمة المرور وبدء العمل'**
+  String get setPasswordAndAccessGate;
+
+  /// No description provided for @contactSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع الدعم الفني'**
+  String get contactSupport;
+
+  /// No description provided for @contactSupportDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تحتاج إلى مساعدة؟ فريق الدعم متاح للإجابة على استفساراتك مباشرة.'**
+  String get contactSupportDesc;
+
+  /// No description provided for @contactViaWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get contactViaWhatsApp;
+
+  /// No description provided for @contactViaPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال هاتفي'**
+  String get contactViaPhone;
+
+  /// No description provided for @contactViaEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get contactViaEmail;
+
+  /// No description provided for @faqSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسئلة الشائعة'**
+  String get faqSectionTitle;
+
+  /// No description provided for @faqOfflineCheckinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف يعمل تسجيل الدخول بدون إنترنت؟'**
+  String get faqOfflineCheckinTitle;
+
+  /// No description provided for @faqOfflineCheckinDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستخدم GuestFlow قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.'**
+  String get faqOfflineCheckinDesc;
+
+  /// No description provided for @faqStaffManagementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أدعو وأدير موظفي البوابات؟'**
+  String get faqStaffManagementTitle;
+
+  /// No description provided for @faqStaffManagementDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'من قائمة المزيد، افتح إدارة الموظفين، اضغط على \'+ دعوة موظف\'، أدخل بياناتهم وعينهم للفعاليات، ثم شارك معهم بيانات الدخول المؤقتة. سيُطلب منهم تعيين كلمة مرور دائمة عند أول تسجيل دخول.'**
+  String get faqStaffManagementDesc;
+
+  /// No description provided for @faqVenueMapTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أضيف القاعات وأحدد مواقع الخريطة؟'**
+  String get faqVenueMapTitle;
+
+  /// No description provided for @faqVenueMapDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح القاعات والمواقع من قائمة المزيد، اضغط \'قاعة جديدة\'، أدخل السعة وبيانات التواصل، وحدد الموقع بدقة على الخريطة التفاعلية أو استخدم زر تحديد الموقع GPS.'**
+  String get faqVenueMapDesc;
+
+  /// No description provided for @faqGuestsRsvpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أدير قوائم الضيوف والردود؟'**
+  String get faqGuestsRsvpTitle;
+
+  /// No description provided for @faqGuestsRsvpDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى تبويب الضيوف لعرض الدليل الشامل. يمكنك إضافة ضيوف وتنظيمهم في مجموعات ومتابعة حالات تأكيد الواتساب والحضور لحظياً.'**
+  String get faqGuestsRsvpDesc;
+
+  /// No description provided for @legalAndPolicies.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والسياسات'**
+  String get legalAndPolicies;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyPolicy;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الخدمة'**
+  String get termsOfService;
+
+  /// No description provided for @openExternalLinkError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الرابط الخارجي'**
+  String get openExternalLinkError;
+
+  /// No description provided for @appVersionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'منصة GuestFlow'**
+  String get appVersionLabel;
+
+  /// No description provided for @appVersionBuild.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار 1.0.0 (البناء 1)'**
+  String get appVersionBuild;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get profileTitle;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات الشخصية'**
+  String get personalInfo;
+
+  /// No description provided for @organizationDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المؤسسة'**
+  String get organizationDetails;
+
+  /// No description provided for @roleAndPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور والصلاحيات'**
+  String get roleAndPermissions;
+
+  /// No description provided for @accountSecurity.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمان الحساب'**
+  String get accountSecurity;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث كلمة مرور حسابك'**
+  String get changePasswordDesc;
+
+  /// No description provided for @activeSession.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة نشطة'**
+  String get activeSession;
+
+  /// No description provided for @activeSessionDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الدخول بأمان برمز JWT'**
+  String get activeSessionDesc;
+
+  /// No description provided for @sqliteLocalFirstReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعدة البيانات المحلية جاهزة'**
+  String get sqliteLocalFirstReady;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد تسجيل الخروج'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق GuestFlow؟'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحليلات والتقارير'**
+  String get analyticsTitle;
+
+  /// No description provided for @analyticsOverview.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get analyticsOverview;
+
+  /// No description provided for @activeVenuesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعات النشطة'**
+  String get activeVenuesLabel;
+
+  /// No description provided for @totalInvitedGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المدعوين'**
+  String get totalInvitedGuests;
+
+  /// No description provided for @totalAttendedGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الحضور'**
+  String get totalAttendedGuests;
+
+  /// No description provided for @checkInRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الحضور'**
+  String get checkInRate;
+
+  /// No description provided for @rsvpDistribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع الردود'**
+  String get rsvpDistribution;
+
+  /// No description provided for @confirmedGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get confirmedGuests;
+
+  /// No description provided for @pendingGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الانتظار'**
+  String get pendingGuests;
+
+  /// No description provided for @declinedGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتذر'**
+  String get declinedGuests;
+
+  /// No description provided for @gateOperations.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات البوابات'**
+  String get gateOperations;
+
+  /// No description provided for @scannerPerformance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الماسح السريع بدون إنترنت نشط'**
+  String get scannerPerformance;
+
+  /// No description provided for @filterAllEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الفعاليات'**
+  String get filterAllEvents;
+
+  /// No description provided for @analyticsEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور.'**
+  String get analyticsEmptySubtitle;
 }
 
 class _AppLocalizationsDelegate

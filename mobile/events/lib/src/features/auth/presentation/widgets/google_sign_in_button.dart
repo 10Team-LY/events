@@ -15,7 +15,6 @@ class GoogleSignInButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
     final radius = BorderRadius.circular(borderRadius);
@@ -25,19 +24,17 @@ class GoogleSignInButton extends StatelessWidget {
       width: double.infinity,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? const Color(0xFF3A3B3C) : Colors.white,
         borderRadius: radius,
+        border: Border.all(
+          color: isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB),
+          width: 1.0,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-            spreadRadius: 0,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
             spreadRadius: 0,
           ),
         ],
@@ -49,15 +46,9 @@ class GoogleSignInButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: Size(double.infinity, height),
           shape: RoundedRectangleBorder(borderRadius: radius),
-          backgroundColor:
-              Colors.transparent, // Background handled by container
-          foregroundColor: colorScheme.onSurface,
-          side: BorderSide(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFF1F5F9), // Subtle border
-            width: 1.0,
-          ),
+          backgroundColor: Colors.transparent,
+          foregroundColor: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+          side: BorderSide.none,
           elevation: 0,
           shadowColor: Colors.transparent,
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -67,20 +58,18 @@ class GoogleSignInButton extends StatelessWidget {
           children: [
             SvgPicture.asset(
               'assets/icons/google-color-icon.svg',
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
             ),
             const SizedBox(width: 12),
             Text(
               AppLocalizations.of(context)!.googleSignIn,
-              style:
-                  const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.2,
-                  ).copyWith(
-                    color: isDark ? Colors.white : const Color(0xFF1E293B),
-                  ),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+                color: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+              ),
             ),
           ],
         ),

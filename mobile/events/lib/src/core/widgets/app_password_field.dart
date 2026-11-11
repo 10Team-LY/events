@@ -43,6 +43,28 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final effectiveFillColor = isDark
+        ? AppColors.darkSurfaceElevated
+        : AppColors.lightSurfaceElevated;
+
+    final effectiveBorderColor = isDark
+        ? AppColors.darkBorder
+        : AppColors.lightBorder;
+
+    final effectiveTextColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+
+    final effectiveMutedColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    final effectivePrimary = colorScheme.primary;
+
     return FormBuilderTextField(
       name: widget.name,
       focusNode: widget.focusNode,
@@ -52,45 +74,50 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       enabled: widget.enabled,
-      style: AppTypography.bodyMd,
-      cursorColor: AppColors.primary,
+      style: AppTypography.bodyMd.copyWith(color: effectiveTextColor),
+      cursorColor: effectivePrimary,
       decoration: InputDecoration(
         labelText: widget.labelText,
         hintText: widget.hintText,
-        hintStyle: AppTypography.bodyMd.copyWith(color: AppColors.outlineVariant),
-        prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon, color: AppColors.outline) : null,
+        hintStyle: AppTypography.bodyMd.copyWith(color: effectiveMutedColor),
+        prefixIcon: widget.prefixIcon != null
+            ? Icon(widget.prefixIcon, color: effectiveMutedColor, size: 20)
+            : null,
         suffixIcon: IconButton(
           icon: Icon(
-            _obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-            color: AppColors.outline,
+            _obscureText
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            color: effectiveMutedColor,
+            size: 20,
           ),
           onPressed: _toggleVisibility,
         ),
         filled: true,
-        fillColor: AppColors.surfaceContainerLowest,
+        fillColor: effectiveFillColor,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
-          borderSide: const BorderSide(color: AppColors.outlineVariant, width: 1.5),
+          borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
-          borderSide: const BorderSide(color: AppColors.outlineVariant, width: 1.5),
+          borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderSide: BorderSide(color: effectivePrimary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
           borderSide: const BorderSide(color: AppColors.error, width: 2),
         ),
-        labelStyle: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
-        floatingLabelStyle: AppTypography.bodyMd.copyWith(color: AppColors.primary),
+        labelStyle: AppTypography.bodyMd.copyWith(color: effectiveMutedColor),
+        floatingLabelStyle: AppTypography.bodyMd.copyWith(color: effectivePrimary),
       ),
     );
   }

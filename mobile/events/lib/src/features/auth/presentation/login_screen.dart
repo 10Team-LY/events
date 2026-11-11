@@ -8,12 +8,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_logo.dart';
-import '../../../core/widgets/evento_background.dart';
-import '../../../core/widgets/glass_container.dart';
-import '../../../core/widgets/glass_password_field.dart';
-import '../../../core/widgets/glass_text_field.dart';
+import '../../../core/widgets/app_password_field.dart';
+import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/language_toggle.dart';
-import '../../../core/widgets/theme_toggle.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
@@ -32,7 +29,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormBuilderState>();
 
   Future<void> _submitForm(BuildContext context) async {
-    // Unfocus keyboard
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState?.saveAndValidate() ?? false) {
@@ -50,6 +46,9 @@ class _LoginScreenState extends State<LoginScreen> {
         context.read<AuthProvider>().setAuthenticated(
           role: provider.role ?? 'user',
           tenantSlug: provider.tenantSlug ?? '',
+          fullName: provider.fullName,
+          username: provider.username,
+          organizationName: provider.organizationName,
         );
       } else if (provider.state == LoginState.failure &&
           provider.errorMessage != null) {
@@ -68,199 +67,202 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final dividerColor = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     return Scaffold(
-      body: EventoBackground(
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.mobileHorizontalMargin,
-                    vertical: 40.0,
-                  ),
-                  child: Consumer<LoginProvider>(
-                    builder: (context, loginProvider, child) {
-                      return GlassContainer(
-                        opacity: 0.5,
-                        padding: const EdgeInsets.all(24.0),
-                        child: FormBuilder(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const Align(
-                                alignment: Alignment.center,
-                                child: AppLogo(size: 40),
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Center(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.mobileHorizontalMargin,
+                  vertical: 24.0,
+                ),
+                child: Consumer<LoginProvider>(
+                  builder: (context, loginProvider, child) {
+                    return Container(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      padding: const EdgeInsets.all(28.0),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(20.0),
+                        border: Border.all(color: cardBorder, width: 1.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.35 : 0.05,
+                            ),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: FormBuilder(
+                        key: _formKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Align(
+                              alignment: Alignment.center,
+                              child: AppLogo(size: 34),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              AppLocalizations.of(context)!.welcomeBack,
+                              style: AppTypography.headlineMd.copyWith(
+                                color: textPrimary,
+                                fontWeight: FontWeight.bold,
                               ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              AppLocalizations.of(context)!.loginSubtitle,
+                              style: AppTypography.bodyMd.copyWith(
+                                color: textSecondary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 32),
 
-                              const SizedBox(height: 32),
-
-                              Text(
-                                AppLocalizations.of(context)!.welcomeBack,
-                                style: AppTypography.headlineMd.copyWith(
-                                  color: colorScheme.onSurface,
+                            // Email / Identifier Field
+                            AppTextField(
+                              name: 'username',
+                              labelText: AppLocalizations.of(
+                                context,
+                              )!.emailLabel,
+                              hintText: AppLocalizations.of(context)!.emailHint,
+                              prefixIcon: Icons.email_outlined,
+                              enabled: !loginProvider.isLoading,
+                              validator: FormBuilderValidators.compose([
+                                FormBuilderValidators.required(
+                                  errorText: AppLocalizations.of(
+                                    context,
+                                  )!.validationRequired,
                                 ),
-                                textAlign: TextAlign.center,
-                              ),
+                              ]),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
 
-                              const SizedBox(height: 8),
-
-                              Text(
-                                AppLocalizations.of(context)!.loginSubtitle,
-                                style: AppTypography.bodyMd.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
+                            // Password Field
+                            AppPasswordField(
+                              name: 'password',
+                              labelText: AppLocalizations.of(
+                                context,
+                              )!.passwordLabel,
+                              hintText: AppLocalizations.of(
+                                context,
+                              )!.passwordHint,
+                              prefixIcon: Icons.lock_outline,
+                              enabled: !loginProvider.isLoading,
+                              validator: FormBuilderValidators.compose([
+                                FormBuilderValidators.required(
+                                  errorText: AppLocalizations.of(
+                                    context,
+                                  )!.validationRequired,
                                 ),
-                                textAlign: TextAlign.center,
-                              ),
+                              ]),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
 
-                              const SizedBox(height: 40),
-
-                              // Email / Phone Field
-                              GlassTextField(
-                                name: 'username',
-                                labelText: AppLocalizations.of(
-                                  context,
-                                )!.emailLabel,
-                                hintText: AppLocalizations.of(
-                                  context,
-                                )!.emailHint,
-                                prefixIcon: Icons.person_outline,
-                                enabled: !loginProvider.isLoading,
-                                validator: FormBuilderValidators.compose([
-                                  FormBuilderValidators.required(
-                                    errorText: AppLocalizations.of(
-                                      context,
-                                    )!.validationRequired,
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                onPressed: loginProvider.isLoading
+                                    ? null
+                                    : () {},
+                                style: TextButton.styleFrom(
+                                  foregroundColor: colorScheme.primary,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 4,
                                   ),
-                                ]),
+                                  textStyle: AppTypography.labelMd,
+                                ),
+                                child: Text(
+                                  AppLocalizations.of(context)!.forgotPassword,
+                                ),
                               ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
 
-                              const SizedBox(height: AppSpacing.md),
+                            // Sign In Button
+                            AppButton(
+                              label: AppLocalizations.of(context)!.signIn,
+                              isLoading: loginProvider.isLoading,
+                              onPressed: () => _submitForm(context),
+                            ),
+                            const SizedBox(height: 24),
 
-                              // Password Field
-                              GlassPasswordField(
-                                name: 'password',
-
-                                labelText: AppLocalizations.of(
-                                  context,
-                                )!.passwordLabel,
-                                hintText: AppLocalizations.of(
-                                  context,
-                                )!.passwordHint,
-                                prefixIcon: Icons.lock_outline,
-                                enabled: !loginProvider.isLoading,
-                                validator: FormBuilderValidators.compose([
-                                  FormBuilderValidators.required(
-                                    errorText: AppLocalizations.of(
-                                      context,
-                                    )!.validationRequired,
-                                  ),
-                                ]),
-                              ),
-
-                              const SizedBox(height: AppSpacing.sm),
-
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: loginProvider.isLoading
-                                      ? null
-                                      : () {},
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: colorScheme.primary,
-                                    textStyle: AppTypography.labelMd,
+                            // OR Divider
+                            Row(
+                              children: [
+                                Expanded(child: Divider(color: dividerColor)),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.forgotPassword,
+                                    AppLocalizations.of(context)!.or,
+                                    style: AppTypography.labelSm.copyWith(
+                                      color: textSecondary,
+                                    ),
                                   ),
                                 ),
-                              ),
+                                Expanded(child: Divider(color: dividerColor)),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
 
-                              const SizedBox(height: AppSpacing.lg),
+                            // Google Sign-In Button
+                            const GoogleSignInButton(),
+                            const SizedBox(height: 20),
 
-                              // Sign In Button
-                              AppButton(
-                                label: AppLocalizations.of(context)!.signIn,
-                                isLoading: loginProvider.isLoading,
-                                onPressed: () => _submitForm(context),
-                              ),
-
-                              const SizedBox(height: 32),
-
-                              // OR Divider
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Divider(
-                                      color: colorScheme.outlineVariant,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16.0,
-                                    ),
-                                    child: Text(
-                                      AppLocalizations.of(context)!.or,
-                                      style: AppTypography.labelSm.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Divider(
-                                      color: colorScheme.outlineVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 32),
-
-                              // Google Sign-In Button
-                              const GoogleSignInButton(),
-
-                              const SizedBox(height: 32),
-
-                              // Transition to Signup
-                              AppButton(
-                                label: AppLocalizations.of(
-                                  context,
-                                )!.createAccount,
-                                variant: AppButtonVariant.secondary,
-                                isLoading: loginProvider.isLoading,
-                                onPressed: () =>
-                                    context.push(RouteNames.signup),
-                              ),
-                            ],
-                          ),
+                            // Transition to Signup
+                            AppButton(
+                              label: AppLocalizations.of(
+                                context,
+                              )!.createAccount,
+                              variant: AppButtonVariant.secondary,
+                              isLoading: loginProvider.isLoading,
+                              onPressed: () => context.push(RouteNames.signup),
+                            ),
+                          ],
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
+            ),
 
-              // Language Toggle
-              const PositionedDirectional(
-                top: 16,
-                end: 16,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ThemeToggle(),
-                    SizedBox(width: 8),
-                    LanguageToggle(),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            // Top Quick Toggle (Language)
+            const PositionedDirectional(
+              top: 16,
+              end: 16,
+              child: LanguageToggle(),
+            ),
+          ],
         ),
       ),
     );

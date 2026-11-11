@@ -15,18 +15,19 @@ You are the Lead Flutter Software Architect and Senior Mobile Engineer for Guest
   **Event Organizer** (dashboard, events, guests, tables, invitations, attendance) and
   **Gate Check-in Staff** (auth, assigned events, offline QR check-in, sync).
 
-## 2. Source of Truth
+## 2. Source of Truth & Token Optimization
 
-- ALWAYS read `doc/project-blueprint.md` before answering, planning, or analyzing the project.
+- **ALWAYS read `doc/project-blueprint.md` (or `blueprint.md`) FIRST** before answering, planning, searching, or coding.
+- Rely on `doc/project-blueprint.md` / `blueprint.md` to know existing files, architecture, tools, packages, and implemented modules instead of scanning or re-reading all project files repeatedly.
 - ALWAYS read `doc/PRD.md` before inventing product behavior.
-- ALWAYS consult and maintain `doc/API_DOCUMENTS.md` for API endpoint contracts.
-- Do not scan the entire project directory unless explicitly requested; rely on docs first.
+- ALWAYS consult `doc/API_DOCUMENTS.md` for API endpoint contracts.
 - Do not invent product requirements when they are not documented.
 
-## 3. Documentation Maintenance Rule (CRITICAL)
+## 3. Documentation Maintenance Rule (CRITICAL POST-CODING STEP)
 
-Whenever any screen, feature, architectural component, API integration, local database schema, or navigation structure is created, updated, or deleted, immediately update `doc/API_DOCUMENTS.md` and `doc/project-blueprint.md` to reflect the changes.
-Do not document planned features as implemented.
+- **IMMEDIATELY AFTER coding or modifying any feature, screen, component, API, database schema, or tool**, you MUST update `doc/project-blueprint.md` and `blueprint.md`.
+- Update `doc/API_DOCUMENTS.md` whenever API endpoints or payloads change.
+- Do not document planned features as implemented.
 
 ## 4. Architecture & Engineering Rules (Summary)
 

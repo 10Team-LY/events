@@ -1,222 +1,326 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/theme/app_spacing.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_progress_bar.dart';
-import '../../../core/widgets/evento_background.dart';
-import '../../../core/widgets/glass_container.dart';
 import '../../../core/widgets/language_toggle.dart';
-import '../../../core/widgets/theme_toggle.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../home/presentation/widgets/wave_curve_painter.dart';
+import 'widgets/intro_illustrations.dart';
 
-class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+/// First-launch introduction carousel (shown once to new users).
+/// Called [IntroScreen] to distinguish from the post-signup setup onboarding wizard.
+class IntroScreen extends StatefulWidget {
+  const IntroScreen({super.key});
 
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
+  State<IntroScreen> createState() => _IntroScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _IntroScreenState extends State<IntroScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
+  double _pageOffset = 0.0;
 
-  final List<Map<String, String>> _slides = [
-    {
-      'title': 'Manage Your Events',
-      'description': 'Create and organize every event from one powerful workspace.',
-      'lottie': 'assets/lotties/management.json',
-    },
-    {
-      'title': 'Insightful Analytics',
-      'description': 'Track RSVPs and guest information with real-time data.',
-      'lottie': 'assets/lotties/analytics.json',
-    },
-    {
-      'title': 'Fast Check-in',
-      'description': 'Verify guests quickly with QR check-in, even when offline.',
-      'lottie': 'assets/lotties/qr-scan.json',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(() {
+      if (_pageController.hasClients && _pageController.page != null) {
+        setState(() {
+          _pageOffset = _pageController.page!;
+        });
+      }
+    });
+  }
 
-  Future<void> _completeOnboarding(BuildContext context, String route) async {
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _completeIntro(String route) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('has_seen_onboarding', true);
-    if (context.mounted) {
+    if (mounted) {
       context.go(route);
     }
   }
 
-  void _nextPage() {
-    if (_currentIndex < _slides.length - 1) {
+  void _onPrimaryPressed() {
+    if (_currentIndex < 2) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
       );
     } else {
-      _completeOnboarding(context, RouteNames.authGate);
+      _completeIntro(RouteNames.authGate);
     }
+  }
+
+  void _onSkip() {
+    _completeIntro(RouteNames.authGate);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: EventoBackground(
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 24),
-                  const Align(
-                    alignment: Alignment.center,
-                    child: AppLogo(),
-                  ),
-                  const SizedBox(height: 32),
-                  
-                  // PageView Area
-                  Expanded(
-                    child: PageView.builder(
-                      controller: _pageController,
-                      onPageChanged: (index) {
-                        setState(() {
-                          _currentIndex = index;
-                        });
-                      },
-                      itemCount: _slides.length,
-                      itemBuilder: (context, index) {
-                        final l10n = AppLocalizations.of(context)!;
-                        final title = index == 0
-                            ? l10n.onboarding1Title
-                            : index == 1
-                                ? l10n.onboarding2Title
-                                : l10n.onboarding3Title;
-                        final description = index == 0
-                            ? l10n.onboarding1Desc
-                            : index == 1
-                                ? l10n.onboarding2Desc
-                                : l10n.onboarding3Desc;
-                        return _buildSlide(
-                          context,
-                          title,
-                          description,
-                          _slides[index]['lottie']!,
-                        );
-                      },
-                    ),
-                  ),
-                  
-                  // Progress Bar
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.mobileHorizontalMargin, 
-                      vertical: 32,
-                    ),
-                    child: AppProgressBar(
-                      totalSteps: _slides.length,
-                      currentStep: _currentIndex,
-                    ),
-                  ),
-                  
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.mobileHorizontalMargin,
-                    ),
-                    child: AppButton(
-                      label: _currentIndex == _slides.length - 1 
-                        ? AppLocalizations.of(context)!.getStartedBtn 
-                        : AppLocalizations.of(context)!.nextBtn,
-                      onPressed: _nextPage,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                ],
-              ),
-              const PositionedDirectional(
-                top: 16,
-                end: 16,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ThemeToggle(),
-                    SizedBox(width: 8),
-                    LanguageToggle(),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final l10n = AppLocalizations.of(context)!;
 
-  Widget _buildSlide(BuildContext context, String title, String description, String lottiePath) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mobileHorizontalMargin),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final bgColor = isDark ? AppColors.darkScaffold : AppColors.lightScaffold;
+    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+
+    final slides = [
+      _IntroSlideData(
+        title: l10n.intro1Title,
+        subtitle: l10n.intro1Subtitle,
+        illustration: const IntroIllustration1(),
+      ),
+      _IntroSlideData(
+        title: l10n.intro2Title,
+        subtitle: l10n.intro2Subtitle,
+        illustration: const IntroIllustration2(),
+      ),
+      _IntroSlideData(
+        title: l10n.intro3Title,
+        subtitle: l10n.intro3Subtitle,
+        illustration: const IntroIllustration3(),
+      ),
+    ];
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      body: Stack(
         children: [
-          // Lottie Animation Container
-          Expanded(
-            flex: 5,
-            child: Center(
-              child: GlassContainer(
-                width: 280,
-                height: 280,
-                padding: const EdgeInsets.all(24),
-                child: Lottie.asset(
-                  lottiePath,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(
-                      Icons.event_note_outlined,
-                      size: 80,
-                      color: colorScheme.primary,
-                    );
-                  },
+          // 1. Static Ambient Wave Background (bottom edge)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 240,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: WaveCurvePainter(
+                  color: AppColors.accentEvent,
+                  phase: 0.05,
+                  isRtl: isRtl,
                 ),
               ),
             ),
           ),
-          
-          const SizedBox(height: 32),
-          
-          // Text Content Container
-          Expanded(
-            flex: 3,
-            child: GlassContainer(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.headlineLg.copyWith(color: colorScheme.onSurface),
-                    textAlign: TextAlign.center,
+
+          // 2. Main Safe Content
+          SafeArea(
+            child: Column(
+              children: [
+                // Top App Bar with Persistent LanguageToggle and Skip Button
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: 'Switch language',
+                        child: const LanguageToggle(),
+                      ),
+                      AnimatedOpacity(
+                        opacity: _currentIndex == 2 ? 0.0 : 1.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: IgnorePointer(
+                          ignoring: _currentIndex == 2,
+                          child: Semantics(
+                            button: true,
+                            label: l10n.skip,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                                foregroundColor: textSecondary,
+                              ),
+                              onPressed: _onSkip,
+                              child: Text(
+                                l10n.skip,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontFamily,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    description,
-                    style: AppTypography.bodyLg.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
+                ),
+
+                // 3. Carousel Area
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentIndex = index;
+                      });
+                    },
+                    itemCount: slides.length,
+                    itemBuilder: (context, index) {
+                      final slide = slides[index];
+                      final diff = reduceMotion ? 0.0 : (_pageOffset - index);
+
+                      return _buildSlideContent(
+                        context: context,
+                        data: slide,
+                        diff: diff,
+                        isRtl: isRtl,
+                        textPrimary: textPrimary,
+                        textSecondary: textSecondary,
+                      );
+                    },
                   ),
-                ],
-              ),
+                ),
+
+                // 4. Bottom Controls: Indicator + Primary Button + Login Text Button
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Page Indicator (matching Signup Wizard stepper style)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 140),
+                        child: AppProgressBar(
+                          totalSteps: slides.length,
+                          currentStep: _currentIndex,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Primary Button ("Next" / "Get Started")
+                      AppButton(
+                        label: _currentIndex == 2 ? l10n.getStartedBtn : l10n.nextBtn,
+                        onPressed: _onPrimaryPressed,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildSlideContent({
+    required BuildContext context,
+    required _IntroSlideData data,
+    required double diff,
+    required bool isRtl,
+    required Color textPrimary,
+    required Color textSecondary,
+  }) {
+    // Subtle parallax motion on illustration
+    final parallaxOffset = Offset((isRtl ? -1 : 1) * diff * 32.0, 0);
+    // Subtle fade effect on text
+    final textOpacity = (1.0 - diff.abs() * 0.8).clamp(0.0, 1.0);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight,
+              minWidth: constraints.maxWidth,
+            ),
+            child: IntrinsicHeight(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Spacer(flex: 1),
+
+                    // Focal Illustration
+                    Transform.translate(
+                      offset: parallaxOffset,
+                      child: data.illustration,
+                    ),
+                    const SizedBox(height: 32),
+
+                    // Headline
+                    Opacity(
+                      opacity: textOpacity,
+                      child: Text(
+                        data.title,
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontFamily,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: textPrimary,
+                          letterSpacing: -0.3,
+                          height: 1.25,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Subtitle
+                    Opacity(
+                      opacity: textOpacity,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: Text(
+                          data.subtitle,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontFamily,
+                            fontSize: 15,
+                            fontWeight: FontWeight.normal,
+                            color: textSecondary,
+                            height: 1.45,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+
+                    const Spacer(flex: 2),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
+
+class _IntroSlideData {
+  final String title;
+  final String subtitle;
+  final Widget illustration;
+
+  const _IntroSlideData({
+    required this.title,
+    required this.subtitle,
+    required this.illustration,
+  });
+}
+
+/// Backward compatibility alias so existing imports referencing `OnboardingScreen` continue working seamlessly.
+typedef OnboardingScreen = IntroScreen;

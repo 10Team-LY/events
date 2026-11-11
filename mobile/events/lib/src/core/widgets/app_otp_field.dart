@@ -21,16 +21,22 @@ class AppOtpField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+
+    final pinBg = isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF0F2F5);
+    final pinBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final pinText = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
     
     final defaultPinTheme = PinTheme(
       width: 52,
       height: 60,
-      textStyle: AppTypography.headlineSm.copyWith(color: colorScheme.onSurface),
+      textStyle: AppTypography.headlineSm.copyWith(color: pinText),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLowest,
+        color: pinBg,
         borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
-        border: Border.all(color: hasError ? colorScheme.error : colorScheme.outlineVariant, width: 1.5),
+        border: Border.all(color: hasError ? colorScheme.error : pinBorder, width: 1.5),
       ),
     );
 
@@ -39,7 +45,7 @@ class AppOtpField extends StatelessWidget {
     );
 
     final submittedPinTheme = defaultPinTheme.copyDecorationWith(
-      color: colorScheme.surfaceContainerLowest,
+      color: pinBg,
     );
 
     return Pinput(

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorageService {
@@ -6,7 +7,11 @@ class SecureStorageService {
   static const String _storageKeyTenantSlug = 'tenant_slug';
   static const String _storageKeyUserId = 'user_id';
   static const String _storageKeyUsername = 'username';
+  static const String _storageKeyFullName = 'full_name';
+  static const String _storageKeyOrganizationName = 'organization_name';
   static const String _storageKeyUserRole = 'user_role';
+  static const String _storageKeyPermissions = 'user_permissions';
+  static const String _storageKeyMustChangePassword = 'must_change_password';
 
   final FlutterSecureStorage _storage;
 
@@ -81,6 +86,28 @@ class SecureStorageService {
   Future<void> deleteUsername() =>
       _storage.delete(key: _storageKeyUsername);
 
+  Future<String?> readFullName() =>
+      _storage.read(key: _storageKeyFullName);
+
+  Future<void> writeFullName(String fullName) => _storage.write(
+        key: _storageKeyFullName,
+        value: fullName,
+      );
+
+  Future<void> deleteFullName() =>
+      _storage.delete(key: _storageKeyFullName);
+
+  Future<String?> readOrganizationName() =>
+      _storage.read(key: _storageKeyOrganizationName);
+
+  Future<void> writeOrganizationName(String orgName) => _storage.write(
+        key: _storageKeyOrganizationName,
+        value: orgName,
+      );
+
+  Future<void> deleteOrganizationName() =>
+      _storage.delete(key: _storageKeyOrganizationName);
+
   Future<String?> readUserRole() =>
       _storage.read(key: _storageKeyUserRole);
 
@@ -91,6 +118,39 @@ class SecureStorageService {
 
   Future<void> deleteUserRole() =>
       _storage.delete(key: _storageKeyUserRole);
+
+  Future<Set<String>> readPermissions() async {
+    final raw = await _storage.read(key: _storageKeyPermissions);
+    if (raw == null || raw.isEmpty) return <String>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.map((e) => e.toString()).toSet();
+      }
+    } catch (_) {}
+    return <String>{};
+  }
+
+  Future<void> writePermissions(Set<String> permissions) => _storage.write(
+        key: _storageKeyPermissions,
+        value: jsonEncode(permissions.toList()),
+      );
+
+  Future<void> deletePermissions() =>
+      _storage.delete(key: _storageKeyPermissions);
+
+  Future<bool> readMustChangePassword() async {
+    final val = await _storage.read(key: _storageKeyMustChangePassword);
+    return val == 'true';
+  }
+
+  Future<void> writeMustChangePassword(bool mustChange) => _storage.write(
+        key: _storageKeyMustChangePassword,
+        value: mustChange.toString(),
+      );
+
+  Future<void> deleteMustChangePassword() =>
+      _storage.delete(key: _storageKeyMustChangePassword);
 
   Future<void> clearAll() async {
     await _storage.deleteAll();

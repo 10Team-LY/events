@@ -1,0 +1,205 @@
+import 'package:flutter/foundation.dart';
+import '../../../../core/utils/arabic_text_utils.dart';
+import '../../data/models/staff_member_model.dart';
+import '../../data/repositories/staff_repository.dart';
+
+enum StaffFilter { all, active, invited, disabled }
+
+class StaffProvider extends ChangeNotifier {
+  final StaffRepository _repository;
+
+  StaffProvider(this._repository);
+
+  StaffRepository get repository => _repository;
+
+  List<StaffMemberModel> _staffList = [];
+  bool _isLoading = false;
+  String? _errorMessage;
+  StaffFilter _currentFilter = StaffFilter.all;
+  String _searchQuery = '';
+
+  List<StaffMemberModel> get allStaff => _staffList;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  StaffFilter get currentFilter => _currentFilter;
+  String get searchQuery => _searchQuery;
+
+  int get totalCount => _staffList.length;
+  int get activeCount => _staffList.where((s) => s.isCurrentlyActive).length;
+  int get invitedCount => _staffList.where((s) => s.isInvited).length;
+  int get disabledCount => _staffList.where((s) => s.isDisabled).length;
+
+  /// Returns staff filtered by current status chip and real-time search query.
+  List<StaffMemberModel> get filteredStaff {
+    return _staffList.where((staff) {
+      // 1. Status Filter
+      switch (_currentFilter) {
+        case StaffFilter.all:
+          break;
+        case StaffFilter.active:
+          if (!staff.isCurrentlyActive) return false;
+          break;
+        case StaffFilter.invited:
+          if (!staff.isInvited) return false;
+          break;
+        case StaffFilter.disabled:
+          if (!staff.isDisabled) return false;
+          break;
+      }
+
+      // 2. Search Query with Arabic normalization
+      if (_searchQuery.trim().isNotEmpty) {
+        final normQuery = normalizeArabicText(_searchQuery);
+        final normName = normalizeArabicText(staff.fullName);
+        final normPhone = staff.phoneNumber.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
+        final cleanQuery = _searchQuery.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
+
+        final matchesName = normName.contains(normQuery);
+        final matchesPhone = normPhone.contains(cleanQuery);
+        final matchesEmail = staff.email.toLowerCase().contains(_searchQuery.toLowerCase());
+
+        if (!matchesName && !matchesPhone && !matchesEmail) {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+  }
+
+  void setFilter(StaffFilter filter) {
+    if (_currentFilter != filter) {
+      _currentFilter = filter;
+      notifyListeners();
+    }
+  }
+
+  void setSearchQuery(String query) {
+    if (_searchQuery != query) {
+      _searchQuery = query;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadStaff({bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
+
+    try {
+      final list = await _repository.getStaffList();
+      _staffList = list;
+      _errorMessage = null;
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<CreateStaffResponse> createStaff({
+    required String fullName,
+    required String phoneNumber,
+    String? email,
+    List<int>? eventIds,
+  }) async {
+    final response = await _repository.createStaff(
+      fullName: fullName,
+      phoneNumber: phoneNumber,
+      email: email,
+      eventIds: eventIds,
+    );
+
+    // Prepend newly created staff member to local list
+    _staffList = [response.staff, ..._staffList];
+    notifyListeners();
+    return response;
+  }
+
+  Future<StaffMemberModel> updateStaff(
+    int staffId, {
+    String? fullName,
+    String? phoneNumber,
+    String? email,
+  }) async {
+    final updated = await _repository.updateStaff(
+      staffId,
+      fullName: fullName,
+      phoneNumber: phoneNumber,
+      email: email,
+    );
+
+    final idx = _staffList.indexWhere((s) => s.id == staffId);
+    if (idx != -1) {
+      _staffList[idx] = updated;
+      notifyListeners();
+    }
+    return updated;
+  }
+
+  Future<StaffMemberModel> deactivateStaff(int staffId) async {
+    final updated = await _repository.deactivateStaff(staffId);
+    final idx = _staffList.indexWhere((s) => s.id == staffId);
+    if (idx != -1) {
+      _staffList[idx] = updated;
+      notifyListeners();
+    }
+    return updated;
+  }
+
+  Future<StaffMemberModel> activateStaff(int staffId) async {
+    final updated = await _repository.activateStaff(staffId);
+    final idx = _staffList.indexWhere((s) => s.id == staffId);
+    if (idx != -1) {
+      _staffList[idx] = updated;
+      notifyListeners();
+    }
+    return updated;
+  }
+
+  Future<String> resetPassword(int staffId) async {
+    final newPassword = await _repository.resetPassword(staffId);
+    // Mark staff member as invited/mustChangePassword locally
+    final idx = _staffList.indexWhere((s) => s.id == staffId);
+    if (idx != -1) {
+      _staffList[idx] = _staffList[idx].copyWith(
+        status: 'invited',
+        mustChangePassword: true,
+      );
+      notifyListeners();
+    }
+    return newPassword;
+  }
+
+  Future<void> assignStaffToEvent(int eventId, List<int> staffIds) async {
+    await _repository.assignStaffToEvent(eventId, staffIds);
+    await loadStaff();
+  }
+
+  Future<StaffMemberModel> assignEvents(int staffId, List<int> eventIds) async {
+    final updated = await _repository.assignEvents(staffId, eventIds);
+    final idx = _staffList.indexWhere((s) => s.id == staffId);
+    if (idx != -1) {
+      _staffList[idx] = updated;
+      notifyListeners();
+    }
+    return updated;
+  }
+
+  Future<void> deleteStaff(int staffId) async {
+    await _repository.deleteStaff(staffId);
+    _staffList.removeWhere((s) => s.id == staffId);
+    notifyListeners();
+  }
+
+  StaffMemberModel? getStaffById(int id) {
+    try {
+      return _staffList.firstWhere((s) => s.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+}

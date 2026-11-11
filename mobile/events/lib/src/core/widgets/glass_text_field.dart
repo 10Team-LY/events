@@ -122,7 +122,7 @@ class GlassTextField extends StatelessWidget {
             ],
           ),
         ),
-        if (suffixIcon != null) suffixIcon!,
+        ?suffixIcon,
       ],
     );
 

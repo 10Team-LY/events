@@ -1,19 +1,29 @@
-# Workspace Rules — GuestFlow Mobile (Flutter)
+# Workspace Rules — GuestFlow Mobile & Platform (Flutter / Django / Web)
 
-This workspace is currently focused on the **Flutter mobile application** (architecture, design, and structure).
+This workspace contains the GuestFlow platform (Flutter mobile app, Django REST backend, Next.js web).
 
-Please adhere to the rules defined in `.agents/rules/` and `.cursor/rules/`.
+## Core Rules for AI Agents
 
-- ALWAYS read `doc/project-blueprint.md` for project context instead of analyzing the codebase.
-- ALWAYS read `doc/PRD.md` before inventing product behavior.
-- ALWAYS consult and maintain `doc/API_DOCUMENTS.md` for API endpoint contracts and specifications.
+1. **Context & Token Management (ALWAYS READ FIRST)**
+   - **ALWAYS read `blueprint.md` / `doc/project-blueprint.md` BEFORE starting any task or writing code.**
+   - Do NOT scan or re-read the entire project directory repeatedly. Rely on `blueprint.md` / `doc/project-blueprint.md` as the absolute source of truth for current project architecture, tools, packages, file structure, and implemented modules.
+   - ALWAYS read `doc/PRD.md` before inventing product behavior.
+   - ALWAYS consult `doc/API_DOCUMENTS.md` for API endpoint contracts and specifications.
 
-## Project skills
+2. **State Maintenance & Post-Coding Document Updates (MANDATORY)**
+   - **IMMEDIATELY AFTER completing any coding task, bug fix, feature implementation, or file modification**, you MUST update `blueprint.md` and `doc/project-blueprint.md`.
+   - Update `blueprint.md` with:
+     - Any newly created or modified files/directories.
+     - Implemented features, endpoints, or UI screens.
+     - Installed packages, tools, or dependencies.
+     - Current state of completed vs pending modules.
+   - If API endpoints changed, update `doc/API_DOCUMENTS.md` as well.
 
-Load and follow the matching skill in `.agents/skills/`, `.cursor/skills/`, `.trae/skills/`, or `.agent/.skills/` before implementing, reviewing, testing, or documenting mobile work.
+## Project Skills & Workflows
 
-Recommended order:
+Adhere to the rules defined in `.agents/rules/` and `.cursor/rules/`.
 
+Load and follow the matching skill in `.agents/skills/` before implementing work:
 1. `flutter-architecture`
 2. `flutter-ui-ux`
 3. `flutter-state-management`
@@ -26,10 +36,7 @@ Recommended order:
 10. `flutter-testing`
 11. `flutter-performance`
 
-## Workflows
-
-Follow the matching workflow in `.agents/workflows/` when performing common tasks:
-
+Follow the matching workflow in `.agents/workflows/`:
 - `new-feature.md`
 - `new-screen.md`
 - `api-integration.md`
@@ -37,15 +44,3 @@ Follow the matching workflow in `.agents/workflows/` when performing common task
 - `qr-checkin.md`
 - `testing.md`
 - `release.md`
-
-## Structure
-
-```
-.agents/
-├── rules/       HOW THE ENGINEER MUST WORK
-├── skills/      WHAT THE ENGINEER KNOWS HOW TO DO
-└── workflows/   HOW TO PERFORM COMMON TASKS
-
-doc/             WHAT GUESTFLOW IS + CURRENT PROJECT STATE
-mobile/          WHAT HAS ACTUALLY BEEN IMPLEMENTED
-```

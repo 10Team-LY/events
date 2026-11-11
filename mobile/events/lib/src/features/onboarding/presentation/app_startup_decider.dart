@@ -35,6 +35,10 @@ class _AppStartupDeciderState extends State<AppStartupDecider> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(color: Color(0xFF8B6BF7)),
+      ),
+    );
   }
 }

@@ -154,25 +154,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verifyAndComplete => 'تحقق وإكمال';
 
   @override
-  String get onboarding1Title => 'إدارة الفعاليات بسلاسة';
+  String get onboarding1Title => 'نظّم فعالياتك من مكان واحد';
 
   @override
-  String get onboarding1Desc =>
-      'قم بإنشاء وتنظيم ومراقبة فعالياتك في مكان واحد مع أدوات قوية.';
+  String get onboarding1Desc => 'الصالات والضيوف والدعوات، كلها من هاتفك.';
 
   @override
-  String get onboarding2Title => 'تحليلات في الوقت الفعلي';
+  String get onboarding2Title => 'ادعُ ضيوفك عبر واتساب';
 
   @override
   String get onboarding2Desc =>
-      'تتبع الحضور ومبيعات التذاكر ومقاييس التفاعل فور حدوثها.';
+      'أرسل دعوات شخصية واستلم التأكيدات مع تذكرة QR.';
 
   @override
-  String get onboarding3Title => 'تسجيل دخول سريع بالاستجابة السريعة (QR)';
+  String get onboarding3Title => 'استقبال سريع حتى بدون إنترنت';
 
   @override
   String get onboarding3Desc =>
-      'امسح ضيوفك في ثوانٍ باستخدام ماسح الـ QR المدمج والسريع.';
+      'امسح رموز QR عند البوابة، وتتم المزامنة عند عودة الاتصال.';
+
+  @override
+  String get intro1Title => 'نظّم فعالياتك من مكان واحد';
+
+  @override
+  String get intro1Subtitle => 'الصالات والضيوف والدعوات، كلها من هاتفك.';
+
+  @override
+  String get intro2Title => 'ادعُ ضيوفك عبر واتساب';
+
+  @override
+  String get intro2Subtitle => 'أرسل دعوات شخصية واستلم التأكيدات مع تذكرة QR.';
+
+  @override
+  String get intro3Title => 'استقبال سريع حتى بدون إنترنت';
+
+  @override
+  String get intro3Subtitle =>
+      'امسح رموز QR عند البوابة، وتتم المزامنة عند عودة الاتصال.';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get alreadyHaveAccount => 'لدي حساب بالفعل';
 
   @override
   String get nextBtn => 'التالي';
@@ -246,4 +270,1879 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toastInfo => 'معلومات';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsSubtitle => 'تفضيلات التطبيق وإعدادات مساحة العمل';
+
+  @override
+  String get appearanceSection => 'المظهر';
+
+  @override
+  String get appearanceSubtitle => 'خصص مظهر جيتس فلو على جهازك';
+
+  @override
+  String get themeModeLabel => 'نمط السمة';
+
+  @override
+  String get lightTheme => 'فاتح';
+
+  @override
+  String get darkTheme => 'داكن';
+
+  @override
+  String get systemTheme => 'تلقائي';
+
+  @override
+  String get languageSection => 'اللغة';
+
+  @override
+  String get languageSubtitle => 'اختر لغة العرض المفضلة';
+
+  @override
+  String get arabicLanguage => 'العربية';
+
+  @override
+  String get englishLanguage => 'English';
+
+  @override
+  String get workspaceSection => 'مساحة العمل والحساب';
+
+  @override
+  String get aboutSection => 'حول التطبيق';
+
+  @override
+  String get versionLabel => 'الإصدار';
+
+  @override
+  String get onboardingAddVenueTitle => 'إضافة مكان الفعالية';
+
+  @override
+  String get onboardingAddVenueSubtitle =>
+      'حدد موقع صالتك أو قاعتك على الخريطة لإنشاء روابط توجيه دقيقة للمدعوين.';
+
+  @override
+  String get onboardingCreateEventTitle => 'إنشاء أول فعالية';
+
+  @override
+  String get onboardingCreateEventSubtitle =>
+      'حدد موعد فعاليتك القادمة واربطها بالقاعة التي قمت بإضافتها.';
+
+  @override
+  String get onboardingAddGuestsTitle => 'إضافة المدعوين';
+
+  @override
+  String get onboardingAddGuestsSubtitle =>
+      'الصق الأسماء وأرقام الهواتف أدناه. يمكنك مراجعة الدعوات وإرسالها لاحقاً.';
+
+  @override
+  String get onboardingAddStaffTitle => 'إضافة طاقم البوابة';
+
+  @override
+  String get onboardingAddStaffSubtitle =>
+      'أنشئ حسابات لمنظمي البوابة. يمكنهم فقط استخدام ماسح الرمز لتسجيل الحضور.';
+
+  @override
+  String get onboardingDoneTitle => 'مساحة العمل جاهزة!';
+
+  @override
+  String get onboardingDoneSubtitle =>
+      'تم إعداد مكان الفعالية بنجاح وأصبح جاهزاً لاستقبال الفعاليات.';
+
+  @override
+  String get skipForNow => 'تخطي الآن';
+
+  @override
+  String get saveVenueAndContinue => 'حفظ المكان والمتابعة';
+
+  @override
+  String get createEventAndContinue => 'إنشاء الفعالية والمتابعة';
+
+  @override
+  String get saveGuestsAndContinue => 'حفظ المدعوين والمتابعة';
+
+  @override
+  String get addStaffAndFinish => 'إضافة الطاقم والإنهاء';
+
+  @override
+  String get goToDashboard => 'الانتقال إلى لوحة التحكم';
+
+  @override
+  String get selectLocationOnMap => 'حدد الموقع على الخريطة *';
+
+  @override
+  String get useCurrentLocation => 'استخدام الموقع الحالي';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navEvents => 'الفعاليات';
+
+  @override
+  String get navGuests => 'المدعوين';
+
+  @override
+  String get navTasks => 'المهام';
+
+  @override
+  String get navMore => 'المزيد';
+
+  @override
+  String get navProfile => 'الملف الشخصي';
+
+  @override
+  String get navHelp => 'المساعدة والدعم';
+
+  @override
+  String get navStaff => 'إدارة الطاقم';
+
+  @override
+  String get navAnalytics => 'التحليلات';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get logOut => 'تسجيل الخروج';
+
+  @override
+  String get workspace => 'مساحة العمل';
+
+  @override
+  String get quickActions => 'الإجراءات السريعة';
+
+  @override
+  String get createVenue => 'إضافة مكان';
+
+  @override
+  String get createEvent => 'إنشاء فعالية';
+
+  @override
+  String get scanTicket => 'مسح التذكرة';
+
+  @override
+  String get gateLookup => 'بحث البوابة';
+
+  @override
+  String get addTask => 'إضافة مهمة';
+
+  @override
+  String get venueInfo => 'بيانات المكان';
+
+  @override
+  String get eventLiveNow => '🔴 الفعالية مباشرة الآن • البوابات مفتوحة';
+
+  @override
+  String get startsToday => 'تبدأ اليوم';
+
+  @override
+  String startsInDays(int days) {
+    return 'تبدأ خلال $days أيام';
+  }
+
+  @override
+  String get eventDashboard => 'لوحة الفعالية';
+
+  @override
+  String get postEventWrapUp => 'تقرير ما بعد الفعالية والحضور';
+
+  @override
+  String get needsAttention => 'يحتاج إلى انتباه';
+
+  @override
+  String get allClear => 'الوضع مستقر';
+
+  @override
+  String alertsPending(int count) {
+    return '$count تنبيهات معلقة ←';
+  }
+
+  @override
+  String get noPendingAlerts => 'لا توجد تنبيهات معلقة';
+
+  @override
+  String get teamTasks => 'مهام الفريق';
+
+  @override
+  String get activeShiftView => 'الوردية النشطة • عرض ←';
+
+  @override
+  String get viewDuties => 'عرض المهام ←';
+
+  @override
+  String get arrivedBreakdown => 'وصلوا • التفاصيل ←';
+
+  @override
+  String get venueTbd => 'المكان قيد التحديد';
+
+  @override
+  String get detailsArrow => 'التفاصيل ←';
+
+  @override
+  String get step1CreateFirstVenue => 'الخطوة 1: إنشاء المكان الأول';
+
+  @override
+  String get step1CreateFirstVenueDesc =>
+      'قبل إنشاء فعالياتك، قم بإضافة قاعتك أو مكان مناسبتك الأولى للبدء.';
+
+  @override
+  String get createFirstVenueBtn => 'إضافة المكان الأول';
+
+  @override
+  String get step2CreateFirstEvent => 'الخطوة 2: إنشاء أول فعالية';
+
+  @override
+  String get step2CreateFirstEventDesc =>
+      'مكان فعاليتك جاهز! أنشئ فعاليتك الأولى لتنظيم الدعوات وتوزيع الطاولات وتسجيل الدخول.';
+
+  @override
+  String get createFirstEventBtn => 'إنشاء الفعالية الأولى';
+
+  @override
+  String get noAssignedEventsStaff =>
+      'لم يتم تكليفك بأي فعاليات حتى الآن. اسحب للأسفل للتحديث أو تواصل مع المنظم.';
+
+  @override
+  String get pullToRefresh => 'اسحب للأسفل للتحديث';
+
+  @override
+  String get setupAddGuestsTitle => 'إعداد: إضافة المدعوين';
+
+  @override
+  String get setupAddGuestsDesc =>
+      'فعاليتك جاهزة! أضف قائمة ضيوفك لبدء تتبع الدعوات وتأكيدات الحضور.';
+
+  @override
+  String get addGuestsBtn => 'إضافة مدعوين';
+
+  @override
+  String get setupReadyToInviteTitle => 'إعداد: جاهز لإرسال الدعوات';
+
+  @override
+  String setupReadyToInviteDesc(int count) {
+    return 'لديك $count من المدعوين الجاهزين. راجع التذاكر وأرسل الدعوات.';
+  }
+
+  @override
+  String get sendInvitesBtn => 'إرسال الدعوات';
+
+  @override
+  String get scanTicketTooltip => 'انقر: مسح الرمز QR | اضغط مطولاً: بحث يدوي';
+
+  @override
+  String get eventsHeader => 'الفعاليات';
+
+  @override
+  String get createEventTooltip => 'إنشاء فعالية';
+
+  @override
+  String get noEventsTitle => 'لا توجد فعاليات';
+
+  @override
+  String get noEventsDesc =>
+      'لم تقم بإنشاء أي فعاليات بعد. ابدأ بإنشاء فعاليتك الأولى.';
+
+  @override
+  String get guestsHeader => 'المدعوين';
+
+  @override
+  String get exportGuestsTooltip => 'تصدير قائمة المدعوين (المالك)';
+
+  @override
+  String get exportingGuestsToast => 'جاري تصدير قائمة المدعوين...';
+
+  @override
+  String get tasksHeader => 'المهام والورديات';
+
+  @override
+  String get noTasksAssigned => 'لا توجد مهام معينة';
+
+  @override
+  String get noTasksAssignedDesc =>
+      'جميع المهام مكتملة حالياً. اسحب للأسفل للتحديث عند تعيين مهام جديدة.';
+
+  @override
+  String get refreshTasksBtn => 'تحديث المهام';
+
+  @override
+  String get scanTicketsHeader => 'مسح التذاكر';
+
+  @override
+  String get alignQrCodeInstruction =>
+      'وجّه رمز الـ QR داخل الإطار للتحقق من الحضور';
+
+  @override
+  String get guestCheckedInTitle => 'تم تسجيل حضور الضيف';
+
+  @override
+  String tableLabel(String table) {
+    return 'الطاولة: $table';
+  }
+
+  @override
+  String get allowedCompanionsLabel => 'المرافقون المسموح بهم';
+
+  @override
+  String get confirmCheckInBtn => 'تأكيد تسجيل الدخول';
+
+  @override
+  String get invalidTicketMsg => 'تذكرة غير صالحة';
+
+  @override
+  String get venueNameValidation => 'يرجى إدخال اسم القاعة / المكان';
+
+  @override
+  String get cityValidation => 'يرجى إدخال المدينة';
+
+  @override
+  String get addressValidation => 'يرجى إدخال عنوان المكان';
+
+  @override
+  String get locationValidation => 'يرجى تحديد موقع المكان على الخريطة';
+
+  @override
+  String get eventTitleValidation => 'يرجى إدخال عنوان الفعالية';
+
+  @override
+  String get staffFieldsValidation =>
+      'يرجى إكمال جميع بيانات الطاقم أو النقر على تخطي';
+
+  @override
+  String get venueCreatedSuccess => 'تم إنشاء المكان بنجاح!';
+
+  @override
+  String get eventScheduledSuccess => 'تم جدولة الفعالية بنجاح!';
+
+  @override
+  String guestsAddedSuccess(int count) {
+    return 'تمت إضافة $count ضيفاً بنجاح!';
+  }
+
+  @override
+  String get staffCreatedSuccess => 'تم إنشاء حساب الطاقم بنجاح!';
+
+  @override
+  String get assignToCurrentEvent => 'التعيين لهذه الفعالية';
+
+  @override
+  String staffCanScanSubtitle(String event) {
+    return 'يمكن للمنظم مسح التذاكر فوراً لـ \"$event\"';
+  }
+
+  @override
+  String get createNewEventTitle => 'إنشاء فعالية جديدة';
+
+  @override
+  String get eventTitleLabel => 'عنوان الفعالية *';
+
+  @override
+  String get eventTitleHint => 'مثال: الحفل السنوي 2026';
+
+  @override
+  String get venueHallLabel => 'المكان / القاعة *';
+
+  @override
+  String get addNewVenueAction => '+ إضافة مكان جديد';
+
+  @override
+  String get selectDateLabel => 'التاريخ *';
+
+  @override
+  String get selectTimeLabel => 'الوقت *';
+
+  @override
+  String get createEventSubmitBtn => 'إنشاء الفعالية';
+
+  @override
+  String get createVenueTitle => 'إضافة مكان / قاعة';
+
+  @override
+  String get venueHallNameLabel => 'اسم المكان / القاعة *';
+
+  @override
+  String get venueHallNameHint => 'مثال: قاعة الاحتفالات الكبرى';
+
+  @override
+  String get cityLabel => 'المدينة *';
+
+  @override
+  String get cityHint => 'مثال: الرياض';
+
+  @override
+  String get capacityLabel => 'السعة (مقاعد)';
+
+  @override
+  String get capacityHint => 'مثال: 500';
+
+  @override
+  String get streetAddressLabel => 'العنوان التفصيلي *';
+
+  @override
+  String get streetAddressHint => 'مثال: طريق الملك فهد، العليا';
+
+  @override
+  String get contactPhoneOptional => 'رقم الهاتف للتواصل (اختياري)';
+
+  @override
+  String get saveVenueBtn => 'حفظ المكان';
+
+  @override
+  String get cancelBtn => 'إلغاء';
+
+  @override
+  String get pickVenueLocationTitle => 'تحديد موقع القاعة';
+
+  @override
+  String get confirmLocationBtn => 'تأكيد الموقع';
+
+  @override
+  String get streetAddressOptionalHint => 'العنوان التفصيلي (اختياري)';
+
+  @override
+  String get searchPlacesHint => 'ابحث عن الأماكن أو القاعات أو المعالم...';
+
+  @override
+  String get myVenuesHeader => 'قاعاتي';
+
+  @override
+  String get placesHeader => 'أماكن مقترحة';
+
+  @override
+  String get offlineLocationModeTitle => 'وضع تحديد الموقع غير المتصل';
+
+  @override
+  String get offlineLocationModeDesc =>
+      'معاينة الخريطة غير متاحة، لكن لا يزال بإمكانك تسجيل إحداثياتك.';
+
+  @override
+  String get useCurrentGpsBtn => 'استخدام موقع GPS الحالي';
+
+  @override
+  String get latitudeLabel => 'خط العرض *';
+
+  @override
+  String get longitudeLabel => 'خط الطول *';
+
+  @override
+  String get confirmCoordinatesBtn => 'تأكيد الإحداثيات';
+
+  @override
+  String get pasteGoogleMapsLink => 'أو الصق رابط خرائط جوجل...';
+
+  @override
+  String get resolveLink => 'استخراج';
+
+  @override
+  String get getDirections => 'الاتجاهات:';
+
+  @override
+  String get phoneValidation =>
+      'صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +966512345678 أو 0512345678).';
+
+  @override
+  String get capacityValidation => 'يرجى إدخال سعة ضيوف صحيحة (أكبر من 0).';
+
+  @override
+  String get venueSelectValidation => 'يرجى اختيار أو إنشاء قاعة أولاً';
+
+  @override
+  String get venueCoordinatesValidation =>
+      'إحداثيات غير صحيحة (0, 0). يرجى تحديد موقع القاعة على الخريطة.';
+
+  @override
+  String venueSaveSuccess(String name) {
+    return 'تم حفظ القاعة \"$name\" بنجاح!';
+  }
+
+  @override
+  String get venueSaveError => 'فشل حفظ القاعة';
+
+  @override
+  String get eventCreateError => 'فشل إنشاء الفعالية';
+
+  @override
+  String get venuesAndHalls => 'القاعات والمقرات';
+
+  @override
+  String get newVenue => 'قاعة جديدة';
+
+  @override
+  String get editVenue => 'تعديل القاعة';
+
+  @override
+  String get deleteVenue => 'حذف القاعة';
+
+  @override
+  String get archiveVenue => 'أرشفة القاعة';
+
+  @override
+  String get restoreVenue => 'استعادة للنشاط';
+
+  @override
+  String get venueInUseTitle => 'القاعة قيد الاستخدام';
+
+  @override
+  String venueInUseDesc(String name, int count) {
+    return 'لا يمكن حذف \"$name\" لأنها مرتبطة بـ $count فعالية.\n\nهل ترغب في أرشفتها بدلاً من ذلك؟';
+  }
+
+  @override
+  String get searchVenuesTooltip => 'بحث في القاعات';
+
+  @override
+  String get closeSearchTooltip => 'إغلاق البحث';
+
+  @override
+  String get collapseSearchTooltip => 'طي البحث';
+
+  @override
+  String get searchVenuesPlaceholder => 'ابحث بالاسم، المدينة، العنوان...';
+
+  @override
+  String get allFilter => 'الكل';
+
+  @override
+  String get withEventsFilter => 'مع فعاليات';
+
+  @override
+  String get noEventsFilter => 'بدون فعاليات';
+
+  @override
+  String get activeFilter => 'نشطة';
+
+  @override
+  String get archivedFilter => 'مؤرشفة';
+
+  @override
+  String get needsPinFilter => 'بحاجة لموقع';
+
+  @override
+  String unlocatedVenuesWarning(int count) {
+    return '$count قاعة بدون موقع محدد على الخريطة.';
+  }
+
+  @override
+  String get noVenuesFoundTitle => 'لم يتم العثور على قاعات';
+
+  @override
+  String get noVenuesFoundDesc =>
+      'جرّب تغيير عبارة البحث أو الفلتر لتجد ما تبحث عنه.';
+
+  @override
+  String get clearFiltersBtn => 'مسح الفلاتر';
+
+  @override
+  String get createFirstVenue => 'إنشاء أول قاعة';
+
+  @override
+  String get createFirstVenueDesc =>
+      'ابدأ بإضافة قاعتك أو صالتك الأولى لجدولة الفعاليات.';
+
+  @override
+  String get myLocationTooltip => 'موقعي الحالي';
+
+  @override
+  String get fitAllVenuesTooltip => 'عرض جميع القاعات';
+
+  @override
+  String get zoomInTooltip => 'تكبير';
+
+  @override
+  String get zoomOutTooltip => 'تصغير';
+
+  @override
+  String get legendLive => 'مباشر الآن';
+
+  @override
+  String get legendUpcoming => 'فعالية قادمة';
+
+  @override
+  String get legendNoEvents => 'بدون فعاليات';
+
+  @override
+  String get legendSelected => 'المحدد';
+
+  @override
+  String get legendArchived => 'مؤرشفة';
+
+  @override
+  String get venueDetailsTitle => 'تفاصيل القاعة';
+
+  @override
+  String get totalEventsLabel => 'إجمالي الفعاليات';
+
+  @override
+  String get liveNowLabel => 'مباشر الآن';
+
+  @override
+  String get upcomingLabel => 'قادمة';
+
+  @override
+  String get capacityMetricLabel => 'السعة';
+
+  @override
+  String get liveEventsSection => 'الفعاليات المباشرة';
+
+  @override
+  String get upcomingEventsSection => 'الفعاليات القادمة';
+
+  @override
+  String get pastEventsSection => 'الفعاليات السابقة';
+
+  @override
+  String get noEventsScheduled => 'لا توجد فعاليات مجدولة حالياً';
+
+  @override
+  String get createEventHere => 'إنشاء فعالية هنا';
+
+  @override
+  String get showMoreBtn => 'عرض المزيد';
+
+  @override
+  String get missingLocationNotice => 'هذه القاعة بدون موقع محدد على الخريطة.';
+
+  @override
+  String get addLocationBtn => 'إضافة موقع';
+
+  @override
+  String get directionsBtn => 'الاتجاهات';
+
+  @override
+  String get shareBtn => 'مشاركة';
+
+  @override
+  String get editBtn => 'تعديل';
+
+  @override
+  String get venueFormBasicInfo => 'المعلومات الأساسية';
+
+  @override
+  String get venueFormCapacityContact => 'السعة والتواصل';
+
+  @override
+  String get venueFormLocation => 'موقع القاعة';
+
+  @override
+  String get venueFormDescription => 'الوصف (اختياري)';
+
+  @override
+  String get venueFormDescriptionHint => 'أضف أي تفاصيل أو مرافق إضافية...';
+
+  @override
+  String get tapToPickLocation => 'انقر لتحديد الموقع على الخريطة';
+
+  @override
+  String get locationSelectedBadge => 'تم تحديد الموقع';
+
+  @override
+  String get updateVenueBtn => 'تحديث القاعة';
+
+  @override
+  String get venueArchivedToast => 'تم أرشفة القاعة.';
+
+  @override
+  String get venueRestoredToast => 'تمت استعادة القاعة للنشاط.';
+
+  @override
+  String get venueDeletedToast => 'تم حذف القاعة.';
+
+  @override
+  String get dragDownToViewMap => 'اسحب لأسفل لعرض الخريطة';
+
+  @override
+  String get dragUpForList => 'اسحب لأعلى لعرض القائمة';
+
+  @override
+  String get eventsAtVenue => 'الفعاليات في هذه القاعة';
+
+  @override
+  String get finishedLabel => 'منتهية';
+
+  @override
+  String get eventsCountLabel => 'عدد الفعاليات المشارك بها:';
+
+  @override
+  String get noPinLabel => 'بدون موقع';
+
+  @override
+  String get shareDirections => 'مشاركة الاتجاهات';
+
+  @override
+  String get scheduleNextEventHere => 'جدول فعاليتك القادمة هنا بنقرة واحدة.';
+
+  @override
+  String get optionsTooltip => 'خيارات';
+
+  @override
+  String get locationPermissionDenied => 'تم رفض إذن الوصول للموقع';
+
+  @override
+  String get movedToCurrentLocation => 'تم الانتقال إلى موقعك الحالي';
+
+  @override
+  String get deleteBtn => 'حذف';
+
+  @override
+  String get retryBtn => 'إعادة المحاولة';
+
+  @override
+  String get legendVenue => 'قاعة';
+
+  @override
+  String get deleteVenueConfirm =>
+      'هل أنت متأكد من رغبتك في حذف هذه القاعة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteVenueFailed => 'فشل حذف القاعة';
+
+  @override
+  String get shareViaWhatsApp => 'مشاركة عبر واتساب';
+
+  @override
+  String get copyDirectionsLink => 'نسخ رابط الاتجاهات';
+
+  @override
+  String get openInNavApp => 'فتح في تطبيق الملاحة';
+
+  @override
+  String get directionsCopiedToast => 'تم نسخ تفاصيل القاعة والاتجاهات!';
+
+  @override
+  String get locationServicesDisabled => 'خدمات الموقع معطلة على جهازك.';
+
+  @override
+  String get locationPermissionsDenied => 'تم رفض أذونات الموقع.';
+
+  @override
+  String get locationPermissionsPermanentlyDenied =>
+      'تم رفض أذونات الموقع بشكل دائم. يرجى تفعيلها من إعدادات النظام.';
+
+  @override
+  String couldNotDetermineGps(String error) {
+    return 'تعذر تحديد موقع GPS: $error';
+  }
+
+  @override
+  String get offlineLocationTitle => 'موقع غير متصل';
+
+  @override
+  String get tryMapBtn => 'تجربة الخريطة';
+
+  @override
+  String get switchToOfflineModeTooltip => 'التبديل إلى الوضع غير المتصل';
+
+  @override
+  String get searchVenuesOrPlaces => 'ابحث عن قاعات أو أماكن أو عناوين...';
+
+  @override
+  String get myVenuesSection => 'قاعاتي';
+
+  @override
+  String get placesAndAddressesSection => 'الأماكن والعناوين';
+
+  @override
+  String get startTypingToSearch => 'ابدأ بالكتابة للبحث عن قاعات أو أماكن';
+
+  @override
+  String get noMatchingPlacesFound => 'لم يتم العثور على قاعات أو أماكن مطابقة';
+
+  @override
+  String get newEventBtn => 'فعالية جديدة';
+
+  @override
+  String get statusUpcoming => 'قادمة';
+
+  @override
+  String get statusLive => 'جارية الآن';
+
+  @override
+  String get statusFinished => 'منتهية';
+
+  @override
+  String get statusCancelled => 'ملغاة';
+
+  @override
+  String get searchEventsHint => 'ابحث عن الفعاليات بالاسم أو القاعة...';
+
+  @override
+  String get clearFilter => 'مسح التصفية';
+
+  @override
+  String get noFilteredEvents => 'لم يتم العثور على فعاليات تطابق هذا الفلتر.';
+
+  @override
+  String expectedGuestsFormat(int actual, int expected) {
+    return '$actual / $expected متوقع';
+  }
+
+  @override
+  String guestsSimpleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيف',
+      few: '$count ضيوف',
+      two: 'ضيفان',
+      one: 'ضيف واحد',
+      zero: '0 ضيف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editEventAction => 'تعديل';
+
+  @override
+  String get duplicateEventAction => 'تكرار الفعالية';
+
+  @override
+  String get cancelEventAction => 'إلغاء الفعالية';
+
+  @override
+  String get deleteEventAction => 'حذف الفعالية';
+
+  @override
+  String get addGuestsAction => 'إضافة ضيوف';
+
+  @override
+  String get confirmCancelEventTitle => 'إلغاء الفعالية؟';
+
+  @override
+  String get confirmCancelEventDesc =>
+      'سيتم تعيين حالة الفعالية كملغاة مع الاحتفاظ بجميع بيانات الضيوف والدعوات.';
+
+  @override
+  String get cancelReasonLabel => 'سبب الإلغاء (اختياري)';
+
+  @override
+  String get cancelEventConfirmBtn => 'نعم، إلغاء الفعالية';
+
+  @override
+  String get confirmDeleteEventTitle => 'حذف الفعالية؟';
+
+  @override
+  String get confirmDeleteEventDesc =>
+      'هل أنت متأكد من رغبتك في حذف هذه الفعالية نهائياً؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String eventDetailsChangedWarning(int count) {
+    return 'تمت دعوة $count ضيف بالفعل. لن يؤدي تغيير التاريخ أو الوقت أو القاعة إلى إشعارهم تلقائياً.';
+  }
+
+  @override
+  String get continueAndUpdateBtn => 'متابعة وحفظ';
+
+  @override
+  String get guestsNeedUpdate => 'الضيوف بحاجة لتحديث';
+
+  @override
+  String get eventDetailsHeader => 'تفاصيل الفعالية';
+
+  @override
+  String get overviewTab => 'نظرة عامة';
+
+  @override
+  String get totalGuestsKpi => 'إجمالي المدعوين';
+
+  @override
+  String get confirmedKpi => 'مؤكد';
+
+  @override
+  String get declinedKpi => 'معتذر';
+
+  @override
+  String get noReplyKpi => 'بانتظار الرد';
+
+  @override
+  String get checkedInKpi => 'حضروا';
+
+  @override
+  String get sendInvitationsPlaceholder => 'إرسال الدعوات';
+
+  @override
+  String get comingNextBadge => 'قريباً';
+
+  @override
+  String get shareDirectionsBtn => 'مشاركة الموقع';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterAccepted => 'مقبول';
+
+  @override
+  String get filterDeclined => 'معتذر';
+
+  @override
+  String get filterNoReply => 'لم يرد';
+
+  @override
+  String get searchGuestsHint => 'ابحث بالاسم أو رقم الهاتف...';
+
+  @override
+  String get callGuestTooltip => 'اتصال';
+
+  @override
+  String get whatsAppGuestTooltip => 'واتساب';
+
+  @override
+  String get setRsvpManually => 'تحديد الحضور يدوياً';
+
+  @override
+  String get addGuestsSheetTitle => 'إضافة ضيوف';
+
+  @override
+  String get pickFromContacts => 'اختيار من جهات الاتصال';
+
+  @override
+  String get pasteList => 'لصق قائمة ضيوف';
+
+  @override
+  String get quickAdd => 'إضافة سريعة';
+
+  @override
+  String get pasteListHint =>
+      'الصق سطور: الاسم الهاتف +المرافقين\nمثال: أحمد 0501234567 +1';
+
+  @override
+  String get validateAndPreview => 'تدقيق ومعاينة';
+
+  @override
+  String get addAnotherBtn => 'إضافة ضيف آخر';
+
+  @override
+  String get noGuestsYet => 'لا يوجد ضيوف حتى الآن';
+
+  @override
+  String get noGuestsYetDesc =>
+      'أضف ضيوفك من جهات الاتصال، أو الصق قائمة، أو أضفهم واحداً تلو الآخر.';
+
+  @override
+  String get offlineBanner => 'وضع عدم الاتصال · عرض البيانات المحفوظة';
+
+  @override
+  String get onlineOnlyAction => 'هذا الإجراء يتطلب اتصالاً بالإنترنت.';
+
+  @override
+  String get expectedGuestsLabel => 'الضيوف المتوقعون (اختياري)';
+
+  @override
+  String get expectedGuestsHelper => 'يمكنك تخطي هذا وإضافة الضيوف لاحقاً';
+
+  @override
+  String get duplicateSuffix => '(نسخة)';
+
+  @override
+  String get guestsTitle => 'الضيوف';
+
+  @override
+  String get allEventsOption => 'جميع الفعاليات';
+
+  @override
+  String get selectEventPrompt => 'يرجى تحديد فعالية لإضافة الضيوف إليها';
+
+  @override
+  String get filterCheckedIn => 'حضروا';
+
+  @override
+  String get needsAttentionTitle => 'بحاجة لاهتمام';
+
+  @override
+  String unassignedConfirmedAlert(int count) {
+    return '$count مؤكد بدون طاولة';
+  }
+
+  @override
+  String noReply3dAlert(int count) {
+    return '$count لم يرد منذ 3 أيام أو أكثر';
+  }
+
+  @override
+  String failedInvitesAlert(int count) {
+    return '$count تعذر تسليم الدعوة عبر واتساب';
+  }
+
+  @override
+  String invalidPhoneAlert(int count) {
+    return '$count أرقام هواتف غير صحيحة';
+  }
+
+  @override
+  String peopleTotalsSummary(int invited, int confirmed) {
+    return 'المدعوون $invited · المؤكدون $confirmed';
+  }
+
+  @override
+  String get filtersTitle => 'التصفية والترتيب';
+
+  @override
+  String get rsvpStatusLabel => 'حالة الحضور';
+
+  @override
+  String get inviteStatusLabel => 'حالة الدعوة';
+
+  @override
+  String get tableFilterLabel => 'الطاولة';
+
+  @override
+  String get companionsFilterLabel => 'المرافقون';
+
+  @override
+  String get checkInStatusLabel => 'حالة تسجيل الدخول';
+
+  @override
+  String get issuesLabel => 'تنبيهات';
+
+  @override
+  String get sortOrderLabel => 'الترتيب حسب';
+
+  @override
+  String get applyFiltersBtn => 'تطبيق التصفية';
+
+  @override
+  String get resetFiltersBtn => 'إعادة ضبط';
+
+  @override
+  String get allTables => 'جميع الطاولات';
+
+  @override
+  String get assignedOnly => 'موزع على طاولة';
+
+  @override
+  String get unassignedOnly => 'بدون طاولة';
+
+  @override
+  String get withCompanions => 'مع مرافقين';
+
+  @override
+  String get withoutCompanions => 'بدون مرافقين';
+
+  @override
+  String get checkedInOnly => 'سجلوا حضورهم فقط';
+
+  @override
+  String get notCheckedInOnly => 'لم يسجلوا حضورهم';
+
+  @override
+  String get sortNameAsc => 'الاسم (أ - ي)';
+
+  @override
+  String get sortNameDesc => 'الاسم (ي - أ)';
+
+  @override
+  String get sortNewest => 'الأحدث إضافة';
+
+  @override
+  String get sortOldest => 'الأقدم إضافة';
+
+  @override
+  String get sortTableNumber => 'رقم الطاولة';
+
+  @override
+  String selectedCountLabel(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get selectAllBtn => 'تحديد الكل';
+
+  @override
+  String get deselectAllBtn => 'إلغاء التحديد';
+
+  @override
+  String get assignTableAction => 'تعيين طاولة';
+
+  @override
+  String get bulkDeleteTitle => 'حذف الضيوف المحددين؟';
+
+  @override
+  String bulkDeleteConfirm(int count) {
+    return 'هل أنت متأكد من رغبتك في حذف $count ضيف محدد؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get sendReminderAction => 'إرسال تذكير';
+
+  @override
+  String get exportCsvAction => 'تصدير إلى CSV';
+
+  @override
+  String get tablesTitle => 'الطاولات';
+
+  @override
+  String get manageTablesBtn => 'إدارة الطاولات';
+
+  @override
+  String get generateTablesTitle => 'إنشاء طاولات تسلسلياً';
+
+  @override
+  String get addTableBtn => 'إضافة طاولة';
+
+  @override
+  String get editTableBtn => 'تعديل الطاولة';
+
+  @override
+  String get deleteTableBtn => 'حذف الطاولة';
+
+  @override
+  String get tableNumberLabel => 'اسم / رقم الطاولة';
+
+  @override
+  String get seatedCountLabel => 'المقاعد المشغولة';
+
+  @override
+  String availableSeatsLabel(int count) {
+    return 'متبقي $count مقاعد';
+  }
+
+  @override
+  String get tableFullBadge => 'مكتملة';
+
+  @override
+  String get generateTablesPrefix => 'البادئة (مثال: طاولة، VIP)';
+
+  @override
+  String get generateTablesCount => 'عدد الطاولات المراد إنشاؤها';
+
+  @override
+  String get generateTablesStartNumber => 'رقم البداية';
+
+  @override
+  String get tableHasGuestsConflict =>
+      'لا يمكن حذف طاولة تحتوي على ضيوف. يرجى نقلهم أولاً.';
+
+  @override
+  String get tableAssignedSuccess => 'تم تعيين الطاولة بنجاح';
+
+  @override
+  String get unassignedTable => 'بدون طاولة';
+
+  @override
+  String get copyFromEventTitle => 'نسخ ضيوف من فعالية';
+
+  @override
+  String get sourceEventLabel => 'الفعالية المصدر';
+
+  @override
+  String get targetEventLabel => 'الفعالية الهدف';
+
+  @override
+  String get includeCompanionsLabel => 'تضمين المرافقين المسموح بهم';
+
+  @override
+  String copyGuestsSuccess(int copied, int skipped) {
+    return 'تم نسخ $copied ضيف (تم تخطي $skipped رقم مكرر)';
+  }
+
+  @override
+  String get guestDetailsTitle => 'تفاصيل الضيف';
+
+  @override
+  String get companionsCountLabel => 'المرافقون';
+
+  @override
+  String get tableAssignedLabel => 'الطاولة المخصصة';
+
+  @override
+  String get changeTableBtn => 'تغيير الطاولة';
+
+  @override
+  String get timelineTitle => 'سجل النشاط';
+
+  @override
+  String get addedAtLabel => 'تمت الإضافة';
+
+  @override
+  String get invitedAtLabel => 'أُرسلت الدعوة';
+
+  @override
+  String get repliedAtLabel => 'تم الرد على الدعوة';
+
+  @override
+  String get checkedInAtLabel => 'تم تسجيل الحضور';
+
+  @override
+  String deleteGuestConfirm(String name) {
+    return 'هل تريد إزالة $name من هذه الفعالية؟';
+  }
+
+  @override
+  String get tableCapacityExceeded =>
+      'سعة الطاولة لا تتسع لهذا العدد من الضيوف والمرافقين';
+
+  @override
+  String get exportingCsv => 'جارٍ تصدير الملف...';
+
+  @override
+  String get groupsTitle => 'المجموعات والتصنيفات';
+
+  @override
+  String get addGroup => 'إضافة مجموعة';
+
+  @override
+  String get createGroup => 'إنشاء مجموعة جديدة';
+
+  @override
+  String get editGroup => 'تعديل المجموعة';
+
+  @override
+  String get groupName => 'اسم المجموعة *';
+
+  @override
+  String get colorTag => 'لون التصنيف';
+
+  @override
+  String get noGroupsYet => 'لا توجد مجموعات بعد';
+
+  @override
+  String get noGroupsDesc =>
+      'قم بتنظيم ضيوفك في مجموعات مثل VIP، العائلة، الإعلام';
+
+  @override
+  String get membersCount => 'أعضاء';
+
+  @override
+  String get groupCreatedSuccess => 'تم إنشاء المجموعة بنجاح';
+
+  @override
+  String get groupUpdatedSuccess => 'تم تحديث المجموعة';
+
+  @override
+  String get groupDeletedSuccess => 'تم حذف المجموعة';
+
+  @override
+  String get deleteGroupConfirmTitle => 'حذف المجموعة؟';
+
+  @override
+  String get deleteGroupConfirmDesc =>
+      'حذف المجموعة لن يحذف الضيوف الموجودين بداخلها. سيتم فقط إزالة تصنيفهم من هذه المجموعة.';
+
+  @override
+  String get selectGuestsTitle => 'إضافة ضيوف للفعالية';
+
+  @override
+  String get selectGuestsSubtitle =>
+      'اختر من الدليل أو المجموعات أو فعالية سابقة';
+
+  @override
+  String get newContact => 'جهة جديدة';
+
+  @override
+  String get directoryGuestsTab => 'من الدليل';
+
+  @override
+  String get groupsTab => 'المجموعات';
+
+  @override
+  String get previousEventTab => 'فعالية سابقة';
+
+  @override
+  String get alreadyInEvent => 'مضاف مسبقاً';
+
+  @override
+  String get onlyConfirmedGuests => 'الضيوف المؤكدون فقط';
+
+  @override
+  String get onlyConfirmedDesc => 'استيراد من أكدوا حضورهم فقط في تلك الفعالية';
+
+  @override
+  String get addSelectedToEvent => 'إضافة للفعالية';
+
+  @override
+  String get dedupeAutoNote => 'يتم تخطي المضافين مسبقاً تلقائياً';
+
+  @override
+  String get noOtherEvents => 'لا توجد فعاليات سابقة للاستيراد منها';
+
+  @override
+  String get guestUpdatedSuccess => 'تم تحديث بيانات الضيف';
+
+  @override
+  String get deleteGuestConfirmTitle => 'حذف الضيف من الدليل؟';
+
+  @override
+  String get deleteGuestConfirmDesc =>
+      'سيتم حذف جهة الاتصال من الدليل العام. سجلات حضوره في الفعاليات السابقة ستبقى محفوظة بأمان.';
+
+  @override
+  String get guestDeletedSuccess => 'تم حذف الضيف';
+
+  @override
+  String get defaultCompanions => 'المرافقون الافتراضيون';
+
+  @override
+  String get defaultCompanionsDesc =>
+      'العدد المعتاد للمرافقين عند دعوة هذا الضيف';
+
+  @override
+  String get assignGroups => 'التصنيفات والمجموعات';
+
+  @override
+  String get noGroupsCreatedYet => 'لا توجد مجموعات تم إنشاؤها بعد';
+
+  @override
+  String get eventsCountShort => 'فعاليات';
+
+  @override
+  String get addGuestsToDirectoryHint =>
+      'أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة';
+
+  @override
+  String get exportCsvSuccess => 'تم تصدير ملف الضيوف بنجاح';
+
+  @override
+  String get addedToGroupSuccess => 'تمت إضافة الضيوف للمجموعة بنجاح';
+
+  @override
+  String get selectedCount => 'محدد';
+
+  @override
+  String get manageGroupMembers => 'تحديد ضيوف المجموعة';
+
+  @override
+  String manageGroupMembersSubtitle(String group) {
+    return 'اختر الضيوف لإضافتهم إلى $group';
+  }
+
+  @override
+  String saveMembersCount(int count) {
+    return 'حفظ ($count)';
+  }
+
+  @override
+  String get groupMembersUpdatedSuccess => 'تم تحديث ضيوف المجموعة بنجاح';
+
+  @override
+  String get deselectAll => 'إلغاء التحديد';
+
+  @override
+  String selectedOfTotal(int selected, int total) {
+    return 'تم تحديد $selected من $total';
+  }
+
+  @override
+  String get noGuestsInDirectory => 'لا يوجد ضيوف في الدليل';
+
+  @override
+  String get staffManagement => 'إدارة الطاقم';
+
+  @override
+  String get addStaff => 'إضافة منظم';
+
+  @override
+  String get inviteStaff => 'دعوة منظم';
+
+  @override
+  String get editStaff => 'تعديل بيانات المنظم';
+
+  @override
+  String get staffDetails => 'تفاصيل المنظم';
+
+  @override
+  String get staffMembers => 'طاقم العمل';
+
+  @override
+  String get staffName => 'الاسم الكامل';
+
+  @override
+  String get staffPhone => 'رقم الهاتف';
+
+  @override
+  String get staffEmail => 'البريد الإلكتروني';
+
+  @override
+  String get staffStatusActive => 'نشط';
+
+  @override
+  String get staffStatusInvited => 'تمت الدعوة';
+
+  @override
+  String get staffStatusDisabled => 'معطل';
+
+  @override
+  String get staffFilterAll => 'الكل';
+
+  @override
+  String get staffFilterActive => 'النشطون';
+
+  @override
+  String get staffFilterInvited => 'تمت دعوتهم';
+
+  @override
+  String get staffFilterDisabled => 'المعطلون';
+
+  @override
+  String get assignedEvents => 'الفعاليات المعينة';
+
+  @override
+  String assignedEventsCount(int count) {
+    return '$count فعاليات معينة';
+  }
+
+  @override
+  String get noAssignedEvents => 'لا توجد فعاليات معينة';
+
+  @override
+  String get noStaffYet => 'لا يوجد منظمون حتى الآن';
+
+  @override
+  String get noStaffDesc =>
+      'أضف منظمين ومشرفي بوابات لإدارة تسجيل الحضور ومسح التذاكر';
+
+  @override
+  String get searchStaffHint => 'البحث بالاسم أو رقم الهاتف...';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get resetPasswordConfirmTitle => 'إعادة تعيين كلمة المرور؟';
+
+  @override
+  String get resetPasswordConfirmDesc =>
+      'سيتم إنشاء كلمة مرور مؤقتة جديدة وإنهاء جلسات الموظف الحالية.';
+
+  @override
+  String get deactivateStaff => 'تعطيل الحساب';
+
+  @override
+  String get activateStaff => 'تنشيط الحساب';
+
+  @override
+  String get deactivateStaffConfirmTitle => 'تعطيل حساب الموظف؟';
+
+  @override
+  String get deactivateStaffConfirmDesc =>
+      'سيتم تسجيل خروج الموظف فوراً ولن يتمكن من مسح التذاكر حتى تتم إعادة تنشيطه.';
+
+  @override
+  String get deleteStaff => 'حذف الموظف';
+
+  @override
+  String get deleteStaffConfirmTitle => 'حذف حساب الموظف؟';
+
+  @override
+  String get deleteStaffConfirmDesc =>
+      'هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get staffHasHistoryTitle => 'لا يمكن حذف الموظف';
+
+  @override
+  String get staffHasHistoryDesc =>
+      'هذا الموظف لديه سجلات حضور أو نشاطات سابقة في الفعاليات. يمكنك تعطيل حسابه بدلاً من الحذف.';
+
+  @override
+  String get deactivateInstead => 'تعطيل الحساب بدلاً من ذلك';
+
+  @override
+  String get credentialsTitle => 'بيانات الدخول للموظف';
+
+  @override
+  String get credentialsSubtitle =>
+      'شارك بيانات الدخول هذه مع الموظف ليتمكن من تسجيل الدخول.';
+
+  @override
+  String get tempPassword => 'كلمة المرور المؤقتة';
+
+  @override
+  String get tempPasswordWarning =>
+      'تُعرض كلمة المرور المؤقتة لمرة واحدة فقط ولن تظهر مجدداً. يرجى نسخها أو إرسالها الآن.';
+
+  @override
+  String get copyCredentials => 'نسخ بيانات الدخول';
+
+  @override
+  String get credentialsCopied => 'تم نسخ بيانات الدخول إلى الحافظة';
+
+  @override
+  String get sendViaWhatsApp => 'إرسال عبر واتساب';
+
+  @override
+  String get changePasswordTitle => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordSubtitle =>
+      'يرجى إنشاء كلمة مرور جديدة وآمنة لحسابك للمتابعة.';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية (المؤقتة)';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get passwordChangedSuccess => 'تم تحديث كلمة المرور بنجاح!';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordTooShort => 'يجب ألا تقل كلمة المرور عن 8 خانات';
+
+  @override
+  String get selectStaff => 'تحديد المنظمين';
+
+  @override
+  String get assignStaff => 'تعيين المنظمين';
+
+  @override
+  String get manageStaff => 'إدارة المنظمين';
+
+  @override
+  String get staffPickerEmpty => 'لم يتم العثور على منظمين نشطين';
+
+  @override
+  String get moreMenuVenuesSubtitle => 'إدارة القاعات والمواقع والبوابات';
+
+  @override
+  String get moreMenuStaffSubtitle => 'إدارة منظمي ومشرفي البوابات';
+
+  @override
+  String get moreMenuProfileSubtitle => 'عرض وتعديل بيانات الحساب';
+
+  @override
+  String get moreMenuHelpSubtitle => 'الأسئلة الشائعة والدعم الفني';
+
+  @override
+  String get moreMenuAnalyticsSubtitle => 'التقارير والإحصائيات';
+
+  @override
+  String get moreMenuSettingsSubtitle => 'تفضيلات التطبيق والأمان';
+
+  @override
+  String get assignedGateStaff => 'طاقم البوابة المعين';
+
+  @override
+  String get noStaffAssignedToEvent => 'لم يتم تعيين أي منظم لهذه الفعالية';
+
+  @override
+  String get staffAssignedUpdatedSuccess => 'تم تحديث طاقم الفعالية بنجاح';
+
+  @override
+  String get staffAccessRestricted =>
+      'صلاحية الوصول مقتصرة على المنظمين وملاك مساحة العمل فقط.';
+
+  @override
+  String get noMatchingStaffFound => 'لم يتم العثور على منظمين مطابقين للبحث';
+
+  @override
+  String get callAction => 'اتصال';
+
+  @override
+  String get whatsAppAction => 'واتساب';
+
+  @override
+  String get resetPasswordAction => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get invitedPendingLogin => 'تمت الدعوة (في انتظار أول دخول)';
+
+  @override
+  String get assignedEventsUpper => 'الفعاليات المعينة';
+
+  @override
+  String get accountManagementUpper => 'إدارة الحساب';
+
+  @override
+  String get noEventsAssignedToStaff =>
+      'لا توجد فعاليات معينة لهذا المنظم حالياً.';
+
+  @override
+  String get venuePending => 'الموقع قيد التحديد';
+
+  @override
+  String get deactivateStaffSubtitle =>
+      'إلغاء الجلسات النشطة ومنع مسح تذاكر الدخول';
+
+  @override
+  String get activateStaffSubtitle =>
+      'استعادة إمكانية تسجيل الدخول ومسح التذاكر';
+
+  @override
+  String get deleteStaffSubtitle =>
+      'مسموح فقط في حال لم يسبق للمنظم تسجيل الدخول أو مسح أي تذاكر';
+
+  @override
+  String resetPasswordConfirmBody(String name) {
+    return 'سيتم إنشاء كلمة مرور مؤقتة جديدة من 10 خانات وإنهاء كافة الجلسات النشطة لـ $name.';
+  }
+
+  @override
+  String deactivateStaffConfirmBody(String name) {
+    return 'سيتم تسجيل خروج $name فوراً ولن يتمكن من مسح التذاكر حتى تتم إعادة تنشيطه.';
+  }
+
+  @override
+  String activateStaffConfirmBody(String name) {
+    return 'سيتم استعادة وصول $name إلى حسابه والفعاليات المعينة له.';
+  }
+
+  @override
+  String deleteStaffConfirmBody(String name) {
+    return 'هل أنت متأكد من حذف حساب $name؟ الحسابات التي لها سجل حضور لا يمكن حذفها ويجب تعطيلها بدلاً من ذلك.';
+  }
+
+  @override
+  String get couldNotLaunchPhone => 'تعذر تشغيل تطبيق الهاتف.';
+
+  @override
+  String get couldNotOpenWhatsApp => 'تعذر فتح تطبيق واتساب.';
+
+  @override
+  String get staffDeactivatedSuccess => 'تم تعطيل حساب المنظم';
+
+  @override
+  String get staffActivatedSuccess => 'تم تنشيط حساب المنظم';
+
+  @override
+  String get staffDeletedSuccess => 'تم حذف المنظم بنجاح';
+
+  @override
+  String get staffNotFound => 'لم يتم العثور على المنظم';
+
+  @override
+  String get staffInfoUpper => 'معلومات المنظم';
+
+  @override
+  String get staffNameHint => 'مثال: أحمد المنصور';
+
+  @override
+  String get fullNameRequired => 'الاسم الكامل مطلوب';
+
+  @override
+  String get nameMinLength => 'يجب ألا يقل الاسم عن حرفين';
+
+  @override
+  String get staffPhoneHint => '05xxxxxxxx أو +9665xxxxxxxx';
+
+  @override
+  String get phoneRequired => 'رقم الهاتف مطلوب';
+
+  @override
+  String get invalidPhone => 'يرجى إدخال رقم هاتف صالح';
+
+  @override
+  String get staffEmailHint => 'staff@example.com';
+
+  @override
+  String get invalidEmail => 'البريد الإلكتروني غير صالح';
+
+  @override
+  String get assignToEventsUpper => 'التعيين للفعاليات';
+
+  @override
+  String selectedEventsCount(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get assignEventsDescription =>
+      'سيتمكن المنظم فقط من مسح التذاكر وعرض قوائم الحضور للفعاليات المعينة له.';
+
+  @override
+  String get noUpcomingEventsToAssign => 'لا توجد فعاليات قادمة متاحة للتعيين.';
+
+  @override
+  String get saveChangesBtn => 'حفظ التعديلات';
+
+  @override
+  String get createStaffSubmitBtn => 'إنشاء الحساب وتوليد بيانات الدخول';
+
+  @override
+  String get staffUpdatedSuccess => 'تم تحديث بيانات المنظم بنجاح';
+
+  @override
+  String shareCredentialsWith(String name) {
+    return 'شارك بيانات الدخول هذه مع $name للبدء في مسح تذاكر البوابة.';
+  }
+
+  @override
+  String get loginIdentifierUpper => 'بيانات تسجيل الدخول';
+
+  @override
+  String get tempPasswordUpper => 'كلمة المرور المؤقتة';
+
+  @override
+  String get doneBtn => 'تم';
+
+  @override
+  String get noActiveStaffToAssign =>
+      'أضف منظم بوابة لتتمكن من تعيينه للفعاليات.';
+
+  @override
+  String confirmSelectionCount(int count) {
+    return 'تأكيد التحديد ($count)';
+  }
+
+  @override
+  String get tempPasswordInputHint =>
+      'أدخل كلمة المرور المؤقتة المكونة من 10 خانات';
+
+  @override
+  String get tempPasswordRequired => 'كلمة المرور المؤقتة مطلوبة';
+
+  @override
+  String get newPasswordInputHint => '8 خانات على الأقل تشمل حروفاً وأرقاماً';
+
+  @override
+  String get newPasswordRequired => 'كلمة المرور الجديدة مطلوبة';
+
+  @override
+  String get confirmPasswordInputHint => 'أعد إدخال كلمة المرور الجديدة';
+
+  @override
+  String get setPasswordAndAccessGate => 'تعيين كلمة المرور وبدء العمل';
+
+  @override
+  String get contactSupport => 'تواصل مع الدعم الفني';
+
+  @override
+  String get contactSupportDesc =>
+      'هل تحتاج إلى مساعدة؟ فريق الدعم متاح للإجابة على استفساراتك مباشرة.';
+
+  @override
+  String get contactViaWhatsApp => 'واتساب';
+
+  @override
+  String get contactViaPhone => 'اتصال هاتفي';
+
+  @override
+  String get contactViaEmail => 'البريد الإلكتروني';
+
+  @override
+  String get faqSectionTitle => 'الأسئلة الشائعة';
+
+  @override
+  String get faqOfflineCheckinTitle => 'كيف يعمل تسجيل الدخول بدون إنترنت؟';
+
+  @override
+  String get faqOfflineCheckinDesc =>
+      'يستخدم GuestFlow قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.';
+
+  @override
+  String get faqStaffManagementTitle => 'كيف أدعو وأدير موظفي البوابات؟';
+
+  @override
+  String get faqStaffManagementDesc =>
+      'من قائمة المزيد، افتح إدارة الموظفين، اضغط على \'+ دعوة موظف\'، أدخل بياناتهم وعينهم للفعاليات، ثم شارك معهم بيانات الدخول المؤقتة. سيُطلب منهم تعيين كلمة مرور دائمة عند أول تسجيل دخول.';
+
+  @override
+  String get faqVenueMapTitle => 'كيف أضيف القاعات وأحدد مواقع الخريطة؟';
+
+  @override
+  String get faqVenueMapDesc =>
+      'افتح القاعات والمواقع من قائمة المزيد، اضغط \'قاعة جديدة\'، أدخل السعة وبيانات التواصل، وحدد الموقع بدقة على الخريطة التفاعلية أو استخدم زر تحديد الموقع GPS.';
+
+  @override
+  String get faqGuestsRsvpTitle => 'كيف أدير قوائم الضيوف والردود؟';
+
+  @override
+  String get faqGuestsRsvpDesc =>
+      'انتقل إلى تبويب الضيوف لعرض الدليل الشامل. يمكنك إضافة ضيوف وتنظيمهم في مجموعات ومتابعة حالات تأكيد الواتساب والحضور لحظياً.';
+
+  @override
+  String get legalAndPolicies => 'الشروط والسياسات';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get termsOfService => 'شروط الخدمة';
+
+  @override
+  String get openExternalLinkError => 'تعذر فتح الرابط الخارجي';
+
+  @override
+  String get appVersionLabel => 'منصة GuestFlow';
+
+  @override
+  String get appVersionBuild => 'الإصدار 1.0.0 (البناء 1)';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get personalInfo => 'المعلومات الشخصية';
+
+  @override
+  String get organizationDetails => 'تفاصيل المؤسسة';
+
+  @override
+  String get roleAndPermissions => 'الدور والصلاحيات';
+
+  @override
+  String get accountSecurity => 'أمان الحساب';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get changePasswordDesc => 'تحديث كلمة مرور حسابك';
+
+  @override
+  String get activeSession => 'جلسة نشطة';
+
+  @override
+  String get activeSessionDesc => 'تم تسجيل الدخول بأمان برمز JWT';
+
+  @override
+  String get sqliteLocalFirstReady => 'قاعدة البيانات المحلية جاهزة';
+
+  @override
+  String get logoutConfirmTitle => 'تأكيد تسجيل الخروج';
+
+  @override
+  String get logoutConfirmMessage =>
+      'هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق GuestFlow؟';
+
+  @override
+  String get analyticsTitle => 'التحليلات والتقارير';
+
+  @override
+  String get analyticsOverview => 'نظرة عامة';
+
+  @override
+  String get activeVenuesLabel => 'القاعات النشطة';
+
+  @override
+  String get totalInvitedGuests => 'إجمالي المدعوين';
+
+  @override
+  String get totalAttendedGuests => 'إجمالي الحضور';
+
+  @override
+  String get checkInRate => 'نسبة الحضور';
+
+  @override
+  String get rsvpDistribution => 'توزيع الردود';
+
+  @override
+  String get confirmedGuests => 'مؤكد';
+
+  @override
+  String get pendingGuests => 'قيد الانتظار';
+
+  @override
+  String get declinedGuests => 'معتذر';
+
+  @override
+  String get gateOperations => 'عمليات البوابات';
+
+  @override
+  String get scannerPerformance => 'الماسح السريع بدون إنترنت نشط';
+
+  @override
+  String get filterAllEvents => 'جميع الفعاليات';
+
+  @override
+  String get analyticsEmptySubtitle =>
+      'أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور.';
 }

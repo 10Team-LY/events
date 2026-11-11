@@ -1,17 +1,35 @@
+import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'l10n/app_localizations.dart';
 import 'src/core/providers/locale_provider.dart';
-import 'src/core/providers/theme_provider.dart';
 import 'src/core/theme/app_theme.dart';
 import 'src/core/widgets/app_directionality.dart';
 import 'src/core/providers/auth_provider.dart';
+import 'src/core/database/app_database.dart';
+import 'src/core/network/dio_client.dart';
+import 'src/core/sync/sync_service.dart';
+import 'src/core/utils/secure_storage_service.dart';
+import 'src/features/home/data/repositories/dashboard_repository.dart';
+import 'src/features/home/data/services/check_in_sync_service.dart';
+import 'src/features/home/presentation/providers/dashboard_provider.dart';
+import 'src/features/events/data/repositories/events_repository.dart';
+import 'src/features/events/presentation/providers/events_provider.dart';
+import 'src/features/guests/data/repositories/guest_repository.dart';
+import 'src/features/guests/data/repositories/directory_guest_repository.dart';
+import 'src/features/guests/presentation/providers/guests_provider.dart';
+import 'src/features/guests/presentation/providers/directory_guests_provider.dart';
+import 'src/features/staff/data/repositories/staff_repository.dart';
+import 'src/features/staff/presentation/providers/staff_provider.dart';
 import 'src/routing/app_router.dart';
 
 class App extends StatefulWidget {
-  const App({super.key});
+  final AdaptiveThemeMode? initialThemeMode;
+
+  const App({super.key, this.initialThemeMode});
 
   @override
   State<App> createState() => _AppState();
@@ -19,11 +37,77 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> {
   late final AuthProvider _authProvider;
+  late final AppDatabase _database;
+  late final DioClient _dioClient;
+  late final SyncService _syncService;
+  late final DashboardRepository _dashboardRepository;
+  late final CheckInSyncService _checkInSyncService;
+  late final DashboardProvider _dashboardProvider;
+  late final EventsRepository _eventsRepository;
+  late final EventsProvider _eventsProvider;
+  late final GuestRepository _guestRepository;
+  late final GuestsProvider _guestsProvider;
+  late final DirectoryGuestRepository _directoryGuestRepository;
+  late final DirectoryGuestsProvider _directoryGuestsProvider;
+  late final StaffRepository _staffRepository;
+  late final StaffProvider _staffProvider;
 
   @override
   void initState() {
     super.initState();
     _authProvider = AuthProvider()..checkAuthStatus();
+    _database = AppDatabase();
+    _dioClient = DioClient.getInstance(SecureStorageService(), () {
+      _authProvider.logout();
+      _syncService.wipeAllAndReset();
+    });
+    _syncService = SyncService(
+      database: _database,
+      dio: _dioClient.dio,
+    );
+    _dashboardRepository = DashboardRepository(_dioClient, _database);
+    _checkInSyncService = CheckInSyncService(
+      database: _database,
+      repository: _dashboardRepository,
+    );
+    _dashboardProvider = DashboardProvider(
+      _dashboardRepository,
+      database: _database,
+      syncService: _syncService,
+    );
+    _eventsRepository = EventsRepository(_dioClient, _database);
+    _eventsProvider = EventsProvider(
+      _eventsRepository,
+      database: _database,
+      syncService: _syncService,
+    );
+    _guestRepository = GuestRepository(_dioClient, _database);
+    _guestsProvider = GuestsProvider(
+      _guestRepository,
+      database: _database,
+      syncService: _syncService,
+    );
+    _directoryGuestRepository = DirectoryGuestRepository(_dioClient, _database);
+    _directoryGuestsProvider = DirectoryGuestsProvider(
+      _directoryGuestRepository,
+      database: _database,
+      syncService: _syncService,
+    );
+    _staffRepository = StaffRepository(_dioClient, database: _database);
+    _staffProvider = StaffProvider(_staffRepository);
+  }
+
+  @override
+  void dispose() {
+    _database.close();
+    _syncService.dispose();
+    _checkInSyncService.dispose();
+    _dashboardProvider.dispose();
+    _eventsProvider.dispose();
+    _guestsProvider.dispose();
+    _directoryGuestsProvider.dispose();
+    _staffProvider.dispose();
+    super.dispose();
   }
 
   @override
@@ -31,36 +115,67 @@ class _AppState extends State<App> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider.value(value: _authProvider),
+        Provider<AppDatabase>.value(value: _database),
+        ChangeNotifierProvider<SyncService>.value(value: _syncService),
+        Provider<DashboardRepository>.value(value: _dashboardRepository),
+        ChangeNotifierProvider<CheckInSyncService>.value(value: _checkInSyncService),
+        ChangeNotifierProvider<DashboardProvider>.value(value: _dashboardProvider),
+        Provider<EventsRepository>.value(value: _eventsRepository),
+        ChangeNotifierProvider<EventsProvider>.value(value: _eventsProvider),
+        Provider<GuestRepository>.value(value: _guestRepository),
+        ChangeNotifierProvider<GuestsProvider>.value(value: _guestsProvider),
+        Provider<DirectoryGuestRepository>.value(value: _directoryGuestRepository),
+        ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: _directoryGuestsProvider),
+        Provider<StaffRepository>.value(value: _staffRepository),
+        ChangeNotifierProvider<StaffProvider>.value(value: _staffProvider),
       ],
-      child: Builder(
-        builder: (context) {
-          return MaterialApp.router(
-        onGenerateTitle: (context) {
-          return AppLocalizations.of(context)?.appTitle ?? 'فعاليات';
-        },
-        debugShowCheckedModeBanner: false,
-        locale: context.watch<LocaleProvider>().locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: context.watch<ThemeProvider>().themeMode,
-        routerConfig: AppRouter.createRouter(_authProvider),
-        builder: (context, child) {
-          return AppDirectionality(
-            child: child ?? const SizedBox(),
+      child: AdaptiveTheme(
+        light: AppTheme.buildLightTheme(),
+        dark: AppTheme.buildDarkTheme(),
+        initial: widget.initialThemeMode ?? AdaptiveThemeMode.system,
+        builder: (theme, darkTheme) {
+          final isDark = theme.brightness == Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+              systemNavigationBarColor: theme.scaffoldBackgroundColor,
+              systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+            ),
+            child: Builder(
+              builder: (context) {
+                return MaterialApp.router(
+                  onGenerateTitle: (context) {
+                    return AppLocalizations.of(context)?.appTitle ?? 'فعاليات';
+                  },
+                  debugShowCheckedModeBanner: false,
+                  locale: context.watch<LocaleProvider>().locale,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  localeResolutionCallback: (deviceLocale, supportedLocales) {
+                    final activeLocale = context.read<LocaleProvider>().locale;
+                    return activeLocale;
+                  },
+                  theme: theme,
+                  darkTheme: darkTheme,
+                  routerConfig: AppRouter.createRouter(_authProvider),
+                  builder: (context, child) {
+                    return AppDirectionality(
+                      child: child ?? const SizedBox(),
+                    );
+                  },
+                );
+              },
+            ),
           );
         },
-      );
-    }
-    ),
+      ),
     );
   }
 }

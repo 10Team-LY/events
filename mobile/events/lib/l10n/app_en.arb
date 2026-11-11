@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Events",
+  "appTitle": "Faaliyat",
   "welcomeBack": "Welcome back",
   "loginSubtitle": "Sign in to continue managing your events.",
   "emailLabel": "Email Address",
@@ -70,12 +70,20 @@
   },
   "resendCode": "Resend Code",
   "verifyAndComplete": "Verify & Complete",
-  "onboarding1Title": "Manage Events Seamlessly",
-  "onboarding1Desc": "Create, organize, and monitor your events all in one place with powerful tools.",
-  "onboarding2Title": "Real-time Analytics",
-  "onboarding2Desc": "Track attendance, ticket sales, and engagement metrics as they happen.",
-  "onboarding3Title": "Quick QR Check-in",
-  "onboarding3Desc": "Scan guests in seconds using our lightning-fast built-in QR scanner.",
+  "onboarding1Title": "Run every event from one place",
+  "onboarding1Desc": "Venues, guests and invitations, all from your phone.",
+  "onboarding2Title": "Invite guests on WhatsApp",
+  "onboarding2Desc": "Send personal invitations and get RSVPs with a QR ticket.",
+  "onboarding3Title": "Fast check-in, even offline",
+  "onboarding3Desc": "Scan QR codes at the gate. Everything syncs when you're back online.",
+  "intro1Title": "Run every event from one place",
+  "intro1Subtitle": "Venues, guests and invitations, all from your phone.",
+  "intro2Title": "Invite guests on WhatsApp",
+  "intro2Subtitle": "Send personal invitations and get RSVPs with a QR ticket.",
+  "intro3Title": "Fast check-in, even offline",
+  "intro3Subtitle": "Scan QR codes at the gate. Everything syncs when you're back online.",
+  "skip": "Skip",
+  "alreadyHaveAccount": "I already have an account",
   "nextBtn": "Next",
   "getStartedBtn": "Get Started",
   "serverError": "Connection to server failed",
@@ -99,5 +107,841 @@
   "toastSuccess": "Success",
   "toastError": "Error",
   "toastWarning": "Warning",
-  "toastInfo": "Info"
+  "toastInfo": "Info",
+  "settingsTitle": "Settings",
+  "settingsSubtitle": "App preferences and workspace configuration",
+  "appearanceSection": "Appearance",
+  "appearanceSubtitle": "Customize how GuestFlow looks on your device",
+  "themeModeLabel": "Theme Mode",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "systemTheme": "System",
+  "languageSection": "Language",
+  "languageSubtitle": "Choose your preferred display language",
+  "arabicLanguage": "العربية",
+  "englishLanguage": "English",
+  "workspaceSection": "Workspace & Account",
+  "aboutSection": "About",
+  "versionLabel": "Version",
+  "onboardingAddVenueTitle": "Add your venue",
+  "onboardingAddVenueSubtitle": "Pinpoint your event hall or venue location on the map. This generates accurate guest directions links.",
+  "onboardingCreateEventTitle": "Create your first event",
+  "onboardingCreateEventSubtitle": "Schedule your upcoming event and link it to your newly created venue.",
+  "onboardingAddGuestsTitle": "Add your guests",
+  "onboardingAddGuestsSubtitle": "Paste names and phone numbers below. Invitations can be reviewed and sent later.",
+  "onboardingAddStaffTitle": "Add gate staff",
+  "onboardingAddStaffSubtitle": "Create accounts for gate check-in operators. They only see the QR scanner.",
+  "onboardingDoneTitle": "Workspace Ready!",
+  "onboardingDoneSubtitle": "Your venue is configured and ready to host events.",
+  "skipForNow": "Skip for now",
+  "saveVenueAndContinue": "Save Venue & Continue",
+  "createEventAndContinue": "Create Event & Continue",
+  "saveGuestsAndContinue": "Save Guests & Continue",
+  "addStaffAndFinish": "Add Staff & Finish",
+  "goToDashboard": "Go to Dashboard",
+  "selectLocationOnMap": "Select Location on Map *",
+  "useCurrentLocation": "Use Current Location",
+  "navHome": "Home",
+  "navEvents": "Events",
+  "navGuests": "Guests",
+  "navTasks": "Tasks",
+  "navMore": "More",
+  "navProfile": "Profile",
+  "navHelp": "Help & Support",
+  "navStaff": "Staff Management",
+  "navAnalytics": "Analytics",
+  "navSettings": "Settings",
+  "logOut": "Log Out",
+  "workspace": "Workspace",
+  "quickActions": "Quick Actions",
+  "createVenue": "Create Venue",
+  "createEvent": "Create Event",
+  "scanTicket": "Scan Ticket",
+  "gateLookup": "Gate Lookup",
+  "addTask": "Add Task",
+  "venueInfo": "Venue Info",
+  "eventLiveNow": "🔴 EVENT LIVE NOW • Gates Open",
+  "startsToday": "Starts Today",
+  "startsInDays": "Starts in {days} days",
+  "@startsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "eventDashboard": "Event Dashboard",
+  "postEventWrapUp": "Post-Event Wrap-up & Attendance",
+  "needsAttention": "Needs Attention",
+  "allClear": "All Clear",
+  "alertsPending": "{count} alerts pending →",
+  "@alertsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPendingAlerts": "No pending alerts",
+  "teamTasks": "Team Tasks",
+  "activeShiftView": "Active Shift • View →",
+  "viewDuties": "View Duties →",
+  "arrivedBreakdown": "Arrived • Breakdown →",
+  "venueTbd": "Venue TBD",
+  "detailsArrow": "Details →",
+  "step1CreateFirstVenue": "Step 1: Create First Venue",
+  "step1CreateFirstVenueDesc": "Before creating your events, set up your first venue or event hall. Add your first venue now to get started.",
+  "createFirstVenueBtn": "Create First Venue",
+  "step2CreateFirstEvent": "Step 2: Create First Event",
+  "step2CreateFirstEventDesc": "Your venue is ready! Create your first event to organize guest invitations, tables, and gate check-ins.",
+  "createFirstEventBtn": "Create First Event",
+  "noAssignedEventsStaff": "You have not been assigned to any events yet. Pull down to refresh or contact your organizer.",
+  "pullToRefresh": "Pull down to refresh",
+  "setupAddGuestsTitle": "Setup: Add your guests",
+  "setupAddGuestsDesc": "Your event is ready! Add your guest list to start tracking invitations and RSVPs.",
+  "addGuestsBtn": "Add Guests",
+  "setupReadyToInviteTitle": "Setup: Ready to invite",
+  "setupReadyToInviteDesc": "You have {count} guests ready. Review tickets and dispatch invitations.",
+  "@setupReadyToInviteDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendInvitesBtn": "Send Invites",
+  "scanTicketTooltip": "Tap: Scan QR Code | Long-press: Manual Lookup",
+  "eventsHeader": "Events",
+  "createEventTooltip": "Create Event",
+  "noEventsTitle": "No Events Found",
+  "noEventsDesc": "No events created yet. Start by creating your first event.",
+  "guestsHeader": "Guests",
+  "exportGuestsTooltip": "Export Guests (Owner)",
+  "exportingGuestsToast": "Exporting guest list...",
+  "tasksHeader": "Tasks & Duties",
+  "noTasksAssigned": "No Tasks Assigned",
+  "noTasksAssignedDesc": "All duties are currently up to date. Pull down to refresh if new tasks are assigned.",
+  "refreshTasksBtn": "Refresh Tasks",
+  "scanTicketsHeader": "Scan Tickets",
+  "alignQrCodeInstruction": "Align the QR code within the frame to verify attendance",
+  "guestCheckedInTitle": "Guest Checked In",
+  "tableLabel": "Table: {table}",
+  "@tableLabel": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "allowedCompanionsLabel": "Allowed Companions",
+  "confirmCheckInBtn": "Confirm Check-in",
+  "invalidTicketMsg": "Invalid ticket",
+  "venueNameValidation": "Please enter the venue name",
+  "cityValidation": "Please enter the city",
+  "addressValidation": "Please enter the venue address",
+  "locationValidation": "Pick the venue location on the map.",
+  "eventTitleValidation": "Please enter the event title",
+  "staffFieldsValidation": "Please complete all staff fields or tap Skip.",
+  "venueCreatedSuccess": "Venue created successfully!",
+  "eventScheduledSuccess": "Event scheduled successfully!",
+  "guestsAddedSuccess": "Added {count} guests successfully!",
+  "@guestsAddedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCreatedSuccess": "Staff account created!",
+  "assignToCurrentEvent": "Assign to this event",
+  "staffCanScanSubtitle": "Staff can immediately scan tickets for \"{event}\"",
+  "@staffCanScanSubtitle": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "createNewEventTitle": "Create New Event",
+  "eventTitleLabel": "Event Title *",
+  "eventTitleHint": "e.g. Annual Tech Gala 2026",
+  "venueHallLabel": "Venue / Hall *",
+  "addNewVenueAction": "+ Add New Venue",
+  "selectDateLabel": "Date *",
+  "selectTimeLabel": "Time *",
+  "createEventSubmitBtn": "Create Event",
+  "createVenueTitle": "Create Venue",
+  "venueHallNameLabel": "Venue / Hall Name *",
+  "venueHallNameHint": "e.g. Grand Ballroom Riyadh",
+  "cityLabel": "City *",
+  "cityHint": "e.g. Riyadh",
+  "capacityLabel": "Capacity (seats)",
+  "capacityHint": "e.g. 500",
+  "streetAddressLabel": "Street Address *",
+  "streetAddressHint": "e.g. King Fahd Road, Al Olaya",
+  "contactPhoneOptional": "Contact Phone (Optional)",
+  "saveVenueBtn": "Save Venue",
+  "cancelBtn": "Cancel",
+  "pickVenueLocationTitle": "Pick Venue Location",
+  "confirmLocationBtn": "Confirm Location",
+  "streetAddressOptionalHint": "Street address (optional)",
+  "searchPlacesHint": "Search places, venues, or landmarks...",
+  "myVenuesHeader": "My Venues",
+  "placesHeader": "Places",
+  "offlineLocationModeTitle": "Offline Location Mode",
+  "offlineLocationModeDesc": "Map preview is unavailable, but you can still record your location.",
+  "useCurrentGpsBtn": "Use My Current GPS Position",
+  "latitudeLabel": "Latitude *",
+  "longitudeLabel": "Longitude *",
+  "confirmCoordinatesBtn": "Confirm Coordinates",
+  "pasteGoogleMapsLink": "Or paste a Google Maps link...",
+  "resolveLink": "Resolve",
+  "getDirections": "Get Directions:",
+  "phoneValidation": "Invalid phone format. Must be a valid phone number (e.g. +966512345678 or 0512345678).",
+  "capacityValidation": "Please enter a valid guest capacity number (greater than 0).",
+  "venueSelectValidation": "Please select or create a venue first",
+  "venueCoordinatesValidation": "Invalid coordinates (0, 0). Please pick the venue location on the map.",
+  "venueSaveSuccess": "Venue \"{name}\" saved successfully!",
+  "@venueSaveSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "venueSaveError": "Failed to save venue",
+  "eventCreateError": "Failed to create event",
+  "venuesAndHalls": "Venues & Halls",
+  "newVenue": "New Venue",
+  "editVenue": "Edit Venue",
+  "deleteVenue": "Delete Venue",
+  "archiveVenue": "Archive Venue",
+  "restoreVenue": "Restore to Active",
+  "venueInUseTitle": "Venue In Use",
+  "venueInUseDesc": "Cannot delete \"{name}\" because it is linked to {count} event(s).\n\nWould you like to archive it instead?",
+  "@venueInUseDesc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchVenuesTooltip": "Search Venues",
+  "closeSearchTooltip": "Close Search",
+  "collapseSearchTooltip": "Collapse Search",
+  "searchVenuesPlaceholder": "Search venues by name, city, address...",
+  "allFilter": "All",
+  "withEventsFilter": "With Events",
+  "noEventsFilter": "No Events",
+  "activeFilter": "Active",
+  "archivedFilter": "Archived",
+  "needsPinFilter": "Needs Pin",
+  "unlocatedVenuesWarning": "{count} venue(s) have no map location pin.",
+  "@unlocatedVenuesWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noVenuesFoundTitle": "No venues found",
+  "noVenuesFoundDesc": "Try adjusting your search query or filter to find what you're looking for.",
+  "clearFiltersBtn": "Clear Filters",
+  "createFirstVenue": "Create First Venue",
+  "createFirstVenueDesc": "Start by adding your first venue or hall to schedule events.",
+  "myLocationTooltip": "My Location",
+  "fitAllVenuesTooltip": "Fit All Venues",
+  "zoomInTooltip": "Zoom In",
+  "zoomOutTooltip": "Zoom Out",
+  "legendLive": "Live Now",
+  "legendUpcoming": "Upcoming",
+  "legendNoEvents": "No Events",
+  "legendSelected": "Selected",
+  "legendArchived": "Archived",
+  "venueDetailsTitle": "Venue Details",
+  "totalEventsLabel": "Total Events",
+  "liveNowLabel": "Live Now",
+  "upcomingLabel": "Upcoming",
+  "capacityMetricLabel": "Capacity",
+  "liveEventsSection": "Live Events",
+  "upcomingEventsSection": "Upcoming Events",
+  "pastEventsSection": "Past Events",
+  "noEventsScheduled": "No events scheduled yet",
+  "createEventHere": "Create event here",
+  "showMoreBtn": "Show more",
+  "missingLocationNotice": "This venue has no map location pin.",
+  "addLocationBtn": "Add Location",
+  "directionsBtn": "Directions",
+  "shareBtn": "Share",
+  "editBtn": "Edit",
+  "venueFormBasicInfo": "Basic Info",
+  "venueFormCapacityContact": "Capacity & Contact",
+  "venueFormLocation": "Map Location",
+  "venueFormDescription": "Description (Optional)",
+  "venueFormDescriptionHint": "Add any notes or facilities...",
+  "tapToPickLocation": "Tap to select location on map",
+  "locationSelectedBadge": "Location Selected",
+  "updateVenueBtn": "Update Venue",
+  "venueArchivedToast": "Venue archived.",
+  "venueRestoredToast": "Venue restored to active.",
+  "venueDeletedToast": "Venue deleted.",
+  "dragDownToViewMap": "Drag down to view map",
+  "dragUpForList": "Drag up for list",
+  "eventsAtVenue": "Events at this venue",
+  "finishedLabel": "Finished",
+  "eventsCountLabel": "Events Attended:",
+  "noPinLabel": "No Pin",
+  "shareDirections": "Share Directions",
+  "scheduleNextEventHere": "Schedule your next event here with one tap.",
+  "optionsTooltip": "Options",
+  "locationPermissionDenied": "Location permission denied",
+  "movedToCurrentLocation": "Moved to current location",
+  "deleteBtn": "Delete",
+  "retryBtn": "Retry",
+  "legendVenue": "Venue",
+  "deleteVenueConfirm": "Are you sure you want to permanently delete this venue? This action cannot be undone.",
+  "deleteVenueFailed": "Failed to delete venue",
+  "shareViaWhatsApp": "Share via WhatsApp",
+  "copyDirectionsLink": "Copy Directions Link",
+  "openInNavApp": "OPEN IN NAVIGATION APP",
+  "directionsCopiedToast": "Venue details and directions copied!",
+  "locationServicesDisabled": "Location services are disabled on your device.",
+  "locationPermissionsDenied": "Location permissions are denied.",
+  "locationPermissionsPermanentlyDenied": "Location permissions are permanently denied. Please enable them in system settings.",
+  "couldNotDetermineGps": "Could not determine GPS position: {error}",
+  "@couldNotDetermineGps": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineLocationTitle": "Offline Location",
+  "tryMapBtn": "Try Map",
+  "switchToOfflineModeTooltip": "Switch to offline mode",
+  "searchVenuesOrPlaces": "Search venues, places or addresses...",
+  "myVenuesSection": "MY VENUES",
+  "placesAndAddressesSection": "PLACES & ADDRESSES",
+  "startTypingToSearch": "Start typing to search venues or places",
+  "noMatchingPlacesFound": "No matching venues or places found",
+  "newEventBtn": "New Event",
+  "statusUpcoming": "Upcoming",
+  "statusLive": "Live",
+  "statusFinished": "Finished",
+  "statusCancelled": "Cancelled",
+  "searchEventsHint": "Search events by title or venue...",
+  "clearFilter": "Clear Filter",
+  "noFilteredEvents": "No events found matching this filter.",
+  "expectedGuestsFormat": "{actual} / {expected} expected",
+  "@expectedGuestsFormat": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsSimpleCount": "{count, plural, =0{0 guests} =1{1 guest} =2{2 guests} few{{count} guests} other{{count} guests}}",
+  "@guestsSimpleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editEventAction": "Edit",
+  "duplicateEventAction": "Duplicate",
+  "cancelEventAction": "Cancel Event",
+  "deleteEventAction": "Delete Event",
+  "addGuestsAction": "Add Guests",
+  "confirmCancelEventTitle": "Cancel Event?",
+  "confirmCancelEventDesc": "This event will be marked as cancelled. All guests and invitations will be kept.",
+  "cancelReasonLabel": "Cancellation Reason (optional)",
+  "cancelEventConfirmBtn": "Yes, Cancel Event",
+  "confirmDeleteEventTitle": "Delete Event?",
+  "confirmDeleteEventDesc": "Are you sure you want to permanently delete this event? This action cannot be undone.",
+  "eventDetailsChangedWarning": "{count} guests were already invited. Changing date, time, or venue will not notify them automatically.",
+  "@eventDetailsChangedWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueAndUpdateBtn": "Continue & Save",
+  "guestsNeedUpdate": "Guests need an update",
+  "eventDetailsHeader": "Event Details",
+  "overviewTab": "Overview",
+  "totalGuestsKpi": "Total Guests",
+  "confirmedKpi": "Confirmed",
+  "declinedKpi": "Declined",
+  "noReplyKpi": "No Reply",
+  "checkedInKpi": "Checked In",
+  "sendInvitationsPlaceholder": "Send Invitations",
+  "comingNextBadge": "Coming next",
+  "shareDirectionsBtn": "Share Directions",
+  "filterAll": "All",
+  "filterAccepted": "Accepted",
+  "filterDeclined": "Declined",
+  "filterNoReply": "No Reply",
+  "searchGuestsHint": "Search guests by name or phone...",
+  "callGuestTooltip": "Call",
+  "whatsAppGuestTooltip": "WhatsApp",
+  "setRsvpManually": "Set RSVP Manually",
+  "addGuestsSheetTitle": "Add Guests",
+  "pickFromContacts": "Pick from Phone Contacts",
+  "pasteList": "Paste a List",
+  "quickAdd": "Quick Add Form",
+  "pasteListHint": "Paste lines: Name Phone +Companions\ne.g. Ahmed 0501234567 +1",
+  "validateAndPreview": "Validate & Preview",
+  "addAnotherBtn": "Add Another",
+  "noGuestsYet": "No guests yet",
+  "noGuestsYetDesc": "Add guests from phone contacts, paste a list, or add one by one.",
+  "offlineBanner": "Offline Mode · Viewing cached data",
+  "onlineOnlyAction": "This action requires an active internet connection.",
+  "expectedGuestsLabel": "Expected Guests (Optional)",
+  "expectedGuestsHelper": "You can skip this and add guests later",
+  "duplicateSuffix": "(copy)",
+  "guestsTitle": "Guests",
+  "allEventsOption": "All Events",
+  "selectEventPrompt": "Please select an event to add guests",
+  "filterCheckedIn": "Checked In",
+  "needsAttentionTitle": "Needs Attention",
+  "unassignedConfirmedAlert": "{count} confirmed without table",
+  "@unassignedConfirmedAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noReply3dAlert": "{count} no reply for 3+ days",
+  "@noReply3dAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failedInvitesAlert": "{count} failed WhatsApp delivery",
+  "@failedInvitesAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidPhoneAlert": "{count} invalid phone numbers",
+  "@invalidPhoneAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleTotalsSummary": "Invited {invited} · Confirmed {confirmed}",
+  "@peopleTotalsSummary": {
+    "placeholders": {
+      "invited": {
+        "type": "int"
+      },
+      "confirmed": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersTitle": "Filter & Sort",
+  "rsvpStatusLabel": "RSVP Status",
+  "inviteStatusLabel": "Invite Status",
+  "tableFilterLabel": "Table",
+  "companionsFilterLabel": "Companions",
+  "checkInStatusLabel": "Check-in Status",
+  "issuesLabel": "Issues",
+  "sortOrderLabel": "Sort By",
+  "applyFiltersBtn": "Apply Filters",
+  "resetFiltersBtn": "Reset",
+  "allTables": "All Tables",
+  "assignedOnly": "Assigned to a table",
+  "unassignedOnly": "Without table",
+  "withCompanions": "With companions",
+  "withoutCompanions": "Solo only",
+  "checkedInOnly": "Checked-in only",
+  "notCheckedInOnly": "Not checked-in",
+  "sortNameAsc": "Name (A to Z)",
+  "sortNameDesc": "Name (Z to A)",
+  "sortNewest": "Newest added",
+  "sortOldest": "Oldest added",
+  "sortTableNumber": "Table number",
+  "selectedCountLabel": "{count} selected",
+  "@selectedCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAllBtn": "Select All",
+  "deselectAllBtn": "Deselect All",
+  "assignTableAction": "Assign Table",
+  "bulkDeleteTitle": "Delete Selected Guests?",
+  "bulkDeleteConfirm": "Are you sure you want to delete {count} selected guests? This action cannot be undone.",
+  "@bulkDeleteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReminderAction": "Send Reminder",
+  "exportCsvAction": "Export to CSV",
+  "tablesTitle": "Tables",
+  "manageTablesBtn": "Manage Tables",
+  "generateTablesTitle": "Batch Generate Tables",
+  "addTableBtn": "Add Table",
+  "editTableBtn": "Edit Table",
+  "deleteTableBtn": "Delete Table",
+  "tableNumberLabel": "Table Name / Number",
+  "seatedCountLabel": "Seated",
+  "availableSeatsLabel": "{count} seats left",
+  "@availableSeatsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableFullBadge": "Full",
+  "generateTablesPrefix": "Prefix (e.g. Table, VIP)",
+  "generateTablesCount": "Number of tables to create",
+  "generateTablesStartNumber": "Starting number",
+  "tableHasGuestsConflict": "Cannot delete table with seated guests. Reassign guests first.",
+  "tableAssignedSuccess": "Table assigned successfully",
+  "unassignedTable": "No Table",
+  "copyFromEventTitle": "Copy Guests from Event",
+  "sourceEventLabel": "Source Event",
+  "targetEventLabel": "Target Event",
+  "includeCompanionsLabel": "Include allowed companions",
+  "copyGuestsSuccess": "Copied {copied} guests ({skipped} skipped duplicates)",
+  "@copyGuestsSuccess": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "guestDetailsTitle": "Guest Details",
+  "companionsCountLabel": "Companions",
+  "tableAssignedLabel": "Assigned Table",
+  "changeTableBtn": "Change Table",
+  "timelineTitle": "Activity Timeline",
+  "addedAtLabel": "Added",
+  "invitedAtLabel": "Invitation Sent",
+  "repliedAtLabel": "RSVP Replied",
+  "checkedInAtLabel": "Checked In",
+  "deleteGuestConfirm": "Remove {name} from this event?",
+  "@deleteGuestConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tableCapacityExceeded": "Table capacity exceeded for this party size",
+  "exportingCsv": "Exporting CSV...",
+  "groupsTitle": "Groups & Tags",
+  "addGroup": "Add Group",
+  "createGroup": "Create New Group",
+  "editGroup": "Edit Group",
+  "groupName": "Group Name *",
+  "colorTag": "Color Tag",
+  "noGroupsYet": "No groups yet",
+  "noGroupsDesc": "Organize your guests into groups like VIP, Family, Media",
+  "membersCount": "members",
+  "groupCreatedSuccess": "Group created successfully",
+  "groupUpdatedSuccess": "Group updated successfully",
+  "groupDeletedSuccess": "Group deleted successfully",
+  "deleteGroupConfirmTitle": "Delete Group?",
+  "deleteGroupConfirmDesc": "Deleting a group will not delete its guests. They will only be untagged from this group.",
+  "selectGuestsTitle": "Add Guests to Event",
+  "selectGuestsSubtitle": "Select from directory, groups, or previous events",
+  "newContact": "New Contact",
+  "directoryGuestsTab": "Directory",
+  "groupsTab": "Groups",
+  "previousEventTab": "Previous Event",
+  "alreadyInEvent": "Already in event",
+  "onlyConfirmedGuests": "Confirmed guests only",
+  "onlyConfirmedDesc": "Import only confirmed guests from that event",
+  "addSelectedToEvent": "Add to Event",
+  "dedupeAutoNote": "Already added guests will be skipped automatically",
+  "noOtherEvents": "No previous events to import from",
+  "guestUpdatedSuccess": "Guest updated successfully",
+  "deleteGuestConfirmTitle": "Delete Guest from Directory?",
+  "deleteGuestConfirmDesc": "The contact will be removed from the global directory. Past event attendance records remain safe.",
+  "guestDeletedSuccess": "Guest deleted successfully",
+  "defaultCompanions": "Default Companions",
+  "defaultCompanionsDesc": "Usual companions count when inviting this guest",
+  "assignGroups": "Assigned Groups",
+  "noGroupsCreatedYet": "No groups created yet",
+  "eventsCountShort": "events",
+  "addGuestsToDirectoryHint": "Add contacts to the global directory to invite them to any event easily",
+  "exportCsvSuccess": "Guests CSV exported successfully",
+  "addedToGroupSuccess": "Guests added to group successfully",
+  "selectedCount": "selected",
+  "manageGroupMembers": "Manage Group Guests",
+  "manageGroupMembersSubtitle": "Select guests to include in {group}",
+  "@manageGroupMembersSubtitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "saveMembersCount": "Save ({count})",
+  "@saveMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMembersUpdatedSuccess": "Group members updated successfully",
+  "deselectAll": "Deselect All",
+  "selectedOfTotal": "{selected} of {total} selected",
+  "@selectedOfTotal": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noGuestsInDirectory": "No guests found in directory",
+  "staffManagement": "Staff Management",
+  "addStaff": "Add Staff",
+  "inviteStaff": "Invite Staff",
+  "editStaff": "Edit Staff",
+  "staffDetails": "Staff Details",
+  "staffMembers": "Staff Members",
+  "staffName": "Full Name",
+  "staffPhone": "Phone Number",
+  "staffEmail": "Email Address",
+  "staffStatusActive": "Active",
+  "staffStatusInvited": "Invited",
+  "staffStatusDisabled": "Disabled",
+  "staffFilterAll": "All",
+  "staffFilterActive": "Active",
+  "staffFilterInvited": "Invited",
+  "staffFilterDisabled": "Disabled",
+  "assignedEvents": "Assigned Events",
+  "assignedEventsCount": "{count} events assigned",
+  "@assignedEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAssignedEvents": "No events assigned",
+  "noStaffYet": "No staff members yet",
+  "noStaffDesc": "Add gate staff to manage check-ins and scan tickets.",
+  "searchStaffHint": "Search staff by name or phone...",
+  "resetPassword": "Reset Password",
+  "resetPasswordConfirmTitle": "Reset Staff Password?",
+  "resetPasswordConfirmDesc": "A new temporary password will be generated and their active sessions will be revoked.",
+  "deactivateStaff": "Deactivate Account",
+  "activateStaff": "Activate Account",
+  "deactivateStaffConfirmTitle": "Deactivate Staff Account?",
+  "deactivateStaffConfirmDesc": "This staff member will immediately be logged out and cannot scan tickets until reactivated.",
+  "deleteStaff": "Delete Staff",
+  "deleteStaffConfirmTitle": "Delete Staff Member?",
+  "deleteStaffConfirmDesc": "Are you sure you want to delete this staff member? This cannot be undone.",
+  "staffHasHistoryTitle": "Cannot Delete Staff",
+  "staffHasHistoryDesc": "This staff member has previous check-in records or event activity. To revoke access, deactivate their account instead.",
+  "deactivateInstead": "Deactivate Instead",
+  "credentialsTitle": "Staff Credentials",
+  "credentialsSubtitle": "Share these credentials with the staff member.",
+  "tempPassword": "Temporary Password",
+  "tempPasswordWarning": "This temporary password is shown only once and will not be displayed again. Please copy or share it now.",
+  "copyCredentials": "Copy Credentials",
+  "credentialsCopied": "Credentials copied to clipboard!",
+  "sendViaWhatsApp": "Send via WhatsApp",
+  "changePasswordTitle": "Change Password",
+  "changePasswordSubtitle": "Please choose a secure new password for your account.",
+  "currentPassword": "Current (Temporary) Password",
+  "newPassword": "New Password",
+  "confirmNewPassword": "Confirm New Password",
+  "passwordChangedSuccess": "Password updated successfully!",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "passwordTooShort": "Password must be at least 8 characters",
+  "selectStaff": "Select Staff",
+  "assignStaff": "Assign Staff",
+  "manageStaff": "Manage Staff",
+  "staffPickerEmpty": "No active staff found",
+  "moreMenuVenuesSubtitle": "Manage event halls, gates & locations",
+  "moreMenuStaffSubtitle": "Manage gate check-in operators",
+  "moreMenuProfileSubtitle": "View and edit your profile details",
+  "moreMenuHelpSubtitle": "FAQs, contact support & guides",
+  "moreMenuAnalyticsSubtitle": "Reports, numbers & event metrics",
+  "moreMenuSettingsSubtitle": "Preferences, security & app options",
+  "assignedGateStaff": "Assigned Gate Staff",
+  "noStaffAssignedToEvent": "No staff assigned to this event",
+  "staffAssignedUpdatedSuccess": "Assigned staff updated successfully",
+  "staffAccessRestricted": "Access restricted to organizers and workspace owners.",
+  "noMatchingStaffFound": "No matching staff members found",
+  "callAction": "Call",
+  "whatsAppAction": "WhatsApp",
+  "resetPasswordAction": "Reset Password",
+  "invitedPendingLogin": "Invited (Pending First Login)",
+  "assignedEventsUpper": "ASSIGNED EVENTS",
+  "accountManagementUpper": "ACCOUNT MANAGEMENT",
+  "noEventsAssignedToStaff": "No events currently assigned to this staff member.",
+  "venuePending": "Venue pending",
+  "deactivateStaffSubtitle": "Revokes active sessions and prevents check-in scanning",
+  "activateStaffSubtitle": "Restores staff login and scanning capabilities",
+  "deleteStaffSubtitle": "Only permitted if this staff member has never logged in or scanned tickets",
+  "resetPasswordConfirmBody": "This will generate a new 10-character temporary password and immediately revoke all active sessions for {name}.",
+  "@resetPasswordConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateStaffConfirmBody": "{name} will immediately be logged out and unable to scan tickets until reactivated.",
+  "@deactivateStaffConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateStaffConfirmBody": "{name} will regain access to their account and assigned events.",
+  "@activateStaffConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteStaffConfirmBody": "Are you sure you want to delete {name}? Accounts with check-in history cannot be deleted and must be deactivated instead.",
+  "@deleteStaffConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotLaunchPhone": "Could not launch phone dialer.",
+  "couldNotOpenWhatsApp": "Could not open WhatsApp.",
+  "staffDeactivatedSuccess": "Staff member deactivated",
+  "staffActivatedSuccess": "Staff member activated",
+  "staffDeletedSuccess": "Staff member deleted",
+  "staffNotFound": "Staff member not found",
+  "staffInfoUpper": "STAFF INFORMATION",
+  "staffNameHint": "e.g. Ahmad Al-Mansoor",
+  "fullNameRequired": "Full name is required",
+  "nameMinLength": "Name must be at least 2 characters",
+  "staffPhoneHint": "05xxxxxxxx or +9665xxxxxxxx",
+  "phoneRequired": "Phone number is required",
+  "invalidPhone": "Please enter a valid phone number",
+  "staffEmailHint": "staff@example.com",
+  "invalidEmail": "Invalid email address",
+  "assignToEventsUpper": "ASSIGN TO EVENTS",
+  "selectedEventsCount": "{count} selected",
+  "@selectedEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignEventsDescription": "Staff will only be able to scan tickets and view attendee lists for assigned events.",
+  "noUpcomingEventsToAssign": "No upcoming events available to assign.",
+  "saveChangesBtn": "Save Changes",
+  "createStaffSubmitBtn": "Create Staff & Generate Credentials",
+  "staffUpdatedSuccess": "Staff details updated successfully",
+  "shareCredentialsWith": "Share these login credentials with {name} to enable gate check-in.",
+  "@shareCredentialsWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginIdentifierUpper": "LOGIN IDENTIFIER",
+  "tempPasswordUpper": "TEMPORARY PASSWORD",
+  "doneBtn": "Done",
+  "noActiveStaffToAssign": "Add your first gate staff member to assign them to events.",
+  "confirmSelectionCount": "Confirm ({count})",
+  "@confirmSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tempPasswordInputHint": "Enter your 10-character temporary password",
+  "tempPasswordRequired": "Temporary password is required",
+  "newPasswordInputHint": "Minimum 8 characters with letters & numbers",
+  "newPasswordRequired": "New password is required",
+  "confirmPasswordInputHint": "Re-enter your new password",
+  "setPasswordAndAccessGate": "Set Password & Access Gate",
+  "noStaffAssignedToEvent": "No staff assigned to this event",
+  "staffAssignedUpdatedSuccess": "Assigned staff updated successfully",
+  "contactSupport": "Contact Support",
+  "contactSupportDesc": "Need help? Reach out directly to our dedicated support team.",
+  "contactViaWhatsApp": "WhatsApp",
+  "contactViaPhone": "Phone Call",
+  "contactViaEmail": "Email Support",
+  "faqSectionTitle": "Frequently Asked Questions",
+  "faqOfflineCheckinTitle": "How does offline gate check-in work?",
+  "faqOfflineCheckinDesc": "GuestFlow uses a local-first SQLite database. You can continue scanning tickets seamlessly even if the internet drops. Scans are queued securely and automatically synchronize when connectivity is restored.",
+  "faqStaffManagementTitle": "How do I invite and manage gate staff?",
+  "faqStaffManagementDesc": "From the More menu, open Staff Management. Tap '+ Invite Staff', fill in their details, assign them to events, and share the generated temporary credentials. On their first login, they will be prompted to set a permanent password.",
+  "faqVenueMapTitle": "How do I set up venues and map locations?",
+  "faqVenueMapDesc": "Open Venues & Halls from the More menu. Tap 'New Venue', enter capacity and contact info, and pinpoint the location on the vector map or use the GPS button to capture exact coordinates.",
+  "faqGuestsRsvpTitle": "How do I manage guest lists and RSVPs?",
+  "faqGuestsRsvpDesc": "Navigate to the Guests tab to view your global directory. You can add guests, organize them into groups, and track WhatsApp confirmation and check-in statuses in real time.",
+  "legalAndPolicies": "Legal & Policies",
+  "privacyPolicy": "Privacy Policy",
+  "termsOfService": "Terms of Service",
+  "openExternalLinkError": "Could not open external link",
+  "appVersionLabel": "GuestFlow Platform",
+  "appVersionBuild": "Version 1.0.0 (Build 1)",
+  "profileTitle": "My Profile",
+  "personalInfo": "Personal Information",
+  "organizationDetails": "Organization Details",
+  "roleAndPermissions": "Role & Capabilities",
+  "accountSecurity": "Account Security",
+  "changePassword": "Change Password",
+  "changePasswordDesc": "Update your account password",
+  "activeSession": "Active Session",
+  "activeSessionDesc": "Signed in securely with JWT token",
+  "sqliteLocalFirstReady": "SQLite Local-First Ready",
+  "logoutConfirmTitle": "Confirm Logout",
+  "logoutConfirmMessage": "Are you sure you want to sign out from GuestFlow?",
+  "analyticsTitle": "Analytics & Reports",
+  "analyticsOverview": "Overview",
+  "activeVenuesLabel": "Active Venues",
+  "totalInvitedGuests": "Total Invited",
+  "totalAttendedGuests": "Total Attended",
+  "checkInRate": "Check-in Rate",
+  "rsvpDistribution": "RSVP Distribution",
+  "confirmedGuests": "Confirmed",
+  "pendingGuests": "Pending",
+  "declinedGuests": "Declined",
+  "gateOperations": "Gate Operations",
+  "scannerPerformance": "High-speed offline scanner active",
+  "filterAllEvents": "All Events",
+  "analyticsEmptySubtitle": "Create events and invite guests to see attendance trends and metrics."
 }

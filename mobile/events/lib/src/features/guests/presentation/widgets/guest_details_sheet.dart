@@ -1,0 +1,690 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/widgets/app_toast.dart';
+import 'package:events/l10n/app_localizations.dart';
+import '../../data/models/guest_model.dart';
+import '../providers/guests_provider.dart';
+import 'table_picker_sheet.dart';
+
+class GuestDetailsSheet extends StatefulWidget {
+  final GuestItemModel guest;
+  final GuestsProvider provider;
+  final bool isOwner;
+
+  const GuestDetailsSheet({
+    super.key,
+    required this.guest,
+    required this.provider,
+    this.isOwner = true,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required GuestItemModel guest,
+    required GuestsProvider provider,
+    bool isOwner = true,
+  }) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) =>
+          GuestDetailsSheet(guest: guest, provider: provider, isOwner: isOwner),
+    );
+  }
+
+  @override
+  State<GuestDetailsSheet> createState() => _GuestDetailsSheetState();
+}
+
+class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
+  late GuestItemModel _guest;
+
+  @override
+  void initState() {
+    super.initState();
+    _guest = widget.guest;
+  }
+
+  Color _getStatusColor() {
+    if (_guest.isAccepted) return const Color(0xFF10B981);
+    if (_guest.isDeclined) return const Color(0xFFEF4444);
+    return const Color(0xFF94A3B8);
+  }
+
+  Future<void> _call() async {
+    final clean = _guest.phone.replaceAll(RegExp(r'\s+'), '');
+    final uri = Uri.parse('tel:$clean');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else if (mounted) {
+      AppToast.error(context, 'Could not launch dialer');
+    }
+  }
+
+  Future<void> _whatsApp() async {
+    final clean = _guest.phone.replaceAll(RegExp(r'[^\d]'), '');
+    final uri = Uri.parse('https://wa.me/$clean');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else if (mounted) {
+      AppToast.error(context, 'Could not open WhatsApp');
+    }
+  }
+
+  Future<void> _setRsvp() async {
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${l10n.setRsvpManually}: ${_guest.name}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF10B981),
+                ),
+                title: Text(l10n.filterAccepted),
+                onTap: () => Navigator.of(ctx).pop('confirmed'),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.cancel_rounded,
+                  color: Color(0xFFEF4444),
+                ),
+                title: Text(l10n.filterDeclined),
+                onTap: () => Navigator.of(ctx).pop('declined'),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.help_outline_rounded,
+                  color: Color(0xFF94A3B8),
+                ),
+                title: Text(l10n.filterNoReply),
+                onTap: () => Navigator.of(ctx).pop('pending'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (selected != null && mounted) {
+      try {
+        await widget.provider.updateGuestRsvp(_guest.id, selected);
+        setState(() {
+          _guest = _guest.copyWith(
+            rsvpStatus: selected == 'confirmed' ? 'accepted' : selected,
+            isConfirmed: selected == 'confirmed',
+          );
+        });
+        if (mounted) AppToast.success(context, 'RSVP updated');
+      } catch (e) {
+        if (mounted) AppToast.error(context, 'Failed to update RSVP: $e');
+      }
+    }
+  }
+
+  Future<void> _changeTable() async {
+    final l10n = AppLocalizations.of(context)!;
+    final tableId = await TablePickerSheet.show(
+      context,
+      tables: widget.provider.tables,
+      currentTableId: _guest.tableId,
+      partySize: _guest.totalPartySize,
+    );
+
+    if (tableId != null && mounted) {
+      try {
+        final assignedId = tableId == -1 ? null : tableId;
+        await widget.provider.updateGuest(_guest.id, {'table': assignedId});
+        final updatedTable = assignedId != null
+            ? widget.provider.tables
+                  .where((t) => t.id == assignedId)
+                  .firstOrNull
+            : null;
+        setState(() {
+          _guest = _guest.copyWith(
+            tableId: assignedId,
+            tableNumber: updatedTable?.tableNumber,
+          );
+        });
+        if (mounted) AppToast.success(context, l10n.tableAssignedSuccess);
+      } catch (e) {
+        if (mounted) AppToast.error(context, 'Failed to assign table: $e');
+      }
+    }
+  }
+
+  Future<void> _updateCompanions(int delta) async {
+    final current = _guest.allowedCompanions;
+    final next = (current + delta).clamp(0, 20);
+    if (next == current) return;
+
+    try {
+      await widget.provider.updateGuest(_guest.id, {
+        'allowed_companions': next,
+      });
+      setState(() {
+        _guest = _guest.copyWith(allowedCompanions: next);
+      });
+    } catch (e) {
+      if (mounted) AppToast.error(context, 'Failed to update companions: $e');
+    }
+  }
+
+  Future<void> _deleteGuest() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteEventAction),
+        content: Text(l10n.deleteGuestConfirm(_guest.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancelBtn),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.deleteBtn),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      try {
+        await widget.provider.deleteGuest(_guest.id);
+        if (mounted) {
+          Navigator.of(context).pop();
+          AppToast.success(context, 'Guest removed');
+        }
+      } catch (e) {
+        if (mounted) AppToast.error(context, 'Failed to remove guest: $e');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final sheetBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final border = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final statusColor = _getStatusColor();
+
+    final dateFormat = DateFormat('MMM d, yyyy · h:mm a');
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.88,
+      ),
+      decoration: BoxDecoration(
+        color: sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Drag handle
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: 10, bottom: 6),
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+
+          // Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: Row(
+              children: [
+                Text(
+                  l10n.guestDetailsTitle,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: textPrimary,
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.of(context).pop(),
+                  color: textSecondary,
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+
+          // Body Content
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Profile Top Row
+                  Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: statusColor.withValues(alpha: 0.12),
+                          border: Border.all(color: statusColor, width: 2),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          _guest.initials,
+                          style: TextStyle(
+                            color: statusColor,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _guest.name,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _guest.phone,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: textSecondary,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // RSVP Status Pill
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: statusColor),
+                        ),
+                        child: Text(
+                          _guest.isAccepted
+                              ? l10n.filterAccepted
+                              : _guest.isDeclined
+                              ? l10n.filterDeclined
+                              : l10n.filterNoReply,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: statusColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Action Buttons (Call, WhatsApp, RSVP)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            side: BorderSide(color: border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.call_rounded,
+                            size: 18,
+                            color: Color(0xFF8B6BF7),
+                          ),
+                          label: Text(
+                            l10n.callGuestTooltip,
+                            style: TextStyle(color: textPrimary),
+                          ),
+                          onPressed: _call,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            side: BorderSide(color: border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.chat_bubble_rounded,
+                            size: 18,
+                            color: Color(0xFF25D366),
+                          ),
+                          label: Text(
+                            l10n.whatsAppGuestTooltip,
+                            style: TextStyle(color: textPrimary),
+                          ),
+                          onPressed: _whatsApp,
+                        ),
+                      ),
+                      if (widget.isOwner) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF8B6BF7),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.how_to_reg_rounded,
+                              size: 18,
+                            ),
+                            label: Text(l10n.filterAccepted),
+                            onPressed: _setRsvp,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Table Assignment Card
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF242526)
+                          : const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.table_restaurant_rounded,
+                          size: 22,
+                          color: const Color(0xFF8B6BF7),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.tableAssignedLabel,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _guest.tableNumber ?? l10n.unassignedTable,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (widget.isOwner)
+                          TextButton(
+                            onPressed: _changeTable,
+                            child: Text(
+                              l10n.changeTableBtn,
+                              style: const TextStyle(
+                                color: Color(0xFF8B6BF7),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Allowed Companions Card
+                  if (widget.isOwner)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF242526)
+                            : const Color(0xFFF9FAFB),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: border),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.person_add_alt_1_rounded,
+                            size: 22,
+                            color: const Color(0xFF8B6BF7),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.companionsCountLabel,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '+${_guest.allowedCompanions} (Total Party: ${_guest.totalPartySize})',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.remove_circle_outline_rounded,
+                            ),
+                            onPressed: () => _updateCompanions(-1),
+                            color: textSecondary,
+                          ),
+                          Text(
+                            '${_guest.allowedCompanions}',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: textPrimary,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.add_circle_outline_rounded),
+                            onPressed: () => _updateCompanions(1),
+                            color: const Color(0xFF8B6BF7),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 20),
+
+                  // Timeline (read-only)
+                  Text(
+                    l10n.timelineTitle,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildTimelineItem(
+                    icon: Icons.person_add_rounded,
+                    title: l10n.addedAtLabel,
+                    time: dateFormat.format(_guest.createdAt),
+                    textPrimary: textPrimary,
+                    textSecondary: textSecondary,
+                  ),
+                  if (_guest.whatsappStatus != 'not_sent') ...[
+                    _buildTimelineDivider(border),
+                    _buildTimelineItem(
+                      icon: Icons.send_rounded,
+                      title: l10n.invitedAtLabel,
+                      time: _guest.whatsappStatus,
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ],
+                  if (_guest.rsvpRespondedAt != null) ...[
+                    _buildTimelineDivider(border),
+                    _buildTimelineItem(
+                      icon: Icons.how_to_reg_rounded,
+                      title: l10n.repliedAtLabel,
+                      time: dateFormat.format(_guest.rsvpRespondedAt!),
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ],
+                  if (_guest.isCheckedIn) ...[
+                    _buildTimelineDivider(border),
+                    _buildTimelineItem(
+                      icon: Icons.check_circle_rounded,
+                      title: l10n.checkedInAtLabel,
+                      time: _guest.confirmedAt != null
+                          ? dateFormat.format(_guest.confirmedAt!)
+                          : 'Checked in',
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+
+                  // Delete Guest Button
+                  if (widget.isOwner)
+                    Center(
+                      child: TextButton.icon(
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: Color(0xFFEF4444),
+                        ),
+                        label: Text(
+                          l10n.deleteBtn,
+                          style: const TextStyle(
+                            color: Color(0xFFEF4444),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        onPressed: _deleteGuest,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimelineItem({
+    required IconData icon,
+    required String title,
+    required String time,
+    required Color textPrimary,
+    required Color textSecondary,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFF8B6BF7).withValues(alpha: 0.12),
+          ),
+          child: Icon(icon, size: 14, color: const Color(0xFF8B6BF7)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: textPrimary,
+            ),
+          ),
+        ),
+        Text(time, style: TextStyle(fontSize: 12, color: textSecondary)),
+      ],
+    );
+  }
+
+  Widget _buildTimelineDivider(Color border) {
+    return Container(
+      margin: const EdgeInsets.only(left: 13, top: 4, bottom: 4),
+      width: 2,
+      height: 12,
+      color: border,
+    );
+  }
+}

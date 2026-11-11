@@ -33,6 +33,12 @@ Avoid screens larger than necessary.
 
 If a widget becomes difficult to understand, extract components.
 
+### Widget Reuse Protocol (MANDATORY)
+- **NEVER create a new widget if a matching or reusable widget already exists in `lib/src/core/widgets/`.**
+- Always check `lib/src/core/widgets/` first before implementing new buttons, cards, containers, input fields, toggles, or dialog frames.
+- Reuse `ElevatedFieldCard`, `AppButton`, `RoleGate`, `AppToast`, `AppTextField`, `AppProgressBar`, etc.
+
+
 ---
 
 # Build Methods
@@ -119,3 +125,12 @@ Before adding a package:
 7. Document the reason when the package is important.
 
 Do not add packages casually.
+
+---
+
+# Map & Venues Layer Protocol
+
+- **Single Source of Truth for Status:** Venue event state comes directly from the backend's `events_summary` and `event_state` (`live`, `upcoming`, `none`), NEVER computed or derived on-the-fly in Flutter widgets.
+- **Unified Map Overlays:** All map layers, cluster properties, pins, glow effects, and labels MUST go through `MapVenuesLayerController`. Never implement a secondary map controller or duplicate layer logic.
+- **RTL & Density Safety:** Runtime pin bitmaps must be generated via `MapPinBitmapGenerator` to guarantee high DPI crispness across all screen densities and zero missing asset exceptions.
+

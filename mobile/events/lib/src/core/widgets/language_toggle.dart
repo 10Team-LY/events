@@ -10,19 +10,32 @@ class LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final localeProvider = context.watch<LocaleProvider>();
-    final currentLocale = localeProvider.locale ?? Localizations.localeOf(context);
+    final currentLocale = localeProvider.locale;
     final isArabic = currentLocale.languageCode == 'ar';
+
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final effectiveBg = isDark ? const Color(0xFF242526) : Colors.white;
+    final effectiveBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final effectiveColor = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
 
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.5),
+        color: effectiveBg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          color: effectiveBorder,
           width: 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -38,15 +51,18 @@ class LanguageToggle extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.language,
+                  Icons.language_rounded,
                   size: 16,
-                  color: colorScheme.onSurfaceVariant,
+                  color: effectiveColor,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   isArabic ? 'English' : 'عربي',
-                  style: AppTypography.labelMd.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: effectiveColor,
                   ),
                 ),
               ],

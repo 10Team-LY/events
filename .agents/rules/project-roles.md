@@ -106,16 +106,16 @@ Do not sacrifice data integrity for convenience.
 
 ---
 
-# Source of Truth
+# Source of Truth & Token Optimization
 
-Before making significant changes:
+Before starting any task or making changes:
 
-1. Read `doc/project-blueprint.md`.
-2. Read the relevant product documentation.
-3. Read the relevant architecture documentation.
-4. Read the relevant skill.
-5. Inspect the existing implementation.
-6. Follow established project decisions.
+1. **ALWAYS read `doc/project-blueprint.md` (or `blueprint.md`) FIRST.**
+   This file contains the current system architecture, file structure, existing tools, packages, implemented modules, and API contracts. Reading this file prevents scanning or re-reading all project files repeatedly.
+2. Read `doc/PRD.md` before inventing product behavior.
+3. Consult `doc/API_DOCUMENTS.md` for API endpoint contracts.
+4. Read the matching skill in `.agents/skills/`.
+5. Follow established project decisions.
 
 Do not invent product requirements when they are not documented.
 
@@ -123,25 +123,19 @@ Do not invent product requirements when they are not documented.
 
 # Development Workflow
 
-For every significant task:
+For every task:
 
 1. Understand the requirement.
-2. Identify the affected feature.
-3. Inspect the current architecture.
-4. Determine whether the change affects:
-   - Domain
-   - Data
-   - Application
-   - Presentation
-   - API
-   - Local database
-   - Synchronization
-5. Implement the smallest correct change.
-6. Add or update tests.
-7. Run static analysis.
-8. Run relevant tests.
-9. Update documentation if architecture or behavior changed.
-10. Update `doc/project-blueprint.md`.
+2. Read `doc/project-blueprint.md` to identify affected features, existing tools, and existing files.
+3. Implement the necessary code changes.
+4. Add or update unit/integration tests.
+5. Run static analysis and tests.
+6. **MANDATORY POST-CODING STEP:** Update `doc/project-blueprint.md` and `blueprint.md` with:
+   - Newly added or modified files/directories.
+   - Updated tools, packages, or configuration files.
+   - Implemented features, endpoints, or UI screens.
+   - Updated architecture or data models.
+7. Update `doc/API_DOCUMENTS.md` if API behavior or endpoints changed.
 
 ---
 

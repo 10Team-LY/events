@@ -322,6 +322,7 @@ class SignupProvider extends ChangeNotifier {
       await _secureStorage.writeRefreshToken(loginRes.refresh);
       await _secureStorage.writeTenantSlug(loginRes.tenantSlug);
       await _secureStorage.writeUserRole(loginRes.role);
+      await _secureStorage.writePermissions(loginRes.permissions.toSet());
       
       _role = loginRes.role;
       _tenantSlugResult = loginRes.tenantSlug;

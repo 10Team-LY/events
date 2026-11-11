@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+
+class AppNavigationConstants {
+  AppNavigationConstants._();
+
+  // Brand colors
+  static const Color activeColor = Color(0xFF6C4CE8);
+  static const Color inactiveColor = Color(0xFF777985);
+  static const Color backgroundColor = Color(0xFFFFFFFF);
+
+  // Animation
+  static const Duration pageTransitionDuration = Duration(milliseconds: 150);
+  static const Duration iconTransitionDuration = Duration(milliseconds: 200);
+
+  static const Offset pageSlideOffset = Offset(0, 0.035);
+  static const Curve pageTransitionCurve = Curves.easeOutCubic;
+
+  // Navbar appearance
+  static const double barHeight = 68;
+  static const double horizontalMargin = 16;
+  static const double bottomMargin = 8;
+  static const double barRadius = 24;
+  static const double iconSize = 23;
+  static const double labelSize = 10;
+
+  // Primary navigation destinations (shown for all users)
+  static const NavigationItem home = NavigationItem(
+    id: 'home',
+    label: 'Home',
+    icon: Icons.home_outlined,
+    activeIcon: Icons.home_rounded,
+    requiredPermission: 'dashboard.read',
+  );
+
+  static const NavigationItem events = NavigationItem(
+    id: 'events',
+    label: 'Events',
+    icon: Icons.event_note_outlined,
+    activeIcon: Icons.event_note_rounded,
+    requiredPermission: 'events.read',
+  );
+
+  static const NavigationItem guests = NavigationItem(
+    id: 'guests',
+    label: 'Guests',
+    icon: Icons.people_outline_rounded,
+    activeIcon: Icons.people_rounded,
+    requiredPermission: 'guests.read',
+  );
+
+  static const NavigationItem tasks = NavigationItem(
+    id: 'tasks',
+    label: 'Tasks',
+    icon: Icons.task_alt_outlined,
+    activeIcon: Icons.task_alt_rounded,
+    requiredPermission: 'tasks.read',
+  );
+
+  static const NavigationItem more = NavigationItem(
+    id: 'more',
+    label: 'More',
+    icon: Icons.grid_view_rounded,
+    activeIcon: Icons.grid_view_rounded,
+  );
+
+  static const List<NavigationItem> primaryItems = [
+    home,
+    events,
+    guests,
+    tasks,
+    more,
+  ];
+
+  // Secondary destinations displayed inside More
+  static const NavigationItem venues = NavigationItem(
+    id: 'venues',
+    label: 'Venues & Halls',
+    icon: Icons.location_city_outlined,
+    activeIcon: Icons.location_city_rounded,
+    requiredPermission: 'venues.read',
+  );
+
+  static const NavigationItem profile = NavigationItem(
+    id: 'profile',
+    label: 'Profile',
+    icon: Icons.person_outline_rounded,
+    activeIcon: Icons.person_rounded,
+    requiredPermission: 'profile.read',
+  );
+
+  static const NavigationItem help = NavigationItem(
+    id: 'help',
+    label: 'Help & Support',
+    icon: Icons.help_outline_rounded,
+    activeIcon: Icons.help_rounded,
+    requiredPermission: 'help.read',
+  );
+
+  static const NavigationItem staff = NavigationItem(
+    id: 'staff',
+    label: 'Staff Management',
+    icon: Icons.badge_outlined,
+    activeIcon: Icons.badge_rounded,
+    requiredPermission: 'staff.read',
+  );
+
+  static const NavigationItem analytics = NavigationItem(
+    id: 'analytics',
+    label: 'Analytics',
+    icon: Icons.bar_chart_outlined,
+    activeIcon: Icons.bar_chart_rounded,
+    requiredPermission: 'analytics.read',
+  );
+
+  static const NavigationItem settings = NavigationItem(
+    id: 'settings',
+    label: 'Settings',
+    icon: Icons.settings_outlined,
+    activeIcon: Icons.settings_rounded,
+    requiredPermission: 'settings.read',
+  );
+
+  static const List<NavigationItem> secondaryItems = [
+    venues,
+    staff,
+    profile,
+    help,
+    analytics,
+    settings,
+  ];
+
+  /// Helper to filter secondary items inside the More menu by permissions or role.
+  static List<NavigationItem> getPermittedSecondaryItems({
+    required Set<String> permissions,
+    bool isOwner = false,
+  }) {
+    if (isOwner) return secondaryItems;
+    return secondaryItems.where((item) {
+      if (item.requiredPermission == null) return true;
+      return permissions.contains(item.requiredPermission);
+    }).toList();
+  }
+
+  static String getLocalizedLabel(BuildContext context, String id) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (id) {
+      case 'home':
+        return l10n.navHome;
+      case 'events':
+        return l10n.navEvents;
+      case 'guests':
+        return l10n.navGuests;
+      case 'tasks':
+        return l10n.navTasks;
+      case 'more':
+        return l10n.navMore;
+      case 'profile':
+        return l10n.navProfile;
+      case 'help':
+        return l10n.navHelp;
+      case 'staff':
+        return l10n.navStaff;
+      case 'analytics':
+        return l10n.navAnalytics;
+      case 'settings':
+        return l10n.navSettings;
+      case 'venues':
+        return Directionality.of(context) == TextDirection.rtl
+            ? 'القاعات والمواقع'
+            : 'Venues & Halls';
+      default:
+        return id;
+    }
+  }
+}
+
+class NavigationItem {
+  final String id;
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+  final String? requiredPermission;
+
+  const NavigationItem({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+    this.requiredPermission,
+  });
+
+  String getLocalizedLabel(BuildContext context) =>
+      AppNavigationConstants.getLocalizedLabel(context, id);
+}

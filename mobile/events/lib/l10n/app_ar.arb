@@ -70,12 +70,20 @@
   },
   "resendCode": "إعادة إرسال الرمز",
   "verifyAndComplete": "تحقق وإكمال",
-  "onboarding1Title": "إدارة الفعاليات بسلاسة",
-  "onboarding1Desc": "قم بإنشاء وتنظيم ومراقبة فعالياتك في مكان واحد مع أدوات قوية.",
-  "onboarding2Title": "تحليلات في الوقت الفعلي",
-  "onboarding2Desc": "تتبع الحضور ومبيعات التذاكر ومقاييس التفاعل فور حدوثها.",
-  "onboarding3Title": "تسجيل دخول سريع بالاستجابة السريعة (QR)",
-  "onboarding3Desc": "امسح ضيوفك في ثوانٍ باستخدام ماسح الـ QR المدمج والسريع.",
+  "onboarding1Title": "نظّم فعالياتك من مكان واحد",
+  "onboarding1Desc": "الصالات والضيوف والدعوات، كلها من هاتفك.",
+  "onboarding2Title": "ادعُ ضيوفك عبر واتساب",
+  "onboarding2Desc": "أرسل دعوات شخصية واستلم التأكيدات مع تذكرة QR.",
+  "onboarding3Title": "استقبال سريع حتى بدون إنترنت",
+  "onboarding3Desc": "امسح رموز QR عند البوابة، وتتم المزامنة عند عودة الاتصال.",
+  "intro1Title": "نظّم فعالياتك من مكان واحد",
+  "intro1Subtitle": "الصالات والضيوف والدعوات، كلها من هاتفك.",
+  "intro2Title": "ادعُ ضيوفك عبر واتساب",
+  "intro2Subtitle": "أرسل دعوات شخصية واستلم التأكيدات مع تذكرة QR.",
+  "intro3Title": "استقبال سريع حتى بدون إنترنت",
+  "intro3Subtitle": "امسح رموز QR عند البوابة، وتتم المزامنة عند عودة الاتصال.",
+  "skip": "تخطي",
+  "alreadyHaveAccount": "لدي حساب بالفعل",
   "nextBtn": "التالي",
   "getStartedBtn": "ابدأ الآن",
   "serverError": "حدث خطأ في الاتصال بالسيرفر",
@@ -99,5 +107,841 @@
   "toastSuccess": "نجاح",
   "toastError": "خطأ",
   "toastWarning": "تحذير",
-  "toastInfo": "معلومات"
+  "toastInfo": "معلومات",
+  "settingsTitle": "الإعدادات",
+  "settingsSubtitle": "تفضيلات التطبيق وإعدادات مساحة العمل",
+  "appearanceSection": "المظهر",
+  "appearanceSubtitle": "خصص مظهر جيتس فلو على جهازك",
+  "themeModeLabel": "نمط السمة",
+  "lightTheme": "فاتح",
+  "darkTheme": "داكن",
+  "systemTheme": "تلقائي",
+  "languageSection": "اللغة",
+  "languageSubtitle": "اختر لغة العرض المفضلة",
+  "arabicLanguage": "العربية",
+  "englishLanguage": "English",
+  "workspaceSection": "مساحة العمل والحساب",
+  "aboutSection": "حول التطبيق",
+  "versionLabel": "الإصدار",
+  "onboardingAddVenueTitle": "إضافة مكان الفعالية",
+  "onboardingAddVenueSubtitle": "حدد موقع صالتك أو قاعتك على الخريطة لإنشاء روابط توجيه دقيقة للمدعوين.",
+  "onboardingCreateEventTitle": "إنشاء أول فعالية",
+  "onboardingCreateEventSubtitle": "حدد موعد فعاليتك القادمة واربطها بالقاعة التي قمت بإضافتها.",
+  "onboardingAddGuestsTitle": "إضافة المدعوين",
+  "onboardingAddGuestsSubtitle": "الصق الأسماء وأرقام الهواتف أدناه. يمكنك مراجعة الدعوات وإرسالها لاحقاً.",
+  "onboardingAddStaffTitle": "إضافة طاقم البوابة",
+  "onboardingAddStaffSubtitle": "أنشئ حسابات لمنظمي البوابة. يمكنهم فقط استخدام ماسح الرمز لتسجيل الحضور.",
+  "onboardingDoneTitle": "مساحة العمل جاهزة!",
+  "onboardingDoneSubtitle": "تم إعداد مكان الفعالية بنجاح وأصبح جاهزاً لاستقبال الفعاليات.",
+  "skipForNow": "تخطي الآن",
+  "saveVenueAndContinue": "حفظ المكان والمتابعة",
+  "createEventAndContinue": "إنشاء الفعالية والمتابعة",
+  "saveGuestsAndContinue": "حفظ المدعوين والمتابعة",
+  "addStaffAndFinish": "إضافة الطاقم والإنهاء",
+  "goToDashboard": "الانتقال إلى لوحة التحكم",
+  "selectLocationOnMap": "حدد الموقع على الخريطة *",
+  "useCurrentLocation": "استخدام الموقع الحالي",
+  "navHome": "الرئيسية",
+  "navEvents": "الفعاليات",
+  "navGuests": "المدعوين",
+  "navTasks": "المهام",
+  "navMore": "المزيد",
+  "navProfile": "الملف الشخصي",
+  "navHelp": "المساعدة والدعم",
+  "navStaff": "إدارة الطاقم",
+  "navAnalytics": "التحليلات",
+  "navSettings": "الإعدادات",
+  "logOut": "تسجيل الخروج",
+  "workspace": "مساحة العمل",
+  "quickActions": "الإجراءات السريعة",
+  "createVenue": "إضافة مكان",
+  "createEvent": "إنشاء فعالية",
+  "scanTicket": "مسح التذكرة",
+  "gateLookup": "بحث البوابة",
+  "addTask": "إضافة مهمة",
+  "venueInfo": "بيانات المكان",
+  "eventLiveNow": "🔴 الفعالية مباشرة الآن • البوابات مفتوحة",
+  "startsToday": "تبدأ اليوم",
+  "startsInDays": "تبدأ خلال {days} أيام",
+  "@startsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "eventDashboard": "لوحة الفعالية",
+  "postEventWrapUp": "تقرير ما بعد الفعالية والحضور",
+  "needsAttention": "يحتاج إلى انتباه",
+  "allClear": "الوضع مستقر",
+  "alertsPending": "{count} تنبيهات معلقة ←",
+  "@alertsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPendingAlerts": "لا توجد تنبيهات معلقة",
+  "teamTasks": "مهام الفريق",
+  "activeShiftView": "الوردية النشطة • عرض ←",
+  "viewDuties": "عرض المهام ←",
+  "arrivedBreakdown": "وصلوا • التفاصيل ←",
+  "venueTbd": "المكان قيد التحديد",
+  "detailsArrow": "التفاصيل ←",
+  "step1CreateFirstVenue": "الخطوة 1: إنشاء المكان الأول",
+  "step1CreateFirstVenueDesc": "قبل إنشاء فعالياتك، قم بإضافة قاعتك أو مكان مناسبتك الأولى للبدء.",
+  "createFirstVenueBtn": "إضافة المكان الأول",
+  "step2CreateFirstEvent": "الخطوة 2: إنشاء أول فعالية",
+  "step2CreateFirstEventDesc": "مكان فعاليتك جاهز! أنشئ فعاليتك الأولى لتنظيم الدعوات وتوزيع الطاولات وتسجيل الدخول.",
+  "createFirstEventBtn": "إنشاء الفعالية الأولى",
+  "noAssignedEventsStaff": "لم يتم تكليفك بأي فعاليات حتى الآن. اسحب للأسفل للتحديث أو تواصل مع المنظم.",
+  "pullToRefresh": "اسحب للأسفل للتحديث",
+  "setupAddGuestsTitle": "إعداد: إضافة المدعوين",
+  "setupAddGuestsDesc": "فعاليتك جاهزة! أضف قائمة ضيوفك لبدء تتبع الدعوات وتأكيدات الحضور.",
+  "addGuestsBtn": "إضافة مدعوين",
+  "setupReadyToInviteTitle": "إعداد: جاهز لإرسال الدعوات",
+  "setupReadyToInviteDesc": "لديك {count} من المدعوين الجاهزين. راجع التذاكر وأرسل الدعوات.",
+  "@setupReadyToInviteDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendInvitesBtn": "إرسال الدعوات",
+  "scanTicketTooltip": "انقر: مسح الرمز QR | اضغط مطولاً: بحث يدوي",
+  "eventsHeader": "الفعاليات",
+  "createEventTooltip": "إنشاء فعالية",
+  "noEventsTitle": "لا توجد فعاليات",
+  "noEventsDesc": "لم تقم بإنشاء أي فعاليات بعد. ابدأ بإنشاء فعاليتك الأولى.",
+  "guestsHeader": "المدعوين",
+  "exportGuestsTooltip": "تصدير قائمة المدعوين (المالك)",
+  "exportingGuestsToast": "جاري تصدير قائمة المدعوين...",
+  "tasksHeader": "المهام والورديات",
+  "noTasksAssigned": "لا توجد مهام معينة",
+  "noTasksAssignedDesc": "جميع المهام مكتملة حالياً. اسحب للأسفل للتحديث عند تعيين مهام جديدة.",
+  "refreshTasksBtn": "تحديث المهام",
+  "scanTicketsHeader": "مسح التذاكر",
+  "alignQrCodeInstruction": "وجّه رمز الـ QR داخل الإطار للتحقق من الحضور",
+  "guestCheckedInTitle": "تم تسجيل حضور الضيف",
+  "tableLabel": "الطاولة: {table}",
+  "@tableLabel": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "allowedCompanionsLabel": "المرافقون المسموح بهم",
+  "confirmCheckInBtn": "تأكيد تسجيل الدخول",
+  "invalidTicketMsg": "تذكرة غير صالحة",
+  "venueNameValidation": "يرجى إدخال اسم القاعة / المكان",
+  "cityValidation": "يرجى إدخال المدينة",
+  "addressValidation": "يرجى إدخال عنوان المكان",
+  "locationValidation": "يرجى تحديد موقع المكان على الخريطة",
+  "eventTitleValidation": "يرجى إدخال عنوان الفعالية",
+  "staffFieldsValidation": "يرجى إكمال جميع بيانات الطاقم أو النقر على تخطي",
+  "venueCreatedSuccess": "تم إنشاء المكان بنجاح!",
+  "eventScheduledSuccess": "تم جدولة الفعالية بنجاح!",
+  "guestsAddedSuccess": "تمت إضافة {count} ضيفاً بنجاح!",
+  "@guestsAddedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCreatedSuccess": "تم إنشاء حساب الطاقم بنجاح!",
+  "assignToCurrentEvent": "التعيين لهذه الفعالية",
+  "staffCanScanSubtitle": "يمكن للمنظم مسح التذاكر فوراً لـ \"{event}\"",
+  "@staffCanScanSubtitle": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "createNewEventTitle": "إنشاء فعالية جديدة",
+  "eventTitleLabel": "عنوان الفعالية *",
+  "eventTitleHint": "مثال: الحفل السنوي 2026",
+  "venueHallLabel": "المكان / القاعة *",
+  "addNewVenueAction": "+ إضافة مكان جديد",
+  "selectDateLabel": "التاريخ *",
+  "selectTimeLabel": "الوقت *",
+  "createEventSubmitBtn": "إنشاء الفعالية",
+  "createVenueTitle": "إضافة مكان / قاعة",
+  "venueHallNameLabel": "اسم المكان / القاعة *",
+  "venueHallNameHint": "مثال: قاعة الاحتفالات الكبرى",
+  "cityLabel": "المدينة *",
+  "cityHint": "مثال: الرياض",
+  "capacityLabel": "السعة (مقاعد)",
+  "capacityHint": "مثال: 500",
+  "streetAddressLabel": "العنوان التفصيلي *",
+  "streetAddressHint": "مثال: طريق الملك فهد، العليا",
+  "contactPhoneOptional": "رقم الهاتف للتواصل (اختياري)",
+  "saveVenueBtn": "حفظ المكان",
+  "cancelBtn": "إلغاء",
+  "pickVenueLocationTitle": "تحديد موقع القاعة",
+  "confirmLocationBtn": "تأكيد الموقع",
+  "streetAddressOptionalHint": "العنوان التفصيلي (اختياري)",
+  "searchPlacesHint": "ابحث عن الأماكن أو القاعات أو المعالم...",
+  "myVenuesHeader": "قاعاتي",
+  "placesHeader": "أماكن مقترحة",
+  "offlineLocationModeTitle": "وضع تحديد الموقع غير المتصل",
+  "offlineLocationModeDesc": "معاينة الخريطة غير متاحة، لكن لا يزال بإمكانك تسجيل إحداثياتك.",
+  "useCurrentGpsBtn": "استخدام موقع GPS الحالي",
+  "latitudeLabel": "خط العرض *",
+  "longitudeLabel": "خط الطول *",
+  "confirmCoordinatesBtn": "تأكيد الإحداثيات",
+  "pasteGoogleMapsLink": "أو الصق رابط خرائط جوجل...",
+  "resolveLink": "استخراج",
+  "getDirections": "الاتجاهات:",
+  "phoneValidation": "صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +966512345678 أو 0512345678).",
+  "capacityValidation": "يرجى إدخال سعة ضيوف صحيحة (أكبر من 0).",
+  "venueSelectValidation": "يرجى اختيار أو إنشاء قاعة أولاً",
+  "venueCoordinatesValidation": "إحداثيات غير صحيحة (0, 0). يرجى تحديد موقع القاعة على الخريطة.",
+  "venueSaveSuccess": "تم حفظ القاعة \"{name}\" بنجاح!",
+  "@venueSaveSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "venueSaveError": "فشل حفظ القاعة",
+  "eventCreateError": "فشل إنشاء الفعالية",
+  "venuesAndHalls": "القاعات والمقرات",
+  "newVenue": "قاعة جديدة",
+  "editVenue": "تعديل القاعة",
+  "deleteVenue": "حذف القاعة",
+  "archiveVenue": "أرشفة القاعة",
+  "restoreVenue": "استعادة للنشاط",
+  "venueInUseTitle": "القاعة قيد الاستخدام",
+  "venueInUseDesc": "لا يمكن حذف \"{name}\" لأنها مرتبطة بـ {count} فعالية.\n\nهل ترغب في أرشفتها بدلاً من ذلك؟",
+  "@venueInUseDesc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchVenuesTooltip": "بحث في القاعات",
+  "closeSearchTooltip": "إغلاق البحث",
+  "collapseSearchTooltip": "طي البحث",
+  "searchVenuesPlaceholder": "ابحث بالاسم، المدينة، العنوان...",
+  "allFilter": "الكل",
+  "withEventsFilter": "مع فعاليات",
+  "noEventsFilter": "بدون فعاليات",
+  "activeFilter": "نشطة",
+  "archivedFilter": "مؤرشفة",
+  "needsPinFilter": "بحاجة لموقع",
+  "unlocatedVenuesWarning": "{count} قاعة بدون موقع محدد على الخريطة.",
+  "@unlocatedVenuesWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noVenuesFoundTitle": "لم يتم العثور على قاعات",
+  "noVenuesFoundDesc": "جرّب تغيير عبارة البحث أو الفلتر لتجد ما تبحث عنه.",
+  "clearFiltersBtn": "مسح الفلاتر",
+  "createFirstVenue": "إنشاء أول قاعة",
+  "createFirstVenueDesc": "ابدأ بإضافة قاعتك أو صالتك الأولى لجدولة الفعاليات.",
+  "myLocationTooltip": "موقعي الحالي",
+  "fitAllVenuesTooltip": "عرض جميع القاعات",
+  "zoomInTooltip": "تكبير",
+  "zoomOutTooltip": "تصغير",
+  "legendLive": "مباشر الآن",
+  "legendUpcoming": "فعالية قادمة",
+  "legendNoEvents": "بدون فعاليات",
+  "legendSelected": "المحدد",
+  "legendArchived": "مؤرشفة",
+  "venueDetailsTitle": "تفاصيل القاعة",
+  "totalEventsLabel": "إجمالي الفعاليات",
+  "liveNowLabel": "مباشر الآن",
+  "upcomingLabel": "قادمة",
+  "capacityMetricLabel": "السعة",
+  "liveEventsSection": "الفعاليات المباشرة",
+  "upcomingEventsSection": "الفعاليات القادمة",
+  "pastEventsSection": "الفعاليات السابقة",
+  "noEventsScheduled": "لا توجد فعاليات مجدولة حالياً",
+  "createEventHere": "إنشاء فعالية هنا",
+  "showMoreBtn": "عرض المزيد",
+  "missingLocationNotice": "هذه القاعة بدون موقع محدد على الخريطة.",
+  "addLocationBtn": "إضافة موقع",
+  "directionsBtn": "الاتجاهات",
+  "shareBtn": "مشاركة",
+  "editBtn": "تعديل",
+  "venueFormBasicInfo": "المعلومات الأساسية",
+  "venueFormCapacityContact": "السعة والتواصل",
+  "venueFormLocation": "موقع القاعة",
+  "venueFormDescription": "الوصف (اختياري)",
+  "venueFormDescriptionHint": "أضف أي تفاصيل أو مرافق إضافية...",
+  "tapToPickLocation": "انقر لتحديد الموقع على الخريطة",
+  "locationSelectedBadge": "تم تحديد الموقع",
+  "updateVenueBtn": "تحديث القاعة",
+  "venueArchivedToast": "تم أرشفة القاعة.",
+  "venueRestoredToast": "تمت استعادة القاعة للنشاط.",
+  "venueDeletedToast": "تم حذف القاعة.",
+  "dragDownToViewMap": "اسحب لأسفل لعرض الخريطة",
+  "dragUpForList": "اسحب لأعلى لعرض القائمة",
+  "eventsAtVenue": "الفعاليات في هذه القاعة",
+  "finishedLabel": "منتهية",
+  "eventsCountLabel": "عدد الفعاليات المشارك بها:",
+  "noPinLabel": "بدون موقع",
+  "shareDirections": "مشاركة الاتجاهات",
+  "scheduleNextEventHere": "جدول فعاليتك القادمة هنا بنقرة واحدة.",
+  "optionsTooltip": "خيارات",
+  "locationPermissionDenied": "تم رفض إذن الوصول للموقع",
+  "movedToCurrentLocation": "تم الانتقال إلى موقعك الحالي",
+  "deleteBtn": "حذف",
+  "retryBtn": "إعادة المحاولة",
+  "legendVenue": "قاعة",
+  "deleteVenueConfirm": "هل أنت متأكد من رغبتك في حذف هذه القاعة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+  "deleteVenueFailed": "فشل حذف القاعة",
+  "shareViaWhatsApp": "مشاركة عبر واتساب",
+  "copyDirectionsLink": "نسخ رابط الاتجاهات",
+  "openInNavApp": "فتح في تطبيق الملاحة",
+  "directionsCopiedToast": "تم نسخ تفاصيل القاعة والاتجاهات!",
+  "locationServicesDisabled": "خدمات الموقع معطلة على جهازك.",
+  "locationPermissionsDenied": "تم رفض أذونات الموقع.",
+  "locationPermissionsPermanentlyDenied": "تم رفض أذونات الموقع بشكل دائم. يرجى تفعيلها من إعدادات النظام.",
+  "couldNotDetermineGps": "تعذر تحديد موقع GPS: {error}",
+  "@couldNotDetermineGps": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineLocationTitle": "موقع غير متصل",
+  "tryMapBtn": "تجربة الخريطة",
+  "switchToOfflineModeTooltip": "التبديل إلى الوضع غير المتصل",
+  "searchVenuesOrPlaces": "ابحث عن قاعات أو أماكن أو عناوين...",
+  "myVenuesSection": "قاعاتي",
+  "placesAndAddressesSection": "الأماكن والعناوين",
+  "startTypingToSearch": "ابدأ بالكتابة للبحث عن قاعات أو أماكن",
+  "noMatchingPlacesFound": "لم يتم العثور على قاعات أو أماكن مطابقة",
+  "newEventBtn": "فعالية جديدة",
+  "statusUpcoming": "قادمة",
+  "statusLive": "جارية الآن",
+  "statusFinished": "منتهية",
+  "statusCancelled": "ملغاة",
+  "searchEventsHint": "ابحث عن الفعاليات بالاسم أو القاعة...",
+  "clearFilter": "مسح التصفية",
+  "noFilteredEvents": "لم يتم العثور على فعاليات تطابق هذا الفلتر.",
+  "expectedGuestsFormat": "{actual} / {expected} متوقع",
+  "@expectedGuestsFormat": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsSimpleCount": "{count, plural, =0{0 ضيف} =1{ضيف واحد} =2{ضيفان} few{{count} ضيوف} other{{count} ضيف}}",
+  "@guestsSimpleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editEventAction": "تعديل",
+  "duplicateEventAction": "تكرار الفعالية",
+  "cancelEventAction": "إلغاء الفعالية",
+  "deleteEventAction": "حذف الفعالية",
+  "addGuestsAction": "إضافة ضيوف",
+  "confirmCancelEventTitle": "إلغاء الفعالية؟",
+  "confirmCancelEventDesc": "سيتم تعيين حالة الفعالية كملغاة مع الاحتفاظ بجميع بيانات الضيوف والدعوات.",
+  "cancelReasonLabel": "سبب الإلغاء (اختياري)",
+  "cancelEventConfirmBtn": "نعم، إلغاء الفعالية",
+  "confirmDeleteEventTitle": "حذف الفعالية؟",
+  "confirmDeleteEventDesc": "هل أنت متأكد من رغبتك في حذف هذه الفعالية نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+  "eventDetailsChangedWarning": "تمت دعوة {count} ضيف بالفعل. لن يؤدي تغيير التاريخ أو الوقت أو القاعة إلى إشعارهم تلقائياً.",
+  "@eventDetailsChangedWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "continueAndUpdateBtn": "متابعة وحفظ",
+  "guestsNeedUpdate": "الضيوف بحاجة لتحديث",
+  "eventDetailsHeader": "تفاصيل الفعالية",
+  "overviewTab": "نظرة عامة",
+  "totalGuestsKpi": "إجمالي المدعوين",
+  "confirmedKpi": "مؤكد",
+  "declinedKpi": "معتذر",
+  "noReplyKpi": "بانتظار الرد",
+  "checkedInKpi": "حضروا",
+  "sendInvitationsPlaceholder": "إرسال الدعوات",
+  "comingNextBadge": "قريباً",
+  "shareDirectionsBtn": "مشاركة الموقع",
+  "filterAll": "الكل",
+  "filterAccepted": "مقبول",
+  "filterDeclined": "معتذر",
+  "filterNoReply": "لم يرد",
+  "searchGuestsHint": "ابحث بالاسم أو رقم الهاتف...",
+  "callGuestTooltip": "اتصال",
+  "whatsAppGuestTooltip": "واتساب",
+  "setRsvpManually": "تحديد الحضور يدوياً",
+  "addGuestsSheetTitle": "إضافة ضيوف",
+  "pickFromContacts": "اختيار من جهات الاتصال",
+  "pasteList": "لصق قائمة ضيوف",
+  "quickAdd": "إضافة سريعة",
+  "pasteListHint": "الصق سطور: الاسم الهاتف +المرافقين\nمثال: أحمد 0501234567 +1",
+  "validateAndPreview": "تدقيق ومعاينة",
+  "addAnotherBtn": "إضافة ضيف آخر",
+  "noGuestsYet": "لا يوجد ضيوف حتى الآن",
+  "noGuestsYetDesc": "أضف ضيوفك من جهات الاتصال، أو الصق قائمة، أو أضفهم واحداً تلو الآخر.",
+  "offlineBanner": "وضع عدم الاتصال · عرض البيانات المحفوظة",
+  "onlineOnlyAction": "هذا الإجراء يتطلب اتصالاً بالإنترنت.",
+  "expectedGuestsLabel": "الضيوف المتوقعون (اختياري)",
+  "expectedGuestsHelper": "يمكنك تخطي هذا وإضافة الضيوف لاحقاً",
+  "duplicateSuffix": "(نسخة)",
+  "guestsTitle": "الضيوف",
+  "allEventsOption": "جميع الفعاليات",
+  "selectEventPrompt": "يرجى تحديد فعالية لإضافة الضيوف إليها",
+  "filterCheckedIn": "حضروا",
+  "needsAttentionTitle": "بحاجة لاهتمام",
+  "unassignedConfirmedAlert": "{count} مؤكد بدون طاولة",
+  "@unassignedConfirmedAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noReply3dAlert": "{count} لم يرد منذ 3 أيام أو أكثر",
+  "@noReply3dAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failedInvitesAlert": "{count} تعذر تسليم الدعوة عبر واتساب",
+  "@failedInvitesAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidPhoneAlert": "{count} أرقام هواتف غير صحيحة",
+  "@invalidPhoneAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleTotalsSummary": "المدعوون {invited} · المؤكدون {confirmed}",
+  "@peopleTotalsSummary": {
+    "placeholders": {
+      "invited": {
+        "type": "int"
+      },
+      "confirmed": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersTitle": "التصفية والترتيب",
+  "rsvpStatusLabel": "حالة الحضور",
+  "inviteStatusLabel": "حالة الدعوة",
+  "tableFilterLabel": "الطاولة",
+  "companionsFilterLabel": "المرافقون",
+  "checkInStatusLabel": "حالة تسجيل الدخول",
+  "issuesLabel": "تنبيهات",
+  "sortOrderLabel": "الترتيب حسب",
+  "applyFiltersBtn": "تطبيق التصفية",
+  "resetFiltersBtn": "إعادة ضبط",
+  "allTables": "جميع الطاولات",
+  "assignedOnly": "موزع على طاولة",
+  "unassignedOnly": "بدون طاولة",
+  "withCompanions": "مع مرافقين",
+  "withoutCompanions": "بدون مرافقين",
+  "checkedInOnly": "سجلوا حضورهم فقط",
+  "notCheckedInOnly": "لم يسجلوا حضورهم",
+  "sortNameAsc": "الاسم (أ - ي)",
+  "sortNameDesc": "الاسم (ي - أ)",
+  "sortNewest": "الأحدث إضافة",
+  "sortOldest": "الأقدم إضافة",
+  "sortTableNumber": "رقم الطاولة",
+  "selectedCountLabel": "تم تحديد {count}",
+  "@selectedCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAllBtn": "تحديد الكل",
+  "deselectAllBtn": "إلغاء التحديد",
+  "assignTableAction": "تعيين طاولة",
+  "bulkDeleteTitle": "حذف الضيوف المحددين؟",
+  "bulkDeleteConfirm": "هل أنت متأكد من رغبتك في حذف {count} ضيف محدد؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@bulkDeleteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReminderAction": "إرسال تذكير",
+  "exportCsvAction": "تصدير إلى CSV",
+  "tablesTitle": "الطاولات",
+  "manageTablesBtn": "إدارة الطاولات",
+  "generateTablesTitle": "إنشاء طاولات تسلسلياً",
+  "addTableBtn": "إضافة طاولة",
+  "editTableBtn": "تعديل الطاولة",
+  "deleteTableBtn": "حذف الطاولة",
+  "tableNumberLabel": "اسم / رقم الطاولة",
+  "seatedCountLabel": "المقاعد المشغولة",
+  "availableSeatsLabel": "متبقي {count} مقاعد",
+  "@availableSeatsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tableFullBadge": "مكتملة",
+  "generateTablesPrefix": "البادئة (مثال: طاولة، VIP)",
+  "generateTablesCount": "عدد الطاولات المراد إنشاؤها",
+  "generateTablesStartNumber": "رقم البداية",
+  "tableHasGuestsConflict": "لا يمكن حذف طاولة تحتوي على ضيوف. يرجى نقلهم أولاً.",
+  "tableAssignedSuccess": "تم تعيين الطاولة بنجاح",
+  "unassignedTable": "بدون طاولة",
+  "copyFromEventTitle": "نسخ ضيوف من فعالية",
+  "sourceEventLabel": "الفعالية المصدر",
+  "targetEventLabel": "الفعالية الهدف",
+  "includeCompanionsLabel": "تضمين المرافقين المسموح بهم",
+  "copyGuestsSuccess": "تم نسخ {copied} ضيف (تم تخطي {skipped} رقم مكرر)",
+  "@copyGuestsSuccess": {
+    "placeholders": {
+      "copied": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "guestDetailsTitle": "تفاصيل الضيف",
+  "companionsCountLabel": "المرافقون",
+  "tableAssignedLabel": "الطاولة المخصصة",
+  "changeTableBtn": "تغيير الطاولة",
+  "timelineTitle": "سجل النشاط",
+  "addedAtLabel": "تمت الإضافة",
+  "invitedAtLabel": "أُرسلت الدعوة",
+  "repliedAtLabel": "تم الرد على الدعوة",
+  "checkedInAtLabel": "تم تسجيل الحضور",
+  "deleteGuestConfirm": "هل تريد إزالة {name} من هذه الفعالية؟",
+  "@deleteGuestConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tableCapacityExceeded": "سعة الطاولة لا تتسع لهذا العدد من الضيوف والمرافقين",
+  "exportingCsv": "جارٍ تصدير الملف...",
+  "groupsTitle": "المجموعات والتصنيفات",
+  "addGroup": "إضافة مجموعة",
+  "createGroup": "إنشاء مجموعة جديدة",
+  "editGroup": "تعديل المجموعة",
+  "groupName": "اسم المجموعة *",
+  "colorTag": "لون التصنيف",
+  "noGroupsYet": "لا توجد مجموعات بعد",
+  "noGroupsDesc": "قم بتنظيم ضيوفك في مجموعات مثل VIP، العائلة، الإعلام",
+  "membersCount": "أعضاء",
+  "groupCreatedSuccess": "تم إنشاء المجموعة بنجاح",
+  "groupUpdatedSuccess": "تم تحديث المجموعة",
+  "groupDeletedSuccess": "تم حذف المجموعة",
+  "deleteGroupConfirmTitle": "حذف المجموعة؟",
+  "deleteGroupConfirmDesc": "حذف المجموعة لن يحذف الضيوف الموجودين بداخلها. سيتم فقط إزالة تصنيفهم من هذه المجموعة.",
+  "selectGuestsTitle": "إضافة ضيوف للفعالية",
+  "selectGuestsSubtitle": "اختر من الدليل أو المجموعات أو فعالية سابقة",
+  "newContact": "جهة جديدة",
+  "directoryGuestsTab": "من الدليل",
+  "groupsTab": "المجموعات",
+  "previousEventTab": "فعالية سابقة",
+  "alreadyInEvent": "مضاف مسبقاً",
+  "onlyConfirmedGuests": "الضيوف المؤكدون فقط",
+  "onlyConfirmedDesc": "استيراد من أكدوا حضورهم فقط في تلك الفعالية",
+  "addSelectedToEvent": "إضافة للفعالية",
+  "dedupeAutoNote": "يتم تخطي المضافين مسبقاً تلقائياً",
+  "noOtherEvents": "لا توجد فعاليات سابقة للاستيراد منها",
+  "guestUpdatedSuccess": "تم تحديث بيانات الضيف",
+  "deleteGuestConfirmTitle": "حذف الضيف من الدليل؟",
+  "deleteGuestConfirmDesc": "سيتم حذف جهة الاتصال من الدليل العام. سجلات حضوره في الفعاليات السابقة ستبقى محفوظة بأمان.",
+  "guestDeletedSuccess": "تم حذف الضيف",
+  "defaultCompanions": "المرافقون الافتراضيون",
+  "defaultCompanionsDesc": "العدد المعتاد للمرافقين عند دعوة هذا الضيف",
+  "assignGroups": "التصنيفات والمجموعات",
+  "noGroupsCreatedYet": "لا توجد مجموعات تم إنشاؤها بعد",
+  "eventsCountShort": "فعاليات",
+  "addGuestsToDirectoryHint": "أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة",
+  "exportCsvSuccess": "تم تصدير ملف الضيوف بنجاح",
+  "addedToGroupSuccess": "تمت إضافة الضيوف للمجموعة بنجاح",
+  "selectedCount": "محدد",
+  "manageGroupMembers": "تحديد ضيوف المجموعة",
+  "manageGroupMembersSubtitle": "اختر الضيوف لإضافتهم إلى {group}",
+  "@manageGroupMembersSubtitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "saveMembersCount": "حفظ ({count})",
+  "@saveMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMembersUpdatedSuccess": "تم تحديث ضيوف المجموعة بنجاح",
+  "deselectAll": "إلغاء التحديد",
+  "selectedOfTotal": "تم تحديد {selected} من {total}",
+  "@selectedOfTotal": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noGuestsInDirectory": "لا يوجد ضيوف في الدليل",
+  "staffManagement": "إدارة الطاقم",
+  "addStaff": "إضافة منظم",
+  "inviteStaff": "دعوة منظم",
+  "editStaff": "تعديل بيانات المنظم",
+  "staffDetails": "تفاصيل المنظم",
+  "staffMembers": "طاقم العمل",
+  "staffName": "الاسم الكامل",
+  "staffPhone": "رقم الهاتف",
+  "staffEmail": "البريد الإلكتروني",
+  "staffStatusActive": "نشط",
+  "staffStatusInvited": "تمت الدعوة",
+  "staffStatusDisabled": "معطل",
+  "staffFilterAll": "الكل",
+  "staffFilterActive": "النشطون",
+  "staffFilterInvited": "تمت دعوتهم",
+  "staffFilterDisabled": "المعطلون",
+  "assignedEvents": "الفعاليات المعينة",
+  "assignedEventsCount": "{count} فعاليات معينة",
+  "@assignedEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAssignedEvents": "لا توجد فعاليات معينة",
+  "noStaffYet": "لا يوجد منظمون حتى الآن",
+  "noStaffDesc": "أضف منظمين ومشرفي بوابات لإدارة تسجيل الحضور ومسح التذاكر",
+  "searchStaffHint": "البحث بالاسم أو رقم الهاتف...",
+  "resetPassword": "إعادة تعيين كلمة المرور",
+  "resetPasswordConfirmTitle": "إعادة تعيين كلمة المرور؟",
+  "resetPasswordConfirmDesc": "سيتم إنشاء كلمة مرور مؤقتة جديدة وإنهاء جلسات الموظف الحالية.",
+  "deactivateStaff": "تعطيل الحساب",
+  "activateStaff": "تنشيط الحساب",
+  "deactivateStaffConfirmTitle": "تعطيل حساب الموظف؟",
+  "deactivateStaffConfirmDesc": "سيتم تسجيل خروج الموظف فوراً ولن يتمكن من مسح التذاكر حتى تتم إعادة تنشيطه.",
+  "deleteStaff": "حذف الموظف",
+  "deleteStaffConfirmTitle": "حذف حساب الموظف؟",
+  "deleteStaffConfirmDesc": "هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء.",
+  "staffHasHistoryTitle": "لا يمكن حذف الموظف",
+  "staffHasHistoryDesc": "هذا الموظف لديه سجلات حضور أو نشاطات سابقة في الفعاليات. يمكنك تعطيل حسابه بدلاً من الحذف.",
+  "deactivateInstead": "تعطيل الحساب بدلاً من ذلك",
+  "credentialsTitle": "بيانات الدخول للموظف",
+  "credentialsSubtitle": "شارك بيانات الدخول هذه مع الموظف ليتمكن من تسجيل الدخول.",
+  "tempPassword": "كلمة المرور المؤقتة",
+  "tempPasswordWarning": "تُعرض كلمة المرور المؤقتة لمرة واحدة فقط ولن تظهر مجدداً. يرجى نسخها أو إرسالها الآن.",
+  "copyCredentials": "نسخ بيانات الدخول",
+  "credentialsCopied": "تم نسخ بيانات الدخول إلى الحافظة",
+  "sendViaWhatsApp": "إرسال عبر واتساب",
+  "changePasswordTitle": "تغيير كلمة المرور",
+  "changePasswordSubtitle": "يرجى إنشاء كلمة مرور جديدة وآمنة لحسابك للمتابعة.",
+  "currentPassword": "كلمة المرور الحالية (المؤقتة)",
+  "newPassword": "كلمة المرور الجديدة",
+  "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+  "passwordChangedSuccess": "تم تحديث كلمة المرور بنجاح!",
+  "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين",
+  "passwordTooShort": "يجب ألا تقل كلمة المرور عن 8 خانات",
+  "selectStaff": "تحديد المنظمين",
+  "assignStaff": "تعيين المنظمين",
+  "manageStaff": "إدارة المنظمين",
+  "staffPickerEmpty": "لم يتم العثور على منظمين نشطين",
+  "moreMenuVenuesSubtitle": "إدارة القاعات والمواقع والبوابات",
+  "moreMenuStaffSubtitle": "إدارة منظمي ومشرفي البوابات",
+  "moreMenuProfileSubtitle": "عرض وتعديل بيانات الحساب",
+  "moreMenuHelpSubtitle": "الأسئلة الشائعة والدعم الفني",
+  "moreMenuAnalyticsSubtitle": "التقارير والإحصائيات",
+  "moreMenuSettingsSubtitle": "تفضيلات التطبيق والأمان",
+  "assignedGateStaff": "طاقم البوابة المعين",
+  "noStaffAssignedToEvent": "لم يتم تعيين أي منظم لهذه الفعالية",
+  "staffAssignedUpdatedSuccess": "تم تحديث طاقم الفعالية بنجاح",
+  "staffAccessRestricted": "صلاحية الوصول مقتصرة على المنظمين وملاك مساحة العمل فقط.",
+  "noMatchingStaffFound": "لم يتم العثور على منظمين مطابقين للبحث",
+  "callAction": "اتصال",
+  "whatsAppAction": "واتساب",
+  "resetPasswordAction": "إعادة تعيين كلمة المرور",
+  "invitedPendingLogin": "تمت الدعوة (في انتظار أول دخول)",
+  "assignedEventsUpper": "الفعاليات المعينة",
+  "accountManagementUpper": "إدارة الحساب",
+  "noEventsAssignedToStaff": "لا توجد فعاليات معينة لهذا المنظم حالياً.",
+  "venuePending": "الموقع قيد التحديد",
+  "deactivateStaffSubtitle": "إلغاء الجلسات النشطة ومنع مسح تذاكر الدخول",
+  "activateStaffSubtitle": "استعادة إمكانية تسجيل الدخول ومسح التذاكر",
+  "deleteStaffSubtitle": "مسموح فقط في حال لم يسبق للمنظم تسجيل الدخول أو مسح أي تذاكر",
+  "resetPasswordConfirmBody": "سيتم إنشاء كلمة مرور مؤقتة جديدة من 10 خانات وإنهاء كافة الجلسات النشطة لـ {name}.",
+  "@resetPasswordConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateStaffConfirmBody": "سيتم تسجيل خروج {name} فوراً ولن يتمكن من مسح التذاكر حتى تتم إعادة تنشيطه.",
+  "@deactivateStaffConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateStaffConfirmBody": "سيتم استعادة وصول {name} إلى حسابه والفعاليات المعينة له.",
+  "@activateStaffConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteStaffConfirmBody": "هل أنت متأكد من حذف حساب {name}؟ الحسابات التي لها سجل حضور لا يمكن حذفها ويجب تعطيلها بدلاً من ذلك.",
+  "@deleteStaffConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotLaunchPhone": "تعذر تشغيل تطبيق الهاتف.",
+  "couldNotOpenWhatsApp": "تعذر فتح تطبيق واتساب.",
+  "staffDeactivatedSuccess": "تم تعطيل حساب المنظم",
+  "staffActivatedSuccess": "تم تنشيط حساب المنظم",
+  "staffDeletedSuccess": "تم حذف المنظم بنجاح",
+  "staffNotFound": "لم يتم العثور على المنظم",
+  "staffInfoUpper": "معلومات المنظم",
+  "staffNameHint": "مثال: أحمد المنصور",
+  "fullNameRequired": "الاسم الكامل مطلوب",
+  "nameMinLength": "يجب ألا يقل الاسم عن حرفين",
+  "staffPhoneHint": "05xxxxxxxx أو +9665xxxxxxxx",
+  "phoneRequired": "رقم الهاتف مطلوب",
+  "invalidPhone": "يرجى إدخال رقم هاتف صالح",
+  "staffEmailHint": "staff@example.com",
+  "invalidEmail": "البريد الإلكتروني غير صالح",
+  "assignToEventsUpper": "التعيين للفعاليات",
+  "selectedEventsCount": "تم تحديد {count}",
+  "@selectedEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assignEventsDescription": "سيتمكن المنظم فقط من مسح التذاكر وعرض قوائم الحضور للفعاليات المعينة له.",
+  "noUpcomingEventsToAssign": "لا توجد فعاليات قادمة متاحة للتعيين.",
+  "saveChangesBtn": "حفظ التعديلات",
+  "createStaffSubmitBtn": "إنشاء الحساب وتوليد بيانات الدخول",
+  "staffUpdatedSuccess": "تم تحديث بيانات المنظم بنجاح",
+  "shareCredentialsWith": "شارك بيانات الدخول هذه مع {name} للبدء في مسح تذاكر البوابة.",
+  "@shareCredentialsWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginIdentifierUpper": "بيانات تسجيل الدخول",
+  "tempPasswordUpper": "كلمة المرور المؤقتة",
+  "doneBtn": "تم",
+  "noActiveStaffToAssign": "أضف منظم بوابة لتتمكن من تعيينه للفعاليات.",
+  "confirmSelectionCount": "تأكيد التحديد ({count})",
+  "@confirmSelectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tempPasswordInputHint": "أدخل كلمة المرور المؤقتة المكونة من 10 خانات",
+  "tempPasswordRequired": "كلمة المرور المؤقتة مطلوبة",
+  "newPasswordInputHint": "8 خانات على الأقل تشمل حروفاً وأرقاماً",
+  "newPasswordRequired": "كلمة المرور الجديدة مطلوبة",
+  "confirmPasswordInputHint": "أعد إدخال كلمة المرور الجديدة",
+  "setPasswordAndAccessGate": "تعيين كلمة المرور وبدء العمل",
+  "noStaffAssignedToEvent": "لم يتم تعيين أي منظم لهذه الفعالية",
+  "staffAssignedUpdatedSuccess": "تم تحديث طاقم الفعالية بنجاح",
+  "contactSupport": "تواصل مع الدعم الفني",
+  "contactSupportDesc": "هل تحتاج إلى مساعدة؟ فريق الدعم متاح للإجابة على استفساراتك مباشرة.",
+  "contactViaWhatsApp": "واتساب",
+  "contactViaPhone": "اتصال هاتفي",
+  "contactViaEmail": "البريد الإلكتروني",
+  "faqSectionTitle": "الأسئلة الشائعة",
+  "faqOfflineCheckinTitle": "كيف يعمل تسجيل الدخول بدون إنترنت؟",
+  "faqOfflineCheckinDesc": "يستخدم GuestFlow قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.",
+  "faqStaffManagementTitle": "كيف أدعو وأدير موظفي البوابات؟",
+  "faqStaffManagementDesc": "من قائمة المزيد، افتح إدارة الموظفين، اضغط على '+ دعوة موظف'، أدخل بياناتهم وعينهم للفعاليات، ثم شارك معهم بيانات الدخول المؤقتة. سيُطلب منهم تعيين كلمة مرور دائمة عند أول تسجيل دخول.",
+  "faqVenueMapTitle": "كيف أضيف القاعات وأحدد مواقع الخريطة؟",
+  "faqVenueMapDesc": "افتح القاعات والمواقع من قائمة المزيد، اضغط 'قاعة جديدة'، أدخل السعة وبيانات التواصل، وحدد الموقع بدقة على الخريطة التفاعلية أو استخدم زر تحديد الموقع GPS.",
+  "faqGuestsRsvpTitle": "كيف أدير قوائم الضيوف والردود؟",
+  "faqGuestsRsvpDesc": "انتقل إلى تبويب الضيوف لعرض الدليل الشامل. يمكنك إضافة ضيوف وتنظيمهم في مجموعات ومتابعة حالات تأكيد الواتساب والحضور لحظياً.",
+  "legalAndPolicies": "الشروط والسياسات",
+  "privacyPolicy": "سياسة الخصوصية",
+  "termsOfService": "شروط الخدمة",
+  "openExternalLinkError": "تعذر فتح الرابط الخارجي",
+  "appVersionLabel": "منصة GuestFlow",
+  "appVersionBuild": "الإصدار 1.0.0 (البناء 1)",
+  "profileTitle": "الملف الشخصي",
+  "personalInfo": "المعلومات الشخصية",
+  "organizationDetails": "تفاصيل المؤسسة",
+  "roleAndPermissions": "الدور والصلاحيات",
+  "accountSecurity": "أمان الحساب",
+  "changePassword": "تغيير كلمة المرور",
+  "changePasswordDesc": "تحديث كلمة مرور حسابك",
+  "activeSession": "جلسة نشطة",
+  "activeSessionDesc": "تم تسجيل الدخول بأمان برمز JWT",
+  "sqliteLocalFirstReady": "قاعدة البيانات المحلية جاهزة",
+  "logoutConfirmTitle": "تأكيد تسجيل الخروج",
+  "logoutConfirmMessage": "هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق GuestFlow؟",
+  "analyticsTitle": "التحليلات والتقارير",
+  "analyticsOverview": "نظرة عامة",
+  "activeVenuesLabel": "القاعات النشطة",
+  "totalInvitedGuests": "إجمالي المدعوين",
+  "totalAttendedGuests": "إجمالي الحضور",
+  "checkInRate": "نسبة الحضور",
+  "rsvpDistribution": "توزيع الردود",
+  "confirmedGuests": "مؤكد",
+  "pendingGuests": "قيد الانتظار",
+  "declinedGuests": "معتذر",
+  "gateOperations": "عمليات البوابات",
+  "scannerPerformance": "الماسح السريع بدون إنترنت نشط",
+  "filterAllEvents": "جميع الفعاليات",
+  "analyticsEmptySubtitle": "أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور."
 }

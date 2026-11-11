@@ -9,10 +9,11 @@ import 'error_interceptor.dart';
 class DioClient {
   static DioClient? _instance;
   late final Dio dio;
-  late final SecureStorageService secureStorage;
+  final SecureStorageService? secureStorage;
   
   // Private constructor
-  DioClient._(this.secureStorage, void Function() onLogout) {
+  DioClient._(SecureStorageService storage, void Function() onLogout)
+      : secureStorage = storage {
     dio = Dio(BaseOptions(
       baseUrl: ApiConstants.apiBaseUrl,
       contentType: 'application/json',
@@ -22,8 +23,8 @@ class DioClient {
     ));
 
     dio.interceptors.addAll([
-      AuthInterceptor(dio, secureStorage, onLogout: onLogout),
-      TenantInterceptor(secureStorage),
+      AuthInterceptor(dio, storage, onLogout: onLogout),
+      TenantInterceptor(storage),
       ErrorInterceptor(),
       if (kDebugMode)
         LogInterceptor(
@@ -35,6 +36,15 @@ class DioClient {
         ),
     ]);
   }
+
+  @visibleForTesting
+  DioClient.withDio(this.dio, [this.secureStorage]);
+
+  @visibleForTesting
+  factory DioClient({required Dio dio, SecureStorageService? secureStorage}) =>
+      DioClient.withDio(dio, secureStorage);
+
+  static DioClient? get instance => _instance;
 
   static DioClient getInstance(SecureStorageService secureStorage, void Function() onLogout) {
     _instance ??= DioClient._(secureStorage, onLogout);

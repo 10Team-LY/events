@@ -184,20 +184,47 @@ class UnifiedLoginResponse {
   final String refresh;
   final String tenantSlug;
   final String role;
+  final List<String> permissions;
+  final bool mustChangePassword;
+  final String? fullName;
+  final String? username;
+  final String? organizationName;
 
   UnifiedLoginResponse({
     required this.access,
     required this.refresh,
     required this.tenantSlug,
     required this.role,
+    this.permissions = const [],
+    this.mustChangePassword = false,
+    this.fullName,
+    this.username,
+    this.organizationName,
   });
 
   factory UnifiedLoginResponse.fromJson(Map<String, dynamic> json) {
+    List<String> parsedPermissions = [];
+    if (json['permissions'] is List) {
+      parsedPermissions = (json['permissions'] as List)
+          .map((e) => e.toString())
+          .toList();
+    } else if (json['user'] is Map && json['user']['permissions'] is List) {
+      parsedPermissions = (json['user']['permissions'] as List)
+          .map((e) => e.toString())
+          .toList();
+    }
+
     return UnifiedLoginResponse(
       access: json['access'] ?? '',
       refresh: json['refresh'] ?? '',
       tenantSlug: json['tenant_slug'] ?? '',
       role: json['role'] ?? '',
+      permissions: parsedPermissions,
+      mustChangePassword: json['must_change_password'] as bool? ?? false,
+      fullName: json['full_name'] as String?,
+      username: json['username'] as String?,
+      organizationName: (json['organization_name'] ?? json['tenant_name']) as String?,
     );
   }
 }
+

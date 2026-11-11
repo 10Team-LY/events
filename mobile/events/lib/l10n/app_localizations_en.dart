@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Events';
+  String get appTitle => 'Faaliyat';
 
   @override
   String get welcomeBack => 'Welcome back';
@@ -153,25 +153,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyAndComplete => 'Verify & Complete';
 
   @override
-  String get onboarding1Title => 'Manage Events Seamlessly';
+  String get onboarding1Title => 'Run every event from one place';
 
   @override
   String get onboarding1Desc =>
-      'Create, organize, and monitor your events all in one place with powerful tools.';
+      'Venues, guests and invitations, all from your phone.';
 
   @override
-  String get onboarding2Title => 'Real-time Analytics';
+  String get onboarding2Title => 'Invite guests on WhatsApp';
 
   @override
   String get onboarding2Desc =>
-      'Track attendance, ticket sales, and engagement metrics as they happen.';
+      'Send personal invitations and get RSVPs with a QR ticket.';
 
   @override
-  String get onboarding3Title => 'Quick QR Check-in';
+  String get onboarding3Title => 'Fast check-in, even offline';
 
   @override
   String get onboarding3Desc =>
-      'Scan guests in seconds using our lightning-fast built-in QR scanner.';
+      'Scan QR codes at the gate. Everything syncs when you\'re back online.';
+
+  @override
+  String get intro1Title => 'Run every event from one place';
+
+  @override
+  String get intro1Subtitle =>
+      'Venues, guests and invitations, all from your phone.';
+
+  @override
+  String get intro2Title => 'Invite guests on WhatsApp';
+
+  @override
+  String get intro2Subtitle =>
+      'Send personal invitations and get RSVPs with a QR ticket.';
+
+  @override
+  String get intro3Title => 'Fast check-in, even offline';
+
+  @override
+  String get intro3Subtitle =>
+      'Scan QR codes at the gate. Everything syncs when you\'re back online.';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get alreadyHaveAccount => 'I already have an account';
 
   @override
   String get nextBtn => 'Next';
@@ -245,4 +272,1892 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toastInfo => 'Info';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSubtitle => 'App preferences and workspace configuration';
+
+  @override
+  String get appearanceSection => 'Appearance';
+
+  @override
+  String get appearanceSubtitle =>
+      'Customize how GuestFlow looks on your device';
+
+  @override
+  String get themeModeLabel => 'Theme Mode';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get systemTheme => 'System';
+
+  @override
+  String get languageSection => 'Language';
+
+  @override
+  String get languageSubtitle => 'Choose your preferred display language';
+
+  @override
+  String get arabicLanguage => 'العربية';
+
+  @override
+  String get englishLanguage => 'English';
+
+  @override
+  String get workspaceSection => 'Workspace & Account';
+
+  @override
+  String get aboutSection => 'About';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get onboardingAddVenueTitle => 'Add your venue';
+
+  @override
+  String get onboardingAddVenueSubtitle =>
+      'Pinpoint your event hall or venue location on the map. This generates accurate guest directions links.';
+
+  @override
+  String get onboardingCreateEventTitle => 'Create your first event';
+
+  @override
+  String get onboardingCreateEventSubtitle =>
+      'Schedule your upcoming event and link it to your newly created venue.';
+
+  @override
+  String get onboardingAddGuestsTitle => 'Add your guests';
+
+  @override
+  String get onboardingAddGuestsSubtitle =>
+      'Paste names and phone numbers below. Invitations can be reviewed and sent later.';
+
+  @override
+  String get onboardingAddStaffTitle => 'Add gate staff';
+
+  @override
+  String get onboardingAddStaffSubtitle =>
+      'Create accounts for gate check-in operators. They only see the QR scanner.';
+
+  @override
+  String get onboardingDoneTitle => 'Workspace Ready!';
+
+  @override
+  String get onboardingDoneSubtitle =>
+      'Your venue is configured and ready to host events.';
+
+  @override
+  String get skipForNow => 'Skip for now';
+
+  @override
+  String get saveVenueAndContinue => 'Save Venue & Continue';
+
+  @override
+  String get createEventAndContinue => 'Create Event & Continue';
+
+  @override
+  String get saveGuestsAndContinue => 'Save Guests & Continue';
+
+  @override
+  String get addStaffAndFinish => 'Add Staff & Finish';
+
+  @override
+  String get goToDashboard => 'Go to Dashboard';
+
+  @override
+  String get selectLocationOnMap => 'Select Location on Map *';
+
+  @override
+  String get useCurrentLocation => 'Use Current Location';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navEvents => 'Events';
+
+  @override
+  String get navGuests => 'Guests';
+
+  @override
+  String get navTasks => 'Tasks';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navHelp => 'Help & Support';
+
+  @override
+  String get navStaff => 'Staff Management';
+
+  @override
+  String get navAnalytics => 'Analytics';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get logOut => 'Log Out';
+
+  @override
+  String get workspace => 'Workspace';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get createVenue => 'Create Venue';
+
+  @override
+  String get createEvent => 'Create Event';
+
+  @override
+  String get scanTicket => 'Scan Ticket';
+
+  @override
+  String get gateLookup => 'Gate Lookup';
+
+  @override
+  String get addTask => 'Add Task';
+
+  @override
+  String get venueInfo => 'Venue Info';
+
+  @override
+  String get eventLiveNow => '🔴 EVENT LIVE NOW • Gates Open';
+
+  @override
+  String get startsToday => 'Starts Today';
+
+  @override
+  String startsInDays(int days) {
+    return 'Starts in $days days';
+  }
+
+  @override
+  String get eventDashboard => 'Event Dashboard';
+
+  @override
+  String get postEventWrapUp => 'Post-Event Wrap-up & Attendance';
+
+  @override
+  String get needsAttention => 'Needs Attention';
+
+  @override
+  String get allClear => 'All Clear';
+
+  @override
+  String alertsPending(int count) {
+    return '$count alerts pending →';
+  }
+
+  @override
+  String get noPendingAlerts => 'No pending alerts';
+
+  @override
+  String get teamTasks => 'Team Tasks';
+
+  @override
+  String get activeShiftView => 'Active Shift • View →';
+
+  @override
+  String get viewDuties => 'View Duties →';
+
+  @override
+  String get arrivedBreakdown => 'Arrived • Breakdown →';
+
+  @override
+  String get venueTbd => 'Venue TBD';
+
+  @override
+  String get detailsArrow => 'Details →';
+
+  @override
+  String get step1CreateFirstVenue => 'Step 1: Create First Venue';
+
+  @override
+  String get step1CreateFirstVenueDesc =>
+      'Before creating your events, set up your first venue or event hall. Add your first venue now to get started.';
+
+  @override
+  String get createFirstVenueBtn => 'Create First Venue';
+
+  @override
+  String get step2CreateFirstEvent => 'Step 2: Create First Event';
+
+  @override
+  String get step2CreateFirstEventDesc =>
+      'Your venue is ready! Create your first event to organize guest invitations, tables, and gate check-ins.';
+
+  @override
+  String get createFirstEventBtn => 'Create First Event';
+
+  @override
+  String get noAssignedEventsStaff =>
+      'You have not been assigned to any events yet. Pull down to refresh or contact your organizer.';
+
+  @override
+  String get pullToRefresh => 'Pull down to refresh';
+
+  @override
+  String get setupAddGuestsTitle => 'Setup: Add your guests';
+
+  @override
+  String get setupAddGuestsDesc =>
+      'Your event is ready! Add your guest list to start tracking invitations and RSVPs.';
+
+  @override
+  String get addGuestsBtn => 'Add Guests';
+
+  @override
+  String get setupReadyToInviteTitle => 'Setup: Ready to invite';
+
+  @override
+  String setupReadyToInviteDesc(int count) {
+    return 'You have $count guests ready. Review tickets and dispatch invitations.';
+  }
+
+  @override
+  String get sendInvitesBtn => 'Send Invites';
+
+  @override
+  String get scanTicketTooltip =>
+      'Tap: Scan QR Code | Long-press: Manual Lookup';
+
+  @override
+  String get eventsHeader => 'Events';
+
+  @override
+  String get createEventTooltip => 'Create Event';
+
+  @override
+  String get noEventsTitle => 'No Events Found';
+
+  @override
+  String get noEventsDesc =>
+      'No events created yet. Start by creating your first event.';
+
+  @override
+  String get guestsHeader => 'Guests';
+
+  @override
+  String get exportGuestsTooltip => 'Export Guests (Owner)';
+
+  @override
+  String get exportingGuestsToast => 'Exporting guest list...';
+
+  @override
+  String get tasksHeader => 'Tasks & Duties';
+
+  @override
+  String get noTasksAssigned => 'No Tasks Assigned';
+
+  @override
+  String get noTasksAssignedDesc =>
+      'All duties are currently up to date. Pull down to refresh if new tasks are assigned.';
+
+  @override
+  String get refreshTasksBtn => 'Refresh Tasks';
+
+  @override
+  String get scanTicketsHeader => 'Scan Tickets';
+
+  @override
+  String get alignQrCodeInstruction =>
+      'Align the QR code within the frame to verify attendance';
+
+  @override
+  String get guestCheckedInTitle => 'Guest Checked In';
+
+  @override
+  String tableLabel(String table) {
+    return 'Table: $table';
+  }
+
+  @override
+  String get allowedCompanionsLabel => 'Allowed Companions';
+
+  @override
+  String get confirmCheckInBtn => 'Confirm Check-in';
+
+  @override
+  String get invalidTicketMsg => 'Invalid ticket';
+
+  @override
+  String get venueNameValidation => 'Please enter the venue name';
+
+  @override
+  String get cityValidation => 'Please enter the city';
+
+  @override
+  String get addressValidation => 'Please enter the venue address';
+
+  @override
+  String get locationValidation => 'Pick the venue location on the map.';
+
+  @override
+  String get eventTitleValidation => 'Please enter the event title';
+
+  @override
+  String get staffFieldsValidation =>
+      'Please complete all staff fields or tap Skip.';
+
+  @override
+  String get venueCreatedSuccess => 'Venue created successfully!';
+
+  @override
+  String get eventScheduledSuccess => 'Event scheduled successfully!';
+
+  @override
+  String guestsAddedSuccess(int count) {
+    return 'Added $count guests successfully!';
+  }
+
+  @override
+  String get staffCreatedSuccess => 'Staff account created!';
+
+  @override
+  String get assignToCurrentEvent => 'Assign to this event';
+
+  @override
+  String staffCanScanSubtitle(String event) {
+    return 'Staff can immediately scan tickets for \"$event\"';
+  }
+
+  @override
+  String get createNewEventTitle => 'Create New Event';
+
+  @override
+  String get eventTitleLabel => 'Event Title *';
+
+  @override
+  String get eventTitleHint => 'e.g. Annual Tech Gala 2026';
+
+  @override
+  String get venueHallLabel => 'Venue / Hall *';
+
+  @override
+  String get addNewVenueAction => '+ Add New Venue';
+
+  @override
+  String get selectDateLabel => 'Date *';
+
+  @override
+  String get selectTimeLabel => 'Time *';
+
+  @override
+  String get createEventSubmitBtn => 'Create Event';
+
+  @override
+  String get createVenueTitle => 'Create Venue';
+
+  @override
+  String get venueHallNameLabel => 'Venue / Hall Name *';
+
+  @override
+  String get venueHallNameHint => 'e.g. Grand Ballroom Riyadh';
+
+  @override
+  String get cityLabel => 'City *';
+
+  @override
+  String get cityHint => 'e.g. Riyadh';
+
+  @override
+  String get capacityLabel => 'Capacity (seats)';
+
+  @override
+  String get capacityHint => 'e.g. 500';
+
+  @override
+  String get streetAddressLabel => 'Street Address *';
+
+  @override
+  String get streetAddressHint => 'e.g. King Fahd Road, Al Olaya';
+
+  @override
+  String get contactPhoneOptional => 'Contact Phone (Optional)';
+
+  @override
+  String get saveVenueBtn => 'Save Venue';
+
+  @override
+  String get cancelBtn => 'Cancel';
+
+  @override
+  String get pickVenueLocationTitle => 'Pick Venue Location';
+
+  @override
+  String get confirmLocationBtn => 'Confirm Location';
+
+  @override
+  String get streetAddressOptionalHint => 'Street address (optional)';
+
+  @override
+  String get searchPlacesHint => 'Search places, venues, or landmarks...';
+
+  @override
+  String get myVenuesHeader => 'My Venues';
+
+  @override
+  String get placesHeader => 'Places';
+
+  @override
+  String get offlineLocationModeTitle => 'Offline Location Mode';
+
+  @override
+  String get offlineLocationModeDesc =>
+      'Map preview is unavailable, but you can still record your location.';
+
+  @override
+  String get useCurrentGpsBtn => 'Use My Current GPS Position';
+
+  @override
+  String get latitudeLabel => 'Latitude *';
+
+  @override
+  String get longitudeLabel => 'Longitude *';
+
+  @override
+  String get confirmCoordinatesBtn => 'Confirm Coordinates';
+
+  @override
+  String get pasteGoogleMapsLink => 'Or paste a Google Maps link...';
+
+  @override
+  String get resolveLink => 'Resolve';
+
+  @override
+  String get getDirections => 'Get Directions:';
+
+  @override
+  String get phoneValidation =>
+      'Invalid phone format. Must be a valid phone number (e.g. +966512345678 or 0512345678).';
+
+  @override
+  String get capacityValidation =>
+      'Please enter a valid guest capacity number (greater than 0).';
+
+  @override
+  String get venueSelectValidation => 'Please select or create a venue first';
+
+  @override
+  String get venueCoordinatesValidation =>
+      'Invalid coordinates (0, 0). Please pick the venue location on the map.';
+
+  @override
+  String venueSaveSuccess(String name) {
+    return 'Venue \"$name\" saved successfully!';
+  }
+
+  @override
+  String get venueSaveError => 'Failed to save venue';
+
+  @override
+  String get eventCreateError => 'Failed to create event';
+
+  @override
+  String get venuesAndHalls => 'Venues & Halls';
+
+  @override
+  String get newVenue => 'New Venue';
+
+  @override
+  String get editVenue => 'Edit Venue';
+
+  @override
+  String get deleteVenue => 'Delete Venue';
+
+  @override
+  String get archiveVenue => 'Archive Venue';
+
+  @override
+  String get restoreVenue => 'Restore to Active';
+
+  @override
+  String get venueInUseTitle => 'Venue In Use';
+
+  @override
+  String venueInUseDesc(String name, int count) {
+    return 'Cannot delete \"$name\" because it is linked to $count event(s).\n\nWould you like to archive it instead?';
+  }
+
+  @override
+  String get searchVenuesTooltip => 'Search Venues';
+
+  @override
+  String get closeSearchTooltip => 'Close Search';
+
+  @override
+  String get collapseSearchTooltip => 'Collapse Search';
+
+  @override
+  String get searchVenuesPlaceholder =>
+      'Search venues by name, city, address...';
+
+  @override
+  String get allFilter => 'All';
+
+  @override
+  String get withEventsFilter => 'With Events';
+
+  @override
+  String get noEventsFilter => 'No Events';
+
+  @override
+  String get activeFilter => 'Active';
+
+  @override
+  String get archivedFilter => 'Archived';
+
+  @override
+  String get needsPinFilter => 'Needs Pin';
+
+  @override
+  String unlocatedVenuesWarning(int count) {
+    return '$count venue(s) have no map location pin.';
+  }
+
+  @override
+  String get noVenuesFoundTitle => 'No venues found';
+
+  @override
+  String get noVenuesFoundDesc =>
+      'Try adjusting your search query or filter to find what you\'re looking for.';
+
+  @override
+  String get clearFiltersBtn => 'Clear Filters';
+
+  @override
+  String get createFirstVenue => 'Create First Venue';
+
+  @override
+  String get createFirstVenueDesc =>
+      'Start by adding your first venue or hall to schedule events.';
+
+  @override
+  String get myLocationTooltip => 'My Location';
+
+  @override
+  String get fitAllVenuesTooltip => 'Fit All Venues';
+
+  @override
+  String get zoomInTooltip => 'Zoom In';
+
+  @override
+  String get zoomOutTooltip => 'Zoom Out';
+
+  @override
+  String get legendLive => 'Live Now';
+
+  @override
+  String get legendUpcoming => 'Upcoming';
+
+  @override
+  String get legendNoEvents => 'No Events';
+
+  @override
+  String get legendSelected => 'Selected';
+
+  @override
+  String get legendArchived => 'Archived';
+
+  @override
+  String get venueDetailsTitle => 'Venue Details';
+
+  @override
+  String get totalEventsLabel => 'Total Events';
+
+  @override
+  String get liveNowLabel => 'Live Now';
+
+  @override
+  String get upcomingLabel => 'Upcoming';
+
+  @override
+  String get capacityMetricLabel => 'Capacity';
+
+  @override
+  String get liveEventsSection => 'Live Events';
+
+  @override
+  String get upcomingEventsSection => 'Upcoming Events';
+
+  @override
+  String get pastEventsSection => 'Past Events';
+
+  @override
+  String get noEventsScheduled => 'No events scheduled yet';
+
+  @override
+  String get createEventHere => 'Create event here';
+
+  @override
+  String get showMoreBtn => 'Show more';
+
+  @override
+  String get missingLocationNotice => 'This venue has no map location pin.';
+
+  @override
+  String get addLocationBtn => 'Add Location';
+
+  @override
+  String get directionsBtn => 'Directions';
+
+  @override
+  String get shareBtn => 'Share';
+
+  @override
+  String get editBtn => 'Edit';
+
+  @override
+  String get venueFormBasicInfo => 'Basic Info';
+
+  @override
+  String get venueFormCapacityContact => 'Capacity & Contact';
+
+  @override
+  String get venueFormLocation => 'Map Location';
+
+  @override
+  String get venueFormDescription => 'Description (Optional)';
+
+  @override
+  String get venueFormDescriptionHint => 'Add any notes or facilities...';
+
+  @override
+  String get tapToPickLocation => 'Tap to select location on map';
+
+  @override
+  String get locationSelectedBadge => 'Location Selected';
+
+  @override
+  String get updateVenueBtn => 'Update Venue';
+
+  @override
+  String get venueArchivedToast => 'Venue archived.';
+
+  @override
+  String get venueRestoredToast => 'Venue restored to active.';
+
+  @override
+  String get venueDeletedToast => 'Venue deleted.';
+
+  @override
+  String get dragDownToViewMap => 'Drag down to view map';
+
+  @override
+  String get dragUpForList => 'Drag up for list';
+
+  @override
+  String get eventsAtVenue => 'Events at this venue';
+
+  @override
+  String get finishedLabel => 'Finished';
+
+  @override
+  String get eventsCountLabel => 'Events Attended:';
+
+  @override
+  String get noPinLabel => 'No Pin';
+
+  @override
+  String get shareDirections => 'Share Directions';
+
+  @override
+  String get scheduleNextEventHere =>
+      'Schedule your next event here with one tap.';
+
+  @override
+  String get optionsTooltip => 'Options';
+
+  @override
+  String get locationPermissionDenied => 'Location permission denied';
+
+  @override
+  String get movedToCurrentLocation => 'Moved to current location';
+
+  @override
+  String get deleteBtn => 'Delete';
+
+  @override
+  String get retryBtn => 'Retry';
+
+  @override
+  String get legendVenue => 'Venue';
+
+  @override
+  String get deleteVenueConfirm =>
+      'Are you sure you want to permanently delete this venue? This action cannot be undone.';
+
+  @override
+  String get deleteVenueFailed => 'Failed to delete venue';
+
+  @override
+  String get shareViaWhatsApp => 'Share via WhatsApp';
+
+  @override
+  String get copyDirectionsLink => 'Copy Directions Link';
+
+  @override
+  String get openInNavApp => 'OPEN IN NAVIGATION APP';
+
+  @override
+  String get directionsCopiedToast => 'Venue details and directions copied!';
+
+  @override
+  String get locationServicesDisabled =>
+      'Location services are disabled on your device.';
+
+  @override
+  String get locationPermissionsDenied => 'Location permissions are denied.';
+
+  @override
+  String get locationPermissionsPermanentlyDenied =>
+      'Location permissions are permanently denied. Please enable them in system settings.';
+
+  @override
+  String couldNotDetermineGps(String error) {
+    return 'Could not determine GPS position: $error';
+  }
+
+  @override
+  String get offlineLocationTitle => 'Offline Location';
+
+  @override
+  String get tryMapBtn => 'Try Map';
+
+  @override
+  String get switchToOfflineModeTooltip => 'Switch to offline mode';
+
+  @override
+  String get searchVenuesOrPlaces => 'Search venues, places or addresses...';
+
+  @override
+  String get myVenuesSection => 'MY VENUES';
+
+  @override
+  String get placesAndAddressesSection => 'PLACES & ADDRESSES';
+
+  @override
+  String get startTypingToSearch => 'Start typing to search venues or places';
+
+  @override
+  String get noMatchingPlacesFound => 'No matching venues or places found';
+
+  @override
+  String get newEventBtn => 'New Event';
+
+  @override
+  String get statusUpcoming => 'Upcoming';
+
+  @override
+  String get statusLive => 'Live';
+
+  @override
+  String get statusFinished => 'Finished';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get searchEventsHint => 'Search events by title or venue...';
+
+  @override
+  String get clearFilter => 'Clear Filter';
+
+  @override
+  String get noFilteredEvents => 'No events found matching this filter.';
+
+  @override
+  String expectedGuestsFormat(int actual, int expected) {
+    return '$actual / $expected expected';
+  }
+
+  @override
+  String guestsSimpleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      few: '$count guests',
+      two: '2 guests',
+      one: '1 guest',
+      zero: '0 guests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editEventAction => 'Edit';
+
+  @override
+  String get duplicateEventAction => 'Duplicate';
+
+  @override
+  String get cancelEventAction => 'Cancel Event';
+
+  @override
+  String get deleteEventAction => 'Delete Event';
+
+  @override
+  String get addGuestsAction => 'Add Guests';
+
+  @override
+  String get confirmCancelEventTitle => 'Cancel Event?';
+
+  @override
+  String get confirmCancelEventDesc =>
+      'This event will be marked as cancelled. All guests and invitations will be kept.';
+
+  @override
+  String get cancelReasonLabel => 'Cancellation Reason (optional)';
+
+  @override
+  String get cancelEventConfirmBtn => 'Yes, Cancel Event';
+
+  @override
+  String get confirmDeleteEventTitle => 'Delete Event?';
+
+  @override
+  String get confirmDeleteEventDesc =>
+      'Are you sure you want to permanently delete this event? This action cannot be undone.';
+
+  @override
+  String eventDetailsChangedWarning(int count) {
+    return '$count guests were already invited. Changing date, time, or venue will not notify them automatically.';
+  }
+
+  @override
+  String get continueAndUpdateBtn => 'Continue & Save';
+
+  @override
+  String get guestsNeedUpdate => 'Guests need an update';
+
+  @override
+  String get eventDetailsHeader => 'Event Details';
+
+  @override
+  String get overviewTab => 'Overview';
+
+  @override
+  String get totalGuestsKpi => 'Total Guests';
+
+  @override
+  String get confirmedKpi => 'Confirmed';
+
+  @override
+  String get declinedKpi => 'Declined';
+
+  @override
+  String get noReplyKpi => 'No Reply';
+
+  @override
+  String get checkedInKpi => 'Checked In';
+
+  @override
+  String get sendInvitationsPlaceholder => 'Send Invitations';
+
+  @override
+  String get comingNextBadge => 'Coming next';
+
+  @override
+  String get shareDirectionsBtn => 'Share Directions';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterAccepted => 'Accepted';
+
+  @override
+  String get filterDeclined => 'Declined';
+
+  @override
+  String get filterNoReply => 'No Reply';
+
+  @override
+  String get searchGuestsHint => 'Search guests by name or phone...';
+
+  @override
+  String get callGuestTooltip => 'Call';
+
+  @override
+  String get whatsAppGuestTooltip => 'WhatsApp';
+
+  @override
+  String get setRsvpManually => 'Set RSVP Manually';
+
+  @override
+  String get addGuestsSheetTitle => 'Add Guests';
+
+  @override
+  String get pickFromContacts => 'Pick from Phone Contacts';
+
+  @override
+  String get pasteList => 'Paste a List';
+
+  @override
+  String get quickAdd => 'Quick Add Form';
+
+  @override
+  String get pasteListHint =>
+      'Paste lines: Name Phone +Companions\ne.g. Ahmed 0501234567 +1';
+
+  @override
+  String get validateAndPreview => 'Validate & Preview';
+
+  @override
+  String get addAnotherBtn => 'Add Another';
+
+  @override
+  String get noGuestsYet => 'No guests yet';
+
+  @override
+  String get noGuestsYetDesc =>
+      'Add guests from phone contacts, paste a list, or add one by one.';
+
+  @override
+  String get offlineBanner => 'Offline Mode · Viewing cached data';
+
+  @override
+  String get onlineOnlyAction =>
+      'This action requires an active internet connection.';
+
+  @override
+  String get expectedGuestsLabel => 'Expected Guests (Optional)';
+
+  @override
+  String get expectedGuestsHelper => 'You can skip this and add guests later';
+
+  @override
+  String get duplicateSuffix => '(copy)';
+
+  @override
+  String get guestsTitle => 'Guests';
+
+  @override
+  String get allEventsOption => 'All Events';
+
+  @override
+  String get selectEventPrompt => 'Please select an event to add guests';
+
+  @override
+  String get filterCheckedIn => 'Checked In';
+
+  @override
+  String get needsAttentionTitle => 'Needs Attention';
+
+  @override
+  String unassignedConfirmedAlert(int count) {
+    return '$count confirmed without table';
+  }
+
+  @override
+  String noReply3dAlert(int count) {
+    return '$count no reply for 3+ days';
+  }
+
+  @override
+  String failedInvitesAlert(int count) {
+    return '$count failed WhatsApp delivery';
+  }
+
+  @override
+  String invalidPhoneAlert(int count) {
+    return '$count invalid phone numbers';
+  }
+
+  @override
+  String peopleTotalsSummary(int invited, int confirmed) {
+    return 'Invited $invited · Confirmed $confirmed';
+  }
+
+  @override
+  String get filtersTitle => 'Filter & Sort';
+
+  @override
+  String get rsvpStatusLabel => 'RSVP Status';
+
+  @override
+  String get inviteStatusLabel => 'Invite Status';
+
+  @override
+  String get tableFilterLabel => 'Table';
+
+  @override
+  String get companionsFilterLabel => 'Companions';
+
+  @override
+  String get checkInStatusLabel => 'Check-in Status';
+
+  @override
+  String get issuesLabel => 'Issues';
+
+  @override
+  String get sortOrderLabel => 'Sort By';
+
+  @override
+  String get applyFiltersBtn => 'Apply Filters';
+
+  @override
+  String get resetFiltersBtn => 'Reset';
+
+  @override
+  String get allTables => 'All Tables';
+
+  @override
+  String get assignedOnly => 'Assigned to a table';
+
+  @override
+  String get unassignedOnly => 'Without table';
+
+  @override
+  String get withCompanions => 'With companions';
+
+  @override
+  String get withoutCompanions => 'Solo only';
+
+  @override
+  String get checkedInOnly => 'Checked-in only';
+
+  @override
+  String get notCheckedInOnly => 'Not checked-in';
+
+  @override
+  String get sortNameAsc => 'Name (A to Z)';
+
+  @override
+  String get sortNameDesc => 'Name (Z to A)';
+
+  @override
+  String get sortNewest => 'Newest added';
+
+  @override
+  String get sortOldest => 'Oldest added';
+
+  @override
+  String get sortTableNumber => 'Table number';
+
+  @override
+  String selectedCountLabel(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get selectAllBtn => 'Select All';
+
+  @override
+  String get deselectAllBtn => 'Deselect All';
+
+  @override
+  String get assignTableAction => 'Assign Table';
+
+  @override
+  String get bulkDeleteTitle => 'Delete Selected Guests?';
+
+  @override
+  String bulkDeleteConfirm(int count) {
+    return 'Are you sure you want to delete $count selected guests? This action cannot be undone.';
+  }
+
+  @override
+  String get sendReminderAction => 'Send Reminder';
+
+  @override
+  String get exportCsvAction => 'Export to CSV';
+
+  @override
+  String get tablesTitle => 'Tables';
+
+  @override
+  String get manageTablesBtn => 'Manage Tables';
+
+  @override
+  String get generateTablesTitle => 'Batch Generate Tables';
+
+  @override
+  String get addTableBtn => 'Add Table';
+
+  @override
+  String get editTableBtn => 'Edit Table';
+
+  @override
+  String get deleteTableBtn => 'Delete Table';
+
+  @override
+  String get tableNumberLabel => 'Table Name / Number';
+
+  @override
+  String get seatedCountLabel => 'Seated';
+
+  @override
+  String availableSeatsLabel(int count) {
+    return '$count seats left';
+  }
+
+  @override
+  String get tableFullBadge => 'Full';
+
+  @override
+  String get generateTablesPrefix => 'Prefix (e.g. Table, VIP)';
+
+  @override
+  String get generateTablesCount => 'Number of tables to create';
+
+  @override
+  String get generateTablesStartNumber => 'Starting number';
+
+  @override
+  String get tableHasGuestsConflict =>
+      'Cannot delete table with seated guests. Reassign guests first.';
+
+  @override
+  String get tableAssignedSuccess => 'Table assigned successfully';
+
+  @override
+  String get unassignedTable => 'No Table';
+
+  @override
+  String get copyFromEventTitle => 'Copy Guests from Event';
+
+  @override
+  String get sourceEventLabel => 'Source Event';
+
+  @override
+  String get targetEventLabel => 'Target Event';
+
+  @override
+  String get includeCompanionsLabel => 'Include allowed companions';
+
+  @override
+  String copyGuestsSuccess(int copied, int skipped) {
+    return 'Copied $copied guests ($skipped skipped duplicates)';
+  }
+
+  @override
+  String get guestDetailsTitle => 'Guest Details';
+
+  @override
+  String get companionsCountLabel => 'Companions';
+
+  @override
+  String get tableAssignedLabel => 'Assigned Table';
+
+  @override
+  String get changeTableBtn => 'Change Table';
+
+  @override
+  String get timelineTitle => 'Activity Timeline';
+
+  @override
+  String get addedAtLabel => 'Added';
+
+  @override
+  String get invitedAtLabel => 'Invitation Sent';
+
+  @override
+  String get repliedAtLabel => 'RSVP Replied';
+
+  @override
+  String get checkedInAtLabel => 'Checked In';
+
+  @override
+  String deleteGuestConfirm(String name) {
+    return 'Remove $name from this event?';
+  }
+
+  @override
+  String get tableCapacityExceeded =>
+      'Table capacity exceeded for this party size';
+
+  @override
+  String get exportingCsv => 'Exporting CSV...';
+
+  @override
+  String get groupsTitle => 'Groups & Tags';
+
+  @override
+  String get addGroup => 'Add Group';
+
+  @override
+  String get createGroup => 'Create New Group';
+
+  @override
+  String get editGroup => 'Edit Group';
+
+  @override
+  String get groupName => 'Group Name *';
+
+  @override
+  String get colorTag => 'Color Tag';
+
+  @override
+  String get noGroupsYet => 'No groups yet';
+
+  @override
+  String get noGroupsDesc =>
+      'Organize your guests into groups like VIP, Family, Media';
+
+  @override
+  String get membersCount => 'members';
+
+  @override
+  String get groupCreatedSuccess => 'Group created successfully';
+
+  @override
+  String get groupUpdatedSuccess => 'Group updated successfully';
+
+  @override
+  String get groupDeletedSuccess => 'Group deleted successfully';
+
+  @override
+  String get deleteGroupConfirmTitle => 'Delete Group?';
+
+  @override
+  String get deleteGroupConfirmDesc =>
+      'Deleting a group will not delete its guests. They will only be untagged from this group.';
+
+  @override
+  String get selectGuestsTitle => 'Add Guests to Event';
+
+  @override
+  String get selectGuestsSubtitle =>
+      'Select from directory, groups, or previous events';
+
+  @override
+  String get newContact => 'New Contact';
+
+  @override
+  String get directoryGuestsTab => 'Directory';
+
+  @override
+  String get groupsTab => 'Groups';
+
+  @override
+  String get previousEventTab => 'Previous Event';
+
+  @override
+  String get alreadyInEvent => 'Already in event';
+
+  @override
+  String get onlyConfirmedGuests => 'Confirmed guests only';
+
+  @override
+  String get onlyConfirmedDesc =>
+      'Import only confirmed guests from that event';
+
+  @override
+  String get addSelectedToEvent => 'Add to Event';
+
+  @override
+  String get dedupeAutoNote =>
+      'Already added guests will be skipped automatically';
+
+  @override
+  String get noOtherEvents => 'No previous events to import from';
+
+  @override
+  String get guestUpdatedSuccess => 'Guest updated successfully';
+
+  @override
+  String get deleteGuestConfirmTitle => 'Delete Guest from Directory?';
+
+  @override
+  String get deleteGuestConfirmDesc =>
+      'The contact will be removed from the global directory. Past event attendance records remain safe.';
+
+  @override
+  String get guestDeletedSuccess => 'Guest deleted successfully';
+
+  @override
+  String get defaultCompanions => 'Default Companions';
+
+  @override
+  String get defaultCompanionsDesc =>
+      'Usual companions count when inviting this guest';
+
+  @override
+  String get assignGroups => 'Assigned Groups';
+
+  @override
+  String get noGroupsCreatedYet => 'No groups created yet';
+
+  @override
+  String get eventsCountShort => 'events';
+
+  @override
+  String get addGuestsToDirectoryHint =>
+      'Add contacts to the global directory to invite them to any event easily';
+
+  @override
+  String get exportCsvSuccess => 'Guests CSV exported successfully';
+
+  @override
+  String get addedToGroupSuccess => 'Guests added to group successfully';
+
+  @override
+  String get selectedCount => 'selected';
+
+  @override
+  String get manageGroupMembers => 'Manage Group Guests';
+
+  @override
+  String manageGroupMembersSubtitle(String group) {
+    return 'Select guests to include in $group';
+  }
+
+  @override
+  String saveMembersCount(int count) {
+    return 'Save ($count)';
+  }
+
+  @override
+  String get groupMembersUpdatedSuccess => 'Group members updated successfully';
+
+  @override
+  String get deselectAll => 'Deselect All';
+
+  @override
+  String selectedOfTotal(int selected, int total) {
+    return '$selected of $total selected';
+  }
+
+  @override
+  String get noGuestsInDirectory => 'No guests found in directory';
+
+  @override
+  String get staffManagement => 'Staff Management';
+
+  @override
+  String get addStaff => 'Add Staff';
+
+  @override
+  String get inviteStaff => 'Invite Staff';
+
+  @override
+  String get editStaff => 'Edit Staff';
+
+  @override
+  String get staffDetails => 'Staff Details';
+
+  @override
+  String get staffMembers => 'Staff Members';
+
+  @override
+  String get staffName => 'Full Name';
+
+  @override
+  String get staffPhone => 'Phone Number';
+
+  @override
+  String get staffEmail => 'Email Address';
+
+  @override
+  String get staffStatusActive => 'Active';
+
+  @override
+  String get staffStatusInvited => 'Invited';
+
+  @override
+  String get staffStatusDisabled => 'Disabled';
+
+  @override
+  String get staffFilterAll => 'All';
+
+  @override
+  String get staffFilterActive => 'Active';
+
+  @override
+  String get staffFilterInvited => 'Invited';
+
+  @override
+  String get staffFilterDisabled => 'Disabled';
+
+  @override
+  String get assignedEvents => 'Assigned Events';
+
+  @override
+  String assignedEventsCount(int count) {
+    return '$count events assigned';
+  }
+
+  @override
+  String get noAssignedEvents => 'No events assigned';
+
+  @override
+  String get noStaffYet => 'No staff members yet';
+
+  @override
+  String get noStaffDesc =>
+      'Add gate staff to manage check-ins and scan tickets.';
+
+  @override
+  String get searchStaffHint => 'Search staff by name or phone...';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get resetPasswordConfirmTitle => 'Reset Staff Password?';
+
+  @override
+  String get resetPasswordConfirmDesc =>
+      'A new temporary password will be generated and their active sessions will be revoked.';
+
+  @override
+  String get deactivateStaff => 'Deactivate Account';
+
+  @override
+  String get activateStaff => 'Activate Account';
+
+  @override
+  String get deactivateStaffConfirmTitle => 'Deactivate Staff Account?';
+
+  @override
+  String get deactivateStaffConfirmDesc =>
+      'This staff member will immediately be logged out and cannot scan tickets until reactivated.';
+
+  @override
+  String get deleteStaff => 'Delete Staff';
+
+  @override
+  String get deleteStaffConfirmTitle => 'Delete Staff Member?';
+
+  @override
+  String get deleteStaffConfirmDesc =>
+      'Are you sure you want to delete this staff member? This cannot be undone.';
+
+  @override
+  String get staffHasHistoryTitle => 'Cannot Delete Staff';
+
+  @override
+  String get staffHasHistoryDesc =>
+      'This staff member has previous check-in records or event activity. To revoke access, deactivate their account instead.';
+
+  @override
+  String get deactivateInstead => 'Deactivate Instead';
+
+  @override
+  String get credentialsTitle => 'Staff Credentials';
+
+  @override
+  String get credentialsSubtitle =>
+      'Share these credentials with the staff member.';
+
+  @override
+  String get tempPassword => 'Temporary Password';
+
+  @override
+  String get tempPasswordWarning =>
+      'This temporary password is shown only once and will not be displayed again. Please copy or share it now.';
+
+  @override
+  String get copyCredentials => 'Copy Credentials';
+
+  @override
+  String get credentialsCopied => 'Credentials copied to clipboard!';
+
+  @override
+  String get sendViaWhatsApp => 'Send via WhatsApp';
+
+  @override
+  String get changePasswordTitle => 'Change Password';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Please choose a secure new password for your account.';
+
+  @override
+  String get currentPassword => 'Current (Temporary) Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get passwordChangedSuccess => 'Password updated successfully!';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 8 characters';
+
+  @override
+  String get selectStaff => 'Select Staff';
+
+  @override
+  String get assignStaff => 'Assign Staff';
+
+  @override
+  String get manageStaff => 'Manage Staff';
+
+  @override
+  String get staffPickerEmpty => 'No active staff found';
+
+  @override
+  String get moreMenuVenuesSubtitle => 'Manage event halls, gates & locations';
+
+  @override
+  String get moreMenuStaffSubtitle => 'Manage gate check-in operators';
+
+  @override
+  String get moreMenuProfileSubtitle => 'View and edit your profile details';
+
+  @override
+  String get moreMenuHelpSubtitle => 'FAQs, contact support & guides';
+
+  @override
+  String get moreMenuAnalyticsSubtitle => 'Reports, numbers & event metrics';
+
+  @override
+  String get moreMenuSettingsSubtitle => 'Preferences, security & app options';
+
+  @override
+  String get assignedGateStaff => 'Assigned Gate Staff';
+
+  @override
+  String get noStaffAssignedToEvent => 'No staff assigned to this event';
+
+  @override
+  String get staffAssignedUpdatedSuccess =>
+      'Assigned staff updated successfully';
+
+  @override
+  String get staffAccessRestricted =>
+      'Access restricted to organizers and workspace owners.';
+
+  @override
+  String get noMatchingStaffFound => 'No matching staff members found';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String get whatsAppAction => 'WhatsApp';
+
+  @override
+  String get resetPasswordAction => 'Reset Password';
+
+  @override
+  String get invitedPendingLogin => 'Invited (Pending First Login)';
+
+  @override
+  String get assignedEventsUpper => 'ASSIGNED EVENTS';
+
+  @override
+  String get accountManagementUpper => 'ACCOUNT MANAGEMENT';
+
+  @override
+  String get noEventsAssignedToStaff =>
+      'No events currently assigned to this staff member.';
+
+  @override
+  String get venuePending => 'Venue pending';
+
+  @override
+  String get deactivateStaffSubtitle =>
+      'Revokes active sessions and prevents check-in scanning';
+
+  @override
+  String get activateStaffSubtitle =>
+      'Restores staff login and scanning capabilities';
+
+  @override
+  String get deleteStaffSubtitle =>
+      'Only permitted if this staff member has never logged in or scanned tickets';
+
+  @override
+  String resetPasswordConfirmBody(String name) {
+    return 'This will generate a new 10-character temporary password and immediately revoke all active sessions for $name.';
+  }
+
+  @override
+  String deactivateStaffConfirmBody(String name) {
+    return '$name will immediately be logged out and unable to scan tickets until reactivated.';
+  }
+
+  @override
+  String activateStaffConfirmBody(String name) {
+    return '$name will regain access to their account and assigned events.';
+  }
+
+  @override
+  String deleteStaffConfirmBody(String name) {
+    return 'Are you sure you want to delete $name? Accounts with check-in history cannot be deleted and must be deactivated instead.';
+  }
+
+  @override
+  String get couldNotLaunchPhone => 'Could not launch phone dialer.';
+
+  @override
+  String get couldNotOpenWhatsApp => 'Could not open WhatsApp.';
+
+  @override
+  String get staffDeactivatedSuccess => 'Staff member deactivated';
+
+  @override
+  String get staffActivatedSuccess => 'Staff member activated';
+
+  @override
+  String get staffDeletedSuccess => 'Staff member deleted';
+
+  @override
+  String get staffNotFound => 'Staff member not found';
+
+  @override
+  String get staffInfoUpper => 'STAFF INFORMATION';
+
+  @override
+  String get staffNameHint => 'e.g. Ahmad Al-Mansoor';
+
+  @override
+  String get fullNameRequired => 'Full name is required';
+
+  @override
+  String get nameMinLength => 'Name must be at least 2 characters';
+
+  @override
+  String get staffPhoneHint => '05xxxxxxxx or +9665xxxxxxxx';
+
+  @override
+  String get phoneRequired => 'Phone number is required';
+
+  @override
+  String get invalidPhone => 'Please enter a valid phone number';
+
+  @override
+  String get staffEmailHint => 'staff@example.com';
+
+  @override
+  String get invalidEmail => 'Invalid email address';
+
+  @override
+  String get assignToEventsUpper => 'ASSIGN TO EVENTS';
+
+  @override
+  String selectedEventsCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get assignEventsDescription =>
+      'Staff will only be able to scan tickets and view attendee lists for assigned events.';
+
+  @override
+  String get noUpcomingEventsToAssign =>
+      'No upcoming events available to assign.';
+
+  @override
+  String get saveChangesBtn => 'Save Changes';
+
+  @override
+  String get createStaffSubmitBtn => 'Create Staff & Generate Credentials';
+
+  @override
+  String get staffUpdatedSuccess => 'Staff details updated successfully';
+
+  @override
+  String shareCredentialsWith(String name) {
+    return 'Share these login credentials with $name to enable gate check-in.';
+  }
+
+  @override
+  String get loginIdentifierUpper => 'LOGIN IDENTIFIER';
+
+  @override
+  String get tempPasswordUpper => 'TEMPORARY PASSWORD';
+
+  @override
+  String get doneBtn => 'Done';
+
+  @override
+  String get noActiveStaffToAssign =>
+      'Add your first gate staff member to assign them to events.';
+
+  @override
+  String confirmSelectionCount(int count) {
+    return 'Confirm ($count)';
+  }
+
+  @override
+  String get tempPasswordInputHint =>
+      'Enter your 10-character temporary password';
+
+  @override
+  String get tempPasswordRequired => 'Temporary password is required';
+
+  @override
+  String get newPasswordInputHint =>
+      'Minimum 8 characters with letters & numbers';
+
+  @override
+  String get newPasswordRequired => 'New password is required';
+
+  @override
+  String get confirmPasswordInputHint => 'Re-enter your new password';
+
+  @override
+  String get setPasswordAndAccessGate => 'Set Password & Access Gate';
+
+  @override
+  String get contactSupport => 'Contact Support';
+
+  @override
+  String get contactSupportDesc =>
+      'Need help? Reach out directly to our dedicated support team.';
+
+  @override
+  String get contactViaWhatsApp => 'WhatsApp';
+
+  @override
+  String get contactViaPhone => 'Phone Call';
+
+  @override
+  String get contactViaEmail => 'Email Support';
+
+  @override
+  String get faqSectionTitle => 'Frequently Asked Questions';
+
+  @override
+  String get faqOfflineCheckinTitle => 'How does offline gate check-in work?';
+
+  @override
+  String get faqOfflineCheckinDesc =>
+      'GuestFlow uses a local-first SQLite database. You can continue scanning tickets seamlessly even if the internet drops. Scans are queued securely and automatically synchronize when connectivity is restored.';
+
+  @override
+  String get faqStaffManagementTitle =>
+      'How do I invite and manage gate staff?';
+
+  @override
+  String get faqStaffManagementDesc =>
+      'From the More menu, open Staff Management. Tap \'+ Invite Staff\', fill in their details, assign them to events, and share the generated temporary credentials. On their first login, they will be prompted to set a permanent password.';
+
+  @override
+  String get faqVenueMapTitle => 'How do I set up venues and map locations?';
+
+  @override
+  String get faqVenueMapDesc =>
+      'Open Venues & Halls from the More menu. Tap \'New Venue\', enter capacity and contact info, and pinpoint the location on the vector map or use the GPS button to capture exact coordinates.';
+
+  @override
+  String get faqGuestsRsvpTitle => 'How do I manage guest lists and RSVPs?';
+
+  @override
+  String get faqGuestsRsvpDesc =>
+      'Navigate to the Guests tab to view your global directory. You can add guests, organize them into groups, and track WhatsApp confirmation and check-in statuses in real time.';
+
+  @override
+  String get legalAndPolicies => 'Legal & Policies';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get openExternalLinkError => 'Could not open external link';
+
+  @override
+  String get appVersionLabel => 'GuestFlow Platform';
+
+  @override
+  String get appVersionBuild => 'Version 1.0.0 (Build 1)';
+
+  @override
+  String get profileTitle => 'My Profile';
+
+  @override
+  String get personalInfo => 'Personal Information';
+
+  @override
+  String get organizationDetails => 'Organization Details';
+
+  @override
+  String get roleAndPermissions => 'Role & Capabilities';
+
+  @override
+  String get accountSecurity => 'Account Security';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get changePasswordDesc => 'Update your account password';
+
+  @override
+  String get activeSession => 'Active Session';
+
+  @override
+  String get activeSessionDesc => 'Signed in securely with JWT token';
+
+  @override
+  String get sqliteLocalFirstReady => 'SQLite Local-First Ready';
+
+  @override
+  String get logoutConfirmTitle => 'Confirm Logout';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Are you sure you want to sign out from GuestFlow?';
+
+  @override
+  String get analyticsTitle => 'Analytics & Reports';
+
+  @override
+  String get analyticsOverview => 'Overview';
+
+  @override
+  String get activeVenuesLabel => 'Active Venues';
+
+  @override
+  String get totalInvitedGuests => 'Total Invited';
+
+  @override
+  String get totalAttendedGuests => 'Total Attended';
+
+  @override
+  String get checkInRate => 'Check-in Rate';
+
+  @override
+  String get rsvpDistribution => 'RSVP Distribution';
+
+  @override
+  String get confirmedGuests => 'Confirmed';
+
+  @override
+  String get pendingGuests => 'Pending';
+
+  @override
+  String get declinedGuests => 'Declined';
+
+  @override
+  String get gateOperations => 'Gate Operations';
+
+  @override
+  String get scannerPerformance => 'High-speed offline scanner active';
+
+  @override
+  String get filterAllEvents => 'All Events';
+
+  @override
+  String get analyticsEmptySubtitle =>
+      'Create events and invite guests to see attendance trends and metrics.';
 }
