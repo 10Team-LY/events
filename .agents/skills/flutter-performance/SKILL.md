@@ -50,6 +50,9 @@ Avoid:
 - expensive calculations in build()
 - oversized images
 - excessive animations
+- **`isDark` branching in widgets**: Never use `Theme.of(context).brightness == Brightness.dark` or `isDark ? colorA : colorB` inside widget build methods. In list views (e.g. guests, events, tasks, staff), evaluating brightness and creating ad-hoc Color objects in each item build method causes frame drops, micro-allocations, and redundant lookups.
+- **Rely on Pre-computed `context.colors`**: Rely strictly on `context.colors`, which resolves once from the `ThemeData` extension populated by `AdaptiveTheme`. Root-level theme switching avoids per-widget conditional overhead entirely.
+
 
 ---
 

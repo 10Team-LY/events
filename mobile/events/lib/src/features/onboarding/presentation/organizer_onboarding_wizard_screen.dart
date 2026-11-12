@@ -361,7 +361,7 @@ class _OrganizerOnboardingWizardScreenState
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Text(
-              'Format per line: Name, Phone, Companions\nExample:\nAhmed Ali, +966512345678, 1\nSara Khalid, +966598765432, 0',
+              'Format per line: Name, Phone, Companions\nExample:\nAhmed Ali, +218927633595, 1\nSara Khalid, 0915551234, 0',
               style: TextStyle(fontSize: 11, color: Colors.grey, height: 1.4),
             ),
           ),
@@ -532,7 +532,7 @@ class _OrganizerOnboardingWizardScreenState
             name: 'staff_contact',
             controller: _staffContactCtrl,
             labelText: 'Email or Phone *',
-            hintText: 'e.g. staff1@event.com or +966512345678',
+            hintText: 'e.g. staff1@event.com or +218927633595',
             prefixIcon: Icons.contact_mail_outlined,
           ),
           const SizedBox(height: 14),

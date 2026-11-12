@@ -3,7 +3,6 @@ import 'package:events/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/map_venues_layer_controller.dart';
 import '../map_config.dart';
@@ -11,6 +10,7 @@ import '../models/venue_location.dart';
 import '../widgets/app_map_view.dart';
 import '../widgets/map_offline_fallback.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/external_launcher.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
@@ -223,24 +223,8 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   // Launch external map application
   Future<void> _launchExternalMap(String? urlString) async {
-    if (urlString == null || urlString.isEmpty) {
-      AppToast.warning(
-        context,
-        'Direction link is unavailable for this venue.',
-      );
-      return;
-    }
-
-    final uri = Uri.parse(urlString);
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        if (mounted) AppToast.error(context, 'Could not open map app.');
-      }
-    } catch (e) {
-      if (mounted) AppToast.error(context, 'Error launching map: $e');
-    }
+    debugPrint('[LocationPickerScreen] Launching map direction: $urlString');
+    await ExternalLauncher.openUrl(urlString ?? '', context: context);
   }
 
   void _confirmSelection() {
@@ -469,30 +453,34 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             ),
           ),
 
-          // 6. Bottom Controls Sheet
+          // 6. Bottom Controls Sheet (HitTestBehavior.opaque prevents map touch swallowing)
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              decoration: BoxDecoration(
-                color: cardBg,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(20),
-                ),
-                border: Border(top: BorderSide(color: cardBorder)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, -3),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
                   ),
-                ],
+                  border: Border(top: BorderSide(color: cardBorder)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 10,
+                      offset: const Offset(0, -3),
+                    ),
+                  ],
+                ),
+                child: isEditMode
+                    ? _buildEditModeBottomCard(isDark)
+                    : _buildViewModeBottomCard(isDark),
               ),
-              child: isEditMode
-                  ? _buildEditModeBottomCard(isDark)
-                  : _buildViewModeBottomCard(isDark),
             ),
           ),
         ],

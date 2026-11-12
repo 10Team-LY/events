@@ -203,7 +203,7 @@ class _GuestsViewState extends State<GuestsView> {
       floatingActionButton: !dirProv.isMultiSelectMode
           ? _buildAlwaysRightFab(context)
           : null,
-      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(offsetY: 70),
+      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(),
     );
   }
 
@@ -504,7 +504,8 @@ class _GuestsViewState extends State<GuestsView> {
       child: Row(
         children: [
           Text(
-            '${dirProv.selectedCount} ${l10n?.selectedCount ?? "محدد"}',
+            l10n?.selectedCountLabel(dirProv.selectedCount) ??
+                '${dirProv.selectedCount} selected',
             style: AppTypography.bodyMd.copyWith(
               fontWeight: FontWeight.bold,
               color: colors.textPrimary,
@@ -522,6 +523,16 @@ class _GuestsViewState extends State<GuestsView> {
             icon: const Icon(Icons.group_add_outlined),
             tooltip: l10n?.addGroup ?? 'إضافة لمجموعة',
             onPressed: () => _showAddToGroupDialog(context, dirProv),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filledTonal(
+            style: IconButton.styleFrom(
+              backgroundColor: colors.danger.withValues(alpha: 0.14),
+              foregroundColor: colors.danger,
+            ),
+            icon: const Icon(Icons.delete_outline_rounded),
+            tooltip: l10n?.deleteBtn ?? 'حذف',
+            onPressed: () => _confirmBulkDelete(context, dirProv),
           ),
           const SizedBox(width: 8),
           IconButton(
@@ -570,6 +581,48 @@ class _GuestsViewState extends State<GuestsView> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmBulkDelete(BuildContext context, DirectoryGuestsProvider dirProv) async {
+    final l10n = AppLocalizations.of(context);
+    final count = dirProv.selectedCount;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n?.bulkDeleteTitle ?? 'Delete Selected Guests?'),
+        content: Text(
+          l10n?.bulkDeleteConfirm(count) ??
+              'Are you sure you want to delete $count selected guests? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n?.cancelBtn ?? 'Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: context.colors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n?.deleteBtn ?? 'Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      final success = await dirProv.deleteSelected();
+      if (context.mounted && success) {
+        AppToast.success(
+          context,
+          l10n?.guestsDeletedSuccess ?? 'تم حذف الضيوف المحددين بنجاح',
+        );
+      } else if (context.mounted && dirProv.errorMessage != null) {
+        AppToast.error(context, dirProv.errorMessage!);
+      }
+    }
   }
 
   Widget _buildAlwaysRightFab(BuildContext context) {

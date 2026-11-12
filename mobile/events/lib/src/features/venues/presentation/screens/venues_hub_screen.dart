@@ -1,5 +1,6 @@
 import 'package:events/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
@@ -273,11 +274,12 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
   Widget build(BuildContext context) {
     final venuesProvider = context.watch<VenuesProvider>();
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final sheetBg = colors.surface;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+    final borderCol = colors.border;
 
     final filteredVenues = venuesProvider.filteredVenues;
     final selectedVenue = venuesProvider.selectedVenue;
@@ -738,16 +740,33 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                             )
                           : ListView.separated(
                               controller: scrollController,
-                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                              padding: EdgeInsets.fromLTRB(12, 0, 12, venuesProvider.isMultiSelectMode ? 80 : 24),
                               itemCount: filteredVenues.length,
                               separatorBuilder: (_, _) => const SizedBox(height: 4),
                               itemBuilder: (ctx, index) {
                                 final v = filteredVenues[index];
-                                final isSelected = selectedVenue?.id == v.id;
+                                final isVenueSelected = venuesProvider.isMultiSelectMode
+                                    ? venuesProvider.isVenueSelected(v.id)
+                                    : selectedVenue?.id == v.id;
                                 return VenueListItem(
                                   venue: v,
-                                  isSelected: isSelected,
-                                  onTap: () => _onVenueSelected(v),
+                                  isSelected: isVenueSelected,
+                                  isMultiSelectMode: venuesProvider.isMultiSelectMode,
+                                  onTap: () {
+                                    if (venuesProvider.isMultiSelectMode) {
+                                      venuesProvider.toggleSelection(v.id);
+                                    } else {
+                                      _onVenueSelected(v);
+                                    }
+                                  },
+                                  onLongPress: () {
+                                    HapticFeedback.mediumImpact();
+                                    if (venuesProvider.isMultiSelectMode) {
+                                      venuesProvider.toggleSelection(v.id);
+                                    } else {
+                                      venuesProvider.startSelection(v.id);
+                                    }
+                                  },
                                   onEdit: () async {
                                     final updated = await VenueFormScreen.push(context, venue: v);
                                     await _handleVenueUpdated(updated);
@@ -820,36 +839,145 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             ),
           ),
 
-          // 6. Floating Action Button: "New Venue" - Layered UPPER from bottom sheet, strictly right-aligned
-          Positioned(
-            right: 16,
-            bottom: 100,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 200),
-              opacity: _isFabVisible ? 1.0 : 0.0,
-              child: IgnorePointer(
-                ignoring: !_isFabVisible,
-                child: FloatingActionButton.extended(
-                  heroTag: 'fab_venues_hub_new_venue',
-                  onPressed: () async {
-                    final created = await VenueFormScreen.push(context);
-                    await _handleVenueCreated(created);
-                  },
-                  backgroundColor: AppColors.accentVenue,
-                  foregroundColor: Colors.black,
-                  elevation: 4,
-                  icon: const Icon(Icons.add_location_alt_rounded, size: 20),
-                  label: Text(
-                    l10n.newVenue,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          // 6. Floating Action Button: "New Venue" - Layered UPPER from bottom sheet, strictly right-aligned (hidden during multi-select)
+          if (!venuesProvider.isMultiSelectMode)
+            Positioned(
+              right: 16,
+              bottom: 100,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _isFabVisible ? 1.0 : 0.0,
+                child: IgnorePointer(
+                  ignoring: !_isFabVisible,
+                  child: FloatingActionButton.extended(
+                    heroTag: 'fab_venues_hub_new_venue',
+                    onPressed: () async {
+                      final created = await VenueFormScreen.push(context);
+                      await _handleVenueCreated(created);
+                    },
+                    backgroundColor: AppColors.accentVenue,
+                    foregroundColor: Colors.black,
+                    elevation: 4,
+                    icon: const Icon(Icons.add_location_alt_rounded, size: 20),
+                    label: Text(
+                      l10n.newVenue,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
                   ),
                 ),
               ),
             ),
+
+          // 7. Multi-Select Bottom Action Bar
+          if (venuesProvider.isMultiSelectMode)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: MediaQuery.of(context).padding.bottom + 16,
+              child: _buildVenuesMultiSelectBar(context, venuesProvider, colors, l10n),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVenuesMultiSelectBar(
+    BuildContext context,
+    VenuesProvider venuesProv,
+    AppColors colors,
+    AppLocalizations l10n,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.border),
+        boxShadow: [
+          BoxShadow(
+            color: colors.scrim.withValues(alpha: 0.15),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Text(
+            l10n.selectedCountLabel(venuesProv.selectedCount),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          ),
+          const Spacer(),
+          TextButton(
+            onPressed: venuesProv.selectAll,
+            child: Text(
+              l10n.selectAllBtn,
+              style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton.filledTonal(
+            style: IconButton.styleFrom(
+              backgroundColor: colors.danger.withValues(alpha: 0.14),
+              foregroundColor: colors.danger,
+            ),
+            icon: const Icon(Icons.delete_outline_rounded),
+            tooltip: l10n.deleteBtn,
+            onPressed: () => _confirmBulkDeleteVenues(context, venuesProv),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.close),
+            tooltip: l10n.cancelBtn,
+            color: colors.textSecondary,
+            onPressed: venuesProv.clearSelection,
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmBulkDeleteVenues(
+    BuildContext context,
+    VenuesProvider venuesProv,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final count = venuesProv.selectedCount;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.bulkDeleteVenuesTitle),
+        content: Text(l10n.bulkDeleteVenuesConfirm(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancelBtn),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.deleteBtn),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    final success = await venuesProv.deleteSelected();
+    if (!mounted) return;
+
+    if (success) {
+      _layerController.updateVenues(venuesProv.filteredVenues);
+      AppToast.success(context, l10n.venuesDeletedSuccess);
+    } else {
+      AppToast.error(context, venuesProv.errorMessage ?? l10n.deleteVenueFailed);
+    }
   }
 
   Widget _buildMapFab({

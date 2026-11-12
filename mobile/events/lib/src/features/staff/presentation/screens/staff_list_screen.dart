@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/role_gate.dart';
 import '../../data/models/staff_member_model.dart';
 import '../providers/staff_provider.dart';
@@ -65,13 +67,13 @@ class _StaffListScreenState extends State<StaffListScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
     final staffProv = context.watch<StaffProvider>();
 
-    final scaffoldBg = isDark ? AppColors.darkScaffold : AppColors.lightScaffold;
-    final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF0F0F0F);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final scaffoldBg = colors.background;
+    final cardBg = colors.surface;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
 
     final fabBottom = MediaQuery.of(context).padding.bottom + 20.0;
 
@@ -144,11 +146,19 @@ class _StaffListScreenState extends State<StaffListScreen> {
                               )
                             : null,
                         filled: true,
-                        fillColor: isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF2F4F7),
+                        fillColor: colors.surfaceRaised,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
+                          borderSide: BorderSide(color: colors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: colors.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: colors.accent, width: 1.5),
                         ),
                       ),
                     ),
@@ -222,93 +232,225 @@ class _StaffListScreenState extends State<StaffListScreen> {
                               separatorBuilder: (_, _) => const SizedBox(height: 10),
                               itemBuilder: (context, index) {
                                 final staff = staffProv.filteredStaff[index];
-                                return _buildStaffCard(staff, isDark, textPrimary, textSecondary, l10n);
+                                return _buildStaffCard(staff, colors, textPrimary, textSecondary, l10n, staffProv);
                               },
                             ),
             ),
 
-            // Right-aligned Collapsing FAB
-            PositionedDirectional(
-              end: 16,
-              bottom: fabBottom,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                height: 52,
-                child: FloatingActionButton.extended(
-                  heroTag: 'staff_fab',
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  icon: const Icon(Icons.person_add_rounded, size: 22),
-                  label: AnimatedCrossFade(
-                    duration: const Duration(milliseconds: 180),
-                    crossFadeState: _isFabExtended
-                        ? CrossFadeState.showFirst
-                        : CrossFadeState.showSecond,
-                    firstChild: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 4),
-                      child: Text(
-                        l10n?.addStaff ?? 'Add Staff',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                      ),
+            // Multi-Select Bottom Action Bar
+            if (staffProv.isMultiSelectMode)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: fabBottom,
+                child: _buildMultiSelectBar(context, staffProv, colors, l10n),
+              ),
+
+            // Right-aligned Collapsing FAB (hidden during multi-select)
+            if (!staffProv.isMultiSelectMode)
+              PositionedDirectional(
+                end: 16,
+                bottom: fabBottom,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 52,
+                  child: FloatingActionButton.extended(
+                    heroTag: 'staff_fab',
+                    backgroundColor: colors.accent,
+                    foregroundColor: colors.textOnAccent,
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    secondChild: const SizedBox.shrink(),
+                    icon: const Icon(Icons.person_add_rounded, size: 22),
+                    label: AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 180),
+                      crossFadeState: _isFabExtended
+                          ? CrossFadeState.showFirst
+                          : CrossFadeState.showSecond,
+                      firstChild: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 4),
+                        child: Text(
+                          l10n?.addStaff ?? 'Add Staff',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
+                      secondChild: const SizedBox.shrink(),
+                    ),
+                    isExtended: _isFabExtended,
+                    onPressed: () async {
+                      final added = await StaffFormScreen.push(context);
+                      if (added == true && mounted) {
+                        staffProv.loadStaff();
+                      }
+                    },
                   ),
-                  isExtended: _isFabExtended,
-                  onPressed: () async {
-                    final added = await StaffFormScreen.push(context);
-                    if (added == true && mounted) {
-                      staffProv.loadStaff();
-                    }
-                  },
                 ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildMultiSelectBar(
+    BuildContext context,
+    StaffProvider staffProv,
+    AppColors colors,
+    AppLocalizations? l10n,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.border),
+        boxShadow: [
+          BoxShadow(
+            color: colors.scrim.withValues(alpha: 0.15),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Text(
+            l10n?.selectedCountLabel(staffProv.selectedCount) ??
+                '${staffProv.selectedCount} Selected',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          ),
+          const Spacer(),
+          TextButton(
+            onPressed: staffProv.selectAll,
+            child: Text(
+              l10n?.selectAllBtn ?? 'Select All',
+              style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton.filledTonal(
+            style: IconButton.styleFrom(
+              backgroundColor: colors.danger.withValues(alpha: 0.14),
+              foregroundColor: colors.danger,
+            ),
+            icon: const Icon(Icons.delete_outline_rounded),
+            tooltip: l10n?.deleteBtn ?? 'Delete',
+            onPressed: () => _confirmBulkDeleteStaff(context, staffProv),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.close),
+            tooltip: l10n?.cancelBtn ?? 'Cancel',
+            color: colors.textSecondary,
+            onPressed: staffProv.clearSelection,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmBulkDeleteStaff(
+    BuildContext context,
+    StaffProvider staffProv,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final count = staffProv.selectedCount;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n?.bulkDeleteStaffTitle ?? 'Delete Selected Staff?'),
+        content: Text(
+          l10n?.bulkDeleteStaffConfirm(count) ??
+              'Are you sure you want to delete $count selected staff members?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n?.cancelBtn ?? 'Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n?.deleteBtn ?? 'Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      final success = await staffProv.deleteSelected();
+      if (context.mounted && success) {
+        AppToast.success(
+          context,
+          l10n?.staffDeletedSuccess ?? 'Selected staff deleted successfully',
+        );
+      } else if (context.mounted && staffProv.errorMessage != null) {
+        AppToast.error(context, staffProv.errorMessage!);
+      }
+    }
+  }
+
   Widget _buildStaffCard(
     StaffMemberModel staff,
-    bool isDark,
+    AppColors colors,
     Color textPrimary,
     Color textSecondary,
     AppLocalizations? l10n,
+    StaffProvider staffProv,
   ) {
+    final isSelected = staffProv.isStaffSelected(staff.id);
+    final isMulti = staffProv.isMultiSelectMode;
+
     // Status colors
     final Color badgeColor;
     final String statusText;
 
     if (staff.isDisabled) {
-      badgeColor = Colors.grey;
+      badgeColor = colors.textDisabled;
       statusText = l10n?.staffStatusDisabled ?? 'Disabled';
     } else if (staff.isInvited) {
-      badgeColor = Colors.amber.shade700;
+      badgeColor = colors.warning;
       statusText = l10n?.staffStatusInvited ?? 'Invited';
     } else {
-      badgeColor = const Color(0xFF10B981);
+      badgeColor = colors.success;
       statusText = l10n?.staffStatusActive ?? 'Active';
     }
 
     return InkWell(
-      onTap: () => StaffDetailsScreen.push(context, staff.id),
+      onTap: () {
+        if (staffProv.isMultiSelectMode) {
+          staffProv.toggleSelection(staff.id);
+        } else {
+          StaffDetailsScreen.push(context, staff.id);
+        }
+      },
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        if (staffProv.isMultiSelectMode) {
+          staffProv.toggleSelection(staff.id);
+        } else {
+          staffProv.startSelection(staff.id);
+        }
+      },
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF242526) : Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB),
+            color: isSelected ? colors.accent : colors.border,
+            width: isSelected ? 2.0 : 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              color: colors.scrim.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -316,40 +458,51 @@ class _StaffListScreenState extends State<StaffListScreen> {
         ),
         child: Row(
           children: [
-            // Initials Avatar with Status Badge Dot
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: isDark ? const Color(0xFF3A3B3C) : const Color(0xFFE4E6EB),
-                  child: Text(
-                    staff.initials,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppColors.primary,
-                    ),
-                  ),
+            if (isMulti)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: Checkbox(
+                  value: isSelected,
+                  activeColor: colors.accent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                  onChanged: (_) => staffProv.toggleSelection(staff.id),
                 ),
-                Positioned(
-                  right: -1,
-                  bottom: -1,
-                  child: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: badgeColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isDark ? const Color(0xFF242526) : Colors.white,
-                        width: 2,
+              )
+            else
+              // Initials Avatar with Status Badge Dot
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: colors.surfaceRaised,
+                    child: Text(
+                      staff.initials,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: colors.accent,
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  Positioned(
+                    right: -1,
+                    bottom: -1,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: badgeColor,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.surface,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             const SizedBox(width: 14),
 
             // Name, Phone, and Event Assignment Count
@@ -410,7 +563,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
                   Directionality.of(context) == TextDirection.rtl
                       ? Icons.chevron_left_rounded
                       : Icons.chevron_right_rounded,
-                  color: isDark ? const Color(0xFF777985) : const Color(0xFFA0A3BD),
+                  color: colors.textSecondary,
                   size: 20,
                 ),
               ],

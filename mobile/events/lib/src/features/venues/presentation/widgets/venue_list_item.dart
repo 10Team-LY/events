@@ -13,7 +13,9 @@ import 'venue_share_sheet.dart';
 class VenueListItem extends StatelessWidget {
   final VenueModel venue;
   final bool isSelected;
+  final bool isMultiSelectMode;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final VoidCallback onEdit;
   final VoidCallback onArchiveToggle;
   final VoidCallback onDelete;
@@ -22,7 +24,9 @@ class VenueListItem extends StatelessWidget {
     super.key,
     required this.venue,
     this.isSelected = false,
+    this.isMultiSelectMode = false,
     required this.onTap,
+    this.onLongPress,
     required this.onEdit,
     required this.onArchiveToggle,
     required this.onDelete,
@@ -31,11 +35,11 @@ class VenueListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final colors = context.colors;
+    final cardBg = colors.surface;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+    final borderCol = colors.border;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -43,12 +47,12 @@ class VenueListItem extends StatelessWidget {
         color: cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isSelected ? AppColors.accentVenue : borderCol,
+          color: isSelected ? colors.venueAccent : borderCol,
           width: isSelected ? 2.0 : 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.06),
+            color: colors.scrim.withValues(alpha: 0.08),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -58,26 +62,38 @@ class VenueListItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                // Leading Venue Icon
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: (venue.hasLocation ? AppColors.accentVenue : Colors.grey)
-                        .withValues(alpha: isDark ? 0.22 : 0.14),
-                    borderRadius: BorderRadius.circular(10),
+                // Leading Venue Icon or Checkbox
+                if (isMultiSelectMode)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 10),
+                    child: Checkbox(
+                      value: isSelected,
+                      activeColor: colors.venueAccent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                      onChanged: (_) => onTap(),
+                    ),
+                  )
+                else
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: (venue.hasLocation ? colors.venueAccent : colors.textDisabled)
+                          .withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.apartment_rounded,
+                      color: venue.hasLocation ? colors.venueAccent : colors.textDisabled,
+                      size: 20,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.apartment_rounded,
-                    color: venue.hasLocation ? AppColors.accentVenue : Colors.grey,
-                    size: 20,
-                  ),
-                ),
                 const SizedBox(width: 10),
 
                 // Center Content Details
@@ -162,8 +178,7 @@ class VenueListItem extends StatelessWidget {
                             _buildMiniPill(
                               icon: Icons.groups_rounded,
                               label: '${venue.capacity}',
-                              color: AppColors.accentEvent,
-                              isDark: isDark,
+                              color: colors.accent,
                             ),
                             const SizedBox(width: 6),
                           ],
@@ -171,8 +186,7 @@ class VenueListItem extends StatelessWidget {
                             _buildMiniPill(
                               icon: Icons.radio_button_checked,
                               label: l10n.legendLive,
-                              color: const Color(0xFF10B981),
-                              isDark: isDark,
+                              color: colors.statusLive,
                             ),
                             const SizedBox(width: 6),
                           ],
@@ -180,15 +194,13 @@ class VenueListItem extends StatelessWidget {
                             _buildMiniPill(
                               icon: Icons.event_available_rounded,
                               label: '${venue.eventsSummary.upcomingCount} ${l10n.legendUpcoming}',
-                              color: const Color(0xFF10B981),
-                              isDark: isDark,
+                              color: colors.statusUpcoming,
                             ),
                           ] else if (venue.eventsCount > 0 && !venue.isLive) ...[
                             _buildMiniPill(
                               icon: Icons.event_rounded,
                               label: '${venue.eventsCount} ${l10n.eventsCountLabel}',
                               color: textSecondary,
-                              isDark: isDark,
                             ),
                           ],
                           if (!venue.hasLocation) ...[
@@ -196,8 +208,7 @@ class VenueListItem extends StatelessWidget {
                             _buildMiniPill(
                               icon: Icons.warning_amber_rounded,
                               label: l10n.noPinLabel,
-                              color: const Color(0xFFE67E22),
-                              isDark: isDark,
+                              color: colors.warning,
                             ),
                           ],
                         ],
@@ -206,8 +217,9 @@ class VenueListItem extends StatelessWidget {
                   ),
                 ),
 
-                // Trailing 3-Dots Popup Menu
-                PopupMenuButton<String>(
+                // Trailing 3-Dots Popup Menu (hidden during multi-select)
+                if (!isMultiSelectMode)
+                  PopupMenuButton<String>(
                   icon: Icon(Icons.more_vert_rounded, size: 20, color: textSecondary),
                   tooltip: l10n.optionsTooltip,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -285,12 +297,11 @@ class VenueListItem extends StatelessWidget {
     required IconData icon,
     required String label,
     required Color color,
-    required bool isDark,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.18 : 0.10),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(

@@ -42,12 +42,14 @@ class AppBackButton extends StatelessWidget {
     final tooltip = MaterialLocalizations.of(context).backButtonTooltip;
 
     // RTL vs LTR UX Standard:
-    // [Icons.arrow_back_ios_new_rounded] has `matchTextDirection: true`.
-    // In LTR (English), Flutter renders it without transform -> points LEFT (<).
-    // In RTL (Arabic), Flutter automatically applies horizontal mirror Transform(-1, 1) -> points RIGHT (>).
-    // If [flipInRtl] is false, we wrap in LTR directionality to prevent the auto-flip.
+    // In LTR (English): points LEFT (<) via [Icons.arrow_back_ios_new_rounded].
+    // In RTL (Arabic): points RIGHT (>) via [Icons.arrow_forward_ios_rounded].
+    final IconData backIcon = (isRtl && flipInRtl)
+        ? Icons.arrow_forward_ios_rounded
+        : Icons.arrow_back_ios_new_rounded;
+
     final Widget iconWidget = Icon(
-      Icons.arrow_back_ios_new_rounded,
+      backIcon,
       size: 16,
       color: color ?? defaultColor,
     );
@@ -68,12 +70,7 @@ class AppBackButton extends StatelessWidget {
           child: Tooltip(
             message: tooltip,
             child: Center(
-              child: (!flipInRtl && isRtl)
-                  ? Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: iconWidget,
-                    )
-                  : iconWidget,
+              child: iconWidget,
             ),
           ),
         ),

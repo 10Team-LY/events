@@ -2,6 +2,7 @@ import 'package:events/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_phone_field.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import 'venue_map_picker.dart';
 
@@ -152,12 +153,12 @@ class VenueFormContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        AppTextField(
-          name: 'venue_phone',
-          controller: phoneController,
-          hintText: 'e.g. +966512345678',
-          prefixIcon: Icons.phone_rounded,
-          keyboardType: TextInputType.phone,
+        AppPhoneField(
+          initialValue: phoneController.text.isNotEmpty ? phoneController.text : null,
+          hintText: '09xxxxxxxx',
+          onChanged: (full) {
+            phoneController.text = full;
+          },
         ),
         const SizedBox(height: 14),
 

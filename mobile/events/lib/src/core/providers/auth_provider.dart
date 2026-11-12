@@ -38,7 +38,10 @@ class AuthProvider extends ChangeNotifier {
   Set<String> get permissions => _permissions;
   bool get mustChangePassword => _mustChangePassword;
 
-  bool get isOwner => _role?.toLowerCase() == 'owner';
+  bool get isOwner {
+    final r = _role?.toLowerCase();
+    return r == 'owner' || r == 'organizer';
+  }
   bool get isStaff => _role?.toLowerCase() == 'staff';
 
   static final RegExp _uuidPattern = RegExp(

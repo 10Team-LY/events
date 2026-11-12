@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toast.dart';
 
@@ -61,26 +61,12 @@ class CredentialsSheet extends StatelessWidget {
   }
 
   Future<void> _sendViaWhatsApp(BuildContext context) async {
-    final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
     final message = _buildShareMessage(context);
-    final url = 'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(message)}';
-    final uri = Uri.parse(url);
-
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        if (context.mounted) {
-          final l10n = AppLocalizations.of(context);
-          AppToast.error(context, l10n?.couldNotOpenWhatsApp ?? 'Could not open WhatsApp.');
-        }
-      }
-    } catch (_) {
-      if (context.mounted) {
-        final l10n = AppLocalizations.of(context);
-        AppToast.error(context, l10n?.couldNotOpenWhatsApp ?? 'Could not open WhatsApp.');
-      }
-    }
+    await ExternalLauncher.openWhatsAppChat(
+      phoneNumber,
+      message,
+      context: context,
+    );
   }
 
   void _copyToClipboard(BuildContext context) {
@@ -93,14 +79,14 @@ class CredentialsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
 
-    final sheetBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBg = isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF2F4F7);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF0F0F0F);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final warningBorder = isDark ? Colors.amber.shade700 : Colors.amber.shade600;
-    final warningBg = isDark ? Colors.amber.shade900.withValues(alpha: 0.25) : Colors.amber.shade50;
+    final sheetBg = colors.surface;
+    final cardBg = colors.surfaceRaised;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+    final warningBorder = colors.warning;
+    final warningBg = colors.warningContainer;
 
     return PopScope(
       canPop: false, // Disallow hardware/gesture back without clicking Done
@@ -125,12 +111,12 @@ class CredentialsSheet extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: colors.successContainer,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF10B981),
+                  color: colors.success,
                   size: 32,
                 ),
               ),
@@ -166,7 +152,7 @@ class CredentialsSheet extends StatelessWidget {
                 color: cardBg,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB),
+                  color: colors.border,
                 ),
               ),
               child: Column(
@@ -176,15 +162,18 @@ class CredentialsSheet extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n?.loginIdentifierUpper ?? 'LOGIN IDENTIFIER',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: textSecondary,
-                          letterSpacing: 0.5,
+                      Expanded(
+                        child: Text(
+                          l10n?.loginIdentifierUpper ?? 'LOGIN IDENTIFIER',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: textSecondary,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         phoneNumber,
                         style: TextStyle(
@@ -195,28 +184,31 @@ class CredentialsSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Divider(height: 20),
+                  Divider(height: 20, color: colors.border),
 
                   // Temporary Password
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n?.tempPasswordUpper ?? 'TEMPORARY PASSWORD',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: textSecondary,
-                          letterSpacing: 0.5,
+                      Expanded(
+                        child: Text(
+                          l10n?.tempPasswordUpper ?? 'TEMPORARY PASSWORD',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: textSecondary,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF18191A) : Colors.white,
+                          color: colors.surfaceSunken,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: isDark ? const Color(0xFF3E4042) : Colors.grey.shade300,
+                            color: colors.border,
                           ),
                         ),
                         child: Text(
@@ -225,7 +217,7 @@ class CredentialsSheet extends StatelessWidget {
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             fontFamily: 'monospace',
-                            color: isDark ? const Color(0xFF8B6BF7) : AppColors.primary,
+                            color: colors.accent,
                             letterSpacing: 1.2,
                           ),
                         ),
@@ -256,7 +248,7 @@ class CredentialsSheet extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
+                        color: colors.warning,
                       ),
                     ),
                   ),
@@ -280,7 +272,7 @@ class CredentialsSheet extends StatelessWidget {
                       ),
                       foregroundColor: textPrimary,
                       side: BorderSide(
-                        color: isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB),
+                        color: colors.border,
                       ),
                     ),
                     onPressed: () => _copyToClipboard(context),

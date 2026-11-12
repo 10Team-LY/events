@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_support_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/more_tab_scaffold.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -20,23 +20,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
   Future<void> _launchUrlSafe(String urlString) async {
     HapticFeedback.lightImpact();
-    final uri = Uri.parse(urlString);
-    try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!launched && mounted) {
-        AppToast.error(
-          context,
-          AppLocalizations.of(context)!.openExternalLinkError,
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        AppToast.error(
-          context,
-          AppLocalizations.of(context)!.openExternalLinkError,
-        );
-      }
-    }
+    await ExternalLauncher.openUrl(urlString, context: context);
   }
 
   @override

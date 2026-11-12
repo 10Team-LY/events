@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -95,23 +95,11 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
   }
 
   Future<void> _callGuest(String phone) async {
-    final clean = phone.replaceAll(RegExp(r'\s+'), '');
-    final uri = Uri.parse('tel:$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (mounted) {
-      AppToast.error(context, 'Could not launch dialer for $phone');
-    }
+    await ExternalLauncher.openPhone(phone, context: context);
   }
 
   Future<void> _whatsAppGuest(String phone) async {
-    final clean = phone.replaceAll(RegExp(r'[^\d]'), '');
-    final uri = Uri.parse('https://wa.me/$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else if (mounted) {
-      AppToast.error(context, 'Could not open WhatsApp for $phone');
-    }
+    await ExternalLauncher.openWhatsAppChat(phone, '', context: context);
   }
 
   void _openDetails(GuestItemModel guest, GuestsProvider prov) {

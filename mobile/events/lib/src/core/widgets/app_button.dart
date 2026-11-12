@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 enum AppButtonVariant { primary, secondary, destructive }
 
@@ -21,51 +22,48 @@ class AppButton extends StatelessWidget {
     this.isFullWidth = true,
     this.icon,
     this.borderRadius,
-    this.height = 54.0, // Matches the height in the screenshot
+    this.height = 54.0,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.colors;
     final bool isDisabled = onPressed == null || isLoading;
 
-    // Radius: 14px matches the button in the screenshot (matching the fields)
     final double effectiveRadius = borderRadius ?? 14.0;
     final radius = BorderRadius.circular(effectiveRadius);
 
-    // Dynamic Colors
-    final Color backgroundColor = _getBackgroundColor(colorScheme);
-    final Color foregroundColor = _getForegroundColor(colorScheme);
-    final BorderSide borderSide = _getBorderSide(colorScheme);
+    // Dynamic Colors derived from design tokens
+    final Color backgroundColor = _getBackgroundColor(colors);
+    final Color foregroundColor = _getForegroundColor(colors);
+    final BorderSide borderSide = _getBorderSide(colors);
 
-    // Colored ambient glow shadow matching the design
+    // Ambient glow shadow matching design tokens
     final List<BoxShadow> buttonShadow =
         (!isDisabled && variant == AppButtonVariant.primary)
-        ? [
-            BoxShadow(
-              color: const Color(
-                0xFF7C3AED,
-              ).withValues(alpha: 0.38), // Brand purple glow
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-              spreadRadius: 0,
-            ),
-            BoxShadow(
-              color: const Color(0xFF7C3AED).withValues(alpha: 0.18),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-              spreadRadius: 0,
-            ),
-          ]
-        : (!isDisabled && variant == AppButtonVariant.destructive)
-        ? [
-            BoxShadow(
-              color: colorScheme.error.withValues(alpha: 0.30),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ]
-        : [];
+            ? [
+                BoxShadow(
+                  color: colors.accent.withValues(alpha: 0.35),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                  spreadRadius: 0,
+                ),
+                BoxShadow(
+                  color: colors.accent.withValues(alpha: 0.18),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                  spreadRadius: 0,
+                ),
+              ]
+            : (!isDisabled && variant == AppButtonVariant.destructive)
+                ? [
+                    BoxShadow(
+                      color: colors.danger.withValues(alpha: 0.30),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : [];
 
     final Widget buttonContent = isLoading
         ? SizedBox(
@@ -91,7 +89,7 @@ class AppButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w600, // Clean semi-bold
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.2,
                   ).copyWith(color: foregroundColor),
                 ),
@@ -109,9 +107,9 @@ class AppButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
-          disabledBackgroundColor: _getDisabledBackgroundColor(colorScheme),
-          disabledForegroundColor: colorScheme.outlineVariant,
-          elevation: 0, // Handled cleanly by BoxDecoration shadow
+          disabledBackgroundColor: _getDisabledBackgroundColor(colors),
+          disabledForegroundColor: colors.textDisabled,
+          elevation: 0,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(borderRadius: radius, side: borderSide),
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -122,43 +120,43 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  Color _getBackgroundColor(ColorScheme colorScheme) {
+  Color _getBackgroundColor(AppColors colors) {
     switch (variant) {
       case AppButtonVariant.primary:
-        return const Color(0xFF7C3AED); // Evento vibrant violet
+        return colors.accent;
       case AppButtonVariant.secondary:
         return Colors.transparent;
       case AppButtonVariant.destructive:
-        return colorScheme.error;
+        return colors.danger;
     }
   }
 
-  Color _getForegroundColor(ColorScheme colorScheme) {
+  Color _getForegroundColor(AppColors colors) {
     switch (variant) {
       case AppButtonVariant.primary:
-        return Colors.white;
+        return colors.textOnAccent;
       case AppButtonVariant.secondary:
-        return const Color(0xFF7C3AED);
+        return colors.accent;
       case AppButtonVariant.destructive:
-        return colorScheme.onError;
+        return colors.textOnAccent;
     }
   }
 
-  BorderSide _getBorderSide(ColorScheme colorScheme) {
+  BorderSide _getBorderSide(AppColors colors) {
     switch (variant) {
       case AppButtonVariant.primary:
       case AppButtonVariant.destructive:
         return BorderSide.none;
       case AppButtonVariant.secondary:
-        return const BorderSide(color: Color(0xFF7C3AED), width: 1.5);
+        return BorderSide(color: colors.accent, width: 1.5);
     }
   }
 
-  Color _getDisabledBackgroundColor(ColorScheme colorScheme) {
+  Color _getDisabledBackgroundColor(AppColors colors) {
     switch (variant) {
       case AppButtonVariant.primary:
       case AppButtonVariant.destructive:
-        return const Color(0xFFE2E8F0); // Subtle soft gray disabled surface
+        return colors.surfaceRaised;
       case AppButtonVariant.secondary:
         return Colors.transparent;
     }

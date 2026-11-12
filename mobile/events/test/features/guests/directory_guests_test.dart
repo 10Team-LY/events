@@ -515,7 +515,8 @@ void main() {
       ));
       expect(scaffold.floatingActionButtonLocation, isA<AlwaysRightFloatFabLocation>());
       final fabLocation = scaffold.floatingActionButtonLocation as AlwaysRightFloatFabLocation;
-      expect(fabLocation.offsetY, 70.0);
+      expect(fabLocation.offsetY, 0.0);
+      expect(fabLocation.respectBottomNav, isTrue);
     });
   });
 
@@ -581,6 +582,50 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Save (2)'), findsOneWidget);
+    });
+
+    test('DirectoryGuestsProvider supports multi-select and deleteSelected', () async {
+      final fakeRepo = FakeDirectoryGuestRepository();
+      fakeRepo.guestsToReturn = [
+        DirectoryGuestModel(
+          id: 1,
+          name: 'Guest One',
+          phone: '+218911111111',
+          createdAt: DateTime.now(),
+        ),
+        DirectoryGuestModel(
+          id: 2,
+          name: 'Guest Two',
+          phone: '+218922222222',
+          createdAt: DateTime.now(),
+        ),
+        DirectoryGuestModel(
+          id: 3,
+          name: 'Guest Three',
+          phone: '+218933333333',
+          createdAt: DateTime.now(),
+        ),
+      ];
+      final provider = DirectoryGuestsProvider(fakeRepo);
+      await provider.loadInitialData();
+
+      expect(provider.isMultiSelectMode, isFalse);
+      expect(provider.selectedCount, 0);
+
+      provider.toggleSelection(1);
+      provider.toggleSelection(2);
+      expect(provider.isMultiSelectMode, isTrue);
+      expect(provider.selectedCount, 2);
+      expect(provider.isGuestSelected(1), isTrue);
+      expect(provider.isGuestSelected(2), isTrue);
+      expect(provider.isGuestSelected(3), isFalse);
+
+      final success = await provider.deleteSelected();
+      expect(success, isTrue);
+      expect(provider.isMultiSelectMode, isFalse);
+      expect(provider.selectedCount, 0);
+      expect(provider.guests.length, 1);
+      expect(provider.guests.first.id, 3);
     });
   });
 }

@@ -376,7 +376,7 @@ class _DashboardViewState extends State<DashboardView> {
                   ),
                 )
               : null),
-      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(offsetY: 70),
+      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(),
     );
   }
 

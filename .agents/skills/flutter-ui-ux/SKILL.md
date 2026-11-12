@@ -27,6 +27,30 @@ Before creating any UI widget, card, button, dialog frame, or control:
 5. **Pull-to-Refresh Standard (Facebook Style):** Never use static refresh buttons in AppBars. Always wrap screens in `AppPullToRefresh` to provide natural drag-down-to-refresh with haptic feedback.
 6. **Zero-State Onboarding Standard:** Never show dead-end empty states. Always use `AppEmptyState` with an actionable Call-To-Action button (e.g. "Create First Event") that opens the creation flow directly. Ensure pull-to-refresh remains functional even on empty states.
 
+---
+
+## AdaptiveTheme & Design Token Architecture (MANDATORY)
+
+### 1. Zero `isDark` Conditionals in Widgets
+- **NEVER use `final isDark = Theme.of(context).brightness == Brightness.dark;` or `isDark ? Color(...) : Color(...)` inside build methods, screens, or reusable widgets.**
+- Branching on brightness in widgets is a severe performance and maintainability anti-pattern:
+  - It triggers unnecessary recalculations and rebuild overhead in list views.
+  - It scatters hardcoded hex colors across files instead of centralizing them in theme tokens.
+  - It bypasses Flutter's Material 3 theme resolution.
+
+### 2. Universal `context.colors` Consumption
+- The entire application is powered by `adaptive_theme` (configured via `AppTheme.buildLightTheme()` and `AppTheme.buildDarkTheme()`).
+- All colors MUST be consumed through `context.colors.*` (`AppColorsExtension`):
+  - Surfaces: `context.colors.surface`, `context.colors.surfaceRaised`, `context.colors.surfaceSunken`, `context.colors.background`
+  - Text: `context.colors.textPrimary`, `context.colors.textSecondary`, `context.colors.textDisabled`, `context.colors.textOnAccent`
+  - Borders: `context.colors.border`, `context.colors.borderStrong`
+  - Accents & Status: `context.colors.accent`, `context.colors.accentContainer`, `context.colors.success`, `context.colors.warning`, `context.colors.danger`, `context.colors.venueAccent`
+- When the user toggles dark mode, `AdaptiveTheme` smoothly swaps the root `ThemeData`, and Flutter's inherited widget mechanism automatically delivers the updated tokens to all child widgets with zero per-widget conditional logic.
+
+### 3. Centralized Theme Switching
+- All theme switching (Light / Dark / System) MUST go through `ThemeModeController` (`lib/src/core/theme/theme_mode_controller.dart`), which cleanly interfaces with `AdaptiveTheme.of(context)`. Never import `package:adaptive_theme` directly into feature screens.
+
+
 
 
 ---

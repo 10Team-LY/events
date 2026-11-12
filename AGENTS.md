@@ -35,6 +35,8 @@ Load and follow the matching skill in `.agents/skills/` before implementing work
 9. `flutter-localization`
 10. `flutter-testing`
 11. `flutter-performance`
+12. `solid-principles`
+13. `provider-agnostic-integration-architecture`
 
 Follow the matching workflow in `.agents/workflows/`:
 - `new-feature.md`

@@ -399,6 +399,28 @@ class DirectoryGuestsProvider extends ChangeNotifier {
     }
   }
 
+  /// Bulk deletes all currently selected guests from the directory.
+  Future<bool> deleteSelected() async {
+    if (_selectedIds.isEmpty) return false;
+    final idsToDelete = _selectedIds.toList();
+    try {
+      for (final id in idsToDelete) {
+        await _repository.deleteGuest(id);
+      }
+      _guests.removeWhere((g) => idsToDelete.contains(g.id));
+      _totalCount = (_totalCount - idsToDelete.length).clamp(0, double.infinity).toInt();
+      _selectedIds.clear();
+      _isMultiSelectMode = false;
+      _groups = await _repository.fetchGroups();
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<GuestGroupModel?> createGroup(String name, String color, [String? description]) async {
     try {
       final created = await _repository.createGroup(name, color, description);

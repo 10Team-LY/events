@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/utils/phone_normalizer.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_phone_field.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -95,14 +97,7 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
   }
 
   static String normalizePhone(String raw) {
-    String cleaned = raw.replaceAll(RegExp(r'[\s\-\(\)]'), '');
-    if (cleaned.startsWith('+')) return cleaned;
-    if (cleaned.startsWith('00')) return '+${cleaned.substring(2)}';
-    if (cleaned.startsWith('05')) return '+966${cleaned.substring(1)}';
-    if (cleaned.startsWith('966')) return '+$cleaned';
-    if (cleaned.startsWith('0')) return '+966${cleaned.substring(1)}';
-    if (cleaned.length >= 9) return '+966$cleaned';
-    return cleaned;
+    return PhoneNormalizer.toE164(raw, fallbackCountryCode: '218') ?? raw;
   }
 
   void _parsePastedText() {
@@ -491,7 +486,7 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
             child: AppTextField(
               name: 'pasted_guests',
               controller: _pasteCtrl,
-              hintText: 'Ahmed Al-Salem 0501234567 +1\nSara Khalid +966555123456 +2\nMohammed 0541112233',
+              hintText: 'Ahmed Al-Salem 0927633595 +1\nSara Khalid +218915551234 +2\nMohammed 0914111223',
               maxLines: 12,
             ),
           ),
@@ -522,12 +517,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
           prefixIcon: Icons.person_outline_rounded,
         ),
         const SizedBox(height: 10),
-        AppTextField(
-          name: 'guest_phone',
-          controller: _quickPhoneCtrl,
-          hintText: 'Phone Number (e.g. 0501234567)',
-          keyboardType: TextInputType.phone,
-          prefixIcon: Icons.phone_outlined,
+        AppPhoneField(
+          hintText: '09xxxxxxxx',
+          onChanged: (full) {
+            _quickPhoneCtrl.text = full;
+          },
         ),
         const SizedBox(height: 10),
         Row(

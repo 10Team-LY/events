@@ -22,6 +22,20 @@ class MapVenuesLayerController {
   static const String unclusteredLabelsLayerId = 'venues-unclustered-labels';
   static const String selectedLabelsLayerId = 'venues-selected-label';
 
+  /// Anti-collision filter for unclustered labels: excludes clustered points and selected venues.
+  static const List<dynamic> unclusteredLabelsFilter = [
+    'all',
+    ['!', ['has', 'point_count']],
+    ['!=', ['get', 'is_selected'], true],
+  ];
+
+  /// Filter for selected label: strictly matching the actively selected venue.
+  static const List<dynamic> selectedLabelsFilter = [
+    'all',
+    ['!', ['has', 'point_count']],
+    ['==', ['get', 'is_selected'], true],
+  ];
+
   MapLibreMapController? _mapController;
   List<VenueModel> _venues = [];
   int? _selectedVenueId;
@@ -449,7 +463,7 @@ class MapVenuesLayerController {
             textHaloColor: _isDark ? '#000000' : '#FFFFFF',
             textHaloWidth: 2.2,
           ),
-          filter: ['!', ['has', 'point_count']],
+          filter: unclusteredLabelsFilter,
           minzoom: 9.0,
           enableInteraction: true,
         );
@@ -476,11 +490,7 @@ class MapVenuesLayerController {
             textAllowOverlap: true,
             textIgnorePlacement: true,
           ),
-          filter: [
-            'all',
-            ['!', ['has', 'point_count']],
-            ['==', ['get', 'is_selected'], true],
-          ],
+          filter: selectedLabelsFilter,
           minzoom: 9.0,
           enableInteraction: true,
         );

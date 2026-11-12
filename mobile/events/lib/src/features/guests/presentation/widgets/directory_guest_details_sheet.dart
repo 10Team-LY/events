@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/models/directory_guest_model.dart';
@@ -54,19 +54,11 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
   }
 
   Future<void> _call() async {
-    final clean = widget.guest.phone.replaceAll(RegExp(r'\s+'), '');
-    final uri = Uri.parse('tel:$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    }
+    await ExternalLauncher.openPhone(widget.guest.phone, context: context);
   }
 
   Future<void> _whatsApp() async {
-    final clean = widget.guest.phone.replaceAll(RegExp(r'[^\d]'), '');
-    final uri = Uri.parse('https://wa.me/$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    await ExternalLauncher.openWhatsAppChat(widget.guest.phone, '', context: context);
   }
 
   @override

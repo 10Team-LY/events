@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Faaliyat",
+  "appTitle": "GuestFlow",
   "welcomeBack": "Welcome back",
   "loginSubtitle": "Sign in to continue managing your events.",
   "emailLabel": "Email Address",
@@ -297,7 +297,7 @@
   "pasteGoogleMapsLink": "Or paste a Google Maps link...",
   "resolveLink": "Resolve",
   "getDirections": "Get Directions:",
-  "phoneValidation": "Invalid phone format. Must be a valid phone number (e.g. +966512345678 or 0512345678).",
+  "phoneValidation": "Invalid phone format. Must be a valid phone number (e.g. +218927633595 or 0927633595).",
   "capacityValidation": "Please enter a valid guest capacity number (greater than 0).",
   "venueSelectValidation": "Please select or create a venue first",
   "venueCoordinatesValidation": "Invalid coordinates (0, 0). Please pick the venue location on the map.",
@@ -851,7 +851,7 @@
   "staffNameHint": "e.g. Ahmad Al-Mansoor",
   "fullNameRequired": "Full name is required",
   "nameMinLength": "Name must be at least 2 characters",
-  "staffPhoneHint": "05xxxxxxxx or +9665xxxxxxxx",
+  "staffPhoneHint": "09xxxxxxxx or +2189xxxxxxxx",
   "phoneRequired": "Phone number is required",
   "invalidPhone": "Please enter a valid phone number",
   "staffEmailHint": "staff@example.com",
@@ -943,5 +943,25 @@
   "gateOperations": "Gate Operations",
   "scannerPerformance": "High-speed offline scanner active",
   "filterAllEvents": "All Events",
-  "analyticsEmptySubtitle": "Create events and invite guests to see attendance trends and metrics."
+  "analyticsEmptySubtitle": "Create events and invite guests to see attendance trends and metrics.",
+  "bulkDeleteStaffTitle": "Delete Selected Staff?",
+  "bulkDeleteStaffConfirm": "Are you sure you want to delete {count} selected staff members?",
+  "@bulkDeleteStaffConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDeleteVenuesTitle": "Delete Selected Venues?",
+  "bulkDeleteVenuesConfirm": "Are you sure you want to delete {count} selected venues? This action cannot be undone.",
+  "@bulkDeleteVenuesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venuesDeletedSuccess": "Selected venues deleted successfully",
+  "guestsDeletedSuccess": "Selected guests deleted successfully"
 }

@@ -1,9 +1,9 @@
 import 'package:events/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../home/data/models/venue_model.dart';
 
@@ -48,48 +48,22 @@ class VenueShareSheet extends StatelessWidget {
 
   Future<void> _shareToWhatsApp(BuildContext context) async {
     final text = _formatShareText();
-    final encoded = Uri.encodeComponent(text);
-    final uri = Uri.parse('https://wa.me/?text=$encoded');
-
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        if (context.mounted) {
-          AppToast.error(
-            context,
-            'WhatsApp is not installed or cannot be opened.',
-          );
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        AppToast.error(context, 'Error launching WhatsApp: $e');
-      }
-    }
+    await ExternalLauncher.openWhatsAppShare(text, context: context);
   }
 
   Future<void> _launchExternalMap(
     BuildContext context,
     String? urlString,
   ) async {
-    if (urlString == null || urlString.isEmpty) {
-      AppToast.warning(context, 'Directions link unavailable for this venue.');
-      return;
-    }
-
-    final uri = Uri.parse(urlString);
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        if (context.mounted) {
-          AppToast.error(context, 'Could not launch map app.');
-        }
-      }
-    } catch (e) {
-      if (context.mounted) AppToast.error(context, 'Error: $e');
-    }
+    final lat = venue.latitude;
+    final lng = venue.longitude;
+    await ExternalLauncher.openDirections(
+      lat,
+      lng,
+      label: venue.name,
+      fallbackUrl: urlString,
+      context: context,
+    );
   }
 
   void _copyToClipboard(BuildContext context) {

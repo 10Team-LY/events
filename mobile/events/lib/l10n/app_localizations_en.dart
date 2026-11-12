@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Faaliyat';
+  String get appTitle => 'GuestFlow';
 
   @override
   String get welcomeBack => 'Welcome back';
@@ -744,7 +744,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneValidation =>
-      'Invalid phone format. Must be a valid phone number (e.g. +966512345678 or 0512345678).';
+      'Invalid phone format. Must be a valid phone number (e.g. +218927633595 or 0927633595).';
 
   @override
   String get capacityValidation =>
@@ -1933,7 +1933,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameMinLength => 'Name must be at least 2 characters';
 
   @override
-  String get staffPhoneHint => '05xxxxxxxx or +9665xxxxxxxx';
+  String get staffPhoneHint => '09xxxxxxxx or +2189xxxxxxxx';
 
   @override
   String get phoneRequired => 'Phone number is required';
@@ -2160,4 +2160,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsEmptySubtitle =>
       'Create events and invite guests to see attendance trends and metrics.';
+
+  @override
+  String get bulkDeleteStaffTitle => 'Delete Selected Staff?';
+
+  @override
+  String bulkDeleteStaffConfirm(int count) {
+    return 'Are you sure you want to delete $count selected staff members?';
+  }
+
+  @override
+  String get bulkDeleteVenuesTitle => 'Delete Selected Venues?';
+
+  @override
+  String bulkDeleteVenuesConfirm(int count) {
+    return 'Are you sure you want to delete $count selected venues? This action cannot be undone.';
+  }
+
+  @override
+  String get venuesDeletedSuccess => 'Selected venues deleted successfully';
+
+  @override
+  String get guestsDeletedSuccess => 'Selected guests deleted successfully';
 }

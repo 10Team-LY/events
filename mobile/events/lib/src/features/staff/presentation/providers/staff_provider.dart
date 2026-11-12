@@ -18,11 +18,51 @@ class StaffProvider extends ChangeNotifier {
   StaffFilter _currentFilter = StaffFilter.all;
   String _searchQuery = '';
 
+  final Set<int> _selectedIds = {};
+  bool _isMultiSelectMode = false;
+
   List<StaffMemberModel> get allStaff => _staffList;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   StaffFilter get currentFilter => _currentFilter;
   String get searchQuery => _searchQuery;
+
+  Set<int> get selectedIds => Set.unmodifiable(_selectedIds);
+  bool get isMultiSelectMode => _isMultiSelectMode;
+  int get selectedCount => _selectedIds.length;
+
+  bool isStaffSelected(int id) => _selectedIds.contains(id);
+
+  void toggleSelection(int id) {
+    if (_selectedIds.contains(id)) {
+      _selectedIds.remove(id);
+      if (_selectedIds.isEmpty) {
+        _isMultiSelectMode = false;
+      }
+    } else {
+      _selectedIds.add(id);
+      _isMultiSelectMode = true;
+    }
+    notifyListeners();
+  }
+
+  void startSelection(int id) {
+    _selectedIds.add(id);
+    _isMultiSelectMode = true;
+    notifyListeners();
+  }
+
+  void selectAll() {
+    _selectedIds.addAll(filteredStaff.map((s) => s.id));
+    _isMultiSelectMode = true;
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    _selectedIds.clear();
+    _isMultiSelectMode = false;
+    notifyListeners();
+  }
 
   int get totalCount => _staffList.length;
   int get activeCount => _staffList.where((s) => s.isCurrentlyActive).length;
@@ -192,7 +232,31 @@ class StaffProvider extends ChangeNotifier {
   Future<void> deleteStaff(int staffId) async {
     await _repository.deleteStaff(staffId);
     _staffList.removeWhere((s) => s.id == staffId);
+    _selectedIds.remove(staffId);
+    if (_selectedIds.isEmpty) {
+      _isMultiSelectMode = false;
+    }
     notifyListeners();
+  }
+
+  /// Bulk deletes all currently selected staff members.
+  Future<bool> deleteSelected() async {
+    if (_selectedIds.isEmpty) return false;
+    final idsToDelete = _selectedIds.toList();
+    try {
+      for (final id in idsToDelete) {
+        await _repository.deleteStaff(id);
+      }
+      _staffList.removeWhere((s) => idsToDelete.contains(s.id));
+      _selectedIds.clear();
+      _isMultiSelectMode = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
   }
 
   StaffMemberModel? getStaffById(int id) {

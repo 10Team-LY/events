@@ -77,5 +77,6 @@ flutter:
   assets:
     - assets/lotties/
     - assets/icons/
+    - assets/data/
     # - assets/images/
     # - assets/translations/

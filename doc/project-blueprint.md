@@ -539,6 +539,149 @@ GuestFlow/
     - **Zero-Overflow Layout Hardening (`ProfileScreen` & `SettingsScreen`):** Master-detail rows in `ProfileScreen._buildInfoRow` use `Flexible(fit: FlexFit.loose)` on labels and `Expanded` with `TextOverflow.ellipsis` on values, permanently eliminating the `RIGHT OVERFLOWED BY 38 PIXELS` error. Replaced remaining hardcoded colors in `SettingsScreen` with `context.colors` design tokens (`accent`, `accentHover`, `textOnAccent`, `success`, `successContainer`).
     - **Comprehensive Test Suite (`test/features/profile/profile_screen_test.dart`):** Added tests verifying UUID suppression, localized role and workspace values, Arabic avatar initials, and zero overflow on narrow 320px screens in RTL (148/148 tests passing; 0 analyzer errors).
 
+  - **Human-Readable Identity, UUID Elimination & RTL Back Chevron (Completed):**
+    - **Backend Full Name & Workspace Propagation:** Updated `backend/app/tenants/tasks.py` in `provision_tenant_schema` to assign `first_name`, `last_name`, and `full_name` from `Client` to the newly provisioned Organizer `User`. Updated `UnifiedLoginSerializer` and `CurrentUserProfileSerializer` in `backend/app/accounts/serializers.py` to filter out raw UUIDs and resolve human-friendly names (e.g. `'المنظم'` / `'موظف بوابة'` and `'مساحة العمل'`).
+    - **Flutter AuthProvider Identity Sanitization:** Updated `isOwner` in `AuthProvider` to check both `'owner'` and `'organizer'`. Hardened `getLocalizedDisplayName`, `getLocalizedWorkspace`, `getLocalizedRole`, and `getLocalizedInitial` to guarantee that no raw UUID or machine identifier is ever displayed in UI headers, avatar chips, or settings cards.
+    - **Universal RTL Back Navigation Chevron (`AppBackButton`):** In `app_back_button.dart`, dynamically select `Icons.arrow_forward_ios_rounded` when `isRtl` is true and `flipInRtl` is active, ensuring the back arrow points to the **RIGHT** (`>`) in RTL Arabic (returning to the previous screen) and to the **LEFT** (`<`) in LTR English.
+    - **Zero-Overflow Profile Information Cards:** Guaranteed zero overflow in `ProfileScreen._buildInfoRow` by applying `Expanded(child: Text(..., overflow: TextOverflow.ellipsis))` alongside `Flexible(fit: FlexFit.loose)` on labels.
+
+- **Design Token Theming & Adaptive Theme Migration (Completed):**
+  - **Single Design-Token System (`lib/src/core/theme/`):** Replaced fragmented dark/light theme definitions and ad-hoc colors with unified tokens: `AppColorPalette`, `context.colors`, and `AppColors`. Facebook-style dark mode palette (`#18191A` canvas, `#242526` surface, `#3A3B3C` elevated inputs, `#3E4042` borders, `#E4E6EB` primary text, `#B0B3B8` secondary text, `#6C4CE8` brand violet).
+  - **Adaptive Theme Architecture:** Integrated `adaptive_theme: 3.7.1` behind an isolated `ThemeModeController` (`lib/src/core/theme/theme_mode_controller.dart`), providing clean light/dark/system switching, state persistence, and `resolvedBrightness(context)` without leaking package internals to screens or providers.
+  - **Dark Mode Contrast Hardening:** Fixed guest names and secondary list items appearing black in dark mode by binding all typography and list tiles strictly to `context.colors.textPrimary` and `context.colors.textSecondary`.
+  - **App Renaming:** Updated branding to "فعاليات" in Arabic and "Faaliyat - GuestFlow" in English across native Android/iOS manifests and localized strings.
+
+- **Tasks Management Feature (End-to-End Implementation Completed):**
+  - **Backend Model & Endpoints (`backend/app/events/`):**
+    - `Task` model in `events/models.py` (`event`, `title`, `description`, `assigned_to`, `due_at`, `priority`: `low`/`medium`/`high`, `is_completed`, `completed_at`, `completed_by`, `created_by`, `version`, `source`: `manual`/`suggested`, `suggested_key`).
+    - Derived status: server-annotated `status` (`done` | `overdue` | `open`).
+    - Permissions: Organizer has full CRUD; Staff has scoped visibility to assigned and unassigned open tasks for their assigned events, with completion toggling and a 10s undo window.
+    - ViewSet: `TaskViewSet` at `/api/events/tasks/` equipped with `MutationEnvelopeMixin` for single-trip synchronization.
+    - Aggregated summaries: Integrated `task_summary` into `EventSerializer` and `/api/events/dashboard/`.
+  - **Local-First Drift Schema & Sync (`lib/src/core/database/`):**
+    - Added `CachedTasks` table to Drift SQLite schema with indexes on `(eventId, status)` and `(assignedToId, status)`.
+    - Integrated task changes and deletions into `AppDatabase.applySyncChanges` and single-trip mutation envelopes.
+  - **Mobile UI & Architecture (`lib/src/features/tasks/`):**
+    - `TasksView` bottom tab: YouTube-style filter bar (`All`, `Pending`, `Due Today`, `Overdue`, `Completed`), event selector dropdown, live search with Arabic normalization, priority indicators, swipe-to-complete with 10s undo toast, and collapsing FAB.
+    - `CreateEditTaskSheet`: Bottom sheet with title, description, event picker, `StaffPickerSheet` assignment, priority selector, and date-time picker.
+    - Integrations: Embedded task breakdown cards in `EventDetailsScreen` and dashboard attention links.
+
+- **New Device Bootstrap Sync Bug Fix (Completed):**
+  - **Root Cause:** When logging in or syncing on a new device (`meta.cursor == 0`), `GET /api/sync/bootstrap/` failed with a 500 error (`NameError: name 'timezone' is not defined` in `sync/serializers.py` line 34 and `events/serializers.py` line 367), preventing Drift SQLite from hydrating initial event, venue, guest, task, and shift records.
+  - **Resolution:**
+    - Added `from django.utils import timezone` to `backend/app/sync/serializers.py` and `backend/app/events/serializers.py`.
+    - Added `from django.db.models import Count, Q, Sum` to `backend/app/events/serializers.py`.
+    - Hardened `backend/app/sync/idempotency.py` to extract `Idempotency-Key` safely from both `request.headers` and `request.META['HTTP_IDEMPOTENCY_KEY']`.
+    - Secured `record_idempotency` by encoding `response_data` via `json.loads(json.dumps(response_data, cls=JSONEncoder))` ensuring Decimal (venue coordinates) and datetime objects are safely stored in PostgreSQL `JSONField` without serialization errors.
+    - Updated `backend/app/sync/tests.py` fixtures with valid venue addresses and coordinates.
+    - Verified all 17/17 tests in `sync.tests` and 9/9 tests in `events.tests_tasks` pass with 100% success.
+
+- **Staff Dark Mode Contrast & Theme Hardening (Completed):**
+  - **Root Cause:** In dark mode, `StaffFormScreen` and staff dialogs rendered blinding white cards and low-contrast text because `ElevatedFieldCard` defaulted to hardcoded `Colors.white`, `AppButton` defaulted disabled backgrounds to `Color(0xFFE2E8F0)`, `AppTextField` lacked disabled/read-only tokens, and `staff_picker_sheet.dart` / `change_password_screen.dart` used `isDark ? Color(...) : Color(...)` conditionals.
+  - **Resolution:**
+    - Refactored `ElevatedFieldCard` default `backgroundColor` to `null` -> dynamically resolves to `context.colors.surface` with `context.colors.border` and elevation shadows.
+    - Tokenized `AppButton` and `AppTextField` with dedicated `readOnly`, `disabledBorder`, `surfaceSunken` fill, and WCAG 4.5:1 text contrast (`textSecondary` on `surfaceSunken`).
+    - Enforced immutable phone field in edit mode (`readOnly: isEdit`) with localized helper text.
+    - Tokenized all screens and widgets in `features/staff` (`StaffFormScreen`, `StaffDetailsScreen`, `StaffListScreen`, `CredentialsSheet`, `StaffPickerSheet`, `ChangePasswordScreen`), completely eliminating `isDark` branching and hardcoded hex colors (including `staff_list_screen.dart:421`).
+    - Standardized `AdaptiveTheme` (`package:adaptive_theme`) as the root theme provider with pre-computed design tokens accessed through `context.colors`, eliminating non-performant `isDark` ternary conditionals in widget build methods across the application.
+    - Updated project skills (`flutter-ui-ux`, `flutter-performance`, `flutter-architecture`) and `.agents/rules/flutter-rules.md` to mandate `AdaptiveTheme` and forbid `isDark` branching.
+    - Added comprehensive widget test suite `test/features/staff/staff_theme_test.dart` (all 7/7 tests passed).
+
+- **External Launchers & Real-Device Launcher Hardening (Completed):**
+  - **Root Causes on Real Devices:**
+    1. Android 11+ Package Visibility: Missing `<queries>` in `AndroidManifest.xml` caused `canLaunchUrl` to return `false` for HTTPS, WhatsApp, and Google Maps.
+    2. iOS URL Schemes: Missing `LSApplicationQueriesSchemes` in `Info.plist` for `whatsapp`, `comgooglemaps`, and `waze`.
+    3. `canLaunchUrl` HTTPS Gating: Calling `canLaunchUrl` before launching standard HTTPS URLs fails on Android 11+ even when a browser exists.
+    4. WhatsApp Number Normalization: `wa.me/` fails if the number contains `+`, spaces, dashes, or leading `00`.
+    5. Platform-View Touch Swallowing: MapLibre native platform view swallowed touch events for overlay buttons in `LocationPickerScreen`.
+  - **Resolution:**
+    - Added comprehensive `<queries>` block to `AndroidManifest.xml` and `LSApplicationQueriesSchemes` to `Info.plist`.
+    - Created pure `PhoneNormalizer` (`lib/src/core/utils/phone_normalizer.dart`): converts Arabic-Indic digits (`٠-٩`), strips leading `+` and `00`, prepends country code (`966`), and validates 8-15 digit international length.
+    - Created centralized `ExternalLauncher` (`lib/src/core/utils/external_launcher.dart`):
+      - Pure URI builders (`whatsappChatUri`, `whatsappNativeChatUri`, `googleDirectionsUri`, `appleMapsUri`, `wazeUri`, `geoUri`, `telUri`, `mailtoUri`).
+      - Typed `LaunchResult` (`success`, `fallbackUsed`, `copiedToClipboard`, `failed`, `cancelled`).
+      - Fallback chains: Native App -> Web URI -> Clipboard Copy -> AppToast user feedback. Never throws unhandled exceptions to UI.
+      - Never gates HTTPS launches on `canLaunchUrl` on Android.
+    - Migrated all 9 launch call sites across the entire application to `ExternalLauncher`.
+    - Added `LocationPickerScreen` touch barrier (`GestureDetector(behavior: HitTestBehavior.opaque)`).
+    - Added architecture guardrail test (`url_launcher_guardrail_test.dart`) preventing direct `package:url_launcher` imports outside `external_launcher.dart`. All 24/24 launcher tests passed.
+
+- **AppToast Top Overlay Architecture (Completed):**
+  - **Root Cause:** `CherryToast` wrapped its content inside a standard `AlertDialog`, inheriting the theme's dialog border and rendering a broken, rectangular outline box on physical devices.
+  - **Resolution:** Completely replaced `CherryToast` with custom lightweight `_ToastOverlayWidget` inserted directly into Flutter's `OverlayEntry`. Features smooth slide-and-fade animation, drag-to-dismiss, and theme token styling (`colors.surface`, `colors.border`, `colors.accent`, `colors.danger`, `colors.success`).
+
+- **Floating Action Button Safe-Area Hardening (Completed):**
+  - Upgraded `AlwaysRightFloatFabLocation` to dynamically calculate `scaffoldGeometry.minViewPadding.bottom + 88.0` (with bottom nav bar) or `minViewPadding.bottom + 16.0` (without nav bar), guaranteeing consistent 16px floating clearance above the bottom navigation bar on physical devices with 34px gesture insets or 3-button navigation bars.
+
+- **Phone Number Prefix & Country Architecture — Libya (+218) Standard (Completed):**
+  - **Problem Statement:** Phone numbers across all user types and entities (Staff, Guests, Venues, Onboarding) previously defaulted to Saudi Arabia (`+966`) without any country dial code or flag selector in the UI. Domestic numbers entered as `0927633595` or `927633595` were mistakenly assigned `+966` or failed validation.
+  - **Catalog & Asset Implementation:**
+    - Created comprehensive country catalog asset `mobile/events/assets/data/countries.json` with 250+ nations and registered in `pubspec.yaml` (`- assets/data/`).
+    - Prioritized Arab/MENA region with **Libya (`LY`, `+218`, `🇱🇾`, example `927633595`)** as index #0 and platform default.
+    - Created immutable `CountryCode` model and synchronous in-memory `CountryCodes` catalog in `lib/src/core/models/country_code.dart` with `defaultCountry = Libya (+218)`, `findByDialCode`, `findByIso`, and prefix parsing `extractCountry`.
+  - **Composite Phone Input Widget (`AppPhoneField`):**
+    - Built production-ready `AppPhoneField` (`lib/src/core/widgets/app_phone_field.dart`) combining a dedicated country calling code button (flag + dial code) and an LTR national number input.
+    - Automatically strips domestic leading zero on E.164 output (e.g. `0927633595` -> `+218927633595`).
+    - Smart international paste detection: automatically resolves country code and sets flag if user pastes a number with international prefix `+`.
+    - Meets WCAG 4.5:1 text contrast for read-only / disabled states (`readOnly: isEdit` in StaffFormScreen).
+  - **Country Picker Modal (`CountryPickerBottomSheet`):**
+    - Modal bottom sheet with bilingual search (Arabic Harakat & Alef normalization via `normalizeArabicText`, English, and dial code search).
+    - Tokenized design with active country checkmark and haptic feedback.
+  - **Backend & Core Utilities Alignment:**
+    - Updated `PhoneNormalizer` (`lib/src/core/utils/phone_normalizer.dart`) with `defaultCountryCode = '218'`, Libyan mobile prefix recognition (`091`..`096`, `9`), and automatic leading zero stripping.
+    - Updated Django backend `normalize_phone_number` (`backend/app/events/text_utils.py`) to default to `+218` (Libya), handling Libyan domestic numbers (`09...` 10 digits -> `+2189...`, `9...` 9 digits -> `+2189...`) while preserving existing international formats.
+  - **Feature Integration Across Mobile App:**
+    - `StaffFormScreen`: Integrated `AppPhoneField` with immutable phone in edit mode.
+    - `AddGuestsSheet`: Integrated `AppPhoneField` for single-guest entry, updated bulk-import paste instructions to Libyan format, and aligned quick normalization with `PhoneNormalizer.toE164(raw, fallbackCountryCode: '218')`.
+    - `VenueFormContent`: Integrated `AppPhoneField` for venue contact phone.
+    - `OrganizerOnboardingWizardScreen`: Updated example phone placeholders to Libyan numbers (`092 123 4567`).
+    - ARB localization files (`app_en.arb`, `app_ar.arb`): Updated phone validation error and hint strings to Libyan standard (`09xxxxxxxx` / `+2189xxxxxxxx`).
+  - **Test Suite Verification:**
+    - `test/core/widgets/app_phone_field_test.dart` (8/8 tests passed).
+    - `test/core/utils/external_launcher_test.dart` (24/24 tests passed).
+    - `test/features/staff/staff_theme_test.dart` (7/7 tests passed).
+    - `test/features/staff/staff_test.dart` (6/6 tests passed).
+    - `test/core/architecture/url_launcher_guardrail_test.dart` (1/1 tests passed).
+    - Zero static analysis errors via `analyze_files`.
+
+- **Venue Map Label Anti-Collision, Details Sheet Directions, & GuestFlow Rebranding (Completed):**
+  - **Map Label Duplication Resolution:**
+    - *Root Cause:* In `MapVenuesLayerController`, layer 6 (`venues-unclustered-labels`) filtered only on `['!', ['has', 'point_count']]`. When a venue was selected, both layer 6 (with font size 14, offset `[0, -3.2]`) and layer 7 (`venues-selected-label`, with font size 15, offset `[0, -3.4]`) rendered the label at the same time, producing duplicated text ghosting behind each other.
+    - *Resolution:* Partitioned the label layers into mutually exclusive filters. Layer 6 now uses `['all', ['!', ['has', 'point_count']], ['!=', ['get', 'is_selected'], true]]`, while layer 7 uses `['all', ['!', ['has', 'point_count']], ['==', ['get', 'is_selected'], true]]`. Exactly one label is rendered per venue with zero ghosting.
+  - **Venue Details Sheet Navigation & Directions:**
+    - *Root Cause:* Users previously had to tap "Share" (which opened `VenueShareSheet`) just to access external navigation apps (Google Maps, Apple Maps, Waze).
+    - *Resolution:* Directly integrated the Directions action into `VenueDetailsSheet`:
+      - Added dedicated Directions & Navigation card in the sheet body with one-tap Google Maps button, Apple Maps, Waze, and GPS coordinates clipboard copy.
+      - Added direct "Directions" button (`ElevatedButton.icon`, Google Blue) in the bottom action bar that launches Google Maps via `ExternalLauncher.openDirections`.
+      - Updated `EventVenueDialog` so its "Directions" button launches navigation with `ExternalLauncher.openDirections` instead of merely copying text.
+  - **Platform-Wide App Rebranding to "GuestFlow":**
+    - Replaced legacy app names ("فعاليات" and "Faaliyat" / "events") across all platform targets:
+      - Flutter ARB: `appTitle: "GuestFlow"` in `app_en.arb` and `app_ar.arb`.
+      - Flutter Localization classes: `appTitle => 'GuestFlow'` in `app_localizations_en.dart` and `app_localizations_ar.dart`.
+      - Root `App` fallback title: `onGenerateTitle: ... ?? 'GuestFlow'`.
+      - Android: Updated `app_name` to "GuestFlow" in `android/app/src/main/res/values/strings.xml` and `res/values-ar/strings.xml`.
+      - iOS: Updated `CFBundleDisplayName` and `CFBundleName` to "GuestFlow" in `ios/Runner/Info.plist`.
+      - Web: Updated `<title>` and `<meta name="apple-mobile-web-app-title">` in `web/index.html`, and `name`/`short_name` in `web/manifest.json`.
+  - **Verification:**
+    - 44/44 unit and widget tests passing across `map_venues_layer_controller_test.dart`, `venues_provider_test.dart`, `venue_location_test.dart`, `map_style_service_test.dart`, `venues_hub_sheet_test.dart`, `external_launcher_test.dart`, and `url_launcher_guardrail_test.dart`.
+    - Zero static analysis errors via `analyze_files`.
+
+  - **Multi-Select & Bulk Delete Across Guests, Staff, and Venues (Completed):**
+    - **Global Guest Directory Bulk Delete (`DirectoryGuestsProvider` & `GuestsView`):**
+      - Implemented `deleteSelected()` in `DirectoryGuestsProvider` with support for local-first Drift database synchronization and batch API deletion.
+      - Added bulk delete action button to `_buildMultiSelectBar` in `GuestsView` with localized confirmation dialog (`bulkDeleteTitle`, `bulkDeleteConfirm(count)`), destructive styling via `context.colors.danger`, and instant success feedback via `AppToast.success(l10n.guestsDeletedSuccess)`.
+    - **Staff Management Multi-Select on Long Press (`StaffProvider` & `StaffListScreen`):**
+      - Added full selection state to `StaffProvider`: `_selectedIds`, `isMultiSelectMode`, `selectedCount`, `isStaffSelected()`, `startSelection()`, `toggleSelection()`, `selectAll()`, `clearSelection()`, and `deleteSelected()`.
+      - Enhanced `StaffListScreen`: Long press on any staff card triggers `HapticFeedback.mediumImpact()` and activates selection mode; cards display leading checkboxes and `colors.accent` highlight borders.
+      - Integrated floating bottom action bar (`_buildMultiSelectBar`) with live selected count label, "Select All", destructive "Delete" button with confirmation dialog (`bulkDeleteStaffTitle`, `bulkDeleteStaffConfirm(count)`), "Cancel", and automatic hiding of the "Add Staff" FAB.
+    - **Venues Hub Multi-Select on Long Press (`VenuesProvider`, `VenueListItem`, & `VenuesHubScreen`):**
+      - Added full selection state to `VenuesProvider`: `_selectedIds`, `isMultiSelectMode`, `selectedCount`, `isVenueSelected()`, `startSelection()`, `toggleSelection()`, `selectAll()`, `clearSelection()`, and `deleteSelected()`.
+      - Enhanced `VenueListItem`: Added `onLongPress` and `isMultiSelectMode` properties; renders leading checkbox and accent border during multi-select while hiding the trailing 3-dots popup menu.
+      - Enhanced `VenuesHubScreen`: Long press on any venue list item triggers haptic feedback and enters multi-select mode; displays floating bottom action bar with "Select All", destructive "Delete" with confirmation dialog (`bulkDeleteVenuesTitle`, `bulkDeleteVenuesConfirm(count)`), and "Cancel". Re-syncs vector map layers (`_layerController.updateVenues()`) on successful deletion and hides the "New Venue" FAB during multi-select.
+    - **Localization & Test Coverage:**
+      - Added localized strings in English and Arabic (`app_en.arb`, `app_ar.arb`, `app_localizations.dart`, `app_localizations_en.dart`, `app_localizations_ar.dart`): `bulkDeleteStaffTitle`, `bulkDeleteStaffConfirm`, `bulkDeleteVenuesTitle`, `bulkDeleteVenuesConfirm`, `venuesDeletedSuccess`, and `guestsDeletedSuccess`.
+      - Unit and widget test suite in `directory_guests_test.dart`, `staff_test.dart`, and `venues_provider_test.dart` (30/30 tests passing, 0 analyzer errors).
+
 - **Mobile MVP 1 & Permissions Strategy (Source of Truth):**
   - **Full Feature Development in MVP 1:** Build and wire all platform capabilities, UI flows, and management features first across the mobile application.
   - **Permission Gating via RoleGate:** Use `RoleGate` and user permission catalogs (`hasPermission`, `role == 'staff'`) to cleanly hide, restrict, or show actions and UI components for gate/shift staff without fragmenting the codebase or creating divergent UI paths.
@@ -559,6 +702,13 @@ GuestFlow/
 - Added .agents/skills/solid-principles/SKILL.md
 - Added doc/SOLID_PRINCIPLES.md
 - Integrated SOLID principles (SRP, OCP, LSP, ISP, DIP) into architecture and coding standards.
+
+## Provider-Agnostic Integration Architecture (Rule and Skill)
+- Added `.agents/skills/provider-agnostic-integration-architecture/SKILL.md`
+- Added `.agents/rules/provider-agnostic-integration-architecture.md`
+- Added `.cursor/rules/provider-agnostic-integration-architecture.mdc`
+- Mandates Hexagonal Architecture (Ports and Adapters), interchangeable adapters, asynchronous Celery queues, Transactional Outbox, webhook isolation, and strict tenant isolation for all third-party external integrations (WhatsApp, SMS, Email, Payments, Cloud Storage).
+- Updated `AGENTS.md`, `.agents/AGENTS.md`, and `.agents/workflows/api-integration.md` to enforce this rule across all integrations.
 
 ## Widget Reuse Protocol (MANDATORY)
 - **Do NOT create new widgets if a matching or adaptable widget already exists in `lib/src/core/widgets/`.**

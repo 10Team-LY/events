@@ -95,3 +95,14 @@ when practical.
 - Circular dependencies
 - Shared mutable state
 - Business logic in widgets
+- Hardcoded colors or `isDark` branching in widgets
+
+---
+
+## Theming & Adaptive Theme Architecture
+
+- **Root Provider:** `AdaptiveTheme` (`package:adaptive_theme`) wraps the root `MaterialApp.router` in `lib/app.dart`.
+- **Theme Definition:** `AppTheme.buildLightTheme()` and `AppTheme.buildDarkTheme()` provide the single source of truth for all color schemes and token extensions.
+- **Consumption:** Every feature screen, widget, dialog, and bottom sheet accesses colors exclusively via `context.colors` (`AppColorsExtension`).
+- **Encapsulated Controller:** `ThemeModeController` manages switching between Light, Dark, and System modes without exposing `adaptive_theme` internals to feature modules.
+

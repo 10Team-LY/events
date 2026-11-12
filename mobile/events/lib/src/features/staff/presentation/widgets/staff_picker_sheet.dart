@@ -125,13 +125,13 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
     final staffProv = context.watch<StaffProvider>();
 
-    final sheetBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF0F0F0F);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final dividerColor = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final sheetBg = colors.surface;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+    final dividerColor = colors.border;
 
     // Active staff only
     final activeStaff = staffProv.allStaff.where((s) => s.isActive).toList();
@@ -174,7 +174,7 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(top: 12, bottom: 8),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF3E4042) : Colors.grey.shade300,
+                  color: colors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -201,15 +201,15 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.15),
+                              color: colors.accentContainer,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               '${_selectedIds.length}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
+                                color: colors.accent,
                               ),
                             ),
                           ),
@@ -242,7 +242,7 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                         )
                       : null,
                   filled: true,
-                  fillColor: isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF2F4F7),
+                  fillColor: colors.surfaceSunken,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -258,7 +258,7 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
             // Staff List or Empty State
             Expanded(
               child: staffProv.isLoading && activeStaff.isEmpty
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  ? Center(child: CircularProgressIndicator(color: colors.accent))
                   : activeStaff.isEmpty
                       ? AppEmptyState(
                           icon: Icons.people_outline_rounded,
@@ -293,13 +293,13 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? AppColors.primary.withValues(alpha: isDark ? 0.20 : 0.08)
-                                          : (isDark ? const Color(0xFF3A3B3C).withValues(alpha: 0.35) : Colors.transparent),
+                                          ? colors.accentContainer
+                                          : colors.surfaceRaised,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
                                         color: isSelected
-                                            ? AppColors.primary
-                                            : (isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB)),
+                                            ? colors.accent
+                                            : colors.border,
                                         width: isSelected ? 1.5 : 1.0,
                                       ),
                                     ),
@@ -309,14 +309,14 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                                         CircleAvatar(
                                           radius: 20,
                                           backgroundColor: isSelected
-                                              ? AppColors.primary
-                                              : (isDark ? const Color(0xFF3A3B3C) : const Color(0xFFE4E6EB)),
+                                              ? colors.accent
+                                              : colors.surfaceSunken,
                                           child: Text(
                                             staff.initials,
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
-                                              color: isSelected ? Colors.white : textPrimary,
+                                              color: isSelected ? colors.textOnAccent : textPrimary,
                                             ),
                                           ),
                                         ),
@@ -351,7 +351,8 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                                         if (widget.isMultiSelect)
                                           Checkbox(
                                             value: isSelected,
-                                            activeColor: AppColors.primary,
+                                            activeColor: colors.accent,
+                                            checkColor: colors.textOnAccent,
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(4),
                                             ),
@@ -363,8 +364,8 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                                                 ? Icons.check_circle_rounded
                                                 : Icons.radio_button_unchecked_rounded,
                                             color: isSelected
-                                                ? AppColors.primary
-                                                : (isDark ? const Color(0xFF777985) : const Color(0xFFA0A3BD)),
+                                                ? colors.accent
+                                                : colors.textDisabled,
                                             size: 22,
                                           ),
                                       ],

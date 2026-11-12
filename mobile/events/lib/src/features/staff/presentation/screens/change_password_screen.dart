@@ -80,24 +80,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final scaffoldBg = isDark ? AppColors.darkScaffold : AppColors.lightScaffold;
-    final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF0F0F0F);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: scaffoldBg,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(l10n?.changePasswordTitle ?? 'Change Password'),
-        backgroundColor: cardBg,
-        foregroundColor: textPrimary,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.textPrimary,
         elevation: 0,
         automaticallyImplyLeading: false, // Prevent skipping first password change
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+            icon: Icon(Icons.logout_rounded, color: colors.danger),
             tooltip: l10n?.logOut ?? 'Log Out',
             onPressed: () => context.read<AuthProvider>().logout(),
           ),
@@ -115,10 +110,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    color: colors.accentContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.lock_reset_rounded, color: AppColors.primary, size: 36),
+                  child: Icon(Icons.lock_reset_rounded, color: colors.accent, size: 36),
                 ),
               ),
               const SizedBox(height: 16),
@@ -128,7 +123,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -136,7 +131,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 l10n?.changePasswordSubtitle ??
                     'Please set a permanent strong password for your gate staff account before continuing.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: textSecondary),
+                style: TextStyle(fontSize: 13, color: colors.textSecondary),
               ),
               const SizedBox(height: 24),
 

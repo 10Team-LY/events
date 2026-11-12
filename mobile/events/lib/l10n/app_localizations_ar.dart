@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'فعاليات';
+  String get appTitle => 'GuestFlow';
 
   @override
   String get welcomeBack => 'مرحباً بعودتك';
@@ -740,7 +740,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneValidation =>
-      'صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +966512345678 أو 0512345678).';
+      'صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +218927633595 أو 0927633595).';
 
   @override
   String get capacityValidation => 'يرجى إدخال سعة ضيوف صحيحة (أكبر من 0).';
@@ -1921,7 +1921,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nameMinLength => 'يجب ألا يقل الاسم عن حرفين';
 
   @override
-  String get staffPhoneHint => '05xxxxxxxx أو +9665xxxxxxxx';
+  String get staffPhoneHint => '09xxxxxxxx أو +2189xxxxxxxx';
 
   @override
   String get phoneRequired => 'رقم الهاتف مطلوب';
@@ -2145,4 +2145,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get analyticsEmptySubtitle =>
       'أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور.';
+
+  @override
+  String get bulkDeleteStaffTitle => 'حذف موظفي البوابة المحددين؟';
+
+  @override
+  String bulkDeleteStaffConfirm(int count) {
+    return 'هل أنت متأكد من رغبتك في حذف $count من موظفي البوابة المحددين؟';
+  }
+
+  @override
+  String get bulkDeleteVenuesTitle => 'حذف القاعات المحددة؟';
+
+  @override
+  String bulkDeleteVenuesConfirm(int count) {
+    return 'هل أنت متأكد من رغبتك في حذف $count من القاعات المحددة؟ لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String get venuesDeletedSuccess => 'تم حذف القاعات المحددة بنجاح';
+
+  @override
+  String get guestsDeletedSuccess => 'تم حذف الضيوف المحددين بنجاح';
 }

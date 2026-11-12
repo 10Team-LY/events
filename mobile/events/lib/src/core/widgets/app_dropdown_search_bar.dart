@@ -51,14 +51,13 @@ class AppDropdownSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = context.colors;
 
-    final sheetBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
-    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final activeAccent = accentColor ?? const Color(0xFF8B6BF7);
+    final sheetBg = colors.surface;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+    final borderCol = colors.border;
+    final activeAccent = accentColor ?? colors.accent;
 
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 300),
@@ -74,7 +73,7 @@ class AppDropdownSearchBar extends StatelessWidget {
           border: Border.all(color: borderCol),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
+              color: colors.scrim.withValues(alpha: 0.2),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),

@@ -1,8 +1,11 @@
 import 'package:events/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/external_launcher.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../home/data/models/venue_model.dart';
 import '../../../home/presentation/dialogs/create_event_dialog.dart';
@@ -24,6 +27,11 @@ class VenueDetailsSheet extends StatefulWidget {
   });
 
   static bool _isShowing = false;
+
+  @visibleForTesting
+  static void resetShowingState() {
+    _isShowing = false;
+  }
 
   static Future<void> show(
     BuildContext context, {
@@ -72,6 +80,21 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
     });
   }
 
+  Future<void> _launchExternalMap(
+    BuildContext context,
+    String? urlString,
+  ) async {
+    final lat = widget.venue.latitude;
+    final lng = widget.venue.longitude;
+    await ExternalLauncher.openDirections(
+      lat,
+      lng,
+      label: widget.venue.name,
+      fallbackUrl: urlString,
+      context: context,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final venuesProvider = context.watch<VenuesProvider>();
@@ -82,6 +105,19 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final cardBg = isDark ? const Color(0xFF1E2022) : const Color(0xFFF8FAFC);
+
+    final googleUrl = widget.venue.directionsUrlGoogle ??
+        (widget.venue.hasLocation
+            ? 'https://www.google.com/maps/dir/?api=1&destination=${widget.venue.latitude},${widget.venue.longitude}'
+            : null);
+    final appleUrl = widget.venue.directionsUrlApple ??
+        (widget.venue.hasLocation
+            ? 'https://maps.apple.com/?daddr=${widget.venue.latitude},${widget.venue.longitude}'
+            : null);
+    final wazeUrl = widget.venue.directionsUrlWaze ??
+        (widget.venue.hasLocation
+            ? 'https://waze.com/ul?ll=${widget.venue.latitude},${widget.venue.longitude}&navigate=yes'
+            : null);
 
     final events = venuesProvider.getEventsForVenue(widget.venue.id);
     final isLoading = venuesProvider.isVenueEventsLoading(widget.venue.id);
@@ -221,7 +257,155 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+
+                    // Direct Navigation Launcher Card
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: borderCol),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.directions_rounded,
+                                size: 18,
+                                color: AppColors.accentVenue,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  l10n?.directionsBtn ?? 'Directions',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: textPrimary,
+                                  ),
+                                ),
+                              ),
+                              // Copy coordinates shortcut
+                              InkWell(
+                                onTap: () {
+                                  final latLngText =
+                                      '${widget.venue.latitude!.toStringAsFixed(6)}, ${widget.venue.longitude!.toStringAsFixed(6)}';
+                                  Clipboard.setData(ClipboardData(text: latLngText));
+                                  AppToast.success(
+                                    context,
+                                    l10n?.directionsCopiedToast ?? 'Coordinates copied!',
+                                  );
+                                },
+                                borderRadius: BorderRadius.circular(6),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.copy_rounded,
+                                        size: 13,
+                                        color: textSecondary,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'GPS',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: textSecondary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              // Google Maps Primary Launcher
+                              Expanded(
+                                flex: 2,
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF4285F4),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.map_rounded, size: 16),
+                                  label: const Text(
+                                    'Google Maps',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                  onPressed: () => _launchExternalMap(context, googleUrl),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Apple Maps
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    side: BorderSide(color: borderCol),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.navigation_rounded,
+                                    size: 15,
+                                    color: Color(0xFF8B6BF7),
+                                  ),
+                                  label: Text(
+                                    'Apple',
+                                    style: TextStyle(color: textPrimary, fontSize: 11.5),
+                                  ),
+                                  onPressed: () => _launchExternalMap(context, appleUrl),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              // Waze
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    side: BorderSide(color: borderCol),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.near_me_rounded,
+                                    size: 15,
+                                    color: Color(0xFF33CCFF),
+                                  ),
+                                  label: Text(
+                                    'Waze',
+                                    style: TextStyle(color: textPrimary, fontSize: 11.5),
+                                  ),
+                                  onPressed: () => _launchExternalMap(context, wazeUrl),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
 
                   // KPI Cards Row
@@ -349,8 +533,38 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
             ),
             child: Row(
               children: [
-                // Share Button
+                // 1. Direct Directions Button
+                if (widget.venue.hasLocation) ...[
+                  Expanded(
+                    flex: 3,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF4285F4),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.directions_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        l10n?.directionsBtn ?? 'Directions',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      ),
+                      onPressed: () => _launchExternalMap(context, googleUrl),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+
+                // 2. Share Button
                 Expanded(
+                  flex: widget.venue.hasLocation ? 2 : 1,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 11),
@@ -376,8 +590,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                 ),
                 const SizedBox(width: 8),
 
-                // Edit Button
+                // 3. Edit Button
                 Expanded(
+                  flex: widget.venue.hasLocation ? 2 : 1,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 11),
@@ -403,34 +618,29 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                 ),
                 const SizedBox(width: 8),
 
-                // Archive Button
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 11),
-                      side: BorderSide(color: borderCol),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                // 4. Archive Button
+                IconButton.outlined(
+                  style: IconButton.styleFrom(
+                    padding: const EdgeInsets.all(11),
+                    side: BorderSide(color: borderCol),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    icon: Icon(
-                      widget.venue.isActive
-                          ? Icons.archive_outlined
-                          : Icons.unarchive_outlined,
-                      size: 16,
-                      color: textSecondary,
-                    ),
-                    label: Text(
-                      widget.venue.isActive
-                          ? (l10n?.archiveVenue ?? 'Archive')
-                          : (l10n?.restoreVenue ?? 'Restore'),
-                      style: TextStyle(color: textPrimary, fontSize: 13),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      widget.onArchiveToggle();
-                    },
                   ),
+                  icon: Icon(
+                    widget.venue.isActive
+                        ? Icons.archive_outlined
+                        : Icons.unarchive_outlined,
+                    size: 18,
+                    color: textSecondary,
+                  ),
+                  tooltip: widget.venue.isActive
+                      ? (l10n?.archiveVenue ?? 'Archive')
+                      : (l10n?.restoreVenue ?? 'Restore'),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    widget.onArchiveToggle();
+                  },
                 ),
               ],
             ),

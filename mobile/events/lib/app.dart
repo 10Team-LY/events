@@ -147,7 +147,7 @@ class _AppState extends State<App> {
               builder: (context) {
                 return MaterialApp.router(
                   onGenerateTitle: (context) {
-                    return AppLocalizations.of(context)?.appTitle ?? 'فعاليات';
+                    return AppLocalizations.of(context)?.appTitle ?? 'GuestFlow';
                   },
                   debugShowCheckedModeBanner: false,
                   locale: context.watch<LocaleProvider>().locale,

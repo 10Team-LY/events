@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/countdown_formatter.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
@@ -127,24 +127,15 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     final v = _event?.venue;
     final lat = v?.latitude;
     final lng = v?.longitude;
+    final fallbackUrl = v?.mapsUrl;
 
-    if (lat != null && lng != null) {
-      final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng');
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        return;
-      }
-    }
-
-    if (v?.mapsUrl.isNotEmpty == true) {
-      final uri = Uri.parse(v!.mapsUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        return;
-      }
-    }
-
-    if (mounted) AppToast.error(context, 'No location coordinates available for this venue');
+    await ExternalLauncher.openDirections(
+      lat,
+      lng,
+      label: _event?.effectiveVenueName,
+      fallbackUrl: fallbackUrl,
+      context: context,
+    );
   }
 
   Future<void> _shareDirections() async {
@@ -156,13 +147,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
         ? 'https://maps.google.com/?q=$lat,$lng'
         : (v?.mapsUrl ?? '');
 
-    final text = Uri.encodeComponent(
-      'Location of ${_event?.title ?? 'Event'} at $venueName:\n$mapLink',
-    );
-    final waUri = Uri.parse('https://wa.me/?text=$text');
-    if (await canLaunchUrl(waUri)) {
-      await launchUrl(waUri, mode: LaunchMode.externalApplication);
-    }
+    final text = 'Location of ${_event?.title ?? 'Event'} at $venueName:\n$mapLink';
+    await ExternalLauncher.openWhatsAppShare(text, context: context);
   }
 
   Future<void> _openEditEvent() async {

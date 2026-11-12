@@ -1,0 +1,28 @@
+---
+description: Provider-Agnostic Integration Architecture - Hexagonal architecture, ports & adapters, asynchronous processing for third-party integrations
+globs: **/*
+alwaysApply: true
+---
+
+# Provider-Agnostic Integration Architecture
+
+When integrating external APIs, communication providers (Twilio, Meta WhatsApp, SMS, Email), payment gateways, or cloud services:
+
+1. **Hexagonal Architecture (Ports and Adapters):**
+   - Business services must depend only on application-owned interfaces (Ports) and standardized DTOs.
+   - Never import provider-specific SDKs into domain entities, views, serializers, or business logic.
+2. **Interchangeable Adapters:**
+   - All provider-specific code (SDK calls, authentication, payload mapping, error translation) lives inside isolated adapter classes.
+   - Provider switching must be possible via configuration/factory without changing business logic.
+3. **Asynchronous Processing:**
+   - All external network operations run asynchronously in background tasks (Celery) with dedicated queues and exponential backoff.
+   - Operations must be idempotent and fault-tolerant.
+4. **Reliability & State Tracking:**
+   - Persist operational records with explicit lifecycle states (`PENDING` -> `SENT` -> `DELIVERED` / `FAILED`).
+   - Use the Transactional Outbox Pattern for critical workflows.
+5. **Webhook Isolation:**
+   - Verify signatures, parse into standardized DTOs inside adapters, and process asynchronously.
+6. **Tenant Isolation & Security:**
+   - Enforce tenant isolation on all integration operations, tasks, and data rows.
+   - Never hardcode API keys or secrets.
+

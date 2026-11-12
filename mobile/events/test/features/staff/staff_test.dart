@@ -317,5 +317,67 @@ void main() {
       expect(provider.totalCount, equals(4));
       expect(mockRepo.deleteCalled, isTrue);
     });
+
+    test('StaffProvider supports multi-select and deleteSelected', () async {
+      mockRepo.staffToReturn = [
+        StaffMemberModel(
+          id: 1,
+          fullName: 'Staff Alpha',
+          phoneNumber: '+218911111111',
+          role: 'staff',
+          isActive: true,
+          status: 'active',
+          assignedEventsCount: 0,
+        ),
+        StaffMemberModel(
+          id: 2,
+          fullName: 'Staff Beta',
+          phoneNumber: '+218922222222',
+          role: 'staff',
+          isActive: true,
+          status: 'invited',
+          assignedEventsCount: 0,
+        ),
+        StaffMemberModel(
+          id: 3,
+          fullName: 'Staff Gamma',
+          phoneNumber: '+218933333333',
+          role: 'staff',
+          isActive: false,
+          status: 'disabled',
+          assignedEventsCount: 0,
+        ),
+      ];
+      final provider = StaffProvider(mockRepo);
+      await provider.loadStaff();
+
+      expect(provider.isMultiSelectMode, isFalse);
+      expect(provider.selectedCount, 0);
+
+      provider.startSelection(1);
+      expect(provider.isMultiSelectMode, isTrue);
+      expect(provider.isStaffSelected(1), isTrue);
+
+      provider.toggleSelection(2);
+      expect(provider.selectedCount, 2);
+
+      provider.selectAll();
+      expect(provider.selectedCount, 3);
+
+      provider.clearSelection();
+      expect(provider.isMultiSelectMode, isFalse);
+      expect(provider.selectedCount, 0);
+
+      provider.toggleSelection(1);
+      provider.toggleSelection(3);
+      expect(provider.selectedCount, 2);
+
+      final success = await provider.deleteSelected();
+      expect(success, isTrue);
+      expect(provider.isMultiSelectMode, isFalse);
+      expect(provider.selectedCount, 0);
+      expect(provider.allStaff.length, 1);
+      expect(provider.allStaff.first.id, 2);
+    });
   });
 }

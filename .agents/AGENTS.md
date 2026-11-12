@@ -31,6 +31,8 @@ Recommended order:
 9. `flutter-localization`
 10. `flutter-testing`
 11. `flutter-performance`
+12. `solid-principles`
+13. `provider-agnostic-integration-architecture`
 
 ## Workflows
 

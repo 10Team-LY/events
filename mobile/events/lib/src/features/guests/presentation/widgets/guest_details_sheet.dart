@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/guest_model.dart';
@@ -54,23 +54,11 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
   }
 
   Future<void> _call() async {
-    final clean = _guest.phone.replaceAll(RegExp(r'\s+'), '');
-    final uri = Uri.parse('tel:$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
-    } else if (mounted) {
-      AppToast.error(context, 'Could not launch dialer');
-    }
+    await ExternalLauncher.openPhone(_guest.phone, context: context);
   }
 
   Future<void> _whatsApp() async {
-    final clean = _guest.phone.replaceAll(RegExp(r'[^\d]'), '');
-    final uri = Uri.parse('https://wa.me/$clean');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else if (mounted) {
-      AppToast.error(context, 'Could not open WhatsApp');
-    }
+    await ExternalLauncher.openWhatsAppChat(_guest.phone, '', context: context);
   }
 
   Future<void> _setRsvp() async {

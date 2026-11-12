@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'فعاليات'**
+  /// **'GuestFlow'**
   String get appTitle;
 
   /// No description provided for @welcomeBack.
@@ -1487,7 +1487,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneValidation.
   ///
   /// In ar, this message translates to:
-  /// **'صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +966512345678 أو 0512345678).'**
+  /// **'صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +218927633595 أو 0927633595).'**
   String get phoneValidation;
 
   /// No description provided for @capacityValidation.
@@ -3671,7 +3671,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffPhoneHint.
   ///
   /// In ar, this message translates to:
-  /// **'05xxxxxxxx أو +9665xxxxxxxx'**
+  /// **'09xxxxxxxx أو +2189xxxxxxxx'**
   String get staffPhoneHint;
 
   /// No description provided for @phoneRequired.
@@ -4087,6 +4087,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور.'**
   String get analyticsEmptySubtitle;
+
+  /// No description provided for @bulkDeleteStaffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف موظفي البوابة المحددين؟'**
+  String get bulkDeleteStaffTitle;
+
+  /// No description provided for @bulkDeleteStaffConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رغبتك في حذف {count} من موظفي البوابة المحددين؟'**
+  String bulkDeleteStaffConfirm(int count);
+
+  /// No description provided for @bulkDeleteVenuesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القاعات المحددة؟'**
+  String get bulkDeleteVenuesTitle;
+
+  /// No description provided for @bulkDeleteVenuesConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رغبتك في حذف {count} من القاعات المحددة؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String bulkDeleteVenuesConfirm(int count);
+
+  /// No description provided for @venuesDeletedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف القاعات المحددة بنجاح'**
+  String get venuesDeletedSuccess;
+
+  /// No description provided for @guestsDeletedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الضيوف المحددين بنجاح'**
+  String get guestsDeletedSuccess;
 }
 
 class _AppLocalizationsDelegate

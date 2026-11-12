@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/models/event_summary_model.dart';
@@ -163,18 +164,19 @@ class EventVenueDialog extends StatelessWidget {
                     },
                   ),
                 ),
-                if (mapsUrl.isNotEmpty) ...[
+                if (mapsUrl.isNotEmpty || (venue?.latitude != null && venue?.longitude != null)) ...[
                   const SizedBox(width: 10),
                   Expanded(
                     child: AppButton(
-                      label: 'Open Map',
-                      icon: Icons.map_rounded,
+                      label: 'Directions',
+                      icon: Icons.directions_rounded,
                       onPressed: () {
-                        // Copy or launch maps URL
-                        Clipboard.setData(ClipboardData(text: mapsUrl));
-                        AppToast.success(
-                          context,
-                          'Map link copied to clipboard',
+                        ExternalLauncher.openDirections(
+                          venue?.latitude,
+                          venue?.longitude,
+                          label: venueName,
+                          fallbackUrl: mapsUrl.isNotEmpty ? mapsUrl : null,
+                          context: context,
                         );
                       },
                     ),

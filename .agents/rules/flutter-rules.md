@@ -134,3 +134,26 @@ Do not add packages casually.
 - **Unified Map Overlays:** All map layers, cluster properties, pins, glow effects, and labels MUST go through `MapVenuesLayerController`. Never implement a secondary map controller or duplicate layer logic.
 - **RTL & Density Safety:** Runtime pin bitmaps must be generated via `MapPinBitmapGenerator` to guarantee high DPI crispness across all screen densities and zero missing asset exceptions.
 
+---
+
+# External Launcher Protocol (MANDATORY)
+
+- **Centralized Service:** All external launches (WhatsApp, Google Maps, Apple Maps, Waze, phone dialer, email, web links) MUST go through `ExternalLauncher` (`lib/src/core/utils/external_launcher.dart`).
+- **No Direct url_launcher Imports:** NEVER import `package:url_launcher` directly in any screen, sheet, or repository outside `external_launcher.dart`. This is enforced by `test/core/architecture/url_launcher_guardrail_test.dart`.
+- **Never Gate HTTPS on canLaunchUrl:** Never call `canLaunchUrl` before launching standard HTTPS URLs on Android. Android 11+ package visibility restrictions cause `canLaunchUrl` to return `false` even when Chrome or another browser is available.
+- **WhatsApp Phone Format:** WhatsApp numbers must always be formatted via `PhoneNormalizer.normalize()` — digits only in international format (e.g. `966501234567`), strictly stripping `+`, spaces, dashes, parentheses, and leading `00`.
+- **Graceful Fallbacks:** Always use fallback chains: Native App scheme -> Web URL fallback -> Clipboard copy with user notification via `AppToast`. Never let `PlatformException` crash or bubble unhandled to the user.
+
+---
+
+# Theming, Design Tokens & AdaptiveTheme Protocol (MANDATORY)
+
+- **AdaptiveTheme Architecture:** `AdaptiveTheme` (`package:adaptive_theme`) is the sole theme provider for the entire application, serving `AppTheme.buildLightTheme()` and `AppTheme.buildDarkTheme()`.
+- **Zero `isDark` Conditionals:** NEVER use `Theme.of(context).brightness == Brightness.dark` or `isDark ? ... : ...` in widgets, build methods, dialogs, or sheets. This is an anti-pattern that harms rendering performance, forces per-widget recalculations, and duplicates color decisions.
+- **Universal Token Access via `context.colors`:** Always resolve tokens via `context.colors` (`colors.surface`, `colors.background`, `colors.textPrimary`, `colors.textSecondary`, `colors.accent`, `colors.border`, etc.). Flutter automatically updates tokens upon theme switching through inherited widget propagation.
+- **No Hardcoded Colors:** Never write `Color(0x...)`, `Colors.white`, or `Colors.black` outside `lib/src/core/theme/`.
+- **Read-Only & Disabled Fields:** Must be styled with `colors.surfaceSunken` and meet WCAG 4.5:1 text contrast (`colors.textSecondary`). In edit mode, immutable fields like phone numbers must use `readOnly: true` with helpful explanatory text.
+- **Sheet & Dialog Surfaces:** Sheets and dialogs must inherit `colors.surface` with `colors.border` outlines. Never wrap custom overlay widgets (like toasts) in `AlertDialog` to avoid leaking dialog borders.
+- **Theme Switching Encapsulation:** Theme mode toggling (Light / Dark / System) must strictly go through `ThemeModeController`.
+
+

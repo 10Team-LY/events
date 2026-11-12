@@ -149,5 +149,29 @@ void main() {
       expect(MapVenuesLayerController.isValidCoordinate(95.0, 46.6), isFalse);
       expect(MapVenuesLayerController.isValidCoordinate(24.7, 190.0), isFalse);
     });
+
+    test('label layer filters prevent duplicate labels for selected venues', () {
+      // Unclustered labels filter must explicitly exclude selected venues
+      expect(
+        MapVenuesLayerController.unclusteredLabelsFilter,
+        contains(equals(['!=', ['get', 'is_selected'], true])),
+      );
+
+      // Selected labels filter must explicitly match selected venues
+      expect(
+        MapVenuesLayerController.selectedLabelsFilter,
+        contains(equals(['==', ['get', 'is_selected'], true])),
+      );
+
+      // Both must filter out cluster points
+      expect(
+        MapVenuesLayerController.unclusteredLabelsFilter,
+        contains(equals(['!', ['has', 'point_count']])),
+      );
+      expect(
+        MapVenuesLayerController.selectedLabelsFilter,
+        contains(equals(['!', ['has', 'point_count']])),
+      );
+    });
   });
 }

@@ -96,3 +96,26 @@ To prevent mobile network congestion, battery drain, and redundant API round-tri
 - Constrain polling strictly to live lifecycle states (e.g. 30s refresh only when `event.isLive`).
 - Stop background timers immediately when the screen unmounts, user navigates away, or the event concludes.
 
+---
+
+## External Launcher Architecture (Real-Device Standard)
+
+### 1. Centralized ExternalLauncher
+All external interactions (WhatsApp messaging, Google Maps, Apple Maps, Waze, phone dialer, email, browser) MUST be dispatched through `ExternalLauncher` (`lib/src/core/utils/external_launcher.dart`). Never call `url_launcher` directly.
+
+### 2. Android 11+ Package Visibility (Queries)
+Android 11+ restricts querying other apps unless explicitly registered in `AndroidManifest.xml` under `<queries>` (`https`, `http`, `geo`, `whatsapp`, `DIAL`, `SENDTO`, `com.whatsapp`, `com.whatsapp.w4b`, `com.google.android.apps.maps`).
+
+### 3. Never Gate HTTPS Launches on canLaunchUrl
+Calling `canLaunchUrl` for HTTPS URLs on Android frequently returns `false` due to package filtering, causing silent failures. Directly launch HTTPS with `LaunchMode.externalApplication` or `LaunchMode.platformDefault`.
+
+### 4. WhatsApp Number Formatting
+`wa.me/` and `whatsapp://` URIs reject leading `+`, `00`, spaces, and dashes. Always process through `PhoneNormalizer.normalize()` to produce a pure international digit string (e.g. `966501234567`).
+
+### 5. Fallback Chains
+Always design multi-stage fallback cascades:
+- Native URL Scheme (e.g. `whatsapp://send?phone=...`, `geo:lat,lng?q=...`)
+- Web Fallback (e.g. `https://wa.me/...`, `https://www.google.com/maps/dir/...`, Apple Maps web)
+- Clipboard copy fallback with `AppToast` notification if no app or browser is available
+
+

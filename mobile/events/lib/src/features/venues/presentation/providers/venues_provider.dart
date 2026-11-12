@@ -27,6 +27,89 @@ class VenuesProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  final Set<int> _selectedIds = {};
+  bool _isMultiSelectMode = false;
+
+  Set<int> get selectedIds => Set.unmodifiable(_selectedIds);
+  bool get isMultiSelectMode => _isMultiSelectMode;
+  int get selectedCount => _selectedIds.length;
+
+  bool isVenueSelected(int id) => _selectedIds.contains(id);
+
+  void toggleSelection(int id) {
+    if (_selectedIds.contains(id)) {
+      _selectedIds.remove(id);
+      if (_selectedIds.isEmpty) {
+        _isMultiSelectMode = false;
+      }
+    } else {
+      _selectedIds.add(id);
+      _isMultiSelectMode = true;
+    }
+    notifyListeners();
+  }
+
+  void startSelection(int id) {
+    _selectedIds.add(id);
+    _isMultiSelectMode = true;
+    notifyListeners();
+  }
+
+  void selectAll() {
+    _selectedIds.addAll(filteredVenues.map((v) => v.id));
+    _isMultiSelectMode = true;
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    _selectedIds.clear();
+    _isMultiSelectMode = false;
+    notifyListeners();
+  }
+
+  Future<bool> deleteSelected() async {
+    if (_selectedIds.isEmpty) return false;
+    final idsToDelete = _selectedIds.toList();
+    try {
+      for (final id in idsToDelete) {
+        await _repository.deleteVenue(id);
+        invalidateVenueEvents(id);
+      }
+      _venues.removeWhere((v) => idsToDelete.contains(v.id));
+      if (_selectedVenue != null && idsToDelete.contains(_selectedVenue!.id)) {
+        _selectedVenue = null;
+      }
+      _selectedIds.clear();
+      _isMultiSelectMode = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = ApiErrorParser.extractMessage(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> setArchiveSelected(bool isActive) async {
+    if (_selectedIds.isEmpty) return false;
+    final idsToToggle = _selectedIds.toList();
+    try {
+      for (final id in idsToToggle) {
+        final updated = await _repository.updateVenue(id, {'is_active': isActive});
+        final idx = _venues.indexWhere((v) => v.id == id);
+        if (idx != -1) _venues[idx] = updated;
+      }
+      _selectedIds.clear();
+      _isMultiSelectMode = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = ApiErrorParser.extractMessage(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
   // Cache per venue for lazy loading events
   final Map<int, List<EventSummaryModel>> _venueEventsCache = {};
   final Map<int, bool> _venueEventsLoading = {};

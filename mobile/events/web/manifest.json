@@ -1,6 +1,6 @@
 {
-    "name": "events",
-    "short_name": "events",
+    "name": "GuestFlow",
+    "short_name": "GuestFlow",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -1,105 +1,297 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:cherry_toast/cherry_toast.dart';
-import 'package:cherry_toast/resources/arrays.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../theme/app_colors.dart';
 
-/// AppToast wrapper for consistent alerts across the app.
+enum ToastVariant { success, error, warning, info }
+
+/// Premium, theme-tokenized toast notification service.
 ///
-/// Usage:
-/// AppToast.success(context, AppLocalizations.of(context)!.successMessage);
-/// AppToast.error(context, AppLocalizations.of(context)!.errorMessage);
-/// AppToast.warning(context, AppLocalizations.of(context)!.warningMessage);
-/// AppToast.info(context, AppLocalizations.of(context)!.infoMessage);
-///
+/// Mounts directly to the application [OverlayEntry] without AlertDialog wrappers,
+/// permanently eliminating phantom border artifacts and layout glitches on physical devices.
 class AppToast {
+  AppToast._();
+
+  static OverlayEntry? _currentEntry;
+  static Timer? _dismissTimer;
+
   static void success(BuildContext context, String message) {
-    _show(
+    show(
       context: context,
       message: message,
-      variant: _ToastVariant.success,
+      variant: ToastVariant.success,
       duration: const Duration(seconds: 3),
     );
   }
 
   static void error(BuildContext context, String message) {
-    _show(
+    show(
       context: context,
       message: message,
-      variant: _ToastVariant.error,
+      variant: ToastVariant.error,
       duration: const Duration(seconds: 4),
     );
   }
 
   static void warning(BuildContext context, String message) {
-    _show(
+    show(
       context: context,
       message: message,
-      variant: _ToastVariant.warning,
+      variant: ToastVariant.warning,
       duration: const Duration(seconds: 4),
     );
   }
 
   static void info(BuildContext context, String message) {
-    _show(
+    show(
       context: context,
       message: message,
-      variant: _ToastVariant.info,
+      variant: ToastVariant.info,
       duration: const Duration(seconds: 3),
     );
   }
 
-  static void _show({
+  /// Displays the toast overlay with a smooth top-slide animation.
+  static void show({
     required BuildContext context,
     required String message,
-    required _ToastVariant variant,
-    required Duration duration,
+    required ToastVariant variant,
+    Duration duration = const Duration(seconds: 3),
   }) {
-    final messageWidget = Text(message);
-    final localizations = AppLocalizations.of(context)!;
-    
-    CherryToast toast;
-    
+    // Dismiss any existing toast immediately
+    dismiss();
+
+    final overlay = Overlay.maybeOf(context, rootOverlay: true) ??
+        Navigator.of(context, rootNavigator: true).overlay;
+
+    if (overlay == null) return;
+
+    final l10n = AppLocalizations.of(context);
+    final String title;
     switch (variant) {
-      case _ToastVariant.success:
-        toast = CherryToast.success(
-          title: Text(localizations.toastSuccess),
-          description: messageWidget,
-          toastPosition: Position.top,
-          animationType: AnimationType.fromTop,
-          toastDuration: duration,
-        );
+      case ToastVariant.success:
+        title = l10n?.toastSuccess ?? 'Success';
         break;
-      case _ToastVariant.error:
-        toast = CherryToast.error(
-          title: Text(localizations.toastError),
-          description: messageWidget,
-          toastPosition: Position.top,
-          animationType: AnimationType.fromTop,
-          toastDuration: duration,
-        );
+      case ToastVariant.error:
+        title = l10n?.toastError ?? 'Error';
         break;
-      case _ToastVariant.warning:
-        toast = CherryToast.warning(
-          title: Text(localizations.toastWarning),
-          description: messageWidget,
-          toastPosition: Position.top,
-          animationType: AnimationType.fromTop,
-          toastDuration: duration,
-        );
+      case ToastVariant.warning:
+        title = l10n?.toastWarning ?? 'Warning';
         break;
-      case _ToastVariant.info:
-        toast = CherryToast.info(
-          title: Text(localizations.toastInfo),
-          description: messageWidget,
-          toastPosition: Position.top,
-          animationType: AnimationType.fromTop,
-          toastDuration: duration,
-        );
+      case ToastVariant.info:
+        title = l10n?.toastInfo ?? 'Info';
         break;
     }
 
-    toast.show(context);
+    final entry = OverlayEntry(
+      builder: (ctx) => _ToastOverlayWidget(
+        title: title,
+        message: message,
+        variant: variant,
+        onDismiss: dismiss,
+      ),
+    );
+
+    _currentEntry = entry;
+    overlay.insert(entry);
+
+    _dismissTimer = Timer(duration, () {
+      dismiss();
+    });
+  }
+
+  /// Dismisses the currently displayed toast.
+  static void dismiss() {
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+    _currentEntry?.remove();
+    _currentEntry = null;
   }
 }
 
-enum _ToastVariant { success, error, warning, info }
+class _ToastOverlayWidget extends StatefulWidget {
+  final String title;
+  final String message;
+  final ToastVariant variant;
+  final VoidCallback onDismiss;
+
+  const _ToastOverlayWidget({
+    required this.title,
+    required this.message,
+    required this.variant,
+    required this.onDismiss,
+  });
+
+  @override
+  State<_ToastOverlayWidget> createState() => _ToastOverlayWidgetState();
+}
+
+class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<Offset> _slideAnim;
+  late final Animation<double> _fadeAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+      reverseDuration: const Duration(milliseconds: 200),
+    );
+
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, -0.5),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
+
+    _fadeAnim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
+
+    _ctrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleDismiss() async {
+    if (_ctrl.isAnimating) return;
+    await _ctrl.reverse();
+    widget.onDismiss();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    final Color accentColor;
+    final Color containerColor;
+    final IconData iconData;
+
+    switch (widget.variant) {
+      case ToastVariant.success:
+        accentColor = colors.success;
+        containerColor = colors.successContainer;
+        iconData = Icons.check_circle_rounded;
+        break;
+      case ToastVariant.error:
+        accentColor = colors.danger;
+        containerColor = colors.dangerContainer;
+        iconData = Icons.error_outline_rounded;
+        break;
+      case ToastVariant.warning:
+        accentColor = colors.warning;
+        containerColor = colors.warningContainer;
+        iconData = Icons.warning_amber_rounded;
+        break;
+      case ToastVariant.info:
+        accentColor = colors.info;
+        containerColor = colors.infoContainer;
+        iconData = Icons.info_outline_rounded;
+        break;
+    }
+
+    final topInset = MediaQuery.of(context).padding.top;
+
+    return Positioned(
+      top: topInset + 12,
+      left: 16,
+      right: 16,
+      child: Material(
+        type: MaterialType.transparency,
+        child: FadeTransition(
+          opacity: _fadeAnim,
+          child: SlideTransition(
+            position: _slideAnim,
+            child: GestureDetector(
+              onTap: _handleDismiss,
+              onVerticalDragUpdate: (details) {
+                if (details.primaryDelta != null && details.primaryDelta! < -4) {
+                  _handleDismiss();
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: colors.border, width: 1.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colors.scrim.withValues(alpha: 0.12),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Icon Badge
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: containerColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(iconData, color: accentColor, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Title & Message Content
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.title,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.message,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                              height: 1.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Close Button
+                    InkWell(
+                      onTap: _handleDismiss,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "فعاليات",
+  "appTitle": "GuestFlow",
   "welcomeBack": "مرحباً بعودتك",
   "loginSubtitle": "قم بتسجيل الدخول لمتابعة إدارة فعالياتك.",
   "emailLabel": "البريد الإلكتروني",
@@ -297,7 +297,7 @@
   "pasteGoogleMapsLink": "أو الصق رابط خرائط جوجل...",
   "resolveLink": "استخراج",
   "getDirections": "الاتجاهات:",
-  "phoneValidation": "صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +966512345678 أو 0512345678).",
+  "phoneValidation": "صيغة رقم الهاتف غير صحيحة. يجب أن يكون رقم هاتف صالح (مثال: +218927633595 أو 0927633595).",
   "capacityValidation": "يرجى إدخال سعة ضيوف صحيحة (أكبر من 0).",
   "venueSelectValidation": "يرجى اختيار أو إنشاء قاعة أولاً",
   "venueCoordinatesValidation": "إحداثيات غير صحيحة (0, 0). يرجى تحديد موقع القاعة على الخريطة.",
@@ -851,7 +851,7 @@
   "staffNameHint": "مثال: أحمد المنصور",
   "fullNameRequired": "الاسم الكامل مطلوب",
   "nameMinLength": "يجب ألا يقل الاسم عن حرفين",
-  "staffPhoneHint": "05xxxxxxxx أو +9665xxxxxxxx",
+  "staffPhoneHint": "09xxxxxxxx أو +2189xxxxxxxx",
   "phoneRequired": "رقم الهاتف مطلوب",
   "invalidPhone": "يرجى إدخال رقم هاتف صالح",
   "staffEmailHint": "staff@example.com",
@@ -943,5 +943,25 @@
   "gateOperations": "عمليات البوابات",
   "scannerPerformance": "الماسح السريع بدون إنترنت نشط",
   "filterAllEvents": "جميع الفعاليات",
-  "analyticsEmptySubtitle": "أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور."
+  "analyticsEmptySubtitle": "أنشئ فعاليات وادعُ الضيوف لمشاهدة إحصائيات ومؤشرات الحضور.",
+  "bulkDeleteStaffTitle": "حذف موظفي البوابة المحددين؟",
+  "bulkDeleteStaffConfirm": "هل أنت متأكد من رغبتك في حذف {count} من موظفي البوابة المحددين؟",
+  "@bulkDeleteStaffConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDeleteVenuesTitle": "حذف القاعات المحددة؟",
+  "bulkDeleteVenuesConfirm": "هل أنت متأكد من رغبتك في حذف {count} من القاعات المحددة؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@bulkDeleteVenuesConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venuesDeletedSuccess": "تم حذف القاعات المحددة بنجاح",
+  "guestsDeletedSuccess": "تم حذف الضيوف المحددين بنجاح"
 }

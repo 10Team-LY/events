@@ -408,7 +408,7 @@ class _EventsViewState extends State<EventsView> {
                     ),
             )
           : null,
-      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(offsetY: 70),
+      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(),
     );
   }
 
