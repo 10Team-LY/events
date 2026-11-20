@@ -607,5 +607,48 @@ class EventsRepository {
     }
     return false;
   }
+
+  /// Fetches events in a specific date range outside standard sync window and upserts to Drift.
+  /// Records the range in `LoadedRangesTable` so it is never fetched again.
+  Future<void> fetchAndCacheRange({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    if (_db == null) return;
+    final alreadyLoaded = await _db.isRangeLoaded(from, to);
+    if (alreadyLoaded) return;
+
+    try {
+      final response = await _dio.get(
+        ApiConstants.events,
+        queryParameters: {
+          'starts_after': from.toUtc().toIso8601String(),
+          'starts_before': to.toUtc().toIso8601String(),
+          'page_size': 100,
+        },
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final dynamic raw = response.data;
+        List results = [];
+        if (raw is Map<String, dynamic> && raw['results'] is List) {
+          results = raw['results'] as List;
+        } else if (raw is List) {
+          results = raw;
+        }
+
+        if (results.isNotEmpty) {
+          await _db.applySyncChanges(
+            changes: {'events': results},
+            deleted: const {},
+          );
+        }
+        await _db.recordLoadedRange(from, to);
+      }
+    } catch (_) {
+      // Offline or network error: caller will show local data + not downloaded notice
+      rethrow;
+    }
+  }
 }
 

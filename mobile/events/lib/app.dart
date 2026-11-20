@@ -22,6 +22,7 @@ import 'src/features/home/presentation/providers/dashboard_provider.dart';
 import 'src/features/home/presentation/providers/navigation_provider.dart';
 import 'src/features/events/data/repositories/events_repository.dart';
 import 'src/features/events/presentation/providers/events_provider.dart';
+import 'src/features/events/calendar/presentation/providers/events_calendar_provider.dart';
 import 'src/features/guests/data/repositories/guest_repository.dart';
 import 'src/features/guests/data/repositories/directory_guest_repository.dart';
 import 'src/features/guests/presentation/providers/guests_provider.dart';
@@ -53,6 +54,7 @@ class _AppState extends State<App> {
   late final DashboardProvider _dashboardProvider;
   late final EventsRepository _eventsRepository;
   late final EventsProvider _eventsProvider;
+  late final EventsCalendarProvider _eventsCalendarProvider;
   late final GuestRepository _guestRepository;
   late final GuestsProvider _guestsProvider;
   late final DirectoryGuestRepository _directoryGuestRepository;
@@ -109,6 +111,10 @@ class _AppState extends State<App> {
       database: _database,
       syncService: _syncService,
     );
+    _eventsCalendarProvider = EventsCalendarProvider(
+      _eventsRepository,
+      _database,
+    );
     _guestRepository = GuestRepository(_dioClient, _database);
     _guestsProvider = GuestsProvider(
       _guestRepository,
@@ -152,6 +158,7 @@ class _AppState extends State<App> {
     _checkInSyncService.dispose();
     _dashboardProvider.dispose();
     _eventsProvider.dispose();
+    _eventsCalendarProvider.dispose();
     _guestsProvider.dispose();
     _directoryGuestsProvider.dispose();
     _staffProvider.dispose();
@@ -176,6 +183,7 @@ class _AppState extends State<App> {
         ChangeNotifierProvider<DashboardProvider>.value(value: _dashboardProvider),
         Provider<EventsRepository>.value(value: _eventsRepository),
         ChangeNotifierProvider<EventsProvider>.value(value: _eventsProvider),
+        ChangeNotifierProvider<EventsCalendarProvider>.value(value: _eventsCalendarProvider),
         Provider<GuestRepository>.value(value: _guestRepository),
         ChangeNotifierProvider<GuestsProvider>.value(value: _guestsProvider),
         Provider<DirectoryGuestRepository>.value(value: _directoryGuestRepository),

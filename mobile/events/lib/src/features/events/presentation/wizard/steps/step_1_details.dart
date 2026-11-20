@@ -17,6 +17,11 @@ import '../widgets/venue_conflict_banner.dart';
 
 class Step1DetailsView extends StatefulWidget {
   final EventSummaryModel? initialEvent;
+  final int? initialVenueId;
+  final DateTime? initialDate;
+  final TimeOfDay? initialStartTime;
+  final Duration? initialDuration;
+  final bool fromCalendar;
   final ValueChanged<EventSummaryModel> onDraftSaved;
   final VoidCallback onContinue;
   final VoidCallback onSaveDraftAndExit;
@@ -24,6 +29,11 @@ class Step1DetailsView extends StatefulWidget {
   const Step1DetailsView({
     super.key,
     this.initialEvent,
+    this.initialVenueId,
+    this.initialDate,
+    this.initialStartTime,
+    this.initialDuration,
+    this.fromCalendar = false,
     required this.onDraftSaved,
     required this.onContinue,
     required this.onSaveDraftAndExit,
@@ -71,10 +81,32 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
       }
       _selectedVenue = ev.venue;
     } else {
-      // Default to tomorrow at 18:00
-      final tomorrow = DateTime.now().add(const Duration(days: 1));
-      _startDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
-      _startTime = const TimeOfDay(hour: 18, minute: 0);
+      if (widget.initialDate != null) {
+        _startDate = widget.initialDate;
+      } else {
+        final tomorrow = DateTime.now().add(const Duration(days: 1));
+        _startDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+      }
+
+      if (widget.initialStartTime != null) {
+        _startTime = widget.initialStartTime;
+      } else {
+        _startTime = const TimeOfDay(hour: 18, minute: 0);
+      }
+
+      if (widget.initialDuration != null) {
+        _selectedDuration = widget.initialDuration!;
+        _isCustomDuration = !DurationPickerChips.presetHours.contains(widget.initialDuration!.inHours) ||
+            widget.initialDuration!.inMinutes % 60 != 0;
+      }
+
+      if (widget.initialVenueId != null) {
+        final venuesProv = context.read<VenuesProvider>();
+        final match = venuesProv.allVenues.where((v) => v.id == widget.initialVenueId).firstOrNull;
+        if (match != null) {
+          _selectedVenue = match;
+        }
+      }
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

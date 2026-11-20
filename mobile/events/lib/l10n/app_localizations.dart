@@ -4729,6 +4729,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم استيراد {count} من الضيوف بنجاح'**
   String guestsImportSuccess(int count);
+
+  /// No description provided for @calendarView.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم'**
+  String get calendarView;
+
+  /// No description provided for @listView.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة'**
+  String get listView;
+
+  /// No description provided for @monthView.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get monthView;
+
+  /// No description provided for @dayView.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get dayView;
+
+  /// No description provided for @today.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get today;
+
+  /// No description provided for @allVenues.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع القاعات'**
+  String get allVenues;
+
+  /// No description provided for @noEventsOnDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات في هذا اليوم'**
+  String get noEventsOnDay;
+
+  /// No description provided for @scheduleEventHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدولة فعالية'**
+  String get scheduleEventHere;
+
+  /// No description provided for @openDayTimeline.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الجدول الزمني لليوم'**
+  String get openDayTimeline;
+
+  /// No description provided for @createEventAtSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء فعالية'**
+  String get createEventAtSlot;
+
+  /// No description provided for @slotConflictAlert.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعة محجوزة بالفعل في هذا الوقت'**
+  String get slotConflictAlert;
+
+  /// No description provided for @rangeNotDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متصل: الفترة غير محملة'**
+  String get rangeNotDownloaded;
+
+  /// No description provided for @selectTimeSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فترة زمنية متاحة'**
+  String get selectTimeSlot;
+
+  /// No description provided for @dragToAdjustDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على خيارات المدة لتعديل وقت الفترة'**
+  String get dragToAdjustDuration;
 }
 
 class _AppLocalizationsDelegate

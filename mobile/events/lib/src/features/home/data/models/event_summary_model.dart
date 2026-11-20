@@ -55,6 +55,7 @@ class EventSummaryModel {
   final String venueName;
   final String venueAddress;
   final VenueModel? venue;
+  final int? venueId;
   final int expectedGuests;
   final bool detailsChangedAfterInvite;
   final DateTime? cancelledAt;
@@ -76,6 +77,7 @@ class EventSummaryModel {
     this.venueName = '',
     this.venueAddress = '',
     this.venue,
+    this.venueId,
     this.expectedGuests = 0,
     this.detailsChangedAfterInvite = false,
     this.cancelledAt,
@@ -109,6 +111,8 @@ class EventSummaryModel {
 
   int get confirmedPeople =>
       guestSummary.confirmedTotal > 0 ? guestSummary.confirmedTotal : confirmedCount;
+
+  int? get effectiveVenueId => venueId ?? venue?.id;
 
   String get effectiveVenueName {
     if (venue != null && venue!.name.isNotEmpty) return venue!.name;
@@ -145,6 +149,10 @@ class EventSummaryModel {
       venue: json['venue'] != null && json['venue'] is Map<String, dynamic>
           ? VenueModel.fromJson(json['venue'] as Map<String, dynamic>)
           : null,
+      venueId: json['venue_id'] as int? ??
+          (json['venue'] is int
+              ? json['venue'] as int
+              : (json['venue'] is Map ? json['venue']['id'] as int? : null)),
       expectedGuests: json['expected_guests'] as int? ?? 0,
       detailsChangedAfterInvite: json['details_changed_after_invite'] as bool? ?? false,
       cancelledAt: parseNullableDate(json['cancelled_at']),
@@ -181,6 +189,7 @@ class EventSummaryModel {
       venueName: local.venueName,
       venueAddress: local.venueAddress,
       venue: venue,
+      venueId: local.venueId,
       expectedGuests: local.expectedGuests,
       detailsChangedAfterInvite: local.detailsChangedAfterInvite,
       cancelledAt: local.cancelledAt,
@@ -205,6 +214,7 @@ class EventSummaryModel {
       if (publishedAt != null) 'published_at': publishedAt!.toIso8601String(),
       'venue_name': venueName,
       'venue_address': venueAddress,
+      'venue_id': venueId ?? venue?.id,
       if (venue != null) 'venue': venue!.toJson(),
       'expected_guests': expectedGuests,
       'details_changed_after_invite': detailsChangedAfterInvite,

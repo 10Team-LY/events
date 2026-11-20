@@ -2508,4 +2508,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String guestsImportSuccess(int count) {
     return 'تم استيراد $count من الضيوف بنجاح';
   }
+
+  @override
+  String get calendarView => 'التقويم';
+
+  @override
+  String get listView => 'القائمة';
+
+  @override
+  String get monthView => 'شهر';
+
+  @override
+  String get dayView => 'يوم';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get allVenues => 'جميع القاعات';
+
+  @override
+  String get noEventsOnDay => 'لا توجد فعاليات في هذا اليوم';
+
+  @override
+  String get scheduleEventHere => 'جدولة فعالية';
+
+  @override
+  String get openDayTimeline => 'عرض الجدول الزمني لليوم';
+
+  @override
+  String get createEventAtSlot => 'إنشاء فعالية';
+
+  @override
+  String get slotConflictAlert => 'القاعة محجوزة بالفعل في هذا الوقت';
+
+  @override
+  String get rangeNotDownloaded => 'غير متصل: الفترة غير محملة';
+
+  @override
+  String get selectTimeSlot => 'اختر فترة زمنية متاحة';
+
+  @override
+  String get dragToAdjustDuration => 'اضغط على خيارات المدة لتعديل وقت الفترة';
 }

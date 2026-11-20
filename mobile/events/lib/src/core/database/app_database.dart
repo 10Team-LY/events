@@ -44,7 +44,8 @@ class EventsTable extends Table {
   DateTimeColumn get date => dateTime()();
   DateTimeColumn get endsAt => dateTime().nullable()();
   IntColumn get expectedGuests => integer().withDefault(const Constant(0))();
-  BoolColumn get detailsChangedAfterInvite => boolean().withDefault(const Constant(false))();
+  BoolColumn get detailsChangedAfterInvite =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get cancelledAt => dateTime().nullable()();
   TextColumn get cancelReason => text().withDefault(const Constant(''))();
   IntColumn get venueId => integer().nullable()();
@@ -96,7 +97,9 @@ class DirectoryGuestsTable extends Table {
   IntColumn get defaultCompanions => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().withDefault(const Constant(''))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
-  TextColumn get groupIds => text().withDefault(const Constant('[]'))(); // Serialized JSON array of IDs
+  TextColumn get groupIds => text().withDefault(
+    const Constant('[]'),
+  )(); // Serialized JSON array of IDs
   IntColumn get version => integer().withDefault(const Constant(1))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
@@ -149,13 +152,15 @@ class EventGuestsTable extends Table {
   TextColumn get snapshotName => text()();
   TextColumn get snapshotPhone => text().withDefault(const Constant(''))();
   IntColumn get allowedCompanions => integer().withDefault(const Constant(0))();
-  IntColumn get confirmedCompanions => integer().withDefault(const Constant(0))();
+  IntColumn get confirmedCompanions =>
+      integer().withDefault(const Constant(0))();
   TextColumn get qrToken => text()();
   TextColumn get rsvpToken => text().withDefault(const Constant(''))();
   TextColumn get rsvpStatus => text().withDefault(const Constant('pending'))();
   DateTimeColumn get rsvpSentAt => dateTime().nullable()();
   DateTimeColumn get rsvpRespondedAt => dateTime().nullable()();
-  TextColumn get whatsappStatus => text().withDefault(const Constant('not_sent'))();
+  TextColumn get whatsappStatus =>
+      text().withDefault(const Constant('not_sent'))();
   IntColumn get tableId => integer().nullable()();
   TextColumn get tableNumber => text().nullable()();
   BoolColumn get isCheckedIn => boolean().withDefault(const Constant(false))();
@@ -167,7 +172,9 @@ class EventGuestsTable extends Table {
   Set<Column> get primaryKey => {id};
 
   @override
-  List<Set<Column>> get uniqueKeys => [{qrToken}];
+  List<Set<Column>> get uniqueKeys => [
+    {qrToken},
+  ];
 }
 
 @DataClassName('LocalTask')
@@ -223,13 +230,17 @@ class StaffTable extends Table {
   TextColumn get role => text().withDefault(const Constant('staff'))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   TextColumn get status => text().withDefault(const Constant('invited'))();
-  IntColumn get assignedEventsCount => integer().withDefault(const Constant(0))();
-  TextColumn get assignedEventIds => text().withDefault(const Constant('[]'))(); // Serialized JSON array of IDs
+  IntColumn get assignedEventsCount =>
+      integer().withDefault(const Constant(0))();
+  TextColumn get assignedEventIds => text().withDefault(
+    const Constant('[]'),
+  )(); // Serialized JSON array of IDs
   DateTimeColumn get invitedAt => dateTime().nullable()();
   DateTimeColumn get lastLogin => dateTime().nullable()();
   DateTimeColumn get disabledAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().nullable()();
-  BoolColumn get mustChangePassword => boolean().withDefault(const Constant(false))();
+  BoolColumn get mustChangePassword =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get version => integer().withDefault(const Constant(1))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
@@ -243,7 +254,9 @@ class PendingScans extends Table {
   TextColumn get qrToken => text()();
   IntColumn get companionsCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get scannedAt => dateTime()();
-  TextColumn get syncStatus => text().withDefault(const Constant('pending'))(); // pending, synced, duplicate, failed
+  TextColumn get syncStatus => text().withDefault(
+    const Constant('pending'),
+  )(); // pending, synced, duplicate, failed
   TextColumn get errorMessage => text().nullable()();
 
   @override
@@ -280,37 +293,55 @@ class OutboxMutationsTable extends Table {
   IntColumn get expectedVersion => integer().withDefault(const Constant(1))();
   DateTimeColumn get createdAt => dateTime()();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
-  TextColumn get status => text().withDefault(const Constant('pending'))(); // pending, in_flight, failed
+  TextColumn get status => text().withDefault(
+    const Constant('pending'),
+  )(); // pending, in_flight, failed
   TextColumn get errorMessage => text().nullable()();
 
   @override
-  List<Set<Column>> get uniqueKeys => [{idempotencyKey}];
+  List<Set<Column>> get uniqueKeys => [
+    {idempotencyKey},
+  ];
+}
+
+@DataClassName('LocalLoadedRange')
+class LoadedRangesTable extends Table {
+  @override
+  String? get tableName => 'loaded_ranges';
+
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime()();
+  DateTimeColumn get loadedAt => dateTime()();
 }
 
 // ==========================================
 // DRIFT DATABASE IMPLEMENTATION
 // ==========================================
 
-@DriftDatabase(tables: [
-  VenuesTable,
-  EventsTable,
-  TablesTable,
-  DirectoryGuestsTable,
-  GuestGroupsTable,
-  GuestGroupMembershipsTable,
-  EventGuestsTable,
-  TasksTable,
-  StaffShiftsTable,
-  StaffTable,
-  PendingScans,
-  SyncMetadataTable,
-  OutboxMutationsTable,
-])
+@DriftDatabase(
+  tables: [
+    VenuesTable,
+    EventsTable,
+    TablesTable,
+    DirectoryGuestsTable,
+    GuestGroupsTable,
+    GuestGroupMembershipsTable,
+    EventGuestsTable,
+    TasksTable,
+    StaffShiftsTable,
+    StaffTable,
+    PendingScans,
+    SyncMetadataTable,
+    OutboxMutationsTable,
+    LoadedRangesTable,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -318,20 +349,31 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            for (final table in allTables) {
-              await m.deleteTable(table.actualTableName);
-              await m.createTable(table);
-            }
-          } else if (from == 2 && to >= 3) {
-            await m.createTable(staffTable);
-          }
-        },
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_events_calendar_range ON events (date, ends_at, venue_id, status);',
       );
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        for (final table in allTables) {
+          await m.deleteTable(table.actualTableName);
+          await m.createTable(table);
+        }
+      } else {
+        if (from < 3) {
+          await m.createTable(staffTable);
+        }
+        if (from < 4) {
+          await m.createTable(loadedRangesTable);
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_events_calendar_range ON events (date, ends_at, venue_id, status);',
+          );
+        }
+      }
+    },
+  );
 
   // ---------- ATOMIC SYNC APPLICATION ----------
 
@@ -350,7 +392,10 @@ class AppDatabase extends _$AppDatabase {
         final entity = entry.key;
         final rawIds = entry.value;
         if (rawIds is! List || rawIds.isEmpty) continue;
-        final ids = rawIds.map((e) => _parseInt(e)).where((e) => e > 0).toList();
+        final ids = rawIds
+            .map((e) => _parseInt(e))
+            .where((e) => e > 0)
+            .toList();
         if (ids.isEmpty) continue;
 
         switch (entity) {
@@ -365,13 +410,17 @@ class AppDatabase extends _$AppDatabase {
             break;
           case 'guests':
           case 'directory_guests':
-            await (delete(directoryGuestsTable)..where((t) => t.id.isIn(ids))).go();
+            await (delete(
+              directoryGuestsTable,
+            )..where((t) => t.id.isIn(ids))).go();
             break;
           case 'guest_groups':
             await (delete(guestGroupsTable)..where((t) => t.id.isIn(ids))).go();
             break;
           case 'guest_group_memberships':
-            await (delete(guestGroupMembershipsTable)..where((t) => t.id.isIn(ids))).go();
+            await (delete(
+              guestGroupMembershipsTable,
+            )..where((t) => t.id.isIn(ids))).go();
             break;
           case 'event_guests':
             await (delete(eventGuestsTable)..where((t) => t.id.isIn(ids))).go();
@@ -414,7 +463,9 @@ class AppDatabase extends _$AppDatabase {
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(venuesTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(venuesTable, companions),
+            );
             break;
 
           case 'events':
@@ -429,25 +480,51 @@ class AppDatabase extends _$AppDatabase {
                 date: Value(_parseDateTime(m['date']) ?? DateTime.now()),
                 endsAt: Value(_parseDateTime(m['ends_at'])),
                 expectedGuests: Value(_parseInt(m['expected_guests'], 0)),
-                detailsChangedAfterInvite: Value(_parseBool(m['details_changed_after_invite'], false)),
+                detailsChangedAfterInvite: Value(
+                  _parseBool(m['details_changed_after_invite'], false),
+                ),
                 cancelledAt: Value(_parseDateTime(m['cancelled_at'])),
                 cancelReason: Value(m['cancel_reason']?.toString() ?? ''),
-                venueId: Value(_parseNullableInt(m['venue'])),
+                venueId: Value(
+                  m['venue'] is Map
+                      ? _parseNullableInt(m['venue']['id'])
+                      : _parseNullableInt(m['venue_id'] ?? m['venue']),
+                ),
                 venueName: Value(m['venue_name']?.toString() ?? ''),
                 venueAddress: Value(m['venue_address']?.toString() ?? ''),
                 isActive: Value(_parseBool(m['is_active'], true)),
                 status: Value(m['status']?.toString() ?? 'upcoming'),
-                totalGuests: Value(_parseInt(summary?['total_guests'] ?? m['total_guests'], 0)),
-                confirmedGuests: Value(_parseInt(summary?['confirmed'] ?? m['confirmed_guests'], 0)),
-                declinedGuests: Value(_parseInt(summary?['declined'] ?? m['declined_guests'], 0)),
-                pendingGuests: Value(_parseInt(summary?['pending'] ?? m['pending_guests'], 0)),
-                checkedInGuests: Value(_parseInt(summary?['checked_in'] ?? m['checked_in_guests'], 0)),
-                confirmedPeople: Value(_parseInt(summary?['confirmed_people'] ?? m['confirmed_people'], 0)),
+                totalGuests: Value(
+                  _parseInt(summary?['total_guests'] ?? m['total_guests'], 0),
+                ),
+                confirmedGuests: Value(
+                  _parseInt(summary?['confirmed'] ?? m['confirmed_guests'], 0),
+                ),
+                declinedGuests: Value(
+                  _parseInt(summary?['declined'] ?? m['declined_guests'], 0),
+                ),
+                pendingGuests: Value(
+                  _parseInt(summary?['pending'] ?? m['pending_guests'], 0),
+                ),
+                checkedInGuests: Value(
+                  _parseInt(
+                    summary?['checked_in'] ?? m['checked_in_guests'],
+                    0,
+                  ),
+                ),
+                confirmedPeople: Value(
+                  _parseInt(
+                    summary?['confirmed_people'] ?? m['confirmed_people'],
+                    0,
+                  ),
+                ),
                 version: Value(_parseInt(m['version'], 1)),
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(eventsTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(eventsTable, companions),
+            );
             break;
 
           case 'tables':
@@ -463,7 +540,9 @@ class AppDatabase extends _$AppDatabase {
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(tablesTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(tablesTable, companions),
+            );
             break;
 
           case 'guests':
@@ -502,7 +581,10 @@ class AppDatabase extends _$AppDatabase {
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(directoryGuestsTable, companions));
+            await batch(
+              (b) =>
+                  b.insertAllOnConflictUpdate(directoryGuestsTable, companions),
+            );
             break;
 
           case 'guest_groups':
@@ -518,7 +600,9 @@ class AppDatabase extends _$AppDatabase {
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(guestGroupsTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(guestGroupsTable, companions),
+            );
             break;
 
           case 'guest_group_memberships':
@@ -532,14 +616,23 @@ class AppDatabase extends _$AppDatabase {
                 version: Value(_parseInt(m['version'], 1)),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(guestGroupMembershipsTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(
+                guestGroupMembershipsTable,
+                companions,
+              ),
+            );
             break;
 
           case 'event_guests':
             final companions = rawList.map((item) {
               final m = item as Map<String, dynamic>;
-              final name = m['name']?.toString() ?? m['snapshot_name']?.toString() ?? '';
-              final phone = m['phone']?.toString() ?? m['snapshot_phone']?.toString() ?? '';
+              final name =
+                  m['name']?.toString() ?? m['snapshot_name']?.toString() ?? '';
+              final phone =
+                  m['phone']?.toString() ??
+                  m['snapshot_phone']?.toString() ??
+                  '';
               return EventGuestsTableCompanion(
                 id: Value(_parseInt(m['id'])),
                 eventId: Value(_parseInt(m['event'])),
@@ -549,13 +642,17 @@ class AppDatabase extends _$AppDatabase {
                 snapshotName: Value(m['snapshot_name']?.toString() ?? name),
                 snapshotPhone: Value(m['snapshot_phone']?.toString() ?? phone),
                 allowedCompanions: Value(_parseInt(m['allowed_companions'], 0)),
-                confirmedCompanions: Value(_parseInt(m['confirmed_companions'], 0)),
+                confirmedCompanions: Value(
+                  _parseInt(m['confirmed_companions'], 0),
+                ),
                 qrToken: Value(m['qr_token']?.toString() ?? ''),
                 rsvpToken: Value(m['rsvp_token']?.toString() ?? ''),
                 rsvpStatus: Value(m['rsvp_status']?.toString() ?? 'pending'),
                 rsvpSentAt: Value(_parseDateTime(m['rsvp_sent_at'])),
                 rsvpRespondedAt: Value(_parseDateTime(m['rsvp_responded_at'])),
-                whatsappStatus: Value(m['whatsapp_status']?.toString() ?? 'not_sent'),
+                whatsappStatus: Value(
+                  m['whatsapp_status']?.toString() ?? 'not_sent',
+                ),
                 tableId: Value(_parseNullableInt(m['table'])),
                 tableNumber: Value(m['table_number']?.toString()),
                 isCheckedIn: Value(_parseBool(m['is_checked_in'], false)),
@@ -564,7 +661,9 @@ class AppDatabase extends _$AppDatabase {
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(eventGuestsTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(eventGuestsTable, companions),
+            );
             break;
 
           case 'tasks':
@@ -584,7 +683,9 @@ class AppDatabase extends _$AppDatabase {
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(tasksTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(tasksTable, companions),
+            );
             break;
 
           case 'staff_shifts':
@@ -595,14 +696,18 @@ class AppDatabase extends _$AppDatabase {
                 eventId: Value(_parseInt(m['event'])),
                 staffId: Value(_parseInt(m['staff'])),
                 gateName: Value(m['gate_name']?.toString() ?? ''),
-                startTime: Value(_parseDateTime(m['start_time']) ?? DateTime.now()),
+                startTime: Value(
+                  _parseDateTime(m['start_time']) ?? DateTime.now(),
+                ),
                 endTime: Value(_parseDateTime(m['end_time']) ?? DateTime.now()),
                 instructions: Value(m['instructions']?.toString() ?? ''),
                 version: Value(_parseInt(m['version'], 1)),
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(staffShiftsTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(staffShiftsTable, companions),
+            );
             break;
 
           case 'staff':
@@ -621,32 +726,44 @@ class AppDatabase extends _$AppDatabase {
                 id: Value(_parseInt(m['id'])),
                 username: Value(m['username']?.toString() ?? ''),
                 email: Value(m['email']?.toString() ?? ''),
-                fullName: Value(m['full_name']?.toString() ?? m['name']?.toString() ?? ''),
-                phoneNumber: Value(m['phone_number']?.toString() ?? m['phone']?.toString() ?? ''),
+                fullName: Value(
+                  m['full_name']?.toString() ?? m['name']?.toString() ?? '',
+                ),
+                phoneNumber: Value(
+                  m['phone_number']?.toString() ?? m['phone']?.toString() ?? '',
+                ),
                 role: Value(m['role']?.toString() ?? 'staff'),
                 isActive: Value(_parseBool(m['is_active'], true)),
                 status: Value(m['status']?.toString() ?? 'invited'),
-                assignedEventsCount: Value(_parseInt(m['assigned_events_count'], eventIds.length)),
+                assignedEventsCount: Value(
+                  _parseInt(m['assigned_events_count'], eventIds.length),
+                ),
                 assignedEventIds: Value(jsonEncode(eventIds)),
                 invitedAt: Value(_parseDateTime(m['invited_at'])),
                 lastLogin: Value(_parseDateTime(m['last_login'])),
                 disabledAt: Value(_parseDateTime(m['disabled_at'])),
-                createdAt: Value(_parseDateTime(m['date_joined'] ?? m['created_at'])),
-                mustChangePassword: Value(_parseBool(m['must_change_password'], false)),
+                createdAt: Value(
+                  _parseDateTime(m['date_joined'] ?? m['created_at']),
+                ),
+                mustChangePassword: Value(
+                  _parseBool(m['must_change_password'], false),
+                ),
                 version: Value(_parseInt(m['version'], 1)),
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
             }).toList();
-            await batch((b) => b.insertAllOnConflictUpdate(staffTable, companions));
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(staffTable, companions),
+            );
             break;
         }
       }
 
       // 3. Update Sync Metadata
       if (cursor != null) {
-        final currentMeta = await (select(syncMetadataTable)
-              ..where((t) => t.key.equals('sync_state')))
-            .getSingleOrNull();
+        final currentMeta = await (select(
+          syncMetadataTable,
+        )..where((t) => t.key.equals('sync_state'))).getSingleOrNull();
 
         final now = DateTime.now();
         await into(syncMetadataTable).insertOnConflictUpdate(
@@ -656,8 +773,12 @@ class AppDatabase extends _$AppDatabase {
             serverTime: Value(serverTime ?? currentMeta?.serverTime),
             lastBootstrapAt: Value(currentMeta?.lastBootstrapAt ?? now),
             lastSyncAt: Value(now),
-            directoryMode: Value(directoryMode ?? currentMeta?.directoryMode ?? 'full'),
-            directoryTotal: Value(directoryTotal ?? currentMeta?.directoryTotal ?? 0),
+            directoryMode: Value(
+              directoryMode ?? currentMeta?.directoryMode ?? 'full',
+            ),
+            directoryTotal: Value(
+              directoryTotal ?? currentMeta?.directoryTotal ?? 0,
+            ),
           ),
         );
       }
@@ -679,55 +800,120 @@ class AppDatabase extends _$AppDatabase {
     debugPrint('[LOCAL_READ] Table: events');
     return (select(eventsTable)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   Stream<LocalEvent?> watchEvent(int id) {
     debugPrint('[LOCAL_READ] Table: events, id: $id');
-    return (select(eventsTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+    return (select(
+      eventsTable,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   Future<LocalEvent?> getEvent(int id) {
-    return (select(eventsTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (select(
+      eventsTable,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Future<List<LocalEvent>> getEvents() {
     return (select(eventsTable)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc),
+          ]))
         .get();
+  }
+
+  Stream<List<LocalEvent>> watchEventsInRange({
+    required DateTime from,
+    required DateTime to,
+    List<int>? venueIds,
+    List<String>? statuses,
+  }) {
+    debugPrint('[LOCAL_READ] Table: events in range $from to $to');
+    return (select(eventsTable)
+          ..where((t) {
+            final startsBeforeTo = t.date.isSmallerOrEqualValue(to);
+            final endsAfterFrom =
+                (t.endsAt.isNull() & t.date.isBiggerOrEqualValue(from)) |
+                (t.endsAt.isNotNull() & t.endsAt.isBiggerOrEqualValue(from));
+            var expr = startsBeforeTo & endsAfterFrom & t.isActive.equals(true);
+            if (venueIds != null && venueIds.isNotEmpty) {
+              expr = expr & t.venueId.isIn(venueIds);
+            }
+            if (statuses != null && statuses.isNotEmpty) {
+              expr = expr & t.status.isIn(statuses);
+            }
+            return expr;
+          })
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc),
+          ]))
+        .watch();
+  }
+
+  Future<bool> isRangeLoaded(DateTime from, DateTime to) async {
+    final matches =
+        await (select(loadedRangesTable)..where(
+              (t) =>
+                  t.startDate.isSmallerOrEqualValue(from) &
+                  t.endDate.isBiggerOrEqualValue(to),
+            ))
+            .get();
+    return matches.isNotEmpty;
+  }
+
+  Future<void> recordLoadedRange(DateTime from, DateTime to) async {
+    await into(loadedRangesTable).insert(
+      LoadedRangesTableCompanion.insert(
+        startDate: from,
+        endDate: to,
+        loadedAt: DateTime.now(),
+      ),
+    );
   }
 
   Stream<List<LocalVenue>> watchVenues() {
     debugPrint('[LOCAL_READ] Table: venues');
     return (select(venuesTable)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   Stream<List<LocalVenue>> watchAllVenues() {
     debugPrint('[LOCAL_READ] Table: venues (all)');
-    return (select(venuesTable)
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+    return (select(venuesTable)..orderBy([
+          (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+        ]))
         .watch();
   }
 
   Future<LocalVenue?> getVenue(int id) {
-    return (select(venuesTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (select(
+      venuesTable,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Future<List<LocalVenue>> getVenues() {
     return (select(venuesTable)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+          ]))
         .get();
   }
 
   Future<List<LocalVenue>> getAllVenues() {
-    return (select(venuesTable)
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+    return (select(venuesTable)..orderBy([
+          (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+        ]))
         .get();
   }
 
@@ -741,19 +927,23 @@ class AppDatabase extends _$AppDatabase {
 
   Stream<List<LocalStaff>> watchStaff() {
     debugPrint('[LOCAL_READ] Table: staff');
-    return (select(staffTable)
-          ..orderBy([(t) => OrderingTerm(expression: t.fullName, mode: OrderingMode.asc)]))
+    return (select(staffTable)..orderBy([
+          (t) => OrderingTerm(expression: t.fullName, mode: OrderingMode.asc),
+        ]))
         .watch();
   }
 
   Future<List<LocalStaff>> getStaffList() {
-    return (select(staffTable)
-          ..orderBy([(t) => OrderingTerm(expression: t.fullName, mode: OrderingMode.asc)]))
+    return (select(staffTable)..orderBy([
+          (t) => OrderingTerm(expression: t.fullName, mode: OrderingMode.asc),
+        ]))
         .get();
   }
 
   Future<LocalStaff?> getStaffMember(int id) {
-    return (select(staffTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (select(
+      staffTable,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Future<void> upsertStaff(StaffTableCompanion companion) {
@@ -768,7 +958,10 @@ class AppDatabase extends _$AppDatabase {
     debugPrint('[LOCAL_READ] Table: tables, eventId: $eventId');
     return (select(tablesTable)
           ..where((t) => t.eventId.equals(eventId))
-          ..orderBy([(t) => OrderingTerm(expression: t.tableNumber, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) =>
+                OrderingTerm(expression: t.tableNumber, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
@@ -776,24 +969,32 @@ class AppDatabase extends _$AppDatabase {
     debugPrint('[LOCAL_READ] Table: directory_guests');
     return (select(directoryGuestsTable)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   Future<List<LocalDirectoryGuest>> getDirectoryGuests() {
     return (select(directoryGuestsTable)
           ..where((t) => t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+          ]))
         .get();
   }
 
   Stream<List<LocalGuestGroup>> watchGuestGroups() {
-    return (select(guestGroupsTable)..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+    return (select(guestGroupsTable)..orderBy([
+          (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+        ]))
         .watch();
   }
 
   Future<List<LocalGuestGroup>> getGuestGroups() {
-    return (select(guestGroupsTable)..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+    return (select(guestGroupsTable)..orderBy([
+          (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+        ]))
         .get();
   }
 
@@ -809,35 +1010,48 @@ class AppDatabase extends _$AppDatabase {
     debugPrint('[LOCAL_READ] Table: event_guests, eventId: $eventId');
     return (select(eventGuestsTable)
           ..where((t) => t.eventId.equals(eventId))
-          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   Future<List<LocalEventGuest>> getEventGuests(int eventId) {
-    return (select(eventGuestsTable)..where((t) => t.eventId.equals(eventId))).get();
+    return (select(
+      eventGuestsTable,
+    )..where((t) => t.eventId.equals(eventId))).get();
   }
 
   Stream<List<LocalTask>> watchTasks(int eventId) {
     debugPrint('[LOCAL_READ] Table: tasks, eventId: $eventId');
     return (select(tasksTable)
           ..where((t) => t.eventId.equals(eventId))
-          ..orderBy([(t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   Stream<List<LocalStaffShift>> watchStaffShifts(int eventId) {
     return (select(staffShiftsTable)
           ..where((t) => t.eventId.equals(eventId))
-          ..orderBy([(t) => OrderingTerm(expression: t.startTime, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) =>
+                OrderingTerm(expression: t.startTime, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   Stream<LocalSyncMetadata?> watchSyncMetadata() {
-    return (select(syncMetadataTable)..where((t) => t.key.equals('sync_state'))).watchSingleOrNull();
+    return (select(
+      syncMetadataTable,
+    )..where((t) => t.key.equals('sync_state'))).watchSingleOrNull();
   }
 
   Future<LocalSyncMetadata?> getSyncMetadata() {
-    return (select(syncMetadataTable)..where((t) => t.key.equals('sync_state'))).getSingleOrNull();
+    return (select(
+      syncMetadataTable,
+    )..where((t) => t.key.equals('sync_state'))).getSingleOrNull();
   }
 
   /// Statically stamps the currently active tenant slug in sync metadata for tenant isolation.
@@ -852,25 +1066,33 @@ class AppDatabase extends _$AppDatabase {
 
   /// Returns the cached tenant slug associated with this local database instance.
   Future<String?> getActiveTenantSlug() async {
-    final row = await (select(syncMetadataTable)..where((t) => t.key.equals('active_tenant_slug'))).getSingleOrNull();
+    final row = await (select(
+      syncMetadataTable,
+    )..where((t) => t.key.equals('active_tenant_slug'))).getSingleOrNull();
     return row?.serverTime;
   }
 
   /// Checks whether the initial database bootstrap completed successfully.
   Future<bool> isBootstrapComplete() async {
     final meta = await getSyncMetadata();
-    return meta != null && meta.lastBootstrapAt != null && meta.cursor >= BigInt.zero;
+    return meta != null &&
+        meta.lastBootstrapAt != null &&
+        meta.cursor >= BigInt.zero;
   }
 
   /// Checks whether any Tier-1 local data (events or venues) is cached in Drift.
   Future<bool> hasTier1Data() async {
     final eventCountExpr = eventsTable.id.count();
-    final eventRow = await (selectOnly(eventsTable)..addColumns([eventCountExpr])).getSingleOrNull();
+    final eventRow = await (selectOnly(
+      eventsTable,
+    )..addColumns([eventCountExpr])).getSingleOrNull();
     final eventCount = eventRow?.read(eventCountExpr) ?? 0;
     if (eventCount > 0) return true;
 
     final venueCountExpr = venuesTable.id.count();
-    final venueRow = await (selectOnly(venuesTable)..addColumns([venueCountExpr])).getSingleOrNull();
+    final venueRow = await (selectOnly(
+      venuesTable,
+    )..addColumns([venueCountExpr])).getSingleOrNull();
     final venueCount = venueRow?.read(venueCountExpr) ?? 0;
     return venueCount > 0;
   }
@@ -878,10 +1100,11 @@ class AppDatabase extends _$AppDatabase {
   /// Returns the count of pending outbox mutations waiting for sync.
   Future<int> getPendingOutboxCount() async {
     final countExpr = outboxMutationsTable.id.count();
-    final row = await (selectOnly(outboxMutationsTable)
-          ..addColumns([countExpr])
-          ..where(outboxMutationsTable.status.equals('pending')))
-        .getSingleOrNull();
+    final row =
+        await (selectOnly(outboxMutationsTable)
+              ..addColumns([countExpr])
+              ..where(outboxMutationsTable.status.equals('pending')))
+            .getSingleOrNull();
     return row?.read(countExpr) ?? 0;
   }
 
@@ -920,8 +1143,12 @@ class AppDatabase extends _$AppDatabase {
   /// Get pending or stalled outbox mutations ordered by id (FIFO).
   Future<List<LocalOutboxMutation>> getPendingOutboxMutations() {
     return (select(outboxMutationsTable)
-          ..where((t) => t.status.equals('pending') | t.status.equals('in_flight'))
-          ..orderBy([(t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc)]))
+          ..where(
+            (t) => t.status.equals('pending') | t.status.equals('in_flight'),
+          )
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc),
+          ]))
         .get();
   }
 
@@ -949,19 +1176,25 @@ class AppDatabase extends _$AppDatabase {
   /// Watch single staff member by id.
   Stream<LocalStaff?> watchStaffMember(int id) {
     debugPrint('[LOCAL_READ] Table: staff, id: $id');
-    return (select(staffTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+    return (select(
+      staffTable,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   /// Watch single directory guest by id.
   Stream<LocalDirectoryGuest?> watchDirectoryGuest(int id) {
     debugPrint('[LOCAL_READ] Table: directory_guests, id: $id');
-    return (select(directoryGuestsTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+    return (select(
+      directoryGuestsTable,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   /// Watch single event guest by id.
   Stream<LocalEventGuest?> watchEventGuest(int id) {
     debugPrint('[LOCAL_READ] Table: event_guests, id: $id');
-    return (select(eventGuestsTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+    return (select(
+      eventGuestsTable,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   /// Watch events for a specific venue.
@@ -969,29 +1202,43 @@ class AppDatabase extends _$AppDatabase {
     debugPrint('[LOCAL_READ] Table: events, venueId: $venueId');
     return (select(eventsTable)
           ..where((t) => t.venueId.equals(venueId) & t.isActive.equals(true))
-          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc),
+          ]))
         .watch();
   }
 
   /// Returns total count of cached business entities in SQLite.
   Future<int> getTotalCachedCount() async {
     int total = 0;
-    final vCount = await (selectOnly(venuesTable)..addColumns([venuesTable.id.count()])).getSingleOrNull();
+    final vCount = await (selectOnly(
+      venuesTable,
+    )..addColumns([venuesTable.id.count()])).getSingleOrNull();
     total += vCount?.read(venuesTable.id.count()) ?? 0;
 
-    final eCount = await (selectOnly(eventsTable)..addColumns([eventsTable.id.count()])).getSingleOrNull();
+    final eCount = await (selectOnly(
+      eventsTable,
+    )..addColumns([eventsTable.id.count()])).getSingleOrNull();
     total += eCount?.read(eventsTable.id.count()) ?? 0;
 
-    final gCount = await (selectOnly(directoryGuestsTable)..addColumns([directoryGuestsTable.id.count()])).getSingleOrNull();
+    final gCount = await (selectOnly(
+      directoryGuestsTable,
+    )..addColumns([directoryGuestsTable.id.count()])).getSingleOrNull();
     total += gCount?.read(directoryGuestsTable.id.count()) ?? 0;
 
-    final egCount = await (selectOnly(eventGuestsTable)..addColumns([eventGuestsTable.id.count()])).getSingleOrNull();
+    final egCount = await (selectOnly(
+      eventGuestsTable,
+    )..addColumns([eventGuestsTable.id.count()])).getSingleOrNull();
     total += egCount?.read(eventGuestsTable.id.count()) ?? 0;
 
-    final tCount = await (selectOnly(tasksTable)..addColumns([tasksTable.id.count()])).getSingleOrNull();
+    final tCount = await (selectOnly(
+      tasksTable,
+    )..addColumns([tasksTable.id.count()])).getSingleOrNull();
     total += tCount?.read(tasksTable.id.count()) ?? 0;
 
-    final sCount = await (selectOnly(staffTable)..addColumns([staffTable.id.count()])).getSingleOrNull();
+    final sCount = await (selectOnly(
+      staffTable,
+    )..addColumns([staffTable.id.count()])).getSingleOrNull();
     total += sCount?.read(staffTable.id.count()) ?? 0;
 
     return total;
@@ -1001,23 +1248,27 @@ class AppDatabase extends _$AppDatabase {
 
   /// Look up guest by QR token from local cache
   Future<LocalEventGuest?> getGuestByQrToken(String qrToken) {
-    return (select(eventGuestsTable)..where((t) => t.qrToken.equals(qrToken))).getSingleOrNull();
+    return (select(
+      eventGuestsTable,
+    )..where((t) => t.qrToken.equals(qrToken))).getSingleOrNull();
   }
 
   /// Search cached guests by name or phone for offline manual lookup
   Future<List<LocalEventGuest>> searchGuests(int eventId, String query) {
-    return (select(eventGuestsTable)
-          ..where((t) =>
+    return (select(eventGuestsTable)..where(
+          (t) =>
               t.eventId.equals(eventId) &
-              (t.name.contains(query) | t.phone.contains(query) | t.snapshotName.contains(query))))
+              (t.name.contains(query) |
+                  t.phone.contains(query) |
+                  t.snapshotName.contains(query)),
+        ))
         .get();
   }
 
   /// Mark guest as checked in locally
   Future<int> markGuestCheckedIn(String qrToken) {
-    return (update(eventGuestsTable)..where((t) => t.qrToken.equals(qrToken))).write(
-      const EventGuestsTableCompanion(isCheckedIn: Value(true)),
-    );
+    return (update(eventGuestsTable)..where((t) => t.qrToken.equals(qrToken)))
+        .write(const EventGuestsTableCompanion(isCheckedIn: Value(true)));
   }
 
   /// Update guest allowed companions locally
@@ -1037,7 +1288,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// Get pending scans awaiting sync
   Future<List<PendingScan>> getPendingScans() {
-    return (select(pendingScans)..where((t) => t.syncStatus.equals('pending'))).get();
+    return (select(
+      pendingScans,
+    )..where((t) => t.syncStatus.equals('pending'))).get();
   }
 
   /// Watch count of pending scans for the FAB badge
@@ -1051,8 +1304,14 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// Update scan sync result
-  Future<int> updateScanStatus(String idempotencyKey, String status, {String? error}) {
-    return (update(pendingScans)..where((t) => t.idempotencyKey.equals(idempotencyKey))).write(
+  Future<int> updateScanStatus(
+    String idempotencyKey,
+    String status, {
+    String? error,
+  }) {
+    return (update(
+      pendingScans,
+    )..where((t) => t.idempotencyKey.equals(idempotencyKey))).write(
       PendingScansCompanion(
         syncStatus: Value(status),
         errorMessage: Value(error),

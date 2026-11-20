@@ -2526,4 +2526,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String guestsImportSuccess(int count) {
     return 'Successfully imported $count guest(s)';
   }
+
+  @override
+  String get calendarView => 'Calendar';
+
+  @override
+  String get listView => 'List';
+
+  @override
+  String get monthView => 'Month';
+
+  @override
+  String get dayView => 'Day';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get allVenues => 'All Venues';
+
+  @override
+  String get noEventsOnDay => 'No events on this day';
+
+  @override
+  String get scheduleEventHere => 'Schedule Event';
+
+  @override
+  String get openDayTimeline => 'Open Day Timeline';
+
+  @override
+  String get createEventAtSlot => 'Create Event';
+
+  @override
+  String get slotConflictAlert => 'Venue is already booked at this time';
+
+  @override
+  String get rangeNotDownloaded => 'Offline: Range not downloaded';
+
+  @override
+  String get selectTimeSlot => 'Select an available time slot';
+
+  @override
+  String get dragToAdjustDuration => 'Tap duration chips to adjust slot time';
 }

@@ -1436,6 +1436,32 @@ GuestFlow/
       - **Web & PWA Icons:** Updated `web/favicon.png` (32px), `web/icons/Icon-192.png`, `Icon-512.png`, `Icon-maskable-192.png`, `Icon-maskable-512.png`, and updated `web/manifest.json` and `web/index.html` with brand theme color (`#6C4CE8`) and background color (`#070814`).
       - **Verification:** 100% verified dimensions across all generated assets; `flutter analyze` clean (0 issues); widget tests passing.
 
+    - **Events Calendar Mode, Month & Day Views, Venue Lanes & Wizard Slot Selection (Completed):**
+      - **Architectural Design & Zero-Dependency Execution:**
+        - Built 100% using native Flutter widgets (`CustomPainter`, `SingleChildScrollView`, `Stack`, `GridView`), completely eliminating external calendar dependencies (`table_calendar`).
+        - Followed strict Local-First Drift architecture: watches `watchEventsInRange(from, to, venueIds, statuses)`. Dates within the standard bootstrap window (Past 90d to Future 365d) incur zero network requests.
+        - Outside-Range Cache & `LoadedRangesTable`: Dates outside the bootstrap window are fetched exactly once via `fetchAndCacheRange`, upserted to Drift, and recorded in Drift schema v4 `LoadedRangesTable` so subsequent visits are instant offline reads.
+      - **Pure Dart Domain Layout Math (`features/events/calendar/domain/`):**
+        - `WorkspaceTimezone`: Generates localized month grids (35 or 42 cells), supports Middle Eastern Saturday or International Monday start of week, and handles midnight-crossing events by splitting them across calendar day boundaries (`sliceEventByDays`).
+        - `CalendarSlotMath`: Bidirectional conversions between `TimeOfDay` and vertical pixel offsets (`timeToOffsetY`, `offsetYToTime`) snapped to 15-minute intervals. Implements sweep-line interval partitioning for overlapping events within the same venue lane (`calculateLaneEventLayout`), allocating visual columns dynamically without card clipping. Detects slot conflicts against existing venue bookings in local memory (`findSlotConflict`).
+        - Unit test suite: `test/features/events/calendar/calendar_domain_test.dart` (7/7 tests passing).
+      - **Design Tokens & 8 Deterministic Venue Colors (`AppColors`):**
+        - Added 8 WCAG 2.1 AA compliant venue color pairs across Light and Dark themes (`venueColorsLight` and `venueColorsDark`).
+        - Deterministic mapping: `context.venueColor(venueId)` maps `(venueId.abs() % 8)` to consistent, distinct palette colors.
+      - **UI & Presentation (`features/events/calendar/presentation/`):**
+        - `EventsView` Toggle: Added `[List | Calendar]` segmented pill in AppBar. Calendar mode switches the view to `EventsCalendarView` and hides FAB.
+        - `CalendarMonthView`: Header with month/year selector, `<` `>` arrows, "Today" jump button, 7-column weekday matrix, micro-dots for events (with `+N` overflow indicator), and `CalendarDayAgenda` below the grid displaying selected day's events with "Open Day Timeline" shortcut.
+        - `CalendarDayView`: Swipeable horizontal week strip, sticky 48px venue headers, sticky 52px vertical 24-hour time axis (`TimeAxis`), synchronized 2D scrolling, and red current-time indicator line.
+        - Ghost Slot Creation: Tapping an empty lane slot creates a `GhostSlotBlock` snapped to 15-min intervals with instant conflict detection. Slides up `SlotActionBar` above `ShellInsets` with quick duration chips (`30m`, `1h`, `2h`, `3h`, `4h`) and "Create Event" CTA.
+        - Prefilled Wizard Integration: Tapping "Create Event" launches `EventWizardScreen` with prefilled `initialVenueId`, `initialDate`, `initialStartTime`, `initialDuration`, and `fromCalendar: true`.
+        - Single Venue Mode & Reuse: Reused `CalendarDayTimeline` in `VenueScheduleDialog.show(context, venue)`, accessible from `VenueDetailsSheet` with a "Timeline" button.
+      - **Full Bilingual Localization (Arabic & English):**
+        - Added 14 new localization keys in `app_en.arb`, `app_ar.arb`, `app_localizations.dart`, `app_localizations_en.dart`, and `app_localizations_ar.dart`.
+      - **Verification:**
+        - Unit & widget test suite in `test/features/events/calendar/` (11/11 tests pass).
+        - Existing regression tests in `test/src/features/events/` (9/9 tests pass).
+        - `flutter analyze lib/` clean with 0 warnings and 0 errors.
+
 
 
 

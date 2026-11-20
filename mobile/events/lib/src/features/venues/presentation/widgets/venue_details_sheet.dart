@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../home/data/models/venue_model.dart';
 import '../../../home/presentation/dialogs/create_event_dialog.dart';
+import '../dialogs/venue_schedule_dialog.dart';
 import '../providers/venues_provider.dart';
 import 'venue_share_sheet.dart';
 
@@ -470,7 +471,6 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
 
                   // Section Title: Events at this venue
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         l10n?.eventsAtVenue ?? 'Events at this venue',
@@ -480,6 +480,7 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                           color: textPrimary,
                         ),
                       ),
+                      const SizedBox(width: 8),
                       if (events != null && events.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -496,6 +497,15 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                             ),
                           ),
                         ),
+                      const Spacer(),
+                      TextButton.icon(
+                        icon: const Icon(Icons.view_timeline_outlined, size: 16),
+                        label: Text(
+                          l10n?.openDayTimeline ?? 'Timeline',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
+                        onPressed: () => VenueScheduleDialog.show(context, widget.venue),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),

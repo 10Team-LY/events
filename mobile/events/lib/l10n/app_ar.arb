@@ -1151,5 +1151,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "calendarView": "التقويم",
+  "listView": "القائمة",
+  "monthView": "شهر",
+  "dayView": "يوم",
+  "today": "اليوم",
+  "allVenues": "جميع القاعات",
+  "noEventsOnDay": "لا توجد فعاليات في هذا اليوم",
+  "scheduleEventHere": "جدولة فعالية",
+  "openDayTimeline": "عرض الجدول الزمني لليوم",
+  "createEventAtSlot": "إنشاء فعالية",
+  "slotConflictAlert": "القاعة محجوزة بالفعل في هذا الوقت",
+  "rangeNotDownloaded": "غير متصل: الفترة غير محملة",
+  "selectTimeSlot": "اختر فترة زمنية متاحة",
+  "dragToAdjustDuration": "اضغط على خيارات المدة لتعديل وقت الفترة"
 }

@@ -18,6 +18,7 @@ import '../../../events/presentation/providers/events_provider.dart';
 import '../../../events/presentation/screens/event_details_screen.dart';
 import '../../../events/presentation/screens/event_form_screen.dart';
 import '../../../events/presentation/widgets/event_card.dart';
+import 'package:events/src/features/events/calendar/presentation/views/events_calendar_view.dart';
 import '../../../venues/presentation/providers/venues_provider.dart';
 import '../dialogs/create_venue_dialog.dart';
 
@@ -34,6 +35,7 @@ class _EventsViewState extends State<EventsView> {
   final _searchFocusNode = FocusNode();
   bool _isSearchOpen = false;
   bool _isFabExpanded = true;
+  bool _isCalendarMode = false;
 
   @override
   void initState() {
@@ -58,14 +60,18 @@ class _EventsViewState extends State<EventsView> {
     final userScrollDirection = _scrollController.position.userScrollDirection;
     if (userScrollDirection == ScrollDirection.reverse && _isFabExpanded) {
       setState(() => _isFabExpanded = false);
-    } else if (userScrollDirection == ScrollDirection.forward && !_isFabExpanded) {
+    } else if (userScrollDirection == ScrollDirection.forward &&
+        !_isFabExpanded) {
       setState(() => _isFabExpanded = true);
     }
 
     // Paginated infinite scroll
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       final eventsProv = context.read<EventsProvider>();
-      if (eventsProv.hasNext && !eventsProv.isLoading && !eventsProv.isLoadingMore) {
+      if (eventsProv.hasNext &&
+          !eventsProv.isLoading &&
+          !eventsProv.isLoadingMore) {
         eventsProv.loadMore();
       }
     }
@@ -93,7 +99,10 @@ class _EventsViewState extends State<EventsView> {
   ) async {
     switch (action) {
       case EventCardAction.edit:
-        final updated = await EventFormScreen.push(context, initialEvent: event);
+        final updated = await EventFormScreen.push(
+          context,
+          initialEvent: event,
+        );
         if (updated != null && mounted) {
           eventsProv.updateEventInList(updated);
         }
@@ -107,13 +116,20 @@ class _EventsViewState extends State<EventsView> {
         break;
 
       case EventCardAction.addGuests:
-        EventDetailsScreen.push(context, eventId: event.id, initialEvent: event);
+        EventDetailsScreen.push(
+          context,
+          eventId: event.id,
+          initialEvent: event,
+        );
         break;
 
       case EventCardAction.cancel:
         final reason = await _showCancelEventDialog(l10n);
         if (reason != null && mounted) {
-          final cancelled = await eventsProv.cancelEvent(event.id, reason: reason);
+          final cancelled = await eventsProv.cancelEvent(
+            event.id,
+            reason: reason,
+          );
           if (cancelled != null && mounted) {
             AppToast.success(context, 'Event cancelled');
           }
@@ -146,7 +162,10 @@ class _EventsViewState extends State<EventsView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.confirmCancelEventDesc, style: const TextStyle(fontSize: 13)),
+            Text(
+              l10n.confirmCancelEventDesc,
+              style: const TextStyle(fontSize: 13),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonCtrl,
@@ -164,7 +183,9 @@ class _EventsViewState extends State<EventsView> {
             child: Text(l10n.cancelBtn),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+            ),
             onPressed: () => Navigator.of(ctx).pop(reasonCtrl.text.trim()),
             child: Text(l10n.cancelEventConfirmBtn),
           ),
@@ -178,14 +199,19 @@ class _EventsViewState extends State<EventsView> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.confirmDeleteEventTitle),
-        content: Text(l10n.confirmDeleteEventDesc, style: const TextStyle(fontSize: 13)),
+        content: Text(
+          l10n.confirmDeleteEventDesc,
+          style: const TextStyle(fontSize: 13),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(l10n.cancelBtn),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.deleteBtn),
           ),
@@ -225,15 +251,21 @@ class _EventsViewState extends State<EventsView> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final scaffoldBg = isDark ? AppColors.darkScaffold : AppColors.lightScaffold;
+    final scaffoldBg = isDark
+        ? AppColors.darkScaffold
+        : AppColors.lightScaffold;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
 
     final authProvider = context.watch<AuthProvider>();
     final isOwner = authProvider.isOwner;
     final eventsProv = context.watch<EventsProvider>();
-    final hasFab = isOwner && eventsProv.events.isNotEmpty;
+    final hasFab = isOwner && !_isCalendarMode && eventsProv.events.isNotEmpty;
     final baseInsets = ShellInsets.of(context);
     final insets = baseInsets.copyWith(fabVisible: hasFab);
 
@@ -241,97 +273,165 @@ class _EventsViewState extends State<EventsView> {
       data: insets,
       child: Scaffold(
         backgroundColor: scaffoldBg,
-      appBar: AppBar(
-        title: Text(
-          l10n.eventsHeader,
-          style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 20),
-        ),
-        backgroundColor: cardBg,
-        foregroundColor: textPrimary,
-        elevation: 0,
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: Icon(
-              _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
-              color: _isSearchOpen ? const Color(0xFF8B6BF7) : textPrimary,
-              size: 24,
-            ),
-            tooltip: _isSearchOpen ? l10n.closeSearchTooltip : l10n.searchEventsHint,
-            onPressed: () {
-              setState(() {
-                _isSearchOpen = !_isSearchOpen;
-                if (_isSearchOpen) {
-                  _searchFocusNode.requestFocus();
-                } else {
-                  _searchFocusNode.unfocus();
-                  _searchController.clear();
-                  eventsProv.clearSearch();
-                }
-              });
-            },
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Column(
+        appBar: AppBar(
+          title: Row(
             children: [
-              // Status Filter Chips Row
-              Container(
-                color: cardBg,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: _buildStatusFilterBar(eventsProv, l10n),
+              Text(
+                l10n.eventsHeader,
+                style: TextStyle(
+                  color: textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),
               ),
+              const SizedBox(width: 10),
+              Container(
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF18191A)
+                      : const Color(0xFFF0F2F5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: const EdgeInsets.all(2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildModeToggle(
+                      icon: Icons.view_list_rounded,
+                      tooltip: l10n.listView,
+                      isSelected: !_isCalendarMode,
+                      onTap: () => setState(() => _isCalendarMode = false),
+                      isDark: isDark,
+                    ),
+                    _buildModeToggle(
+                      icon: Icons.calendar_month_rounded,
+                      tooltip: l10n.calendarView,
+                      isSelected: _isCalendarMode,
+                      onTap: () => setState(() => _isCalendarMode = true),
+                      isDark: isDark,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: cardBg,
+          foregroundColor: textPrimary,
+          elevation: 0,
+          centerTitle: false,
+          actions: [
+            if (!_isCalendarMode)
+              IconButton(
+                icon: Icon(
+                  _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
+                  color: _isSearchOpen ? const Color(0xFF8B6BF7) : textPrimary,
+                  size: 24,
+                ),
+                tooltip: _isSearchOpen
+                    ? l10n.closeSearchTooltip
+                    : l10n.searchEventsHint,
+                onPressed: () {
+                  setState(() {
+                    _isSearchOpen = !_isSearchOpen;
+                    if (_isSearchOpen) {
+                      _searchFocusNode.requestFocus();
+                    } else {
+                      _searchFocusNode.unfocus();
+                      _searchController.clear();
+                      eventsProv.clearSearch();
+                    }
+                  });
+                },
+              ),
+          ],
+        ),
+        body: _isCalendarMode
+            ? EventsCalendarView(isOwner: isOwner)
+            : Stack(
+                children: [
+                  Column(
+                    children: [
+                      // Status Filter Chips Row
+                      Container(
+                        color: cardBg,
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: _buildStatusFilterBar(eventsProv, l10n),
+                      ),
 
-              const Divider(height: 1),
+                      const Divider(height: 1),
 
-              // Main Events List / Loading / Empty States
-              Expanded(
-                child: AppPullToRefresh(
-                  onRefresh: () => eventsProv.loadEvents(refresh: true),
-                  child: eventsProv.isLoading && eventsProv.events.isEmpty
-                      ? _buildLoadingSkeletons(cardBg, cardBorder, isDark)
-                      : eventsProv.state == EventsLoadingState.error && eventsProv.events.isEmpty
-                          ? AppEmptyState(
-                              icon: Icons.error_outline_rounded,
-                              title: l10n.serverError,
-                              description: eventsProv.errorMessage ?? '',
-                              actionLabel: l10n.retryBtn,
-                              onAction: () => eventsProv.loadEvents(refresh: true),
-                            )
-                          : eventsProv.events.isEmpty
-                              ? (eventsProv.searchQuery.isNotEmpty || eventsProv.selectedStatus != 'upcoming')
-                                  ? AppEmptyState(
-                                      icon: Icons.filter_alt_off_rounded,
-                                      title: l10n.noFilteredEvents,
-                                      description: l10n.clearFilter,
-                                      actionLabel: l10n.clearFilter,
-                                      onAction: () {
-                                        _searchController.clear();
-                                        eventsProv.clearSearch();
-                                        eventsProv.setStatusFilter('upcoming');
-                                      },
-                                    )
-                                  : AppEmptyState(
-                                      icon: Icons.event_available_rounded,
-                                      title: l10n.noEventsTitle,
-                                      description: isOwner ? l10n.noEventsDesc : l10n.noAssignedEventsStaff,
-                                      actionLabel: isOwner ? l10n.newEventBtn : null,
-                                      actionIcon: Icons.add_rounded,
-                                      onAction: isOwner ? () => _openCreateEvent(context) : null,
-                                    )
+                      // Main Events List / Loading / Empty States
+                      Expanded(
+                        child: AppPullToRefresh(
+                          onRefresh: () => eventsProv.loadEvents(refresh: true),
+                          child:
+                              eventsProv.isLoading && eventsProv.events.isEmpty
+                              ? _buildLoadingSkeletons(
+                                  cardBg,
+                                  cardBorder,
+                                  isDark,
+                                )
+                              : eventsProv.state == EventsLoadingState.error &&
+                                    eventsProv.events.isEmpty
+                              ? AppEmptyState(
+                                  icon: Icons.error_outline_rounded,
+                                  title: l10n.serverError,
+                                  description: eventsProv.errorMessage ?? '',
+                                  actionLabel: l10n.retryBtn,
+                                  onAction: () =>
+                                      eventsProv.loadEvents(refresh: true),
+                                )
+                              : eventsProv.events.isEmpty
+                              ? (eventsProv.searchQuery.isNotEmpty ||
+                                        eventsProv.selectedStatus != 'upcoming')
+                                    ? AppEmptyState(
+                                        icon: Icons.filter_alt_off_rounded,
+                                        title: l10n.noFilteredEvents,
+                                        description: l10n.clearFilter,
+                                        actionLabel: l10n.clearFilter,
+                                        onAction: () {
+                                          _searchController.clear();
+                                          eventsProv.clearSearch();
+                                          eventsProv.setStatusFilter(
+                                            'upcoming',
+                                          );
+                                        },
+                                      )
+                                    : AppEmptyState(
+                                        icon: Icons.event_available_rounded,
+                                        title: l10n.noEventsTitle,
+                                        description: isOwner
+                                            ? l10n.noEventsDesc
+                                            : l10n.noAssignedEventsStaff,
+                                        actionLabel: isOwner
+                                            ? l10n.newEventBtn
+                                            : null,
+                                        actionIcon: Icons.add_rounded,
+                                        onAction: isOwner
+                                            ? () => _openCreateEvent(context)
+                                            : null,
+                                      )
                               : ListView.separated(
                                   controller: _scrollController,
-                                  padding: EdgeInsets.fromLTRB(16, 16, 16, insets.bottomInset),
-                                  itemCount: eventsProv.events.length + (eventsProv.isLoadingMore ? 1 : 0),
-                                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    16,
+                                    16,
+                                    insets.bottomInset,
+                                  ),
+                                  itemCount:
+                                      eventsProv.events.length +
+                                      (eventsProv.isLoadingMore ? 1 : 0),
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 12),
                                   itemBuilder: (ctx, idx) {
                                     if (idx >= eventsProv.events.length) {
                                       return const Center(
                                         child: Padding(
                                           padding: EdgeInsets.all(12),
-                                          child: CircularProgressIndicator(color: Color(0xFF8B6BF7)),
+                                          child: CircularProgressIndicator(
+                                            color: Color(0xFF8B6BF7),
+                                          ),
                                         ),
                                       );
                                     }
@@ -351,60 +451,100 @@ class _EventsViewState extends State<EventsView> {
                                         }
                                       },
                                       onAction: isOwner
-                                          ? (action) => _handleEventCardAction(action, event, eventsProv, l10n)
+                                          ? (action) => _handleEventCardAction(
+                                              action,
+                                              event,
+                                              eventsProv,
+                                              l10n,
+                                            )
                                           : null,
                                     );
                                   },
                                 ),
-                ),
-              ),
-            ],
-          ),
+                        ),
+                      ),
+                    ],
+                  ),
 
-          // Animated Dropdown Search Bar (Drops smoothly from above when search icon in AppBar is tapped)
-          AppDropdownSearchBar(
-            isOpen: _isSearchOpen,
-            controller: _searchController,
-            focusNode: _searchFocusNode,
-            hintText: l10n.searchEventsHint,
-            accentColor: const Color(0xFF8B6BF7),
-            onChanged: (q) {
-              eventsProv.onSearchChanged(q);
-              setState(() {});
-            },
-            onClear: () {
-              _searchController.clear();
-              eventsProv.clearSearch();
-              setState(() {});
-            },
-            onCollapse: () {
-              setState(() {
-                _isSearchOpen = false;
-                _searchFocusNode.unfocus();
-              });
-            },
-            bottomChild: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: _buildStatusFilterBar(eventsProv, l10n),
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: isOwner && eventsProv.events.isNotEmpty
-          ? AppFloatingActionButton.extended(
-              heroTag: 'events_view_fab',
-              label: l10n.newEventBtn,
-              icon: const Icon(Icons.add_rounded),
-              isExtended: _isFabExpanded,
-              onPressed: () => _openCreateEvent(context),
-            )
-          : null,
-      floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
+                  // Animated Dropdown Search Bar (Drops smoothly from above when search icon in AppBar is tapped)
+                  AppDropdownSearchBar(
+                    isOpen: _isSearchOpen,
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    hintText: l10n.searchEventsHint,
+                    accentColor: const Color(0xFF8B6BF7),
+                    onChanged: (q) {
+                      eventsProv.onSearchChanged(q);
+                      setState(() {});
+                    },
+                    onClear: () {
+                      _searchController.clear();
+                      eventsProv.clearSearch();
+                      setState(() {});
+                    },
+                    onCollapse: () {
+                      setState(() {
+                        _isSearchOpen = false;
+                        _searchFocusNode.unfocus();
+                      });
+                    },
+                    bottomChild: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: _buildStatusFilterBar(eventsProv, l10n),
+                    ),
+                  ),
+                ],
+              ),
+        floatingActionButton: (hasFab && !_isCalendarMode)
+            ? AppFloatingActionButton.extended(
+                heroTag: 'events_view_fab',
+                label: l10n.newEventBtn,
+                icon: const Icon(Icons.add_rounded),
+                isExtended: _isFabExpanded,
+                onPressed: () => _openCreateEvent(context),
+              )
+            : null,
+        floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
       ),
     );
   }
 
-  Widget _buildStatusFilterBar(EventsProvider eventsProv, AppLocalizations l10n) {
+  Widget _buildModeToggle({
+    required IconData icon,
+    required String tooltip,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required bool isDark,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? (isDark ? const Color(0xFF8B6BF7) : const Color(0xFF6C4CE8))
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: isSelected
+                ? Colors.white
+                : (isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusFilterBar(
+    EventsProvider eventsProv,
+    AppLocalizations l10n,
+  ) {
     return AppFilterBar(
       children: [
         _buildFilterChip('upcoming', l10n.statusUpcoming, eventsProv),
@@ -444,11 +584,23 @@ class _EventsViewState extends State<EventsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(width: 180, height: 16, color: cardBorder.withValues(alpha: 0.5)),
+            Container(
+              width: 180,
+              height: 16,
+              color: cardBorder.withValues(alpha: 0.5),
+            ),
             const SizedBox(height: 12),
-            Container(width: 120, height: 12, color: cardBorder.withValues(alpha: 0.3)),
+            Container(
+              width: 120,
+              height: 12,
+              color: cardBorder.withValues(alpha: 0.3),
+            ),
             const Spacer(),
-            Container(width: double.infinity, height: 6, color: cardBorder.withValues(alpha: 0.3)),
+            Container(
+              width: double.infinity,
+              height: 6,
+              color: cardBorder.withValues(alpha: 0.3),
+            ),
           ],
         ),
       ),

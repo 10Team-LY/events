@@ -1151,5 +1151,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "calendarView": "Calendar",
+  "listView": "List",
+  "monthView": "Month",
+  "dayView": "Day",
+  "today": "Today",
+  "allVenues": "All Venues",
+  "noEventsOnDay": "No events on this day",
+  "scheduleEventHere": "Schedule Event",
+  "openDayTimeline": "Open Day Timeline",
+  "createEventAtSlot": "Create Event",
+  "slotConflictAlert": "Venue is already booked at this time",
+  "rangeNotDownloaded": "Offline: Range not downloaded",
+  "selectTimeSlot": "Select an available time slot",
+  "dragToAdjustDuration": "Tap duration chips to adjust slot time"
 }

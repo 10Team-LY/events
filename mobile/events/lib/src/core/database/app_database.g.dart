@@ -8698,6 +8698,307 @@ class OutboxMutationsTableCompanion
   }
 }
 
+class $LoadedRangesTableTable extends LoadedRangesTable
+    with TableInfo<$LoadedRangesTableTable, LocalLoadedRange> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LoadedRangesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
+    'start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
+    'end_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _loadedAtMeta = const VerificationMeta(
+    'loadedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loadedAt = GeneratedColumn<DateTime>(
+    'loaded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, startDate, endDate, loadedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'loaded_ranges';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalLoadedRange> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endDateMeta);
+    }
+    if (data.containsKey('loaded_at')) {
+      context.handle(
+        _loadedAtMeta,
+        loadedAt.isAcceptableOrUnknown(data['loaded_at']!, _loadedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_loadedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalLoadedRange map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalLoadedRange(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_date'],
+      )!,
+      loadedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}loaded_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LoadedRangesTableTable createAlias(String alias) {
+    return $LoadedRangesTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalLoadedRange extends DataClass
+    implements Insertable<LocalLoadedRange> {
+  final int id;
+  final DateTime startDate;
+  final DateTime endDate;
+  final DateTime loadedAt;
+  const LocalLoadedRange({
+    required this.id,
+    required this.startDate,
+    required this.endDate,
+    required this.loadedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['start_date'] = Variable<DateTime>(startDate);
+    map['end_date'] = Variable<DateTime>(endDate);
+    map['loaded_at'] = Variable<DateTime>(loadedAt);
+    return map;
+  }
+
+  LoadedRangesTableCompanion toCompanion(bool nullToAbsent) {
+    return LoadedRangesTableCompanion(
+      id: Value(id),
+      startDate: Value(startDate),
+      endDate: Value(endDate),
+      loadedAt: Value(loadedAt),
+    );
+  }
+
+  factory LocalLoadedRange.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalLoadedRange(
+      id: serializer.fromJson<int>(json['id']),
+      startDate: serializer.fromJson<DateTime>(json['startDate']),
+      endDate: serializer.fromJson<DateTime>(json['endDate']),
+      loadedAt: serializer.fromJson<DateTime>(json['loadedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'startDate': serializer.toJson<DateTime>(startDate),
+      'endDate': serializer.toJson<DateTime>(endDate),
+      'loadedAt': serializer.toJson<DateTime>(loadedAt),
+    };
+  }
+
+  LocalLoadedRange copyWith({
+    int? id,
+    DateTime? startDate,
+    DateTime? endDate,
+    DateTime? loadedAt,
+  }) => LocalLoadedRange(
+    id: id ?? this.id,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    loadedAt: loadedAt ?? this.loadedAt,
+  );
+  LocalLoadedRange copyWithCompanion(LoadedRangesTableCompanion data) {
+    return LocalLoadedRange(
+      id: data.id.present ? data.id.value : this.id,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      loadedAt: data.loadedAt.present ? data.loadedAt.value : this.loadedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalLoadedRange(')
+          ..write('id: $id, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('loadedAt: $loadedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, startDate, endDate, loadedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalLoadedRange &&
+          other.id == this.id &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.loadedAt == this.loadedAt);
+}
+
+class LoadedRangesTableCompanion extends UpdateCompanion<LocalLoadedRange> {
+  final Value<int> id;
+  final Value<DateTime> startDate;
+  final Value<DateTime> endDate;
+  final Value<DateTime> loadedAt;
+  const LoadedRangesTableCompanion({
+    this.id = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.loadedAt = const Value.absent(),
+  });
+  LoadedRangesTableCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime startDate,
+    required DateTime endDate,
+    required DateTime loadedAt,
+  }) : startDate = Value(startDate),
+       endDate = Value(endDate),
+       loadedAt = Value(loadedAt);
+  static Insertable<LocalLoadedRange> custom({
+    Expression<int>? id,
+    Expression<DateTime>? startDate,
+    Expression<DateTime>? endDate,
+    Expression<DateTime>? loadedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (loadedAt != null) 'loaded_at': loadedAt,
+    });
+  }
+
+  LoadedRangesTableCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? startDate,
+    Value<DateTime>? endDate,
+    Value<DateTime>? loadedAt,
+  }) {
+    return LoadedRangesTableCompanion(
+      id: id ?? this.id,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      loadedAt: loadedAt ?? this.loadedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<DateTime>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<DateTime>(endDate.value);
+    }
+    if (loadedAt.present) {
+      map['loaded_at'] = Variable<DateTime>(loadedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LoadedRangesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('loadedAt: $loadedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8724,6 +9025,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $SyncMetadataTableTable(this);
   late final $OutboxMutationsTableTable outboxMutationsTable =
       $OutboxMutationsTableTable(this);
+  late final $LoadedRangesTableTable loadedRangesTable =
+      $LoadedRangesTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8742,6 +9045,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pendingScans,
     syncMetadataTable,
     outboxMutationsTable,
+    loadedRangesTable,
   ];
 }
 
@@ -13002,6 +13306,194 @@ typedef $$OutboxMutationsTableTableProcessedTableManager =
       LocalOutboxMutation,
       PrefetchHooks Function()
     >;
+typedef $$LoadedRangesTableTableCreateCompanionBuilder =
+    LoadedRangesTableCompanion Function({
+      Value<int> id,
+      required DateTime startDate,
+      required DateTime endDate,
+      required DateTime loadedAt,
+    });
+typedef $$LoadedRangesTableTableUpdateCompanionBuilder =
+    LoadedRangesTableCompanion Function({
+      Value<int> id,
+      Value<DateTime> startDate,
+      Value<DateTime> endDate,
+      Value<DateTime> loadedAt,
+    });
+
+class $$LoadedRangesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $LoadedRangesTableTable> {
+  $$LoadedRangesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loadedAt => $composableBuilder(
+    column: $table.loadedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LoadedRangesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $LoadedRangesTableTable> {
+  $$LoadedRangesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get loadedAt => $composableBuilder(
+    column: $table.loadedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LoadedRangesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LoadedRangesTableTable> {
+  $$LoadedRangesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get loadedAt =>
+      $composableBuilder(column: $table.loadedAt, builder: (column) => column);
+}
+
+class $$LoadedRangesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LoadedRangesTableTable,
+          LocalLoadedRange,
+          $$LoadedRangesTableTableFilterComposer,
+          $$LoadedRangesTableTableOrderingComposer,
+          $$LoadedRangesTableTableAnnotationComposer,
+          $$LoadedRangesTableTableCreateCompanionBuilder,
+          $$LoadedRangesTableTableUpdateCompanionBuilder,
+          (
+            LocalLoadedRange,
+            BaseReferences<
+              _$AppDatabase,
+              $LoadedRangesTableTable,
+              LocalLoadedRange
+            >,
+          ),
+          LocalLoadedRange,
+          PrefetchHooks Function()
+        > {
+  $$LoadedRangesTableTableTableManager(
+    _$AppDatabase db,
+    $LoadedRangesTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LoadedRangesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LoadedRangesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LoadedRangesTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> startDate = const Value.absent(),
+                Value<DateTime> endDate = const Value.absent(),
+                Value<DateTime> loadedAt = const Value.absent(),
+              }) => LoadedRangesTableCompanion(
+                id: id,
+                startDate: startDate,
+                endDate: endDate,
+                loadedAt: loadedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime startDate,
+                required DateTime endDate,
+                required DateTime loadedAt,
+              }) => LoadedRangesTableCompanion.insert(
+                id: id,
+                startDate: startDate,
+                endDate: endDate,
+                loadedAt: loadedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LoadedRangesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LoadedRangesTableTable,
+      LocalLoadedRange,
+      $$LoadedRangesTableTableFilterComposer,
+      $$LoadedRangesTableTableOrderingComposer,
+      $$LoadedRangesTableTableAnnotationComposer,
+      $$LoadedRangesTableTableCreateCompanionBuilder,
+      $$LoadedRangesTableTableUpdateCompanionBuilder,
+      (
+        LocalLoadedRange,
+        BaseReferences<
+          _$AppDatabase,
+          $LoadedRangesTableTable,
+          LocalLoadedRange
+        >,
+      ),
+      LocalLoadedRange,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13036,4 +13528,6 @@ class $AppDatabaseManager {
       $$SyncMetadataTableTableTableManager(_db, _db.syncMetadataTable);
   $$OutboxMutationsTableTableTableManager get outboxMutationsTable =>
       $$OutboxMutationsTableTableTableManager(_db, _db.outboxMutationsTable);
+  $$LoadedRangesTableTableTableManager get loadedRangesTable =>
+      $$LoadedRangesTableTableTableManager(_db, _db.loadedRangesTable);
 }

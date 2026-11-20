@@ -218,6 +218,38 @@ class AppColors extends ThemeExtension<AppColors> {
   static const Color error = Color(0xFFD93025);
   static const Color onSurface = Color(0xFF050505);
 
+  // ---------------------------------------------------------------------------
+  // Deterministic 8-Color Venue Palette (WCAG Contrast Checked)
+  // ---------------------------------------------------------------------------
+  static const List<Color> venueColorsLight = [
+    Color(0xFF0284C7), // 0: Sky/Ocean Blue
+    Color(0xFF059669), // 1: Emerald Green
+    Color(0xFFD97706), // 2: Amber Gold
+    Color(0xFF7C3AED), // 3: Violet Purple
+    Color(0xFFE11D48), // 4: Rose Pink
+    Color(0xFF0D9488), // 5: Teal Cyan
+    Color(0xFFEA580C), // 6: Orange Coral
+    Color(0xFF4F46E5), // 7: Indigo Blue
+  ];
+
+  static const List<Color> venueColorsDark = [
+    Color(0xFF38BDF8), // 0: Sky/Ocean Blue
+    Color(0xFF34D399), // 1: Emerald Green
+    Color(0xFFFBBF24), // 2: Amber Gold
+    Color(0xFFA78BFA), // 3: Violet Purple
+    Color(0xFFFB7185), // 4: Rose Pink
+    Color(0xFF2DD4BF), // 5: Teal Cyan
+    Color(0xFFFB923C), // 6: Orange Coral
+    Color(0xFF818CF8), // 7: Indigo Blue
+  ];
+
+  /// Returns the deterministic theme-aware color for [venueId].
+  static Color getVenueColor(BuildContext context, int? venueId) {
+    final index = (venueId?.abs() ?? 0) % 8;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? venueColorsDark[index] : venueColorsLight[index];
+  }
+
   @override
   AppColors copyWith({
     Color? background,
@@ -359,4 +391,6 @@ extension AppColorsExtension on BuildContext {
         ? AppColors.dark
         : AppColors.light;
   }
+
+  Color venueColor(int? venueId) => AppColors.getVenueColor(this, venueId);
 }

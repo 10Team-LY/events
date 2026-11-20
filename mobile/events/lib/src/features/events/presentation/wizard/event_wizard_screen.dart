@@ -17,10 +17,20 @@ import 'package:events/src/features/events/presentation/wizard/steps/step_5_revi
 
 class EventWizardScreen extends StatefulWidget {
   final int? eventId;
+  final int? initialVenueId;
+  final DateTime? initialDate;
+  final TimeOfDay? initialStartTime;
+  final Duration? initialDuration;
+  final bool fromCalendar;
 
   const EventWizardScreen({
     super.key,
     this.eventId,
+    this.initialVenueId,
+    this.initialDate,
+    this.initialStartTime,
+    this.initialDuration,
+    this.fromCalendar = false,
   });
 
   static Future<void> push(BuildContext context, {int? eventId}) {
@@ -194,6 +204,11 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
     if (_currentStep == 0) {
       return Step1DetailsView(
         initialEvent: _currentEvent,
+        initialVenueId: widget.initialVenueId,
+        initialDate: widget.initialDate,
+        initialStartTime: widget.initialStartTime,
+        initialDuration: widget.initialDuration,
+        fromCalendar: widget.fromCalendar,
         onDraftSaved: _onDraftSaved,
         onContinue: _nextStep,
         onSaveDraftAndExit: _safeExitToEvents,
