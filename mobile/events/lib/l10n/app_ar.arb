@@ -1165,5 +1165,16 @@
   "slotConflictAlert": "القاعة محجوزة بالفعل في هذا الوقت",
   "rangeNotDownloaded": "غير متصل: الفترة غير محملة",
   "selectTimeSlot": "اختر فترة زمنية متاحة",
-  "dragToAdjustDuration": "اضغط على خيارات المدة لتعديل وقت الفترة"
+  "dragToAdjustDuration": "اضغط على خيارات المدة لتعديل وقت الفترة",
+  "calendarOverviewTitle": "جدول الفعاليات",
+  "viewFullCalendar": "عرض التقويم",
+  "eventsCountThisMonth": "{count, plural, =0{لا توجد فعاليات هذا الشهر} =1{فعالية واحدة هذا الشهر} =2{فعاليتان هذا الشهر} few{{count} فعاليات هذا الشهر} many{{count} فعالية هذا الشهر} other{{count} فعالية هذا الشهر}}",
+  "@eventsCountThisMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noUpcomingEventsScheduled": "لا توجد فعاليات مجدولة قريباً"
 }

@@ -4,6 +4,7 @@ import 'package:events/src/core/theme/app_theme.dart';
 import 'package:events/src/core/widgets/always_right_fab_location.dart';
 import 'package:events/src/core/widgets/app_empty_state.dart';
 import 'package:events/src/core/widgets/app_floating_action_button.dart';
+import 'package:events/src/features/events/calendar/presentation/providers/events_calendar_provider.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';
 import 'package:events/src/features/events/data/repositories/events_repository.dart';
 import 'package:events/src/features/events/presentation/providers/events_provider.dart';
@@ -65,6 +66,7 @@ void main() {
       eventsRepo.eventsList = []; // Empty events
       final eventsProv = EventsProvider(eventsRepo);
       final venuesProv = VenuesProvider(_FakeVenuesRepository());
+      final calendarProv = EventsCalendarProvider(eventsRepo);
 
       await tester.pumpWidget(
         MultiProvider(
@@ -72,6 +74,7 @@ void main() {
             ChangeNotifierProvider<AuthProvider>.value(value: authProv),
             ChangeNotifierProvider<EventsProvider>.value(value: eventsProv),
             ChangeNotifierProvider<VenuesProvider>.value(value: venuesProv),
+            ChangeNotifierProvider<EventsCalendarProvider>.value(value: calendarProv),
           ],
           child: MaterialApp(
             theme: AppTheme.lightTheme,
@@ -116,6 +119,7 @@ void main() {
       ];
       final eventsProv = EventsProvider(eventsRepo);
       final venuesProv = VenuesProvider(_FakeVenuesRepository());
+      final calendarProv = EventsCalendarProvider(eventsRepo);
 
       await tester.pumpWidget(
         MultiProvider(
@@ -123,6 +127,7 @@ void main() {
             ChangeNotifierProvider<AuthProvider>.value(value: authProv),
             ChangeNotifierProvider<EventsProvider>.value(value: eventsProv),
             ChangeNotifierProvider<VenuesProvider>.value(value: venuesProv),
+            ChangeNotifierProvider<EventsCalendarProvider>.value(value: calendarProv),
           ],
           child: MaterialApp(
             theme: AppTheme.lightTheme,

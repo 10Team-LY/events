@@ -6,8 +6,58 @@ import 'package:events/src/features/events/calendar/domain/calendar_models.dart'
 import 'package:events/src/features/events/calendar/domain/workspace_timezone.dart';
 import 'package:events/src/features/events/calendar/presentation/providers/events_calendar_provider.dart';
 
-class CalendarMonthGrid extends StatelessWidget {
+class CalendarMonthGrid extends StatefulWidget {
   const CalendarMonthGrid({super.key});
+
+  @override
+  State<CalendarMonthGrid> createState() => _CalendarMonthGridState();
+}
+
+class _CalendarMonthGridState extends State<CalendarMonthGrid> {
+  static final DateTime _baseDate = DateTime(2026, 1, 1);
+  static const int _kInitialPage = 1200;
+
+  late final PageController _pageController;
+  int _lastSyncedPage = _kInitialPage;
+
+  int _monthToPage(DateTime date) {
+    return _kInitialPage + (date.year - _baseDate.year) * 12 + (date.month - _baseDate.month);
+  }
+
+  DateTime _pageToMonth(int page) {
+    final offset = page - _kInitialPage;
+    return DateTime(_baseDate.year, _baseDate.month + offset, 1);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final provider = context.read<EventsCalendarProvider>();
+    _lastSyncedPage = _monthToPage(provider.focusedDate);
+    _pageController = PageController(initialPage: _lastSyncedPage);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _syncControllerWithProvider(EventsCalendarProvider provider) {
+    final targetPage = _monthToPage(provider.focusedDate);
+    if (_lastSyncedPage != targetPage) {
+      _lastSyncedPage = targetPage;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_pageController.hasClients && (_pageController.page?.round() != targetPage)) {
+          _pageController.animateToPage(
+            targetPage,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,36 +70,65 @@ class CalendarMonthGrid extends StatelessWidget {
     // Middle Eastern Arabic calendars start on Saturday (6), English/International starts on Monday (1)
     final firstDayOfWeek = isArabic ? DateTime.saturday : DateTime.monday;
 
-    final days = WorkspaceTimezone.generateMonthGridDays(
-      provider.focusedDate.year,
-      provider.focusedDate.month,
-      firstDayOfWeek: firstDayOfWeek,
-    );
+    _syncControllerWithProvider(provider);
 
-    return Column(
-      children: [
-        // Weekday Column Headers
-        _buildWeekdayHeaders(context, firstDayOfWeek, isDark),
-        const SizedBox(height: 4),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Calculate cell width to allocate exact height for 6 rows
+        // Padding: 12 on each side = 24. 6 gaps of 4 = 24. Total subtracted = 48.
+        final cellWidth = ((constraints.maxWidth - 48) / 7).clamp(36.0, 60.0);
+        final gridHeight = (cellWidth * 6) + (5 * 4);
 
-        // Grid of 35 or 42 Day Cells
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            childAspectRatio: 1.0,
-            crossAxisSpacing: 4,
-            mainAxisSpacing: 4,
-          ),
-          itemCount: days.length,
-          itemBuilder: (ctx, index) {
-            final day = days[index];
-            return _buildDayCell(context, provider, day, isDark);
-          },
-        ),
-      ],
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Weekday Column Headers (Fixed at top)
+            _buildWeekdayHeaders(context, firstDayOfWeek, isDark),
+            const SizedBox(height: 4),
+
+            // Horizontal Swipe PageView for Month Grids
+            SizedBox(
+              height: gridHeight,
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: (page) {
+                  _lastSyncedPage = page;
+                  final targetMonth = _pageToMonth(page);
+                  if (targetMonth.year != provider.focusedDate.year ||
+                      targetMonth.month != provider.focusedDate.month) {
+                    provider.setFocusedDate(targetMonth);
+                  }
+                },
+                itemBuilder: (context, page) {
+                  final pageMonth = _pageToMonth(page);
+                  final days = WorkspaceTimezone.generateMonthGridDays(
+                    pageMonth.year,
+                    pageMonth.month,
+                    firstDayOfWeek: firstDayOfWeek,
+                  );
+
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 7,
+                      childAspectRatio: 1.0,
+                      crossAxisSpacing: 4,
+                      mainAxisSpacing: 4,
+                    ),
+                    itemCount: days.length,
+                    itemBuilder: (ctx, index) {
+                      final day = days[index];
+                      return _buildDayCell(context, provider, day, pageMonth, isDark);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -57,7 +136,7 @@ class CalendarMonthGrid extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
 
     // Generate 7 sample dates for weekday names
-    final baseDate = DateTime(2026, 11, 1); // Sample month
+    final baseDate = DateTime(2026, 11, 1);
     var startWeekday = baseDate;
     while (startWeekday.weekday != firstDayOfWeek) {
       startWeekday = startWeekday.add(const Duration(days: 1));
@@ -92,9 +171,10 @@ class CalendarMonthGrid extends StatelessWidget {
     BuildContext context,
     EventsCalendarProvider provider,
     DateTime day,
+    DateTime pageMonth,
     bool isDark,
   ) {
-    final isCurrentMonth = day.month == provider.focusedDate.month;
+    final isCurrentMonth = day.month == pageMonth.month;
     final isToday = WorkspaceTimezone.isSameDay(day, DateTime.now());
     final isSelected = WorkspaceTimezone.isSameDay(day, provider.selectedDate);
 

@@ -2568,4 +2568,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dragToAdjustDuration => 'Tap duration chips to adjust slot time';
+
+  @override
+  String get calendarOverviewTitle => 'Calendar Overview';
+
+  @override
+  String get viewFullCalendar => 'View Calendar';
+
+  @override
+  String eventsCountThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events this month',
+      one: '1 event this month',
+      zero: 'No events this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noUpcomingEventsScheduled => 'No upcoming events scheduled';
 }

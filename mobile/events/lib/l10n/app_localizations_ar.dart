@@ -2550,4 +2550,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dragToAdjustDuration => 'اضغط على خيارات المدة لتعديل وقت الفترة';
+
+  @override
+  String get calendarOverviewTitle => 'جدول الفعاليات';
+
+  @override
+  String get viewFullCalendar => 'عرض التقويم';
+
+  @override
+  String eventsCountThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فعالية هذا الشهر',
+      many: '$count فعالية هذا الشهر',
+      few: '$count فعاليات هذا الشهر',
+      two: 'فعاليتان هذا الشهر',
+      one: 'فعالية واحدة هذا الشهر',
+      zero: 'لا توجد فعاليات هذا الشهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noUpcomingEventsScheduled => 'لا توجد فعاليات مجدولة قريباً';
 }

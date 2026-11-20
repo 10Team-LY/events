@@ -91,4 +91,24 @@ class AlwaysRightFloatFabLocation extends FloatingActionButtonLocation {
 
     return Offset(fabX, fabY);
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AlwaysRightFloatFabLocation &&
+          runtimeType == other.runtimeType &&
+          bottomPadding == other.bottomPadding &&
+          shellClearance == other.shellClearance &&
+          offsetY == other.offsetY &&
+          offsetX == other.offsetX &&
+          respectBottomNav == other.respectBottomNav;
+
+  @override
+  int get hashCode => Object.hash(
+        bottomPadding,
+        shellClearance,
+        offsetY,
+        offsetX,
+        respectBottomNav,
+      );
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,7 @@ import '../dialogs/needs_attention_dialog.dart';
 import '../dialogs/tasks_and_shift_dialog.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/navigation_provider.dart';
+import '../widgets/dashboard_calendar_card.dart';
 import '../widgets/hub_tiles_grid.dart';
 import 'qr_scanner_view.dart';
 
@@ -41,11 +43,49 @@ class DashboardView extends StatefulWidget {
 }
 
 class _DashboardViewState extends State<DashboardView> {
+  late final PageController _statusPageController;
+  Timer? _statusAutoScrollTimer;
+  int _statusPageIndex = 0;
+  bool _isUserInteractingWithStatus = false;
+
   @override
   void initState() {
     super.initState();
+    _statusPageController = PageController();
+    _startStatusAutoScrollTimer();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DashboardProvider>().loadDashboard();
+    });
+  }
+
+  @override
+  void dispose() {
+    _statusAutoScrollTimer?.cancel();
+    _statusPageController.dispose();
+    super.dispose();
+  }
+
+  void _startStatusAutoScrollTimer() {
+    _statusAutoScrollTimer?.cancel();
+    _statusAutoScrollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || _isUserInteractingWithStatus || !_statusPageController.hasClients) return;
+      final nextPage = (_statusPageIndex + 1) % 2;
+      _statusPageController.animateToPage(
+        nextPage,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOutCubic,
+      );
+    });
+  }
+
+  void _onStatusInteraction() {
+    _isUserInteractingWithStatus = true;
+    _statusAutoScrollTimer?.cancel();
+    Timer(const Duration(seconds: 10), () {
+      if (mounted) {
+        _isUserInteractingWithStatus = false;
+        _startStatusAutoScrollTimer();
+      }
     });
   }
 
@@ -298,8 +338,8 @@ class _DashboardViewState extends State<DashboardView> {
                       isDark,
                     )!,
 
-                  // 2. 2-Column Responsive Metric Tiles Grid
-                  _buildTwoColumnGrid(
+                  // 2. Status Carousel (Responsive Metric Tiles & Calendar Overview Card)
+                  _buildStatusCarousel(
                     context,
                     selectedEvent,
                     data,
@@ -693,6 +733,78 @@ class _DashboardViewState extends State<DashboardView> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildStatusCarousel(
+    BuildContext context,
+    EventSummaryModel? selectedEvent,
+    DashboardModel? data,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+    bool isDark,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification is UserScrollNotification) {
+              _onStatusInteraction();
+            }
+            return false;
+          },
+          child: SizedBox(
+            height: 250,
+            child: PageView(
+              controller: _statusPageController,
+              onPageChanged: (idx) {
+                setState(() => _statusPageIndex = idx);
+              },
+              children: [
+                _buildTwoColumnGrid(
+                  context,
+                  selectedEvent,
+                  data,
+                  cardBg,
+                  cardBorder,
+                  textPrimary,
+                  textSecondary,
+                  isDark,
+                ),
+                DashboardCalendarCard(
+                  cardBg: cardBg,
+                  cardBorder: cardBorder,
+                  textPrimary: textPrimary,
+                  textSecondary: textSecondary,
+                  isDark: isDark,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(2, (index) {
+            final isActive = _statusPageIndex == index;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              height: 6,
+              width: isActive ? 18 : 6,
+              decoration: BoxDecoration(
+                color: isActive
+                    ? const Color(0xFF8B6BF7)
+                    : (isDark ? const Color(0xFF3E4042) : const Color(0xFFCED0D4)),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 

@@ -1449,17 +1449,20 @@ GuestFlow/
         - Added 8 WCAG 2.1 AA compliant venue color pairs across Light and Dark themes (`venueColorsLight` and `venueColorsDark`).
         - Deterministic mapping: `context.venueColor(venueId)` maps `(venueId.abs() % 8)` to consistent, distinct palette colors.
       - **UI & Presentation (`features/events/calendar/presentation/`):**
-        - `EventsView` Toggle: Added `[List | Calendar]` segmented pill in AppBar. Calendar mode switches the view to `EventsCalendarView` and hides FAB.
+        - `DashboardCalendarCard` & Auto-Scroll Status Carousel: Replaced static 2-column grid in `DashboardView` with a horizontal `PageView` carousel (Page 0: 2-column metrics grid, Page 1: `DashboardCalendarCard`). Added auto-scroll timer (every 5 seconds) with smart pause on user touch/drag, plus sleek capsule page indicator dots. Tapping "View Calendar" switches to the Events tab and activates Calendar mode.
+        - `EventsView` Stacked Mode Toggle FAB: Moved mode switch out of the AppBar to a mini circular floating action button (`_buildModeToggleFab`) stacked directly above the "Create New Event" FAB (`AlwaysRightFloatFabLocation`). Cleaned AppBar title to show simple header and search. Mode toggle FAB dynamically flips between `Icons.calendar_month_rounded` (in List mode) and `Icons.view_list_rounded` (in Calendar mode), synced with `EventsCalendarProvider.isCalendarModeActive`. Wrapped in `IntrinsicWidth` with `Alignment.centerRight` on both buttons ensuring they stay strictly flush at the physical right end in both Arabic (RTL) and English (LTR). Implemented `operator ==` and `hashCode` on `AlwaysRightFloatFabLocation` and used `context.select` for `isCalendarModeActive`, completely eliminating any FAB disappearing/reappearing effect during month dragging.
+        - `CalendarMonthGrid` Horizontal Swipe Navigation: Replaced static month grid with `PageView.builder` (indexed relative to base date), allowing smooth physical finger swiping left and right between months with full RTL support in addition to the header arrow buttons. Debounced Drift fetcher ensures zero redundant requests during rapid swiping.
         - `CalendarMonthView`: Header with month/year selector, `<` `>` arrows, "Today" jump button, 7-column weekday matrix, micro-dots for events (with `+N` overflow indicator), and `CalendarDayAgenda` below the grid displaying selected day's events with "Open Day Timeline" shortcut.
         - `CalendarDayView`: Swipeable horizontal week strip, sticky 48px venue headers, sticky 52px vertical 24-hour time axis (`TimeAxis`), synchronized 2D scrolling, and red current-time indicator line.
         - Ghost Slot Creation: Tapping an empty lane slot creates a `GhostSlotBlock` snapped to 15-min intervals with instant conflict detection. Slides up `SlotActionBar` above `ShellInsets` with quick duration chips (`30m`, `1h`, `2h`, `3h`, `4h`) and "Create Event" CTA.
         - Prefilled Wizard Integration: Tapping "Create Event" launches `EventWizardScreen` with prefilled `initialVenueId`, `initialDate`, `initialStartTime`, `initialDuration`, and `fromCalendar: true`.
         - Single Venue Mode & Reuse: Reused `CalendarDayTimeline` in `VenueScheduleDialog.show(context, venue)`, accessible from `VenueDetailsSheet` with a "Timeline" button.
       - **Full Bilingual Localization (Arabic & English):**
-        - Added 14 new localization keys in `app_en.arb`, `app_ar.arb`, `app_localizations.dart`, `app_localizations_en.dart`, and `app_localizations_ar.dart`.
+        - Added 18 localization keys in `app_en.arb`, `app_ar.arb`, `app_localizations.dart`, `app_localizations_en.dart`, and `app_localizations_ar.dart` (including `calendarOverviewTitle`, `viewFullCalendar`, `eventsCountThisMonth`, `noUpcomingEventsScheduled`).
       - **Verification:**
-        - Unit & widget test suite in `test/features/events/calendar/` (11/11 tests pass).
-        - Existing regression tests in `test/src/features/events/` (9/9 tests pass).
+        - Unit & widget test suite in `test/features/events/calendar/` (14/14 tests pass, including `dashboard_and_swipe_test.dart`).
+        - Dashboard tests in `test/features/home/` (11/11 tests pass).
+        - Regression tests in `test/src/features/events/` (9/9 tests pass).
         - `flutter analyze lib/` clean with 0 warnings and 0 errors.
 
 

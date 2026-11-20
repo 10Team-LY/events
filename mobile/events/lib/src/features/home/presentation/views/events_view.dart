@@ -18,6 +18,7 @@ import '../../../events/presentation/providers/events_provider.dart';
 import '../../../events/presentation/screens/event_details_screen.dart';
 import '../../../events/presentation/screens/event_form_screen.dart';
 import '../../../events/presentation/widgets/event_card.dart';
+import 'package:events/src/features/events/calendar/presentation/providers/events_calendar_provider.dart';
 import 'package:events/src/features/events/calendar/presentation/views/events_calendar_view.dart';
 import '../../../venues/presentation/providers/venues_provider.dart';
 import '../dialogs/create_venue_dialog.dart';
@@ -35,7 +36,6 @@ class _EventsViewState extends State<EventsView> {
   final _searchFocusNode = FocusNode();
   bool _isSearchOpen = false;
   bool _isFabExpanded = true;
-  bool _isCalendarMode = false;
 
   @override
   void initState() {
@@ -265,7 +265,10 @@ class _EventsViewState extends State<EventsView> {
     final authProvider = context.watch<AuthProvider>();
     final isOwner = authProvider.isOwner;
     final eventsProv = context.watch<EventsProvider>();
-    final hasFab = isOwner && !_isCalendarMode && eventsProv.events.isNotEmpty;
+    final isCalendarMode = context.select<EventsCalendarProvider, bool>(
+      (p) => p.isCalendarModeActive,
+    );
+    final hasFab = true;
     final baseInsets = ShellInsets.of(context);
     final insets = baseInsets.copyWith(fabVisible: hasFab);
 
@@ -274,53 +277,20 @@ class _EventsViewState extends State<EventsView> {
       child: Scaffold(
         backgroundColor: scaffoldBg,
         appBar: AppBar(
-          title: Row(
-            children: [
-              Text(
-                l10n.eventsHeader,
-                style: TextStyle(
-                  color: textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF18191A)
-                      : const Color(0xFFF0F2F5),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                padding: const EdgeInsets.all(2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildModeToggle(
-                      icon: Icons.view_list_rounded,
-                      tooltip: l10n.listView,
-                      isSelected: !_isCalendarMode,
-                      onTap: () => setState(() => _isCalendarMode = false),
-                      isDark: isDark,
-                    ),
-                    _buildModeToggle(
-                      icon: Icons.calendar_month_rounded,
-                      tooltip: l10n.calendarView,
-                      isSelected: _isCalendarMode,
-                      onTap: () => setState(() => _isCalendarMode = true),
-                      isDark: isDark,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          title: Text(
+            l10n.eventsHeader,
+            style: TextStyle(
+              color: textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
+            ),
           ),
           backgroundColor: cardBg,
           foregroundColor: textPrimary,
           elevation: 0,
           centerTitle: false,
           actions: [
-            if (!_isCalendarMode)
+            if (!isCalendarMode)
               IconButton(
                 icon: Icon(
                   _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
@@ -345,7 +315,7 @@ class _EventsViewState extends State<EventsView> {
               ),
           ],
         ),
-        body: _isCalendarMode
+        body: isCalendarMode
             ? EventsCalendarView(isOwner: isOwner)
             : Stack(
                 children: [
@@ -495,46 +465,85 @@ class _EventsViewState extends State<EventsView> {
                   ),
                 ],
               ),
-        floatingActionButton: (hasFab && !_isCalendarMode)
-            ? AppFloatingActionButton.extended(
-                heroTag: 'events_view_fab',
-                label: l10n.newEventBtn,
-                icon: const Icon(Icons.add_rounded),
-                isExtended: _isFabExpanded,
-                onPressed: () => _openCreateEvent(context),
-              )
-            : null,
+        floatingActionButton: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: _buildModeToggleFab(
+                  context: context,
+                  isCalendarMode: isCalendarMode,
+                  isDark: isDark,
+                  l10n: l10n,
+                  onToggle: () => context
+                      .read<EventsCalendarProvider>()
+                      .setCalendarModeActive(!isCalendarMode),
+                ),
+              ),
+              if (isOwner && (isCalendarMode || eventsProv.events.isNotEmpty)) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: AppFloatingActionButton.extended(
+                    heroTag: 'events_view_fab',
+                    label: l10n.newEventBtn,
+                    icon: const Icon(Icons.add_rounded),
+                    isExtended: _isFabExpanded,
+                    onPressed: () => _openCreateEvent(context),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
         floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
       ),
     );
   }
 
-  Widget _buildModeToggle({
-    required IconData icon,
-    required String tooltip,
-    required bool isSelected,
-    required VoidCallback onTap,
+  Widget _buildModeToggleFab({
+    required BuildContext context,
+    required bool isCalendarMode,
     required bool isDark,
+    required AppLocalizations l10n,
+    required VoidCallback onToggle,
   }) {
+    final tooltip = isCalendarMode ? l10n.listView : l10n.calendarView;
+    final icon = isCalendarMode ? Icons.view_list_rounded : Icons.calendar_month_rounded;
+
     return Tooltip(
       message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? (isDark ? const Color(0xFF8B6BF7) : const Color(0xFF6C4CE8))
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+      child: Material(
+        color: isDark ? const Color(0xFF242526) : Colors.white,
+        elevation: 4,
+        shadowColor: Colors.black.withValues(alpha: 0.25),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(
+            color: const Color(0xFF8B6BF7).withValues(alpha: 0.4),
+            width: 1.5,
           ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B)),
+        ),
+        child: InkWell(
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(22),
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                icon,
+                key: ValueKey<bool>(isCalendarMode),
+                color: const Color(0xFF8B6BF7),
+                size: 22,
+              ),
+            ),
           ),
         ),
       ),

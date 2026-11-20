@@ -15,6 +15,9 @@ class EventsCalendarProvider extends ChangeNotifier {
   CalendarViewMode _viewMode = CalendarViewMode.month;
   CalendarViewMode get viewMode => _viewMode;
 
+  bool _isCalendarModeActive = false;
+  bool get isCalendarModeActive => _isCalendarModeActive;
+
   DateTime _focusedDate = DateTime.now();
   DateTime get focusedDate => _focusedDate;
 
@@ -166,7 +169,27 @@ class EventsCalendarProvider extends ChangeNotifier {
 
   List<EventSummaryModel> get eventsForSelectedDay => eventsForDay(_selectedDate);
 
+  List<EventSummaryModel> get eventsInFocusedMonth {
+    final year = _focusedDate.year;
+    final month = _focusedDate.month;
+    return _allEvents.where((e) => e.date.year == year && e.date.month == month).toList();
+  }
+
+  List<EventSummaryModel> get upcomingEvents {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final list = _allEvents.where((e) => !e.date.isBefore(today)).toList();
+    list.sort((a, b) => a.date.compareTo(b.date));
+    return list;
+  }
+
   // ---------- VIEW ACTIONS ----------
+
+  void setCalendarModeActive(bool active) {
+    if (_isCalendarModeActive == active) return;
+    _isCalendarModeActive = active;
+    notifyListeners();
+  }
 
   void setViewMode(CalendarViewMode mode) {
     if (_viewMode == mode) return;

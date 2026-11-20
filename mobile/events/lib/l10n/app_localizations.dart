@@ -4813,6 +4813,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط على خيارات المدة لتعديل وقت الفترة'**
   String get dragToAdjustDuration;
+
+  /// No description provided for @calendarOverviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الفعاليات'**
+  String get calendarOverviewTitle;
+
+  /// No description provided for @viewFullCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض التقويم'**
+  String get viewFullCalendar;
+
+  /// No description provided for @eventsCountThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد فعاليات هذا الشهر} =1{فعالية واحدة هذا الشهر} =2{فعاليتان هذا الشهر} few{{count} فعاليات هذا الشهر} many{{count} فعالية هذا الشهر} other{{count} فعالية هذا الشهر}}'**
+  String eventsCountThisMonth(int count);
+
+  /// No description provided for @noUpcomingEventsScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فعاليات مجدولة قريباً'**
+  String get noUpcomingEventsScheduled;
 }
 
 class _AppLocalizationsDelegate
