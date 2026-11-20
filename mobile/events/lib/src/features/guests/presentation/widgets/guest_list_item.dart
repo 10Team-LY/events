@@ -11,6 +11,7 @@ class GuestListItem extends StatelessWidget {
   final VoidCallback? onLongPress;
   final VoidCallback? onCall;
   final VoidCallback? onWhatsApp;
+  final VoidCallback? onWhatsAppCall;
 
   const GuestListItem({
     super.key,
@@ -21,6 +22,7 @@ class GuestListItem extends StatelessWidget {
     this.onLongPress,
     this.onCall,
     this.onWhatsApp,
+    this.onWhatsAppCall,
   });
 
   Color _getStatusColor() {
@@ -234,22 +236,42 @@ class GuestListItem extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (onWhatsApp != null)
-                          InkWell(
-                            onTap: onWhatsApp,
-                            borderRadius: BorderRadius.circular(16),
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                          Tooltip(
+                            message: l10n.whatsAppGuestTooltip,
+                            child: InkWell(
+                              onTap: onWhatsApp,
+                              borderRadius: BorderRadius.circular(16),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                              ),
                             ),
                           ),
+                        if (onWhatsAppCall != null) ...[
+                          const SizedBox(width: 4),
+                          Tooltip(
+                            message: l10n.whatsAppCallGuestTooltip,
+                            child: InkWell(
+                              onTap: onWhatsAppCall,
+                              borderRadius: BorderRadius.circular(16),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(Icons.phone_in_talk_rounded, size: 18, color: Color(0xFF25D366)),
+                              ),
+                            ),
+                          ),
+                        ],
                         if (onCall != null) ...[
-                          const SizedBox(width: 8),
-                          InkWell(
-                            onTap: onCall,
-                            borderRadius: BorderRadius.circular(16),
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Icon(Icons.call_outlined, size: 18, color: Color(0xFF8B6BF7)),
+                          const SizedBox(width: 4),
+                          Tooltip(
+                            message: l10n.callGuestTooltip,
+                            child: InkWell(
+                              onTap: onCall,
+                              borderRadius: BorderRadius.circular(16),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(Icons.call_outlined, size: 18, color: Color(0xFF8B6BF7)),
+                              ),
                             ),
                           ),
                         ],

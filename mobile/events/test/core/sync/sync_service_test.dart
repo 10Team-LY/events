@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:events/src/core/database/app_database.dart';
@@ -58,6 +59,7 @@ void main() {
   late SyncService syncService;
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
     dio = Dio(BaseOptions(baseUrl: 'http://test/api/'));
     fakeConnectivity = FakeConnectivity();
@@ -261,5 +263,273 @@ void main() {
 
     expect(syncService.status, SyncStateStatus.idle);
     expect((await db.watchVenues().first).length, 0);
+  });
+
+  test('SyncService handles cursor 0 for brand new tenant without infinite loop', () async {
+    int bootstrapCalls = 0;
+    int changesCalls = 0;
+
+    dio.httpClientAdapter = MockHttpAdapter((options) {
+      if (options.path.contains('sync/bootstrap/')) {
+        bootstrapCalls++;
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 0,
+            'server_time': '2026-11-13T18:30:00Z',
+            'tenant_slug': 'new-organizer',
+            'directory_mode': 'full',
+            'directory_total': 0,
+            'data': {
+              'venues': [],
+              'events': [],
+              'tables': [],
+              'guests': [],
+              'guest_groups': [],
+              'guest_group_memberships': [],
+              'event_guests': [],
+              'tasks': [],
+              'staff_shifts': [],
+              'staff': [],
+            }
+          }
+        };
+      }
+      if (options.path.contains('sync/changes/')) {
+        changesCalls++;
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 0,
+            'has_more': false,
+            'changes': {},
+            'deleted': {},
+          }
+        };
+      }
+      return {'statusCode': 404, 'data': {}};
+    });
+
+    syncService = SyncService(
+      database: db,
+      dio: dio,
+      connectivity: fakeConnectivity,
+    );
+
+    // Initial bootstrap for brand new tenant with 0 records and cursor 0
+    await syncService.bootstrap();
+    expect(bootstrapCalls, 1);
+    expect(syncService.status, SyncStateStatus.success);
+
+    // Verify DB recognizes bootstrap is complete
+    final isComplete = await db.isBootstrapComplete();
+    expect(isComplete, isTrue);
+
+    final meta = await db.getSyncMetadata();
+    expect(meta, isNotNull);
+    expect(meta!.cursor, BigInt.zero);
+    expect(meta.lastBootstrapAt, isNotNull);
+
+    // Calling bootstrap again without force should skip bootstrap network call and perform delta sync instead
+    await syncService.bootstrap();
+    expect(bootstrapCalls, 1); // Bootstrap not called again!
+    expect(changesCalls, 1); // Delegated to delta sync!
+
+    // Calling syncDelta should perform delta changes query, NOT force re-bootstrap
+    await syncService.syncDelta(force: true);
+    expect(bootstrapCalls, 1); // Still 1!
+    expect(changesCalls, 2); // Second delta sync!
+    expect(syncService.status, SyncStateStatus.success);
+  });
+
+  test('Single-Flight Coalescing: 5 concurrent syncDelta calls produce exactly 1 HTTP request', () async {
+    int changesCalls = 0;
+    dio.httpClientAdapter = MockHttpAdapter((options) {
+      if (options.path.contains('sync/bootstrap/')) {
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 0,
+            'tenant_slug': 'tenant-test',
+            'directory_mode': 'full',
+            'directory_total': 0,
+            'data': {},
+          }
+        };
+      }
+      if (options.path.contains('sync/changes/')) {
+        changesCalls++;
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 1,
+            'has_more': false,
+            'changes': {},
+            'deleted': {},
+          }
+        };
+      }
+      return {'statusCode': 404, 'data': {}};
+    });
+
+    syncService = SyncService(
+      database: db,
+      dio: dio,
+      connectivity: fakeConnectivity,
+    );
+
+    // Bootstrap first
+    await syncService.bootstrap();
+    expect(changesCalls, 0);
+
+    // Fire 5 concurrent syncDelta calls simultaneously
+    final futures = [
+      syncService.syncDelta(source: 'caller_1'),
+      syncService.syncDelta(source: 'caller_2'),
+      syncService.syncDelta(source: 'caller_3'),
+      syncService.syncDelta(source: 'caller_4'),
+      syncService.syncDelta(source: 'caller_5'),
+    ];
+
+    await Future.wait(futures);
+
+    // All 5 callers must coalesce into exactly 1 HTTP changes request!
+    expect(changesCalls, 1);
+    expect(syncService.status, SyncStateStatus.success);
+  });
+
+  test('Coalescing Window: Rapid consecutive syncDelta calls within 300ms are collapsed', () async {
+    int changesCalls = 0;
+    dio.httpClientAdapter = MockHttpAdapter((options) {
+      if (options.path.contains('sync/bootstrap/')) {
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 0,
+            'tenant_slug': 'tenant-test',
+            'directory_mode': 'full',
+            'directory_total': 0,
+            'data': {},
+          }
+        };
+      }
+      if (options.path.contains('sync/changes/')) {
+        changesCalls++;
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 2,
+            'has_more': false,
+            'changes': {},
+            'deleted': {},
+          }
+        };
+      }
+      return {'statusCode': 404, 'data': {}};
+    });
+
+    syncService = SyncService(
+      database: db,
+      dio: dio,
+      connectivity: fakeConnectivity,
+    );
+
+    await syncService.bootstrap();
+
+    // Call 1 executes delta sync
+    await syncService.syncDelta(source: 'first_call', force: true);
+    expect(changesCalls, 1);
+
+    // Call 2 arrives 5ms later without force - must be skipped by coalesce window!
+    await syncService.syncDelta(source: 'rapid_duplicate_call');
+    expect(changesCalls, 1); // Still 1, NOT 2!
+
+    // Call 3 with force: true bypasses coalesce window
+    await syncService.syncDelta(source: 'forced_call', force: true);
+    expect(changesCalls, 2);
+  });
+
+  test('Bulk Guest Creation: envelope applies in 1 transaction and delta query executes at most once', () async {
+    int changesCalls = 0;
+    dio.httpClientAdapter = MockHttpAdapter((options) {
+      if (options.path.contains('sync/bootstrap/')) {
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 0,
+            'tenant_slug': 'tenant-test',
+            'directory_mode': 'full',
+            'directory_total': 0,
+            'data': {},
+          }
+        };
+      }
+      if (options.path.contains('sync/changes/')) {
+        changesCalls++;
+        return {
+          'statusCode': 200,
+          'data': {
+            'cursor': 7,
+            'has_more': false,
+            'changes': {},
+            'deleted': {},
+          }
+        };
+      }
+      return {'statusCode': 404, 'data': {}};
+    });
+
+    syncService = SyncService(
+      database: db,
+      dio: dio,
+      connectivity: fakeConnectivity,
+    );
+
+    await syncService.bootstrap();
+
+    // Simulate bulk creation of 10 guests returning mutation envelope with cursor 7
+    final mutationEnvelope = {
+      'cursor': 7,
+      'changes': {
+        'guests': List.generate(
+          10,
+          (i) => {
+            'id': 100 + i,
+            'name': 'Guest $i',
+            'phone': '+96650000000$i',
+            'default_companions': 0,
+            'is_active': true,
+            'group_ids': '[]',
+            'created_at': DateTime.now().toIso8601String(),
+            'updated_at': DateTime.now().toIso8601String(),
+          },
+        ),
+      },
+      'deleted': {},
+    };
+
+    // Apply envelope to local Drift database in 1 transaction
+    await db.applySyncChanges(
+      changes: Map<String, dynamic>.from(mutationEnvelope['changes'] as Map),
+      deleted: Map<String, dynamic>.from(mutationEnvelope['deleted'] as Map),
+      cursor: mutationEnvelope['cursor'] as int,
+    );
+
+    // Verify Drift database received all 10 guests in single transaction
+    final localGuests = await db.getDirectoryGuests();
+    expect(localGuests.length, 10);
+
+    final meta = await db.getSyncMetadata();
+    expect(meta?.cursor, BigInt.from(7));
+
+    // Now trigger post-creation refresh from UI
+    // Rapid calls from multiple providers/callbacks must produce at most 1 sync cycle
+    await Future.wait([
+      syncService.syncDelta(source: 'directory_guests_refresh'),
+      syncService.syncDelta(source: 'callback_duplicate'),
+    ]);
+
+    // Exactly 1 sync query made with cursor 7!
+    expect(changesCalls, 1);
   });
 }

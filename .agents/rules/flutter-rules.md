@@ -156,4 +156,30 @@ Do not add packages casually.
 - **Sheet & Dialog Surfaces:** Sheets and dialogs must inherit `colors.surface` with `colors.border` outlines. Never wrap custom overlay widgets (like toasts) in `AlertDialog` to avoid leaking dialog borders.
 - **Theme Switching Encapsulation:** Theme mode toggling (Light / Dark / System) must strictly go through `ThemeModeController`.
 
+---
+
+# Offline-First & Action-Time Connectivity Gate Protocol (MANDATORY)
+
+- **Zero Network Blocking on Startup:** Cold boot and app initialization must never block or fail due to absent connectivity. Authentication restores sessions offline from `SecureStorageService` and local Drift user profile in $< 10$ms. Never call `/api/accounts/me/` or token refresh synchronously before displaying the initial frame.
+- **Classified Token Refresh (`AuthInterceptor`):**
+  - Errors during refresh are classified into `TokenRefreshResult.success`, `TokenRefreshResult.unauthorized`, and `TokenRefreshResult.networkError`.
+  - Offline network drops, DNS failures, timeouts, and captive portals return `TokenRefreshResult.networkError`, strictly preserving stored credentials and keeping the offline session alive.
+  - Only true 401/403 `invalid_grant` or token revocation wipes local credentials and triggers logout.
+- **Action-Time Connectivity Gate (`ConnectivityGate`):**
+  - Every action must be assigned an `ActionPolicy` in `lib/src/core/network/connectivity/action_policy.dart`:
+    - `offlineCapable`: local write + Drift outbox, optimistic UI update. Executes immediately with zero network latency, zero blocking.
+    - `onlineOnly`: requires active server reachability. Guarded via `ConnectivityGate.ensureActionAllowed(context, action: action)`.
+  - When offline, `onlineOnly` actions MUST NOT silently fail or disable buttons without explanation. Tapping presents `_OfflineActionNoticeSheet` with a single-flight reachability check button ("Check Connection") that triggers `ConnectivityMonitor.checkReachability()`. Zero continuous polling.
+  - Use `OnlineOnlyButton` for online-required actions to show a subtle cloud-off badge when offline while retaining tap feedback.
+- **Zero-Polling Event-Driven Monitor (`ConnectivityMonitor`):**
+  - Listens to one network interface stream. Debounces interface switches (300ms).
+  - Transitions to offline immediately on interface loss without HTTP requests.
+  - Verifies reachability via `BackendHealthChecker` against `GET /api/health/ready/`, verifying HTTP 200, valid JSON, and `{"status": "ok"}` content (detects captive portals returning HTML).
+  - Zero periodic polling when online. Limited exponential backoff (5s, 10s, 20s, 30s max) with ±15% random jitter when network interface is active but server is unreachable.
+  - Application lifecycle-aware: pauses retries when app is hidden or backgrounded.
+- **Reactive Drift Local-First Reads:**
+  - All screens and providers must observe Drift SQLite streams (`watchEvents()`, `watchVenues()`, `watchDirectoryGuests()`, `watchSyncMetadata()`).
+  - Cached screens display `SyncFreshnessSubtitle` showing relative update time ("Updated 5m ago") derived from SQLite metadata.
+
+
 

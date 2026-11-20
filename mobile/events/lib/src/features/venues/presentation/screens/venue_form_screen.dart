@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_back_button.dart';
@@ -185,6 +187,14 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       return;
     }
     final cleanedPhone = Validators.cleanPhone(_phoneCtrl.text);
+
+    if (!isEdit) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.createVenue,
+      );
+      if (!allowed || !mounted) return;
+    }
 
     setState(() => _isSubmitting = true);
 

@@ -318,6 +318,15 @@ class SignupProvider extends ChangeNotifier {
       final loginReq = UnifiedLoginRequest(username: identifier, password: password);
       final loginRes = await _authRepository.login(loginReq);
       
+      final previousTenant = await _secureStorage.readTenantSlug();
+      final isTenantChanged = previousTenant != null &&
+          previousTenant.isNotEmpty &&
+          loginRes.tenantSlug.isNotEmpty &&
+          previousTenant != loginRes.tenantSlug;
+      if (isTenantChanged) {
+        await _secureStorage.clearAll();
+      }
+
       await _secureStorage.writeAccessToken(loginRes.access);
       await _secureStorage.writeRefreshToken(loginRes.refresh);
       await _secureStorage.writeTenantSlug(loginRes.tenantSlug);

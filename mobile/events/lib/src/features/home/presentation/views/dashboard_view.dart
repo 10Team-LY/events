@@ -1,10 +1,13 @@
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/providers/auth_provider.dart';
+import '../../../../core/layout/shell_insets.dart';
+import '../../../../core/utils/countdown_formatter.dart';
 import '../../../../routing/app_router.dart';
 import '../../../../core/widgets/always_right_fab_location.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -12,9 +15,11 @@ import '../../../../core/widgets/app_progress_bar.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import '../../../../core/widgets/role_gate.dart';
+import '../../../../core/widgets/sync_freshness_subtitle.dart';
 import '../../data/models/dashboard_model.dart';
 import '../../data/models/event_summary_model.dart';
 import '../../data/services/check_in_sync_service.dart';
+import '../../../events/presentation/screens/event_details_screen.dart';
 import '../dialogs/create_event_dialog.dart';
 import '../dialogs/create_venue_dialog.dart';
 import '../dialogs/event_selector_dialog.dart';
@@ -67,9 +72,15 @@ class _DashboardViewState extends State<DashboardView> {
 
     final selectedEvent = dashProvider.selectedEvent;
     final data = dashProvider.dashboardData;
+    // FAB is exclusively for gate staff accounts with an assigned event; hidden for organizer accounts
+    final hasFab = authProvider.isStaff && selectedEvent != null;
+    final baseInsets = ShellInsets.of(context);
+    final insets = baseInsets.copyWith(fabVisible: hasFab);
 
-    return Scaffold(
-      backgroundColor: bgColor,
+    return ShellInsets(
+      data: insets,
+      child: Scaffold(
+        backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: cardBg,
         elevation: 0,
@@ -103,6 +114,26 @@ class _DashboardViewState extends State<DashboardView> {
                       color: Color(0xFF8B6BF7),
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    (authProvider.role ?? 'Owner').toUpperCase(),
+                    style: TextStyle(
+                      color: textSecondary,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
                     ),
                   ),
                 ),
@@ -145,68 +176,77 @@ class _DashboardViewState extends State<DashboardView> {
                     size: 16,
                     color: textSecondary,
                   ),
+                  const SizedBox(width: 6),
+                  Text('•', style: TextStyle(color: textSecondary.withValues(alpha: 0.5), fontSize: 11)),
+                  const SizedBox(width: 6),
+                  const Flexible(child: SyncFreshnessSubtitle()),
                 ],
               ),
             ),
           ],
         ),
         actions: [
-          // Connectivity and sync indicator
+          // Connectivity pill: padded dot with expandable status, tap opens Settings
           StreamBuilder<int>(
             stream: syncService.watchPendingScansCount(),
             builder: (context, snapshot) {
               final pendingCount = snapshot.data ?? 0;
               final isOnline = syncService.isOnline;
+              final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+              final statusText = !isOnline
+                  ? (isRtl ? 'غير متصل' : 'Offline')
+                  : (pendingCount > 0
+                      ? '$pendingCount pending'
+                      : (isRtl ? 'متصل' : 'Online'));
+
+              final statusColor = isOnline
+                  ? (pendingCount > 0
+                      ? const Color(0xFFF39C12)
+                      : const Color(0xFF00B894))
+                  : const Color(0xFFE74C3C);
 
               return Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isOnline
-                          ? (pendingCount > 0
-                                ? const Color(
-                                    0xFFF39C12,
-                                  ).withValues(alpha: 0.15)
-                                : const Color(
-                                    0xFF00B894,
-                                  ).withValues(alpha: 0.15))
-                          : const Color(0xFFE74C3C).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isOnline
-                                ? (pendingCount > 0
-                                      ? const Color(0xFFF39C12)
-                                      : const Color(0xFF00B894))
-                                : const Color(0xFFE74C3C),
-                          ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => context.push('/settings'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: statusColor.withValues(alpha: 0.28),
+                          width: 1,
                         ),
-                        if (pendingCount > 0) ...[
-                          const SizedBox(width: 6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: statusColor,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
                           Text(
-                            '$pendingCount pending',
+                            statusText,
                             style: TextStyle(
-                              color: isOnline
-                                  ? const Color(0xFFF39C12)
-                                  : const Color(0xFFE74C3C),
+                              color: statusColor,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -220,7 +260,7 @@ class _DashboardViewState extends State<DashboardView> {
           : AppPullToRefresh(
               onRefresh: () => dashProvider.refresh(),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                 children: [
                   // 0. Top Hub Tiles (Events & Venues)
                   HubTilesGrid(
@@ -278,105 +318,113 @@ class _DashboardViewState extends State<DashboardView> {
                     selectedEvent,
                     isDark,
                   ),
+                  const ShellScrollPadding(),
                 ],
               ),
             ),
-      floatingActionButton: selectedEvent != null
-          ? StreamBuilder<int>(
-              stream: syncService.watchPendingScansCount(),
-              builder: (context, snapshot) {
-                final pendingCount = snapshot.data ?? 0;
+      floatingActionButton: hasFab
+          ? AnimatedScale(
+              scale: MediaQuery.viewInsetsOf(context).bottom > 0 ? 0.0 : 1.0,
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOutCubic,
+              child: StreamBuilder<int>(
+                      stream: syncService.watchPendingScansCount(),
+                      builder: (context, snapshot) {
+                        final pendingCount = snapshot.data ?? 0;
 
-                return Tooltip(
-                  message: l10n.scanTicketTooltip,
-                  child: InkWell(
-                    onLongPress: () {
-                      ManualLookupDialog.show(context, selectedEvent.id);
-                    },
-                    borderRadius: BorderRadius.circular(30),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 14,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF6C4CE8), Color(0xFF8B6BF7)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(
-                              0xFF6C4CE8,
-                            ).withValues(alpha: 0.4),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.qr_code_scanner_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            l10n.scanTicket,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                          if (pendingCount > 0) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFE74C3C),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '$pendingCount',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
+                        return Tooltip(
+                          message: l10n.scanTicketTooltip,
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(30),
+                            child: InkWell(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                QRScannerView.push(context, selectedEvent.id);
+                              },
+                              onLongPress: () {
+                                HapticFeedback.mediumImpact();
+                                ManualLookupDialog.show(context, selectedEvent.id);
+                              },
+                              borderRadius: BorderRadius.circular(30),
+                              child: Ink(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 14,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF6C4CE8), Color(0xFF8B6BF7)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF6C4CE8).withValues(alpha: 0.4),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.qr_code_scanner_rounded,
+                                      color: Colors.white,
+                                      size: 22,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      l10n.scanTicket,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                    if (pendingCount > 0) ...[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFE74C3C),
+                                          borderRadius: BorderRadius.circular(10),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withValues(alpha: 0.2),
+                                              blurRadius: 4,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Text(
+                                          '$pendingCount',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                             ),
-                          ],
-                        ],
-                      ),
+                          ),
+                        );
+                      },
                     ),
-                  ),
-                );
-              },
             )
-          : (authProvider.isOwner
-              ? FloatingActionButton.extended(
-                  heroTag: 'dashboard_create_event_fab',
-                  onPressed: () => CreateEventDialog.show(context),
-                  backgroundColor: const Color(0xFF7C3AED),
-                  icon: const Icon(Icons.add_rounded, color: Colors.white),
-                  label: Text(
-                    l10n.createFirstEventBtn,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                )
-              : null),
-      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(),
+          : null,
+      floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
+      ),
     );
   }
 
@@ -387,95 +435,263 @@ class _DashboardViewState extends State<DashboardView> {
     bool isDark,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    String lifecycleText = l10n.eventDashboard;
-    if (event != null) {
-      if (event.isLive) {
-        lifecycleText = l10n.eventLiveNow;
-      } else if (event.isUpcoming) {
-        final diff = event.date.difference(DateTime.now()).inDays;
-        lifecycleText = diff <= 0
-            ? l10n.startsToday
-            : l10n.startsInDays(diff);
-      } else if (event.isFinished) {
-        lifecycleText = l10n.postEventWrapUp;
-      }
-    }
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
+    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? [const Color(0xFF5B3BD4), const Color(0xFF7C5CFC)]
-              : [const Color(0xFF6C4CE8), const Color(0xFF8B6BF7)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    if (event == null) {
+      // Calm empty state when zero events
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: cardBorder),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(
-              0xFF6C4CE8,
-            ).withValues(alpha: isDark ? 0.4 : 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                lifecycleText.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF8B6BF7).withValues(alpha: isDark ? 0.20 : 0.12),
+                shape: BoxShape.circle,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  (auth.role ?? 'User').toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+              child: const Icon(
+                Icons.event_note_rounded,
+                color: Color(0xFF8B6BF7),
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.noEventsTitle,
+                    style: TextStyle(
+                      color: textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
+                  const SizedBox(height: 2),
+                  Text(
+                    auth.isOwner ? l10n.step2CreateFirstEventDesc : l10n.noAssignedEventsStaff,
+                    style: TextStyle(color: textSecondary, fontSize: 11),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            if (auth.isOwner) ...[
+              const SizedBox(width: 8),
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                  foregroundColor: const Color(0xFF8B6BF7),
                 ),
+                icon: const Icon(Icons.add_rounded, size: 20),
+                tooltip: l10n.step2CreateFirstEvent,
+                onPressed: () => CreateEventDialog.show(context),
               ),
             ],
+          ],
+        ),
+      );
+    }
+
+    final countdownStr = EventCountdownFormatter.format(
+      date: event.date,
+      endsAt: event.endsAt,
+      status: event.status,
+      isArabic: isRtl,
+    );
+
+    final statusColor = event.isLive
+        ? const Color(0xFF00B894)
+        : event.isFinished
+            ? Colors.grey
+            : const Color(0xFF8B6BF7);
+
+    final statusLabel = event.isLive
+        ? (isRtl ? 'مباشر الآن' : 'Live Now')
+        : event.isFinished
+            ? (isRtl ? 'منتهية' : 'Finished')
+            : (isRtl ? 'قادمة' : 'Upcoming');
+
+    final dateStr = '${event.date.day}/${event.date.month} · ${event.date.hour.toString().padLeft(2, '0')}:${event.date.minute.toString().padLeft(2, '0')}';
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () {
+        EventDetailsScreen.push(
+          context,
+          eventId: event.id,
+          initialEvent: event,
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: event.isLive
+                ? const Color(0xFF00B894).withValues(alpha: isDark ? 0.45 : 0.35)
+                : cardBorder,
+            width: event.isLive ? 1.5 : 1,
           ),
-          const SizedBox(height: 8),
-          Text(
-            event?.title ?? l10n.welcomeBack,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          gradient: LinearGradient(
+            colors: isDark
+                ? [
+                    (event.isLive ? const Color(0xFF00B894) : const Color(0xFF6C4CE8))
+                        .withValues(alpha: 0.14),
+                    cardBg,
+                  ]
+                : [
+                    (event.isLive ? const Color(0xFF00B894) : const Color(0xFF6C4CE8))
+                        .withValues(alpha: 0.08),
+                    cardBg,
+                  ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            event?.venueName.isNotEmpty == true
-                ? event!.venueName
-                : (auth.isOwner ? l10n.step2CreateFirstEventDesc : l10n.venueTbd),
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
-          ),
-        ],
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Top Row: Status pill + Countdown + Chevron
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: statusColor,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        statusLabel,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    countdownStr,
+                    style: TextStyle(
+                      color: event.isLive
+                          ? const Color(0xFF00B894)
+                          : textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: textSecondary.withValues(alpha: 0.6),
+                  size: 18,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Event Title
+            Text(
+              event.title,
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.2,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 10),
+
+            // Bottom Info Row: Date/Time + Venue + Guests
+            Row(
+              children: [
+                // Date & Time
+                Icon(Icons.schedule_rounded, size: 14, color: textSecondary),
+                const SizedBox(width: 4),
+                Text(
+                  dateStr,
+                  style: TextStyle(color: textSecondary, fontSize: 11),
+                ),
+                const SizedBox(width: 12),
+
+                // Venue
+                Icon(Icons.location_on_outlined, size: 14, color: textSecondary),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    event.effectiveVenueName.isNotEmpty
+                        ? event.effectiveVenueName
+                        : l10n.venueTbd,
+                    style: TextStyle(color: textSecondary, fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+
+                // Guests Count
+                Icon(Icons.people_outline_rounded, size: 14, color: textSecondary),
+                const SizedBox(width: 4),
+                Text(
+                  '${event.confirmedPeople}/${event.totalInvitedPeople}',
+                  style: TextStyle(
+                    color: textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -817,17 +1033,26 @@ class _DashboardViewState extends State<DashboardView> {
     bool isDark,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.quickActions,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            l10n.quickActions,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: textPrimary,
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
           child: Row(
             children: [
               RoleGate(
@@ -835,8 +1060,10 @@ class _DashboardViewState extends State<DashboardView> {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: _buildActionChip(
+                    context: context,
                     icon: Icons.add_rounded,
                     label: l10n.createEvent,
+                    isDark: isDark,
                     onTap: () => CreateEventDialog.show(context),
                   ),
                 ),
@@ -846,8 +1073,10 @@ class _DashboardViewState extends State<DashboardView> {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: _buildActionChip(
+                    context: context,
                     icon: Icons.add_business_rounded,
                     label: l10n.createVenue,
+                    isDark: isDark,
                     onTap: () => CreateVenueDialog.show(context),
                   ),
                 ),
@@ -857,40 +1086,48 @@ class _DashboardViewState extends State<DashboardView> {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: _buildActionChip(
+                    context: context,
                     icon: Icons.person_add_rounded,
                     label: l10n.inviteStaff,
+                    isDark: isDark,
                     onTap: () => context.pushNewStaff(),
                   ),
                 ),
               ),
               if (event != null) ...[
-                _buildActionChip(
-                  icon: Icons.qr_code_scanner_rounded,
-                  label: l10n.scanTicket,
-                  onTap: () => QRScannerView.push(context, event.id),
-                ),
-                const SizedBox(width: 8),
-                _buildActionChip(
-                  icon: Icons.search_rounded,
-                  label: l10n.gateLookup,
-                  onTap: () => ManualLookupDialog.show(context, event.id),
-                ),
-                const SizedBox(width: 8),
-                RoleGate(
-                  requireOwner: true,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
                   child: _buildActionChip(
-                    icon: Icons.add_task_rounded,
-                    label: l10n.addTask,
-                    onTap: () {
-                      // Opens Task creation dialog
-                    },
+                    context: context,
+                    icon: Icons.qr_code_scanner_rounded,
+                    label: l10n.scanTicket,
+                    isDark: isDark,
+                    accentColor: const Color(0xFF00B894),
+                    onTap: () => QRScannerView.push(context, event.id),
                   ),
                 ),
-                const SizedBox(width: 8),
-                _buildActionChip(
-                  icon: Icons.info_outline_rounded,
-                  label: l10n.venueInfo,
-                  onTap: () => EventVenueDialog.show(context, event),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: _buildActionChip(
+                    context: context,
+                    icon: Icons.search_rounded,
+                    label: l10n.gateLookup,
+                    isDark: isDark,
+                    onTap: () => ManualLookupDialog.show(context, event.id),
+                  ),
+                ),
+                RoleGate(
+                  requireOwner: true,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: _buildActionChip(
+                      context: context,
+                      icon: Icons.info_outline_rounded,
+                      label: l10n.venueInfo,
+                      isDark: isDark,
+                      onTap: () => EventVenueDialog.show(context, event),
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -901,17 +1138,49 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   Widget _buildActionChip({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    required bool isDark,
+    Color? accentColor,
   }) {
-    return AppButton(
-      label: label,
-      icon: icon,
-      isFullWidth: false,
-      height: 38,
-      borderRadius: 12,
-      onPressed: onTap,
+    final color = accentColor ?? const Color(0xFF8B6BF7);
+    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+
+    return InkWell(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.12 : 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: color.withValues(alpha: isDark ? 0.28 : 0.20),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -932,99 +1201,38 @@ class _DashboardViewState extends State<DashboardView> {
     final totalGuests = data?.counts.totalGuests ?? 0;
     final confirmedGuests = data?.counts.confirmedGuests ?? 0;
 
-    // Case 1: No active event (0 events)
-    if (event == null) {
-      if (!isOwner) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF8B6BF7).withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFF8B6BF7).withValues(alpha: 0.3),
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF8B6BF7).withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.info_outline_rounded,
-                  color: Color(0xFF8B6BF7),
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  l10n.noAssignedEventsStaff,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-
-      // Owner setup card: Create first event
+    // Non-owner gate staff view
+    if (event == null && !isOwner) {
       return Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+          color: const Color(0xFF8B6BF7).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFF7C3AED).withValues(alpha: 0.3),
+            color: const Color(0xFF8B6BF7).withValues(alpha: 0.25),
           ),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
+                color: const Color(0xFF8B6BF7).withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.event_available_rounded,
-                color: Color(0xFF7C3AED),
-                size: 22,
+                Icons.info_outline_rounded,
+                color: Color(0xFF8B6BF7),
+                size: 20,
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.step2CreateFirstEvent,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.step2CreateFirstEventDesc,
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                ],
+              child: Text(
+                l10n.noAssignedEventsStaff,
+                style: const TextStyle(fontSize: 12),
               ),
-            ),
-            const SizedBox(width: 10),
-            AppButton(
-              label: l10n.createFirstEventBtn,
-              icon: Icons.add_rounded,
-              isFullWidth: false,
-              height: 38,
-              onPressed: () {
-                CreateEventDialog.show(context);
-              },
             ),
           ],
         ),
@@ -1033,129 +1241,131 @@ class _DashboardViewState extends State<DashboardView> {
 
     if (!isOwner) return null;
 
-    // Case 2: Event exists but 0 guests
-    if (totalGuests == 0) {
-      return Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFF7C3AED).withValues(alpha: 0.3),
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.group_add_rounded,
-                color: Color(0xFF7C3AED),
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.setupAddGuestsTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.setupAddGuestsDesc,
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            AppButton(
-              label: l10n.addGuestsBtn,
-              isFullWidth: false,
-              height: 38,
-              onPressed: () {
-                AppToast.info(
-                  context,
-                  'Navigate to Guests tab to import or add guests',
-                );
-              },
-            ),
-          ],
-        ),
-      );
+    final int currentStep;
+    final String stepTitle;
+    final String stepDesc;
+    final String stepActionLabel;
+    final IconData stepIcon;
+    final VoidCallback stepAction;
+
+    if (event == null) {
+      currentStep = 2;
+      stepTitle = l10n.step2CreateFirstEvent;
+      stepDesc = l10n.step2CreateFirstEventDesc;
+      stepActionLabel = l10n.createFirstEventBtn;
+      stepIcon = Icons.add_rounded;
+      stepAction = () => context.pushNewEvent();
+    } else if (event.isDraft) {
+      currentStep = event.wizardStep;
+      stepTitle = 'Draft Event · Step ${event.wizardStep} of 5';
+      stepDesc = 'Continue setting up "${event.title}".';
+      stepActionLabel = 'Continue Setup';
+      stepIcon = Icons.edit_calendar_rounded;
+      stepAction = () => context.pushEventSetup(event.id);
+    } else if (totalGuests == 0) {
+      currentStep = 3;
+      stepTitle = l10n.setupAddGuestsTitle;
+      stepDesc = l10n.setupAddGuestsDesc;
+      stepActionLabel = l10n.addGuestsBtn;
+      stepIcon = Icons.group_add_rounded;
+      stepAction = () => context.read<NavigationProvider>().setIndex(2);
+    } else if (confirmedGuests == 0) {
+      currentStep = 4;
+      stepTitle = l10n.setupReadyToInviteTitle;
+      stepDesc = l10n.setupReadyToInviteDesc(totalGuests);
+      stepActionLabel = l10n.sendInvitesBtn;
+      stepIcon = Icons.send_rounded;
+      stepAction = () => EventDetailsScreen.push(context, eventId: event.id, initialEvent: event);
+    } else {
+      // Step 5: Setup complete!
+      return null;
     }
 
-    // Case 3: Guests exist but none confirmed / invitations pending
-    if (totalGuests > 0 && confirmedGuests == 0) {
-      return Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF00B894).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFF00B894).withValues(alpha: 0.3),
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF00B894).withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.send_rounded,
-                color: Color(0xFF00B894),
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.setupReadyToInviteTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.setupReadyToInviteDesc(totalGuests),
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            AppButton(
-              label: l10n.sendInvitesBtn,
-              isFullWidth: false,
-              height: 38,
-              onPressed: () {
-                AppToast.info(context, 'Opening invitations review screen...');
-              },
-            ),
-          ],
-        ),
-      );
-    }
+    final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
+    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
 
-    return null;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF8B6BF7).withValues(alpha: isDark ? 0.35 : 0.22),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Circular Progress Indicator e.g. "2/5"
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: CircularProgressIndicator(
+                  value: currentStep / 5,
+                  strokeWidth: 3.2,
+                  backgroundColor: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                  valueColor: const AlwaysStoppedAnimation(Color(0xFF8B6BF7)),
+                ),
+              ),
+              Text(
+                '$currentStep/5',
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF8B6BF7),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  stepTitle,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  stepDesc,
+                  style: TextStyle(fontSize: 11, color: textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          AppButton(
+            label: stepActionLabel,
+            icon: stepIcon,
+            isFullWidth: false,
+            height: 34,
+            borderRadius: 10,
+            onPressed: stepAction,
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -667,13 +667,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get venueHallNameLabel => 'Venue / Hall Name *';
 
   @override
-  String get venueHallNameHint => 'e.g. Grand Ballroom Riyadh';
+  String get venueHallNameHint => 'e.g. Corinthia Grand Ballroom Tripoli';
 
   @override
   String get cityLabel => 'City *';
 
   @override
-  String get cityHint => 'e.g. Riyadh';
+  String get cityHint => 'e.g. Tripoli';
 
   @override
   String get capacityLabel => 'Capacity (seats)';
@@ -1196,6 +1196,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsAppGuestTooltip => 'WhatsApp';
+
+  @override
+  String get whatsAppCallGuestTooltip => 'WhatsApp Call';
 
   @override
   String get setRsvpManually => 'Set RSVP Manually';
@@ -1852,6 +1855,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsAppAction => 'WhatsApp';
 
   @override
+  String get whatsAppCallAction => 'WA Call';
+
+  @override
   String get resetPasswordAction => 'Reset Password';
 
   @override
@@ -2182,4 +2188,342 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestsDeletedSuccess => 'Selected guests deleted successfully';
+
+  @override
+  String get connectivityOffline =>
+      'You\'re offline. Your changes are saved locally.';
+
+  @override
+  String get connectivityReconnecting => 'Reconnecting to network...';
+
+  @override
+  String get connectivityOnline => 'You\'re back online.';
+
+  @override
+  String get connectivitySyncing => 'Synchronizing pending changes...';
+
+  @override
+  String get noInternetError =>
+      'No internet connection. Please check your connection and try again.';
+
+  @override
+  String get serverUnreachableError =>
+      'Unable to reach the server. Please try again later.';
+
+  @override
+  String get requestTimeoutError =>
+      'Unable to reach the server. Please try again later.';
+
+  @override
+  String get saveGuestBtn => 'Save Guest';
+
+  @override
+  String saveAllGuestsBtn(int count) {
+    return 'Save All ($count)';
+  }
+
+  @override
+  String get guestPhoneAlreadyExists =>
+      'This phone number already exists in your directory.';
+
+  @override
+  String get guestNameRequired => 'Guest name is required';
+
+  @override
+  String get guestPhoneRequired => 'Guest phone is required';
+
+  @override
+  String guestsAddedWithDuplicates(int created, int duplicates) {
+    return '$created guests added ($duplicates duplicates skipped)';
+  }
+
+  @override
+  String get noGuestsToAdd =>
+      'Please enter guest details or queue guests to save';
+
+  @override
+  String get guestNameHint => 'Guest Full Name';
+
+  @override
+  String get queuedGuestsCount => 'Queued Guests';
+
+  @override
+  String get changesSavedOffline =>
+      'Changes saved locally and will sync when internet is available.';
+
+  @override
+  String get reconnectRequiredTitle => 'Session Verification Required';
+
+  @override
+  String get reconnectRequiredDesc =>
+      'Your offline grace period has expired. Please connect to the internet to verify your account and continue.';
+
+  @override
+  String get retryVerification => 'Retry Verification';
+
+  @override
+  String get setupRequiredTitle => 'First-Time Setup Required';
+
+  @override
+  String get setupRequiredDesc =>
+      'An internet connection is required to download your organization data before working offline.';
+
+  @override
+  String get retrySetup => 'Retry Setup';
+
+  @override
+  String get initialDownloadIncomplete =>
+      'Initial download incomplete. Some data may be missing.';
+
+  @override
+  String get retryDownload => 'Retry Download';
+
+  @override
+  String actionRequiresInternet(String action) {
+    return 'This action requires an internet connection: $action';
+  }
+
+  @override
+  String get actionWifiSignInRequired => 'Wi-Fi requires sign-in';
+
+  @override
+  String get actionWifiSignInDesc =>
+      'You are connected to a Wi-Fi network that requires sign-in. Please log in to the network to continue.';
+
+  @override
+  String get openSignInPage => 'Open Sign-In Page';
+
+  @override
+  String get promptOfflineTitle => 'Working Offline';
+
+  @override
+  String get promptOfflineDesc =>
+      'You are currently offline. Do you want to save this change locally and sync later, or wait for an internet connection?';
+
+  @override
+  String get proceedOffline => 'Proceed Offline';
+
+  @override
+  String get waitForConnection => 'Wait for Connection';
+
+  @override
+  String get retryConnection => 'Check Connection';
+
+  @override
+  String get connectionChecking => 'Checking connection...';
+
+  @override
+  String get connectionStillOffline =>
+      'Still offline. Please check your internet connection.';
+
+  @override
+  String get actionCreateEvent => 'Create Event';
+
+  @override
+  String get actionCreateVenue => 'Create Venue';
+
+  @override
+  String get actionCreateStaff => 'Add Staff Member';
+
+  @override
+  String get actionCreateTask => 'Create Task';
+
+  @override
+  String get actionCreateGuest => 'Add Guest';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionSendInvitations => 'Send Invitations';
+
+  @override
+  String get actionCopyFromEvent => 'Copy from Event';
+
+  @override
+  String get actionExportData => 'Export Data';
+
+  @override
+  String get actionChangePassword => 'Change Password';
+
+  @override
+  String get actionLogoutAll => 'Sign Out All Devices';
+
+  @override
+  String get actionDeleteAccount => 'Delete Account';
+
+  @override
+  String get actionResetPassword => 'Reset Password';
+
+  @override
+  String get actionManualSync => 'Manual Sync';
+
+  @override
+  String get actionBulkImport => 'Bulk Import';
+
+  @override
+  String get actionCompleteTask => 'Complete Task';
+
+  @override
+  String get actionReopenTask => 'Reopen Task';
+
+  @override
+  String get actionEditTask => 'Edit Task';
+
+  @override
+  String get actionChangeRsvp => 'Change RSVP';
+
+  @override
+  String get actionAssignTable => 'Assign Table';
+
+  @override
+  String get actionEditCompanions => 'Edit Companions';
+
+  @override
+  String get actionEditGuest => 'Edit Guest';
+
+  @override
+  String get actionGroupMembership => 'Group Membership';
+
+  @override
+  String get actionEditEvent => 'Edit Event';
+
+  @override
+  String get actionCheckInScan => 'Check-In Scan';
+
+  @override
+  String get connectivityCaptivePortal => 'Wi-Fi requires sign-in';
+
+  @override
+  String get connectivityBackendUnreachable =>
+      'Server is unreachable. Changes are saved locally.';
+
+  @override
+  String get syncAndOfflineTitle => 'Sync & Offline Storage';
+
+  @override
+  String get syncStatusTitle => 'Sync Status';
+
+  @override
+  String get pendingOutboxChanges => 'Pending changes to sync';
+
+  @override
+  String get allChangesSynced => 'All changes are synced';
+
+  @override
+  String get syncNow => 'Sync Now';
+
+  @override
+  String lastSyncedAt(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String lastOnlineAt(String time) {
+    return 'Last online $time';
+  }
+
+  @override
+  String get databaseStorage => 'Local Database';
+
+  @override
+  String cachedRecords(int count) {
+    return 'Cached records: $count';
+  }
+
+  @override
+  String get importFromContacts => 'Import from Contacts';
+
+  @override
+  String get importFromVcf => 'Import from VCF File';
+
+  @override
+  String get importContactsTitle => 'Import Contacts';
+
+  @override
+  String get chooseImportMethod => 'Choose Import Method';
+
+  @override
+  String get phoneContactsDesc =>
+      'Select contacts directly from your phone address book';
+
+  @override
+  String get vcfFileDesc => 'Import contacts from a vCard (.vcf) file';
+
+  @override
+  String get contactsPermissionRequired => 'Contacts Permission Required';
+
+  @override
+  String get contactsPermissionRequiredDesc =>
+      'GuestFlow needs permission to access your contacts to import them. Please enable contacts permission in your device settings.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get selectPhoneTitle => 'Select Phone Number';
+
+  @override
+  String get selectPhoneDesc =>
+      'This contact has multiple phone numbers. Choose the number to import:';
+
+  @override
+  String get selectAll => 'Select All';
+
+  @override
+  String get validFilter => 'Valid';
+
+  @override
+  String get duplicatesFilter => 'Duplicates';
+
+  @override
+  String get invalidFilter => 'Invalid';
+
+  @override
+  String importSummary(int selected, int duplicates, int invalid) {
+    return '$selected selected · $duplicates duplicates · $invalid invalid';
+  }
+
+  @override
+  String importGuestsBtn(int count) {
+    return 'Import $count Guests';
+  }
+
+  @override
+  String importStaffBtn(int count) {
+    return 'Import $count Staff';
+  }
+
+  @override
+  String get duplicateBadge => 'Duplicate';
+
+  @override
+  String get missingInfoBadge => 'Missing Info';
+
+  @override
+  String get noContactsFound => 'No contacts found';
+
+  @override
+  String get noContactsFoundDesc =>
+      'Try searching with a different name or number.';
+
+  @override
+  String get noVcfContactsFound => 'No contacts in file';
+
+  @override
+  String get noVcfContactsFoundDesc =>
+      'The selected VCF file contains no valid contact entries.';
+
+  @override
+  String get importingContacts => 'Importing contacts...';
+
+  @override
+  String staffImportSuccess(int count) {
+    return 'Successfully imported $count staff member(s)';
+  }
+
+  @override
+  String guestsImportSuccess(int count) {
+    return 'Successfully imported $count guest(s)';
+  }
 }

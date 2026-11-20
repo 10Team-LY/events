@@ -11,11 +11,11 @@ class MapConfig {
   /// OpenFreeMap Dark style (Carto Dark Matter fork) matching our Facebook dark mode.
   static const String styleUrlDark = 'https://tiles.openfreemap.org/styles/dark';
 
-  /// Riyadh baseline coordinates for initial center.
-  static const LatLng defaultCenter = LatLng(24.7136, 46.6753);
+  /// Tripoli, Libya baseline coordinates for initial center.
+  static const LatLng defaultCenter = LatLng(32.8872, 13.1913);
 
-  /// Default camera zoom level.
-  static const double defaultZoom = 15.0;
+  /// Default camera zoom level (11.0 for city-level view of Tripoli).
+  static const double defaultZoom = 11.0;
 
   /// High-detail target zoom for animated fly-to selections.
   static const double selectionZoom = 16.5;

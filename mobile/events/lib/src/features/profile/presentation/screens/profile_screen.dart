@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/providers/auth_provider.dart';
+import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/more_tab_scaffold.dart';
+import '../../../home/presentation/providers/dashboard_provider.dart';
+import '../../../staff/presentation/providers/staff_provider.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -170,9 +173,17 @@ class ProfileScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: () {
+            onPressed: () async {
+              final staffProv = context.read<StaffProvider>();
+              final dashProv = context.read<DashboardProvider>();
+              final syncSvc = context.read<SyncService>();
               Navigator.of(ctx).pop();
-              authProvider.logout();
+              try {
+                await syncSvc.wipeAllAndReset();
+                staffProv.clear();
+                dashProv.clear();
+              } catch (_) {}
+              await authProvider.logout();
             },
             child: Text(
               l10n.logOut,

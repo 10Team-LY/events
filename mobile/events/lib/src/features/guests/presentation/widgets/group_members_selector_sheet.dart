@@ -216,6 +216,7 @@ class _GroupMembersSelectorSheetState extends State<GroupMembersSelectorSheet> {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final group = widget.group;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     final bgColor = isDark ? const Color(0xFF242526) : Colors.white;
     final borderColor = isDark
@@ -230,9 +231,13 @@ class _GroupMembersSelectorSheetState extends State<GroupMembersSelectorSheet> {
         filtered.isNotEmpty &&
         filtered.every((g) => _selectedIds.contains(g.id));
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       decoration: BoxDecoration(
         color: bgColor,
@@ -531,7 +536,7 @@ class _GroupMembersSelectorSheetState extends State<GroupMembersSelectorSheet> {
               left: 20,
               right: 20,
               top: 12,
-              bottom: 12 + MediaQuery.of(context).padding.bottom,
+              bottom: keyboardInset > 0 ? 12 : 12 + MediaQuery.of(context).padding.bottom,
             ),
             decoration: BoxDecoration(
               color: bgColor,
@@ -547,6 +552,7 @@ class _GroupMembersSelectorSheetState extends State<GroupMembersSelectorSheet> {
           ),
         ],
       ),
+    ),
     );
   }
 }

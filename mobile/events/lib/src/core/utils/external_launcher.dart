@@ -84,6 +84,9 @@ class ExternalLauncher {
       fallbackCountryCode: fallbackCountryCode,
     );
     if (digits == null) return null;
+    if (text.isEmpty) {
+      return Uri.parse('https://wa.me/$digits');
+    }
     final encodedText = Uri.encodeComponent(text);
     return Uri.parse('https://wa.me/$digits?text=$encodedText');
   }
@@ -99,6 +102,9 @@ class ExternalLauncher {
       fallbackCountryCode: fallbackCountryCode,
     );
     if (digits == null) return null;
+    if (text.isEmpty) {
+      return Uri.parse('whatsapp://send?phone=$digits');
+    }
     final encodedText = Uri.encodeComponent(text);
     return Uri.parse('whatsapp://send?phone=$digits&text=$encodedText');
   }
@@ -242,13 +248,16 @@ class ExternalLauncher {
     // 3. Fallback: Copy to clipboard
     try {
       _log('openWhatsAppChat: copying to clipboard fallback');
-      await _delegate.copyToClipboard(text);
+      final fallbackContent = text.isNotEmpty ? text : rawPhone;
+      await _delegate.copyToClipboard(fallbackContent);
       if (context != null && context.mounted) {
         final l10n = AppLocalizations.of(context);
         AppToast.info(
           context,
-          l10n?.credentialsCopied ??
-              'WhatsApp is not available. The message was copied to your clipboard.',
+          text.isNotEmpty
+              ? (l10n?.credentialsCopied ??
+                  'WhatsApp is not available. The message was copied to your clipboard.')
+              : (l10n?.couldNotOpenWhatsApp ?? 'Could not open WhatsApp.'),
         );
       }
       return LaunchResult.copied;
@@ -256,6 +265,24 @@ class ExternalLauncher {
       _log('openWhatsAppChat: clipboard fallback failed: $e');
       return LaunchResult.failed;
     }
+  }
+
+  /// Opens WhatsApp for [rawPhone] to initiate a WhatsApp call.
+  ///
+  /// Since WhatsApp does not offer a public automated VoIP direct-dial URI,
+  /// this safely deep-links directly to the contact's conversation in WhatsApp,
+  /// placing the user one tap away from the voice call button at the top of the chat.
+  static Future<LaunchResult> openWhatsAppCall(
+    String rawPhone, {
+    BuildContext? context,
+    String fallbackCountryCode = PhoneNormalizer.defaultCountryCode,
+  }) async {
+    return openWhatsAppChat(
+      rawPhone,
+      '',
+      context: context,
+      fallbackCountryCode: fallbackCountryCode,
+    );
   }
 
   /// Opens WhatsApp share with prefilled [text] (no recipient specified).

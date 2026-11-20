@@ -46,6 +46,15 @@ class LoginProvider extends ChangeNotifier {
       );
       final response = await _authRepository.login(request);
 
+      final previousTenant = await _secureStorage.readTenantSlug();
+      final isTenantChanged = previousTenant != null &&
+          previousTenant.isNotEmpty &&
+          response.tenantSlug.isNotEmpty &&
+          previousTenant != response.tenantSlug;
+      if (isTenantChanged) {
+        await _secureStorage.clearAll();
+      }
+
       await _secureStorage.writeAccessToken(response.access);
       await _secureStorage.writeRefreshToken(response.refresh);
       if (response.tenantSlug.isNotEmpty) {

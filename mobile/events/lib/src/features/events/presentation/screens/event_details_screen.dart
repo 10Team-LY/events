@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/countdown_formatter.dart';
 import '../../../../core/utils/external_launcher.dart';
@@ -11,13 +14,16 @@ import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../routing/app_router.dart';
 import '../../../home/data/models/event_summary_model.dart';
+import '../../../home/presentation/providers/navigation_provider.dart';
 import '../../data/repositories/events_repository.dart';
 import 'package:events/src/features/staff/data/models/staff_member_model.dart';
 import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
 import '../providers/events_provider.dart';
 import '../widgets/guests_tab_view.dart';
+import '../wizard/steps/step_4_seating.dart';
 import 'event_form_screen.dart';
 
 class EventDetailsScreen extends StatefulWidget {
@@ -57,24 +63,23 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
   EventSummaryModel? _event;
   bool _isLoading = true;
   String? _errorMessage;
+  StreamSubscription? _eventSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _event = widget.initialEvent;
     _loadEvent();
     _startCountdownTimer();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<StaffProvider>().loadStaff();
-    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _countdownTimer?.cancel();
+    _eventSub?.cancel();
     _tabController.dispose();
     super.dispose();
   }
@@ -102,6 +107,31 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
       _errorMessage = null;
     });
 
+    final db = context.read<AppDatabase?>();
+    if (db != null) {
+      // 1. Check local cache immediately - zero network read
+      final local = await db.getEvent(widget.eventId);
+      if (local != null && mounted) {
+        setState(() {
+          _event = EventSummaryModel.fromLocal(local);
+          _isLoading = false;
+        });
+      }
+
+      // 2. Attach reactive stream for live updates without network
+      _eventSub ??= db.watchEvent(widget.eventId).listen((localEvent) {
+        if (localEvent != null && mounted) {
+          setState(() {
+            _event = EventSummaryModel.fromLocal(localEvent);
+            _isLoading = false;
+          });
+        }
+      });
+      return;
+    }
+
+    if (!mounted) return;
+
     try {
       final repo = context.read<EventsRepository>();
       final loaded = await repo.fetchEvent(widget.eventId);
@@ -114,11 +144,42 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
         context.read<EventsProvider>().updateEventInList(loaded);
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && _event == null) {
         setState(() {
           _errorMessage = ApiErrorParser.parse(e);
           _isLoading = false;
         });
+      }
+    }
+  }
+
+  /// Explicit pull-to-refresh
+  Future<void> _refreshEvent() async {
+    final syncService = context.read<SyncService?>();
+    if (syncService != null) {
+      try {
+        await syncService.syncDelta(source: 'event_details_pull_to_refresh', force: true);
+      } catch (e) {
+        if (mounted) {
+          AppToast.error(context, e.toString());
+        }
+      }
+      return;
+    }
+
+    try {
+      final repo = context.read<EventsRepository>();
+      final loaded = await repo.fetchEvent(widget.eventId);
+      if (mounted) {
+        setState(() {
+          _event = loaded;
+          _isLoading = false;
+        });
+        context.read<EventsProvider>().updateEventInList(loaded);
+      }
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -160,6 +221,17 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     }
   }
 
+  void _handleBack(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      try {
+        context.read<NavigationProvider>().setIndex(1);
+      } catch (_) {}
+      context.go(RouteNames.authGate);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -174,31 +246,45 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
 
     if (_isLoading && _event == null) {
-      return Scaffold(
-        backgroundColor: scaffoldBg,
-        appBar: AppBar(
-          leading: const AppBackButton(),
-          title: Text(l10n.eventDetailsHeader),
-          backgroundColor: cardBg,
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _handleBack(context);
+        },
+        child: Scaffold(
+          backgroundColor: scaffoldBg,
+          appBar: AppBar(
+            leading: AppBackButton(onPressed: () => _handleBack(context)),
+            title: Text(l10n.eventDetailsHeader),
+            backgroundColor: cardBg,
+          ),
+          body: const Center(child: CircularProgressIndicator(color: Color(0xFF8B6BF7))),
         ),
-        body: const Center(child: CircularProgressIndicator(color: Color(0xFF8B6BF7))),
       );
     }
 
     if (_errorMessage != null && _event == null) {
-      return Scaffold(
-        backgroundColor: scaffoldBg,
-        appBar: AppBar(
-          leading: const AppBackButton(),
-          title: Text(l10n.eventDetailsHeader),
-          backgroundColor: cardBg,
-        ),
-        body: AppEmptyState(
-          icon: Icons.error_outline_rounded,
-          title: l10n.serverError,
-          description: _errorMessage!,
-          actionLabel: l10n.retryBtn,
-          onAction: _loadEvent,
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _handleBack(context);
+        },
+        child: Scaffold(
+          backgroundColor: scaffoldBg,
+          appBar: AppBar(
+            leading: AppBackButton(onPressed: () => _handleBack(context)),
+            title: Text(l10n.eventDetailsHeader),
+            backgroundColor: cardBg,
+          ),
+          body: AppEmptyState(
+            icon: Icons.error_outline_rounded,
+            title: l10n.serverError,
+            description: _errorMessage!,
+            actionLabel: l10n.retryBtn,
+            onAction: _loadEvent,
+          ),
         ),
       );
     }
@@ -211,10 +297,16 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
       isArabic: isArabic,
     );
 
-    return Scaffold(
-      backgroundColor: scaffoldBg,
-      appBar: AppBar(
-        leading: const AppBackButton(),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBack(context);
+      },
+      child: Scaffold(
+        backgroundColor: scaffoldBg,
+        appBar: AppBar(
+          leading: AppBackButton(onPressed: () => _handleBack(context)),
         title: Text(
           ev.title,
           maxLines: 1,
@@ -241,6 +333,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           tabs: [
             Tab(text: l10n.overviewTab),
             Tab(text: '${l10n.guestsHeader} (${ev.totalInvitedPeople})'),
+            const Tab(text: 'Seating'),
           ],
         ),
       ),
@@ -249,7 +342,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
         children: [
           // Tab 1: Overview
           AppPullToRefresh(
-            onRefresh: _loadEvent,
+            onRefresh: _refreshEvent,
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -323,8 +416,22 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
             isOwner: true,
             onGuestMetricsChanged: _loadEvent,
           ),
+
+          // Tab 3: Seating
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Step4SeatingView(
+              currentEvent: ev,
+              onEventUpdated: (EventSummaryModel updated) => setState(() => _event = updated),
+              onContinue: () {},
+              onSkip: () {},
+              onSaveDraftAndExit: () {},
+              onGoBackToGuests: () => _tabController.animateTo(1),
+            ),
+          ),
         ],
       ),
+    ),
     );
   }
 
@@ -650,7 +757,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                 spacing: 8,
                 runSpacing: 8,
                 children: assignedStaff.map((staff) {
-                  return Chip(
+                  return ActionChip(
                     avatar: CircleAvatar(
                       backgroundColor: const Color(0xFF0284C7),
                       child: Text(
@@ -666,6 +773,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                       staff.fullName,
                       style: TextStyle(fontSize: 12, color: textPrimary),
                     ),
+                    onPressed: () => context.push('/staff/${staff.id}'),
                     backgroundColor: cardBorder.withValues(alpha: 0.5),
                     side: BorderSide(color: cardBorder),
                     shape: RoundedRectangleBorder(

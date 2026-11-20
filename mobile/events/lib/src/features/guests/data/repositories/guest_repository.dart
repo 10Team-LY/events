@@ -205,9 +205,14 @@ class GuestRepository {
     final response = await _dio.patch(
       ApiConstants.guestDetail(id),
       data: data,
+      options: _idempotentOptions(),
     );
     if (response.statusCode == 200 && response.data != null) {
-      return GuestItemModel.fromJson(response.data as Map<String, dynamic>);
+      await _applyEnvelope(response.data);
+      final raw = response.data is Map<String, dynamic> && response.data['data'] != null
+          ? response.data['data']
+          : response.data;
+      return GuestItemModel.fromJson(raw as Map<String, dynamic>);
     }
     throw Exception('Failed to update guest');
   }

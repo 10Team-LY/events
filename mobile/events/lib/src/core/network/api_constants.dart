@@ -3,12 +3,18 @@ class ApiConstants {
   static String get apiBaseUrl {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return envUrl;
+    // return 'http://192.168.43.54:8000/api/'; // Default local network IP
     return 'http://192.168.0.111:8000/api/'; // Default local network IP
   }
 
   static const String tenantHeaderKey = 'X-Tenant-ID';
   static const String authHeaderPrefix = 'Bearer';
-  static const Duration defaultRequestTimeout = Duration(seconds: 30);
+  static const Duration defaultConnectTimeout = Duration(seconds: 8);
+  static const Duration defaultReceiveTimeout = Duration(seconds: 10);
+  static const Duration defaultSendTimeout = Duration(seconds: 10);
+  static const Duration interactiveActionTimeout = Duration(seconds: 10);
+  static const Duration backgroundSyncTimeout = Duration(seconds: 45);
+  static const Duration defaultRequestTimeout = Duration(seconds: 10);
 
   // ---------- Endpoints ----------
 
@@ -31,23 +37,42 @@ class ApiConstants {
   static const String checkInSync = 'events/check-in/sync/';
   static const String eventsDashboard = 'events/dashboard/';
   static const String events = 'events/events/';
+  static const String eventsBulkDelete = 'events/events/bulk-delete/';
+  static const String eventsBulkCancel = 'events/events/bulk-cancel/';
   static String eventDetail(int id) => 'events/events/$id/';
   static String eventCancel(int id) => 'events/events/$id/cancel/';
   static String eventDuplicate(int id) => 'events/events/$id/duplicate/';
   static String eventAssignStaff(int id) => 'events/events/$id/assign-staff/';
   static const String venues = 'events/venues/';
+  static const String venuesAvailability = 'events/venues/availability/';
+  static String venueSchedule(int id) => 'events/venues/$id/schedule/';
+  static const String venuesBulkDelete = 'events/venues/bulk-delete/';
+  static const String venuesBulkArchive = 'events/venues/bulk-archive/';
   static String venueDetail(int id) => 'events/venues/$id/';
   static const String venuesResolveMapLink = 'events/venues/resolve-map-link/';
   static const String venuesMap = 'events/venues/map/';
   static const String geoSearch = 'geo/search/';
   static const String tasks = 'events/tasks/';
+  static const String tasksBulkUpdateStatus = 'events/tasks/bulk-update-status/';
+  static const String tasksBulkDelete = 'events/tasks/bulk-delete/';
   static String taskDetail(int id) => 'events/tasks/$id/';
   static const String staffMyShift = 'events/shifts/my-shift/';
+
+  // Event Publishing, Staff & Seating
+  static String eventPublish(int id) => 'events/events/$id/publish/';
+  static String eventStaffSuggestions(int id) => 'events/events/$id/staff-suggestions/';
+  static String eventStaff(int id) => 'events/events/$id/staff/';
+  static String eventCopyTables(int id) => 'events/events/$id/copy-tables/';
+  static String eventAutoSeat(int id) => 'events/events/$id/auto-seat/';
+  static String eventClearSeating(int id) => 'events/events/$id/clear-seating/';
+  static const String guestsMove = 'events/guests/move/';
+  static String guestToggleLock(int id) => 'events/guests/$id/toggle-lock/';
 
   // Tables
   static const String tables = 'events/tables/';
   static String tableDetail(int id) => 'events/tables/$id/';
-  static String eventGenerateTables(int eventId) => 'events/events/$eventId/generate-tables/';
+  static String eventGenerateTables(int eventId) =>
+      'events/events/$eventId/generate-tables/';
 
   // Guests (Event Attendee Operations)
   static const String guests = 'events/guests/';
@@ -57,16 +82,22 @@ class ApiConstants {
   static const String guestsBulkAction = 'events/guests/bulk-action/';
   static const String guestsCopyFromEvent = 'guests/copy-from-event/';
   static const String guestsExport = 'events/guests/export/';
-  static String eventAddGuests(int eventId) => 'events/events/$eventId/guests/add/';
+  static String eventAddGuests(int eventId) =>
+      'events/events/$eventId/guests/add/';
 
   // Global Directory Guests & Groups
   static const String directoryGuests = 'guests/guests/';
+  static const String directoryGuestsBulkDelete = 'guests/guests/bulk-delete/';
   static String directoryGuestDetail(int id) => 'guests/guests/$id/';
   static const String guestGroups = 'guests/groups/';
+  static const String guestGroupsBulkDelete = 'guests/groups/bulk-delete/';
   static String guestGroupDetail(int id) => 'guests/groups/$id/';
-  static String guestGroupAddMembers(int id) => 'guests/groups/$id/add-members/';
-  static String guestGroupRemoveMembers(int id) => 'guests/groups/$id/remove-members/';
-  static String guestGroupSetMembers(int id) => 'guests/groups/$id/set-members/';
+  static String guestGroupAddMembers(int id) =>
+      'guests/groups/$id/add-members/';
+  static String guestGroupRemoveMembers(int id) =>
+      'guests/groups/$id/remove-members/';
+  static String guestGroupSetMembers(int id) =>
+      'guests/groups/$id/set-members/';
   static const String directoryGuestsBulkCreate = 'guests/bulk-create/';
   static const String directoryGuestsExport = 'guests/export/';
 
@@ -77,11 +108,14 @@ class ApiConstants {
 
   // Staff Management Endpoints
   static const String staff = 'accounts/staff/';
+  static const String staffBulkCreate = 'accounts/staff/bulk-create/';
+  static const String staffBulkDelete = 'accounts/staff/bulk-delete/';
   static String staffDetail(int id) => 'accounts/staff/$id/';
   static String staffDeactivate(int id) => 'accounts/staff/$id/deactivate/';
   static String staffActivate(int id) => 'accounts/staff/$id/activate/';
-  static String staffResetPassword(int id) => 'accounts/staff/$id/reset-password/';
-  static String staffAssignEvents(int id) => 'accounts/staff/$id/assign-events/';
+  static String staffResetPassword(int id) =>
+      'accounts/staff/$id/reset-password/';
+  static String staffAssignEvents(int id) =>
+      'accounts/staff/$id/assign-events/';
   static const String changePassword = 'accounts/change-password/';
 }
-

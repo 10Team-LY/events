@@ -4,6 +4,7 @@ import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/idempotency_utils.dart';
 import '../../../home/data/models/event_summary_model.dart';
+import '../../../guests/data/models/table_model.dart';
 import '../models/guest_model.dart';
 
 class PaginatedEventsResult {
@@ -34,6 +35,21 @@ class EventHasGuestsException implements Exception {
   final String message;
   final int guestsCount;
   const EventHasGuestsException(this.message, this.guestsCount);
+
+  @override
+  String toString() => message;
+}
+
+class VenueConflictException implements Exception {
+  final String message;
+  final Map<String, dynamic>? conflictingEvent;
+  final List<Map<String, dynamic>> nextAvailableSlots;
+
+  const VenueConflictException(
+    this.message, {
+    this.conflictingEvent,
+    this.nextAvailableSlots = const [],
+  });
 
   @override
   String toString() => message;
@@ -343,6 +359,253 @@ class EventsRepository {
       return BulkCreateResult.fromJson(raw as Map<String, dynamic>);
     }
     throw Exception('Failed to bulk create guests');
+  }
+
+  /// Bulk deletes multiple events with 0 guests in a single request.
+  Future<void> bulkDeleteEvents(List<int> ids) async {
+    if (ids.isEmpty) return;
+
+    if (_db != null) {
+      await _db.applySyncChanges(
+        changes: const {},
+        deleted: {'events': ids},
+      );
+    }
+
+    final response = await _dio.post(
+      ApiConstants.eventsBulkDelete,
+      data: {'ids': ids},
+      options: _idempotentOptions(),
+    );
+
+    if (response.data != null) {
+      await _applyEnvelope(response.data);
+    }
+  }
+
+  /// Bulk cancels multiple events in a single request.
+  Future<void> bulkCancelEvents(List<int> ids, [String? reason]) async {
+    if (ids.isEmpty) return;
+
+    final response = await _dio.post(
+      ApiConstants.eventsBulkCancel,
+      data: {
+        'ids': ids,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      },
+      options: _idempotentOptions(),
+    );
+
+    if (response.data != null) {
+      await _applyEnvelope(response.data);
+    }
+  }
+
+  /// Publishes a draft event with venue conflict detection.
+  Future<Map<String, dynamic>> publishEvent(int id) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.eventPublish(id),
+        options: _idempotentOptions(),
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        await _applyEnvelope(response.data);
+        final raw = response.data is Map<String, dynamic> && response.data['data'] != null
+            ? response.data['data']
+            : response.data;
+        final warnings = response.data is Map<String, dynamic> && response.data['warnings'] is List
+            ? List<Map<String, dynamic>>.from(response.data['warnings'])
+            : <Map<String, dynamic>>[];
+        return {
+          'event': EventSummaryModel.fromJson(raw as Map<String, dynamic>),
+          'warnings': warnings,
+        };
+      }
+      throw Exception('Failed to publish event');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        final data = e.response?.data;
+        if (data is Map && data['code'] == 'venue_conflict') {
+          final msg = data['detail']?.toString() ?? 'Venue conflict detected.';
+          final confEv = data['conflicting_event'] as Map<String, dynamic>?;
+          final nextSlots = data['next_available_slots'] is List
+              ? List<Map<String, dynamic>>.from(data['next_available_slots'])
+              : <Map<String, dynamic>>[];
+          throw VenueConflictException(msg, conflictingEvent: confEv, nextAvailableSlots: nextSlots);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  /// Batch checks venue availability for a time window.
+  Future<List<Map<String, dynamic>>> fetchVenueAvailability({
+    required DateTime startsAt,
+    required DateTime endsAt,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.venuesAvailability,
+      queryParameters: {
+        'starts_at': startsAt.toIso8601String(),
+        'ends_at': endsAt.toIso8601String(),
+      },
+    );
+    if (response.statusCode == 200 && response.data is List) {
+      return List<Map<String, dynamic>>.from(response.data as List);
+    }
+    return [];
+  }
+
+  /// Fetches suggested staff assignments for an event.
+  Future<List<Map<String, dynamic>>> fetchStaffSuggestions(int eventId) async {
+    final response = await _dio.get(ApiConstants.eventStaffSuggestions(eventId));
+    if (response.statusCode == 200 && response.data is List) {
+      return List<Map<String, dynamic>>.from(response.data as List);
+    }
+    return [];
+  }
+
+  /// Atomically replaces staff assignments for an event.
+  Future<List<Map<String, dynamic>>> updateEventStaff(
+    int eventId,
+    List<Map<String, dynamic>> staffItems,
+  ) async {
+    final response = await _dio.put(
+      ApiConstants.eventStaff(eventId),
+      data: staffItems,
+      options: _idempotentOptions(),
+    );
+    if (response.statusCode == 200 && response.data != null) {
+      await _applyEnvelope(response.data);
+      if (response.data is Map && response.data['warnings'] is List) {
+        return List<Map<String, dynamic>>.from(response.data['warnings']);
+      }
+      return [];
+    }
+    throw Exception('Failed to update event staff');
+  }
+
+  /// Fetches all tables for an event.
+  Future<List<TableModel>> fetchTables(int eventId) async {
+    final response = await _dio.get(
+      ApiConstants.tables,
+      queryParameters: {'event': eventId},
+    );
+    if (response.statusCode == 200 && response.data != null) {
+      final dynamic raw = response.data;
+      final List list = (raw is Map ? raw['results'] : raw) as List? ?? [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map((t) => TableModel.fromJson(t))
+          .toList();
+    }
+    return [];
+  }
+
+  /// Batch generates tables for an event.
+  Future<void> generateTables(
+    int eventId, {
+    required int count,
+    required int capacity,
+    int startNumber = 1,
+    String shape = 'round',
+    String zone = '',
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.eventGenerateTables(eventId),
+      data: {
+        'count': count,
+        'capacity': capacity,
+        'start_number': startNumber,
+        'shape': shape,
+        'zone': zone,
+      },
+      options: _idempotentOptions(),
+    );
+    if (response.data != null) {
+      await _applyEnvelope(response.data);
+    }
+  }
+
+  /// Copies table layout from source event.
+  Future<void> copyTablesFromEvent(int targetEventId, int sourceEventId) async {
+    final response = await _dio.post(
+      ApiConstants.eventCopyTables(targetEventId),
+      data: {'source_event_id': sourceEventId},
+      options: _idempotentOptions(),
+    );
+    if (response.data != null) {
+      await _applyEnvelope(response.data);
+    }
+  }
+
+  /// Runs deterministic auto-seating algorithm.
+  Future<Map<String, dynamic>> autoSeatGuests(
+    int eventId, {
+    String mode = 'balanced',
+    bool keepGroups = true,
+    int spareSeats = 0,
+    bool onlyUnseated = true,
+    bool dryRun = false,
+    int? planVersion,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.eventAutoSeat(eventId),
+      data: {
+        'mode': mode,
+        'keep_groups': keepGroups,
+        'spare_seats': spareSeats,
+        'only_unseated': onlyUnseated,
+        'dry_run': dryRun,
+        'plan_version': ?planVersion,
+      },
+      options: _idempotentOptions(),
+    );
+    if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
+      return response.data as Map<String, dynamic>;
+    }
+    throw Exception('Failed to run auto-seating');
+  }
+
+  /// Unseats all non-locked guests for an event.
+  Future<void> clearSeating(int eventId) async {
+    await _dio.post(
+      ApiConstants.eventClearSeating(eventId),
+      options: _idempotentOptions(),
+    );
+  }
+
+  /// Atomically moves guests between tables.
+  Future<Map<String, dynamic>> moveGuests(
+    List<int> guestIds,
+    int? tableId, {
+    bool force = false,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.guestsMove,
+      data: {
+        'guest_ids': guestIds,
+        'table_id': tableId,
+        'force': force,
+      },
+      options: _idempotentOptions(),
+    );
+    if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
+      return response.data as Map<String, dynamic>;
+    }
+    throw Exception('Failed to move guests');
+  }
+
+  /// Toggles guest seat lock.
+  Future<bool> toggleGuestLock(int guestId) async {
+    final response = await _dio.post(
+      ApiConstants.guestToggleLock(guestId),
+      options: _idempotentOptions(),
+    );
+    if (response.statusCode == 200 && response.data is Map) {
+      return response.data['seat_locked'] as bool? ?? false;
+    }
+    return false;
   }
 }
 

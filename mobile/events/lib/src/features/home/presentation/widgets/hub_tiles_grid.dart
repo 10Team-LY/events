@@ -32,7 +32,8 @@ class HubTilesGrid extends StatelessWidget {
     final venuesSummary = hubSummary?.venues;
 
     // 1. Events Tile Data
-    final upcomingCount = eventsSummary?.upcomingCount ??
+    final upcomingCount =
+        eventsSummary?.upcomingCount ??
         (selectedEvent != null ? (selectedEvent!.isUpcoming ? 1 : 0) : 0);
     final nextEvent = eventsSummary?.nextEvent;
 
@@ -56,12 +57,25 @@ class HubTilesGrid extends StatelessWidget {
           icon: Icons.event_available_rounded,
           color: AppColors.accentEvent,
         );
-      } else if (nextEvent.daysRemaining > 1) {
+      } else if (nextEvent.daysRemaining == 2) {
+        eventsBadge = _buildStatusBadge(
+          text: isRtl ? 'بعد يومين' : 'In 2 days',
+          icon: Icons.event_note_rounded,
+          color: AppColors.accentEvent,
+        );
+      } else if (nextEvent.daysRemaining >= 3 &&
+          nextEvent.daysRemaining <= 10) {
         eventsBadge = _buildStatusBadge(
           text: isRtl
-              ? (nextEvent.daysRemaining == 2
-                  ? 'بعد يومين'
-                  : 'بعد ${nextEvent.daysRemaining} أيام')
+              ? 'خلال ${nextEvent.daysRemaining} أيام'
+              : 'In ${nextEvent.daysRemaining} days',
+          icon: Icons.event_note_rounded,
+          color: AppColors.accentEvent,
+        );
+      } else if (nextEvent.daysRemaining > 10) {
+        eventsBadge = _buildStatusBadge(
+          text: isRtl
+              ? 'خلال ${nextEvent.daysRemaining} يوماً'
               : 'In ${nextEvent.daysRemaining} days',
           icon: Icons.event_note_rounded,
           color: AppColors.accentEvent,
@@ -87,12 +101,27 @@ class HubTilesGrid extends StatelessWidget {
       );
     }
 
+    final String eventsKpiLabel;
+    if (isRtl) {
+      if (upcomingCount == 1) {
+        eventsKpiLabel = 'فعالية قادمة';
+      } else if (upcomingCount == 2) {
+        eventsKpiLabel = 'فعاليتان قادمتان';
+      } else if (upcomingCount >= 3 && upcomingCount <= 10) {
+        eventsKpiLabel = 'فعاليات قادمة';
+      } else {
+        eventsKpiLabel = 'فعالية قادمة';
+      }
+    } else {
+      eventsKpiLabel = 'Upcoming';
+    }
+
     final eventsTile = HubTile(
       title: isRtl ? 'الفعاليات' : 'Events',
       icon: Icons.event_available_rounded,
       accentColor: AppColors.accentEvent,
       kpiValue: '$upcomingCount',
-      kpiLabel: isRtl ? 'قادمة' : 'Upcoming',
+      kpiLabel: eventsKpiLabel,
       statusBadge: eventsBadge,
       wavePhase: 0.0,
       onTap: onOpenEvents,
@@ -109,8 +138,18 @@ class HubTilesGrid extends StatelessWidget {
 
     Widget venuesBadge;
     if (withoutLoc > 0) {
+      final withoutLocBadgeText = isRtl
+          ? (withoutLoc == 1
+                ? 'موقع بدون إحداثيات'
+                : (withoutLoc == 2
+                      ? 'موقعان بدون إحداثيات'
+                      : (withoutLoc <= 10
+                            ? '$withoutLoc مواقع بدون إحداثيات'
+                            : '$withoutLoc موقعاً بدون إحداثيات')))
+          : (withoutLoc == 1 ? '1 needs pin' : '$withoutLoc need pin');
+
       venuesBadge = _buildStatusBadge(
-        text: isRtl ? '$withoutLoc بدون موقع' : '$withoutLoc need pin',
+        text: withoutLocBadgeText,
         icon: Icons.warning_amber_rounded,
         color: const Color(0xFFE67E22),
       );
@@ -128,12 +167,27 @@ class HubTilesGrid extends StatelessWidget {
       );
     }
 
+    final String venuesKpiLabel;
+    if (isRtl) {
+      if (totalVenues == 1) {
+        venuesKpiLabel = 'موقع واحد';
+      } else if (totalVenues == 2) {
+        venuesKpiLabel = 'موقعان';
+      } else if (totalVenues >= 3 && totalVenues <= 10) {
+        venuesKpiLabel = 'مواقع نشطة';
+      } else {
+        venuesKpiLabel = 'موقعاً نشطاً';
+      }
+    } else {
+      venuesKpiLabel = 'Active';
+    }
+
     final venuesTile = HubTile(
       title: isRtl ? 'القاعات' : 'Venues',
       icon: Icons.location_city_rounded,
       accentColor: AppColors.accentVenue,
       kpiValue: '$totalVenues',
-      kpiLabel: isRtl ? 'مواقع' : 'Active',
+      kpiLabel: venuesKpiLabel,
       statusBadge: venuesBadge,
       wavePhase: 0.09,
       onTap: onOpenVenues,

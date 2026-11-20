@@ -304,6 +304,8 @@ class EventCard extends StatelessWidget {
         return _StatusConfig(const Color(0xFF10B981), l10n.statusLive);
       case 'upcoming':
         return _StatusConfig(const Color(0xFF8B6BF7), l10n.statusUpcoming);
+      case 'draft':
+        return _StatusConfig(const Color(0xFFF59E0B), 'Draft · Step ${event.wizardStep} of 5');
       case 'finished':
         return _StatusConfig(const Color(0xFF64748B), l10n.statusFinished);
       case 'cancelled':

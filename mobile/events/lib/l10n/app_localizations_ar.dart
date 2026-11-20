@@ -669,7 +669,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cityLabel => 'المدينة *';
 
   @override
-  String get cityHint => 'مثال: الرياض';
+  String get cityHint => 'مثال: طرابلس';
 
   @override
   String get capacityLabel => 'السعة (مقاعد)';
@@ -1190,6 +1190,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsAppGuestTooltip => 'واتساب';
 
   @override
+  String get whatsAppCallGuestTooltip => 'اتصال واتساب';
+
+  @override
   String get setRsvpManually => 'تحديد الحضور يدوياً';
 
   @override
@@ -1617,7 +1620,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupMembersUpdatedSuccess => 'تم تحديث ضيوف المجموعة بنجاح';
 
   @override
-  String get deselectAll => 'إلغاء التحديد';
+  String get deselectAll => 'إلغاء تحديد الكل';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -1838,6 +1841,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsAppAction => 'واتساب';
+
+  @override
+  String get whatsAppCallAction => 'اتصال واتساب';
 
   @override
   String get resetPasswordAction => 'إعادة تعيين كلمة المرور';
@@ -2167,4 +2173,339 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestsDeletedSuccess => 'تم حذف الضيوف المحددين بنجاح';
+
+  @override
+  String get connectivityOffline =>
+      'أنت غير متصل بالإنترنت. تم حفظ التغييرات محلياً.';
+
+  @override
+  String get connectivityReconnecting => 'جارٍ إعادة الاتصال بالشبكة...';
+
+  @override
+  String get connectivityOnline => 'تمت استعادة الاتصال بالإنترنت';
+
+  @override
+  String get connectivitySyncing => 'جارٍ مزامنة التغييرات المعلقة...';
+
+  @override
+  String get noInternetError =>
+      'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get serverUnreachableError =>
+      'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.';
+
+  @override
+  String get requestTimeoutError =>
+      'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.';
+
+  @override
+  String get saveGuestBtn => 'حفظ الضيف';
+
+  @override
+  String saveAllGuestsBtn(int count) {
+    return 'حفظ الكل ($count)';
+  }
+
+  @override
+  String get guestPhoneAlreadyExists =>
+      'رقم الهاتف مسجل بالفعل لضيف آخر في الدليل.';
+
+  @override
+  String get guestNameRequired => 'اسم الضيف مطلوب';
+
+  @override
+  String get guestPhoneRequired => 'رقم الهاتف مطلوب';
+
+  @override
+  String guestsAddedWithDuplicates(int created, int duplicates) {
+    return 'تمت إضافة $created ضيف (وتم تخطي $duplicates مكرر)';
+  }
+
+  @override
+  String get noGuestsToAdd => 'يرجى إدخال بيانات الضيف أو إضافة ضيوف للحفظ';
+
+  @override
+  String get guestNameHint => 'الاسم الكامل للضيف';
+
+  @override
+  String get queuedGuestsCount => 'الضيوف في القائمة';
+
+  @override
+  String get changesSavedOffline =>
+      'تم حفظ التغييرات محلياً وستتم مزامنتها عند توفر الإنترنت.';
+
+  @override
+  String get reconnectRequiredTitle => 'مطلوب التحقق من الجلسة';
+
+  @override
+  String get reconnectRequiredDesc =>
+      'انتهت فترة السماح لاستخدام التطبيق دون اتصال. يرجى الاتصال بالإنترنت للتحقق من حسابك ومتابعة العمل.';
+
+  @override
+  String get retryVerification => 'إعادة التحقق';
+
+  @override
+  String get setupRequiredTitle => 'مطلوب الإعداد الأولي';
+
+  @override
+  String get setupRequiredDesc =>
+      'الاتصال بالإنترنت مطلوب لتنزيل بيانات مؤسستك قبل بدء العمل دون اتصال.';
+
+  @override
+  String get retrySetup => 'إعادة المحاولة';
+
+  @override
+  String get initialDownloadIncomplete =>
+      'التنزيل الأولي غير مكتمل. قد تكون بعض البيانات مفقودة.';
+
+  @override
+  String get retryDownload => 'إعادة التنزيل';
+
+  @override
+  String actionRequiresInternet(String action) {
+    return 'يتطلب هذا الإجراء اتصالاً بالإنترنت: $action';
+  }
+
+  @override
+  String get actionWifiSignInRequired => 'شبكة الواي فاي تتطلب تسجيل الدخول';
+
+  @override
+  String get actionWifiSignInDesc =>
+      'أنت متصل بشبكة واي فاي تتطلب تسجيل الدخول. يرجى تسجيل الدخول إلى الشبكة أو التبديل لشبكة أخرى للمتابعة.';
+
+  @override
+  String get openSignInPage => 'فتح صفحة الدخول';
+
+  @override
+  String get promptOfflineTitle => 'العمل دون اتصال';
+
+  @override
+  String get promptOfflineDesc =>
+      'أنت غير متصل بالإنترنت حالياً. هل ترغب في حفظ هذا التغيير محلياً ومزامنته لاحقاً، أم الانتظار لحين توفر الاتصال؟';
+
+  @override
+  String get proceedOffline => 'المتابعة دون اتصال';
+
+  @override
+  String get waitForConnection => 'انتظار الاتصال';
+
+  @override
+  String get retryConnection => 'فحص الاتصال';
+
+  @override
+  String get connectionChecking => 'جارٍ فحص الاتصال...';
+
+  @override
+  String get connectionStillOffline =>
+      'لا يزال التطبيق دون اتصال. يرجى التأكد من اتصالك بالإنترنت.';
+
+  @override
+  String get actionCreateEvent => 'إنشاء فعالية';
+
+  @override
+  String get actionCreateVenue => 'إضافة قاعة';
+
+  @override
+  String get actionCreateStaff => 'إضافة موظف';
+
+  @override
+  String get actionCreateTask => 'إنشاء مهمة';
+
+  @override
+  String get actionCreateGuest => 'إضافة ضيف';
+
+  @override
+  String get actionDelete => 'حذف';
+
+  @override
+  String get actionSendInvitations => 'إرسال الدعوات';
+
+  @override
+  String get actionCopyFromEvent => 'نسخ من فعالية';
+
+  @override
+  String get actionExportData => 'تصدير البيانات';
+
+  @override
+  String get actionChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get actionLogoutAll => 'تسجيل الخروج من جميع الأجهزة';
+
+  @override
+  String get actionDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get actionResetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get actionManualSync => 'مزامنة يدوية';
+
+  @override
+  String get actionBulkImport => 'استيراد مجمّع';
+
+  @override
+  String get actionCompleteTask => 'إكمال المهمة';
+
+  @override
+  String get actionReopenTask => 'إعادة فتح المهمة';
+
+  @override
+  String get actionEditTask => 'تعديل المهمة';
+
+  @override
+  String get actionChangeRsvp => 'تعديل حالة الحضور';
+
+  @override
+  String get actionAssignTable => 'تخصيص الطاولة';
+
+  @override
+  String get actionEditCompanions => 'تعديل المرافقين';
+
+  @override
+  String get actionEditGuest => 'تعديل بيانات الضيف';
+
+  @override
+  String get actionGroupMembership => 'إدارة المجموعات';
+
+  @override
+  String get actionEditEvent => 'تعديل الفعالية';
+
+  @override
+  String get actionCheckInScan => 'تسجيل الحضور';
+
+  @override
+  String get connectivityCaptivePortal => 'شبكة الواي فاي تتطلب تسجيل الدخول';
+
+  @override
+  String get connectivityBackendUnreachable =>
+      'الخادم غير متاح حالياً • التطبيق يعمل دون اتصال';
+
+  @override
+  String get syncAndOfflineTitle => 'المزامنة والتخزين دون اتصال';
+
+  @override
+  String get syncStatusTitle => 'حالة المزامنة';
+
+  @override
+  String get pendingOutboxChanges => 'تغييرات معلقة للمزامنة';
+
+  @override
+  String get allChangesSynced => 'جميع التغييرات متزامنة';
+
+  @override
+  String get syncNow => 'مزامنة الآن';
+
+  @override
+  String lastSyncedAt(String time) {
+    return 'آخر مزامنة $time';
+  }
+
+  @override
+  String lastOnlineAt(String time) {
+    return 'آخر اتصال $time';
+  }
+
+  @override
+  String get databaseStorage => 'قاعدة البيانات المحلية';
+
+  @override
+  String cachedRecords(int count) {
+    return 'السجلات المخزنة: $count';
+  }
+
+  @override
+  String get importFromContacts => 'استيراد من جهات الاتصال';
+
+  @override
+  String get importFromVcf => 'استيراد من ملف VCF';
+
+  @override
+  String get importContactsTitle => 'استيراد جهات الاتصال';
+
+  @override
+  String get chooseImportMethod => 'اختر طريقة الاستيراد';
+
+  @override
+  String get phoneContactsDesc => 'اختر جهات اتصال مباشرة من سجل الهاتف';
+
+  @override
+  String get vcfFileDesc => 'استيراد جهات اتصال من ملف vCard (.vcf)';
+
+  @override
+  String get contactsPermissionRequired => 'إذن جهات الاتصال مطلوب';
+
+  @override
+  String get contactsPermissionRequiredDesc =>
+      'يحتاج GuestFlow إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get selectPhoneTitle => 'اختر رقم الهاتف';
+
+  @override
+  String get selectPhoneDesc =>
+      'تحتوي جهة الاتصال هذه على أرقام هواتف متعددة. اختر الرقم المراد استيراده:';
+
+  @override
+  String get selectAll => 'تحديد الكل';
+
+  @override
+  String get validFilter => 'صالحة';
+
+  @override
+  String get duplicatesFilter => 'مكررة';
+
+  @override
+  String get invalidFilter => 'غير صالحة';
+
+  @override
+  String importSummary(int selected, int duplicates, int invalid) {
+    return 'تم تحديد $selected · $duplicates مكرر · $invalid غير صالح';
+  }
+
+  @override
+  String importGuestsBtn(int count) {
+    return 'استيراد $count ضيف';
+  }
+
+  @override
+  String importStaffBtn(int count) {
+    return 'استيراد $count موظف';
+  }
+
+  @override
+  String get duplicateBadge => 'مكرر';
+
+  @override
+  String get missingInfoBadge => 'معلومات ناقصة';
+
+  @override
+  String get noContactsFound => 'لم يتم العثور على جهات اتصال';
+
+  @override
+  String get noContactsFoundDesc => 'جرب البحث باسم أو رقم آخر.';
+
+  @override
+  String get noVcfContactsFound => 'لا توجد جهات اتصال في الملف';
+
+  @override
+  String get noVcfContactsFoundDesc =>
+      'ملف VCF المحدد لا يحتوي على جهات اتصال صالحة.';
+
+  @override
+  String get importingContacts => 'جارٍ استيراد جهات الاتصال...';
+
+  @override
+  String staffImportSuccess(int count) {
+    return 'تم استيراد $count من الموظفين بنجاح';
+  }
+
+  @override
+  String guestsImportSuccess(int count) {
+    return 'تم استيراد $count من الضيوف بنجاح';
+  }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/models/country_code.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/utils/phone_normalizer.dart';
@@ -142,7 +141,6 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final l10n = AppLocalizations.of(context);
     final isInteractive = widget.enabled && !widget.readOnly;
 
     final effectiveFillColor = isInteractive ? colors.surfaceSunken : colors.surfaceRaised;

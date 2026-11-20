@@ -1,11 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
@@ -13,7 +17,7 @@ import '../../data/models/staff_member_model.dart';
 import '../../data/repositories/staff_repository.dart';
 import '../providers/staff_provider.dart';
 import '../widgets/credentials_sheet.dart';
-import 'staff_form_screen.dart';
+import '../widgets/staff_form_sheet.dart';
 
 class StaffDetailsScreen extends StatefulWidget {
   final int staffId;
@@ -36,6 +40,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
   StaffMemberModel? _staff;
   bool _isLoading = true;
   String? _errorMessage;
+  StreamSubscription? _staffSub;
 
   @override
   void initState() {
@@ -43,11 +48,78 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     _loadStaffDetail();
   }
 
+  @override
+  void dispose() {
+    _staffSub?.cancel();
+    super.dispose();
+  }
+
   Future<void> _loadStaffDetail() async {
     setState(() {
       _isLoading = _staff == null;
       _errorMessage = null;
     });
+
+    final staffProv = context.read<StaffProvider>();
+    final cachedMatch = staffProv.allStaff.where((s) => s.id == widget.staffId);
+    if (cachedMatch.isNotEmpty && mounted) {
+      setState(() {
+        _staff = cachedMatch.first;
+        _isLoading = false;
+      });
+    }
+
+    final db = context.read<AppDatabase?>();
+    if (db != null) {
+      final local = await db.getStaffMember(widget.staffId);
+      if (local != null && mounted) {
+        setState(() {
+          _staff = StaffMemberModel.fromLocal(local);
+          _isLoading = false;
+        });
+      }
+
+      _staffSub ??= db.watchStaffMember(widget.staffId).listen((localStaff) {
+        if (localStaff != null && mounted) {
+          setState(() {
+            _staff = StaffMemberModel.fromLocal(localStaff);
+            _isLoading = false;
+          });
+        }
+      });
+      return;
+    }
+
+    try {
+      final detail = await staffProv.repository.getStaffDetail(widget.staffId);
+      if (mounted) {
+        setState(() {
+          _staff = detail;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted && _staff == null) {
+        setState(() {
+          _errorMessage = ApiErrorParser.parse(e);
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _refreshStaffDetail() async {
+    final syncService = context.read<SyncService?>();
+    if (syncService != null) {
+      try {
+        await syncService.syncDelta(source: 'staff_details_pull_to_refresh', force: true);
+      } catch (e) {
+        if (mounted) {
+          AppToast.error(context, e.toString());
+        }
+      }
+      return;
+    }
 
     try {
       final staffProv = context.read<StaffProvider>();
@@ -60,10 +132,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _errorMessage = ApiErrorParser.parse(e);
-          _isLoading = false;
-        });
+        AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -76,35 +145,25 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     await ExternalLauncher.openWhatsAppChat(phone, '', context: context);
   }
 
+  Future<void> _callWhatsApp(String phone) async {
+    await ExternalLauncher.openWhatsAppCall(phone, context: context);
+  }
+
   Future<void> _confirmResetPassword() async {
     final staff = _staff;
     if (staff == null) return;
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n?.resetPasswordConfirmTitle ?? 'Reset Staff Password?'),
-        content: Text(
-          l10n?.resetPasswordConfirmBody(staff.fullName) ??
-              'This will generate a new 10-character temporary password and immediately revoke all active sessions for ${staff.fullName}.',
-        ),
-        actions: [
-          TextButton(
-            child: Text(l10n?.cancelBtn ?? 'Cancel'),
-            onPressed: () => Navigator.of(ctx).pop(false),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.accent,
-              foregroundColor: colors.textOnAccent,
-            ),
-            child: Text(l10n?.resetPassword ?? 'Reset Password'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmationDialog.show(
+      context,
+      title: l10n?.resetPasswordConfirmTitle ?? 'Reset Staff Password?',
+      message: l10n?.resetPasswordConfirmBody(staff.fullName) ??
+          'This will generate a new 10-character temporary password and immediately revoke all active sessions for ${staff.fullName}.',
+      confirmLabel: l10n?.resetPassword ?? 'Reset Password',
+      cancelLabel: l10n?.cancelBtn ?? 'Cancel',
+      icon: Icons.lock_reset_rounded,
+      confirmColor: colors.accent,
     );
 
     if (confirmed == true && mounted) {
@@ -130,39 +189,24 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     final staff = _staff;
     if (staff == null) return;
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
 
     final isDeactivating = staff.isActive;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(isDeactivating
-            ? (l10n?.deactivateStaffConfirmTitle ?? 'Deactivate Staff Member?')
-            : (l10n?.activateStaff ?? 'Activate Staff Member?')),
-        content: Text(
-          isDeactivating
-              ? (l10n?.deactivateStaffConfirmBody(staff.fullName) ??
-                  '${staff.fullName} will immediately be logged out and unable to scan tickets until reactivated.')
-              : (l10n?.activateStaffConfirmBody(staff.fullName) ??
-                  '${staff.fullName} will regain access to their account and assigned events.'),
-        ),
-        actions: [
-          TextButton(
-            child: Text(l10n?.cancelBtn ?? 'Cancel'),
-            onPressed: () => Navigator.of(ctx).pop(false),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDeactivating ? colors.danger : colors.success,
-              foregroundColor: colors.textOnAccent,
-            ),
-            child: Text(isDeactivating
-                ? (l10n?.deactivateStaff ?? 'Deactivate')
-                : (l10n?.activateStaff ?? 'Activate')),
-            onPressed: () => Navigator.of(ctx).pop(true),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmationDialog.show(
+      context,
+      title: isDeactivating
+          ? (l10n?.deactivateStaffConfirmTitle ?? 'Deactivate Staff Member?')
+          : (l10n?.activateStaff ?? 'Activate Staff Member?'),
+      message: isDeactivating
+          ? (l10n?.deactivateStaffConfirmBody(staff.fullName) ??
+              '${staff.fullName} will immediately be logged out and unable to scan tickets until reactivated.')
+          : (l10n?.activateStaffConfirmBody(staff.fullName) ??
+              '${staff.fullName} will regain access to their account and assigned events.'),
+      confirmLabel: isDeactivating
+          ? (l10n?.deactivateStaff ?? 'Deactivate')
+          : (l10n?.activateStaff ?? 'Activate'),
+      cancelLabel: l10n?.cancelBtn ?? 'Cancel',
+      isDestructive: isDeactivating,
+      icon: isDeactivating ? Icons.pause_circle_outline_rounded : Icons.play_circle_outline_rounded,
     );
 
     if (confirmed == true && mounted) {
@@ -187,31 +231,16 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     final staff = _staff;
     if (staff == null) return;
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n?.deleteStaffConfirmTitle ?? 'Delete Staff Account?'),
-        content: Text(
-          l10n?.deleteStaffConfirmBody(staff.fullName) ??
-              'Are you sure you want to delete ${staff.fullName}? Accounts with check-in history cannot be deleted and must be deactivated instead.',
-        ),
-        actions: [
-          TextButton(
-            child: Text(l10n?.cancelBtn ?? 'Cancel'),
-            onPressed: () => Navigator.of(ctx).pop(false),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.danger,
-              foregroundColor: colors.textOnAccent,
-            ),
-            child: Text(l10n?.deleteStaff ?? 'Delete'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmationDialog.show(
+      context,
+      title: l10n?.deleteStaffConfirmTitle ?? 'Delete Staff Account?',
+      message: l10n?.deleteStaffConfirmBody(staff.fullName) ??
+          'Are you sure you want to delete ${staff.fullName}? Accounts with check-in history cannot be deleted and must be deactivated instead.',
+      confirmLabel: l10n?.deleteStaff ?? 'Delete',
+      cancelLabel: l10n?.cancelBtn ?? 'Cancel',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
 
     if (confirmed == true && mounted) {
@@ -224,26 +253,17 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
         }
       } on StaffHasHistoryException catch (e) {
         if (mounted) {
-          showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text(l10n?.staffHasHistoryTitle ?? 'Cannot Delete Staff'),
-              content: Text(e.message),
-              actions: [
-                TextButton(
-                  child: Text(l10n?.cancelBtn ?? 'Cancel'),
-                  onPressed: () => Navigator.of(ctx).pop(),
-                ),
-                ElevatedButton(
-                  child: Text(l10n?.deactivateInstead ?? 'Deactivate Instead'),
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    _toggleActivation();
-                  },
-                ),
-              ],
-            ),
+          final deactivate = await AppConfirmationDialog.show(
+            context,
+            title: l10n?.staffHasHistoryTitle ?? 'Cannot Delete Staff',
+            message: e.message,
+            confirmLabel: l10n?.deactivateInstead ?? 'Deactivate Instead',
+            cancelLabel: l10n?.cancelBtn ?? 'Cancel',
+            icon: Icons.info_outline_rounded,
           );
+          if (deactivate == true && mounted) {
+            _toggleActivation();
+          }
         }
       } catch (e) {
         if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
@@ -331,7 +351,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
             icon: const Icon(Icons.edit_outlined),
             tooltip: l10n?.editStaff ?? 'Edit Staff Member',
             onPressed: () async {
-              final updated = await StaffFormScreen.push(context, initialStaff: staff);
+              final updated = await StaffFormSheet.show(context, initialStaff: staff);
               if (updated == true && mounted) {
                 _loadStaffDetail();
               }
@@ -340,7 +360,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
         ],
       ),
       body: AppPullToRefresh(
-        onRefresh: _loadStaffDetail,
+        onRefresh: _refreshStaffDetail,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -430,6 +450,14 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                       ),
                       Expanded(
                         child: _buildQuickAction(
+                          icon: Icons.phone_in_talk_rounded,
+                          label: l10n?.whatsAppCallAction ?? 'WA Call',
+                          onTap: () => _callWhatsApp(staff.phoneNumber),
+                          colors: colors,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildQuickAction(
                           icon: Icons.vpn_key_outlined,
                           label: l10n?.resetPasswordAction ?? 'Reset Pw',
                           onTap: _confirmResetPassword,
@@ -464,7 +492,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                         icon: const Icon(Icons.edit_calendar_outlined, size: 16),
                         label: Text(l10n?.editBtn ?? 'Edit'),
                         onPressed: () async {
-                          final updated = await StaffFormScreen.push(context, initialStaff: staff);
+                          final updated = await StaffFormSheet.show(context, initialStaff: staff);
                           if (updated == true && mounted) _loadStaffDetail();
                         },
                       ),

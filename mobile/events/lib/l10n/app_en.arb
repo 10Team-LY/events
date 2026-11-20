@@ -272,9 +272,9 @@
   "createEventSubmitBtn": "Create Event",
   "createVenueTitle": "Create Venue",
   "venueHallNameLabel": "Venue / Hall Name *",
-  "venueHallNameHint": "e.g. Grand Ballroom Riyadh",
+  "venueHallNameHint": "e.g. Corinthia Grand Ballroom Tripoli",
   "cityLabel": "City *",
-  "cityHint": "e.g. Riyadh",
+  "cityHint": "e.g. Tripoli",
   "capacityLabel": "Capacity (seats)",
   "capacityHint": "e.g. 500",
   "streetAddressLabel": "Street Address *",
@@ -492,6 +492,7 @@
   "searchGuestsHint": "Search guests by name or phone...",
   "callGuestTooltip": "Call",
   "whatsAppGuestTooltip": "WhatsApp",
+  "whatsAppCallGuestTooltip": "WhatsApp Call",
   "setRsvpManually": "Set RSVP Manually",
   "addGuestsSheetTitle": "Add Guests",
   "pickFromContacts": "Pick from Phone Contacts",
@@ -800,6 +801,7 @@
   "noMatchingStaffFound": "No matching staff members found",
   "callAction": "Call",
   "whatsAppAction": "WhatsApp",
+  "whatsAppCallAction": "WA Call",
   "resetPasswordAction": "Reset Password",
   "invitedPendingLogin": "Invited (Pending First Login)",
   "assignedEventsUpper": "ASSIGNED EVENTS",
@@ -963,5 +965,191 @@
     }
   },
   "venuesDeletedSuccess": "Selected venues deleted successfully",
-  "guestsDeletedSuccess": "Selected guests deleted successfully"
+  "guestsDeletedSuccess": "Selected guests deleted successfully",
+  "connectivityOffline": "You're offline. Your changes are saved locally.",
+  "connectivityReconnecting": "Reconnecting to network...",
+  "connectivityOnline": "You're back online.",
+  "connectivitySyncing": "Synchronizing pending changes...",
+  "noInternetError": "No internet connection. Please check your connection and try again.",
+  "serverUnreachableError": "Unable to reach the server. Please try again later.",
+  "requestTimeoutError": "Unable to reach the server. Please try again later.",
+  "saveGuestBtn": "Save Guest",
+  "saveAllGuestsBtn": "Save All ({count})",
+  "@saveAllGuestsBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestPhoneAlreadyExists": "This phone number already exists in your directory.",
+  "guestNameRequired": "Guest name is required",
+  "guestPhoneRequired": "Guest phone is required",
+  "guestsAddedWithDuplicates": "{created} guests added ({duplicates} duplicates skipped)",
+  "@guestsAddedWithDuplicates": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "noGuestsToAdd": "Please enter guest details or queue guests to save",
+  "guestNameHint": "Guest Full Name",
+  "queuedGuestsCount": "Queued Guests",
+  "changesSavedOffline": "Changes saved locally and will sync when internet is available.",
+  "reconnectRequiredTitle": "Session Verification Required",
+  "reconnectRequiredDesc": "Your offline grace period has expired. Please connect to the internet to verify your account and continue.",
+  "retryVerification": "Retry Verification",
+  "setupRequiredTitle": "First-Time Setup Required",
+  "setupRequiredDesc": "An internet connection is required to download your organization data before working offline.",
+  "retrySetup": "Retry Setup",
+  "initialDownloadIncomplete": "Initial download incomplete. Some data may be missing.",
+  "retryDownload": "Retry Download",
+  "actionRequiresInternet": "This action requires an internet connection: {action}",
+  "@actionRequiresInternet": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "actionWifiSignInRequired": "Wi-Fi requires sign-in",
+  "actionWifiSignInDesc": "You are connected to a Wi-Fi network that requires sign-in. Please log in to the network to continue.",
+  "openSignInPage": "Open Sign-In Page",
+  "promptOfflineTitle": "Working Offline",
+  "promptOfflineDesc": "You are currently offline. Do you want to save this change locally and sync later, or wait for an internet connection?",
+  "proceedOffline": "Proceed Offline",
+  "waitForConnection": "Wait for Connection",
+  "retryConnection": "Check Connection",
+  "connectionChecking": "Checking connection...",
+  "connectionStillOffline": "Still offline. Please check your internet connection.",
+  "actionCreateEvent": "Create Event",
+  "actionCreateVenue": "Create Venue",
+  "actionCreateStaff": "Add Staff Member",
+  "actionCreateTask": "Create Task",
+  "actionCreateGuest": "Add Guest",
+  "actionDelete": "Delete",
+  "actionSendInvitations": "Send Invitations",
+  "actionCopyFromEvent": "Copy from Event",
+  "actionExportData": "Export Data",
+  "actionChangePassword": "Change Password",
+  "actionLogoutAll": "Sign Out All Devices",
+  "actionDeleteAccount": "Delete Account",
+  "actionResetPassword": "Reset Password",
+  "actionManualSync": "Manual Sync",
+  "actionBulkImport": "Bulk Import",
+  "actionCompleteTask": "Complete Task",
+  "actionReopenTask": "Reopen Task",
+  "actionEditTask": "Edit Task",
+  "actionChangeRsvp": "Change RSVP",
+  "actionAssignTable": "Assign Table",
+  "actionEditCompanions": "Edit Companions",
+  "actionEditGuest": "Edit Guest",
+  "actionGroupMembership": "Group Membership",
+  "actionEditEvent": "Edit Event",
+  "actionCheckInScan": "Check-In Scan",
+  "connectivityCaptivePortal": "Wi-Fi requires sign-in",
+  "connectivityBackendUnreachable": "Server is unreachable. Changes are saved locally.",
+  "syncAndOfflineTitle": "Sync & Offline Storage",
+  "syncStatusTitle": "Sync Status",
+  "pendingOutboxChanges": "Pending changes to sync",
+  "allChangesSynced": "All changes are synced",
+  "syncNow": "Sync Now",
+  "lastSyncedAt": "Last synced {time}",
+  "@lastSyncedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastOnlineAt": "Last online {time}",
+  "@lastOnlineAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseStorage": "Local Database",
+  "cachedRecords": "Cached records: {count}",
+  "importFromContacts": "Import from Contacts",
+  "importFromVcf": "Import from VCF File",
+  "importContactsTitle": "Import Contacts",
+  "chooseImportMethod": "Choose Import Method",
+  "phoneContactsDesc": "Select contacts directly from your phone address book",
+  "vcfFileDesc": "Import contacts from a vCard (.vcf) file",
+  "contactsPermissionRequired": "Contacts Permission Required",
+  "contactsPermissionRequiredDesc": "GuestFlow needs permission to access your contacts to import them. Please enable contacts permission in your device settings.",
+  "openSettings": "Open Settings",
+  "selectPhoneTitle": "Select Phone Number",
+  "selectPhoneDesc": "This contact has multiple phone numbers. Choose the number to import:",
+  "selectAll": "Select All",
+  "deselectAll": "Deselect All",
+  "validFilter": "Valid",
+  "duplicatesFilter": "Duplicates",
+  "invalidFilter": "Invalid",
+  "importSummary": "{selected} selected · {duplicates} duplicates · {invalid} invalid",
+  "@importSummary": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "invalid": {
+        "type": "int"
+      }
+    }
+  },
+  "importGuestsBtn": "Import {count} Guests",
+  "@importGuestsBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importStaffBtn": "Import {count} Staff",
+  "@importStaffBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicateBadge": "Duplicate",
+  "missingInfoBadge": "Missing Info",
+  "noContactsFound": "No contacts found",
+  "noContactsFoundDesc": "Try searching with a different name or number.",
+  "noVcfContactsFound": "No contacts in file",
+  "noVcfContactsFoundDesc": "The selected VCF file contains no valid contact entries.",
+  "importingContacts": "Importing contacts...",
+  "staffImportSuccess": "Successfully imported {count} staff member(s)",
+  "@staffImportSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsImportSuccess": "Successfully imported {count} guest(s)",
+  "@guestsImportSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@cachedRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

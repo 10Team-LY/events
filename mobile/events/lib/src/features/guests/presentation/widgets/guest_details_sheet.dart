@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/utils/external_launcher.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/guest_model.dart';
@@ -40,11 +42,14 @@ class GuestDetailsSheet extends StatefulWidget {
 
 class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
   late GuestItemModel _guest;
+  late int _draftCompanions;
+  bool _isSavingCompanions = false;
 
   @override
   void initState() {
     super.initState();
     _guest = widget.guest;
+    _draftCompanions = widget.guest.allowedCompanions;
   }
 
   Color _getStatusColor() {
@@ -59,6 +64,10 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
 
   Future<void> _whatsApp() async {
     await ExternalLauncher.openWhatsAppChat(_guest.phone, '', context: context);
+  }
+
+  Future<void> _whatsAppCall() async {
+    await ExternalLauncher.openWhatsAppCall(_guest.phone, context: context);
   }
 
   Future<void> _setRsvp() async {
@@ -124,7 +133,7 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
         });
         if (mounted) AppToast.success(context, 'RSVP updated');
       } catch (e) {
-        if (mounted) AppToast.error(context, 'Failed to update RSVP: $e');
+        if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -155,49 +164,51 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
         });
         if (mounted) AppToast.success(context, l10n.tableAssignedSuccess);
       } catch (e) {
-        if (mounted) AppToast.error(context, 'Failed to assign table: $e');
+        if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
 
-  Future<void> _updateCompanions(int delta) async {
-    final current = _guest.allowedCompanions;
-    final next = (current + delta).clamp(0, 20);
-    if (next == current) return;
+  void _adjustDraftCompanions(int delta) {
+    if (_isSavingCompanions) return;
+    final next = (_draftCompanions + delta).clamp(0, 20);
+    if (next != _draftCompanions) {
+      setState(() => _draftCompanions = next);
+    }
+  }
 
+  Future<void> _saveCompanions() async {
+    if (_draftCompanions == _guest.allowedCompanions || _isSavingCompanions) return;
+
+    setState(() => _isSavingCompanions = true);
+    final l10n = AppLocalizations.of(context)!;
     try {
       await widget.provider.updateGuest(_guest.id, {
-        'allowed_companions': next,
+        'allowed_companions': _draftCompanions,
       });
       setState(() {
-        _guest = _guest.copyWith(allowedCompanions: next);
+        _guest = _guest.copyWith(allowedCompanions: _draftCompanions);
+        _isSavingCompanions = false;
       });
+      if (mounted) AppToast.success(context, l10n.guestUpdatedSuccess);
     } catch (e) {
-      if (mounted) AppToast.error(context, 'Failed to update companions: $e');
+      if (mounted) {
+        setState(() => _isSavingCompanions = false);
+        AppToast.error(context, ApiErrorParser.parse(e));
+      }
     }
   }
 
   Future<void> _deleteGuest() async {
     final l10n = AppLocalizations.of(context)!;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteEventAction),
-        content: Text(l10n.deleteGuestConfirm(_guest.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancelBtn),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.deleteBtn),
-          ),
-        ],
-      ),
+    final confirm = await AppConfirmationDialog.show(
+      context,
+      title: l10n.deleteEventAction,
+      message: l10n.deleteGuestConfirm(_guest.name),
+      confirmLabel: l10n.deleteBtn,
+      cancelLabel: l10n.cancelBtn,
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
 
     if (confirm == true && mounted) {
@@ -208,7 +219,7 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
           AppToast.success(context, 'Guest removed');
         }
       } catch (e) {
-        if (mounted) AppToast.error(context, 'Failed to remove guest: $e');
+        if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -360,7 +371,7 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                   ),
                   const SizedBox(height: 18),
 
-                  // Action Buttons (Call, WhatsApp, RSVP)
+                  // Action Buttons (Normal Call, WhatsApp Chat, WhatsApp Call)
                   Row(
                     children: [
                       Expanded(
@@ -379,7 +390,9 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                           ),
                           label: Text(
                             l10n.callGuestTooltip,
-                            style: TextStyle(color: textPrimary),
+                            style: TextStyle(color: textPrimary, fontSize: 13),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           onPressed: _call,
                         ),
@@ -401,34 +414,61 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                           ),
                           label: Text(
                             l10n.whatsAppGuestTooltip,
-                            style: TextStyle(color: textPrimary),
+                            style: TextStyle(color: textPrimary, fontSize: 13),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           onPressed: _whatsApp,
                         ),
                       ),
-                      if (widget.isOwner) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF8B6BF7),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            side: BorderSide(color: border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            icon: const Icon(
-                              Icons.how_to_reg_rounded,
-                              size: 18,
-                            ),
-                            label: Text(l10n.filterAccepted),
-                            onPressed: _setRsvp,
                           ),
+                          icon: const Icon(
+                            Icons.phone_in_talk_rounded,
+                            size: 18,
+                            color: Color(0xFF25D366),
+                          ),
+                          label: Text(
+                            l10n.whatsAppCallGuestTooltip,
+                            style: TextStyle(color: textPrimary, fontSize: 13),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onPressed: _whatsAppCall,
                         ),
-                      ],
+                      ),
                     ],
                   ),
+                  if (widget.isOwner) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF8B6BF7),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.how_to_reg_rounded,
+                          size: 18,
+                        ),
+                        label: Text(l10n.filterAccepted),
+                        onPressed: _setRsvp,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 20),
 
                   // Table Assignment Card
@@ -490,68 +530,154 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
 
                   // Allowed Companions Card
                   if (widget.isOwner)
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF242526)
-                            : const Color(0xFFF9FAFB),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: border),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.person_add_alt_1_rounded,
-                            size: 22,
-                            color: const Color(0xFF8B6BF7),
+                    Builder(
+                      builder: (context) {
+                        final hasUnsavedCompanions =
+                            _draftCompanions != _guest.allowedCompanions;
+                        final draftTotalParty = 1 + _draftCompanions;
+
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF242526)
+                                : const Color(0xFFF9FAFB),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: hasUnsavedCompanions
+                                  ? const Color(0xFF8B6BF7).withValues(alpha: 0.5)
+                                  : border,
+                            ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.companionsCountLabel,
-                                  style: TextStyle(
-                                    fontSize: 12,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.person_add_alt_1_rounded,
+                                    size: 22,
+                                    color: Color(0xFF8B6BF7),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.companionsCountLabel,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '+$_draftCompanions (Total Party: $draftTotalParty)',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            color: textPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.remove_circle_outline_rounded,
+                                    ),
+                                    onPressed: _isSavingCompanions
+                                        ? null
+                                        : () => _adjustDraftCompanions(-1),
                                     color: textSecondary,
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '+${_guest.allowedCompanions} (Total Party: ${_guest.totalPartySize})',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: textPrimary,
+                                  Text(
+                                    '$_draftCompanions',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: textPrimary,
+                                    ),
                                   ),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.add_circle_outline_rounded,
+                                    ),
+                                    onPressed: _isSavingCompanions
+                                        ? null
+                                        : () => _adjustDraftCompanions(1),
+                                    color: const Color(0xFF8B6BF7),
+                                  ),
+                                ],
+                              ),
+                              if (hasUnsavedCompanions) ...[
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              const Color(0xFF8B6BF7),
+                                          foregroundColor: Colors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 8,
+                                          ),
+                                        ),
+                                        onPressed: _isSavingCompanions
+                                            ? null
+                                            : _saveCompanions,
+                                        icon: _isSavingCompanions
+                                            ? const SizedBox(
+                                                width: 16,
+                                                height: 16,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white,
+                                                ),
+                                              )
+                                            : const Icon(
+                                                Icons.check_rounded,
+                                                size: 18,
+                                              ),
+                                        label: Text(
+                                          l10n.saveChangesBtn,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    if (!_isSavingCompanions) ...[
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 20,
+                                        ),
+                                        tooltip: l10n.cancelBtn,
+                                        onPressed: () => setState(
+                                          () => _draftCompanions =
+                                              _guest.allowedCompanions,
+                                        ),
+                                        color: textSecondary,
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ],
-                            ),
+                            ],
                           ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.remove_circle_outline_rounded,
-                            ),
-                            onPressed: () => _updateCompanions(-1),
-                            color: textSecondary,
-                          ),
-                          Text(
-                            '${_guest.allowedCompanions}',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: textPrimary,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.add_circle_outline_rounded),
-                            onPressed: () => _updateCompanions(1),
-                            color: const Color(0xFF8B6BF7),
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   const SizedBox(height: 20),
 

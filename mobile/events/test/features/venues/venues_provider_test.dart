@@ -6,12 +6,12 @@ import 'package:events/l10n/app_localizations_ar.dart';
 import 'package:events/l10n/app_localizations_en.dart';
 import 'package:events/src/features/home/data/models/venue_model.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';
-import 'package:events/src/features/home/data/repositories/dashboard_repository.dart';
+import 'package:events/src/features/venues/data/repositories/venues_repository.dart';
 import 'package:events/src/features/venues/presentation/providers/venues_provider.dart';
 import 'package:events/src/features/venues/presentation/widgets/venue_details_sheet.dart';
 import 'package:events/src/features/venues/presentation/widgets/venue_list_item.dart';
 
-class MockDashboardRepository extends Fake implements DashboardRepository {
+class MockVenuesRepository extends Fake implements VenuesRepository {
   List<VenueModel> venuesToReturn = [];
   Map<int, List<EventSummaryModel>> venueEventsToReturn = {};
 
@@ -37,6 +37,21 @@ class MockDashboardRepository extends Fake implements DashboardRepository {
   }
 
   @override
+  Future<void> bulkDeleteVenues(List<int> ids) async {
+    venuesToReturn.removeWhere((v) => ids.contains(v.id));
+  }
+
+  @override
+  Future<void> bulkSetArchiveVenues(List<int> ids, bool isActive) async {
+    for (final id in ids) {
+      final idx = venuesToReturn.indexWhere((v) => v.id == id);
+      if (idx != -1) {
+        venuesToReturn[idx] = venuesToReturn[idx].copyWith(isActive: isActive);
+      }
+    }
+  }
+
+  @override
   Future<VenueModel> updateVenue(int id, Map<String, dynamic> data) async {
     final idx = venuesToReturn.indexWhere((v) => v.id == id);
     if (idx != -1) {
@@ -53,12 +68,12 @@ class MockDashboardRepository extends Fake implements DashboardRepository {
 
 void main() {
   group('VenuesProvider & VenueModel Event State Tests', () {
-    late MockDashboardRepository mockRepo;
+    late MockVenuesRepository mockRepo;
     late VenuesProvider provider;
 
     setUp(() {
       VenueDetailsSheet.resetShowingState();
-      mockRepo = MockDashboardRepository();
+      mockRepo = MockVenuesRepository();
       provider = VenuesProvider(mockRepo);
     });
 

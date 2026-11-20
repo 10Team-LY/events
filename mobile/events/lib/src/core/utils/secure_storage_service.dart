@@ -12,6 +12,7 @@ class SecureStorageService {
   static const String _storageKeyUserRole = 'user_role';
   static const String _storageKeyPermissions = 'user_permissions';
   static const String _storageKeyMustChangePassword = 'must_change_password';
+  static const String _storageKeyLastServerVerifiedAt = 'last_server_verified_at';
 
   final FlutterSecureStorage _storage;
 
@@ -151,6 +152,24 @@ class SecureStorageService {
 
   Future<void> deleteMustChangePassword() =>
       _storage.delete(key: _storageKeyMustChangePassword);
+
+  Future<DateTime?> readLastServerVerifiedAt() async {
+    final val = await _storage.read(key: _storageKeyLastServerVerifiedAt);
+    if (val == null || val.isEmpty) return null;
+    try {
+      return DateTime.parse(val);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeLastServerVerifiedAt(DateTime dt) => _storage.write(
+        key: _storageKeyLastServerVerifiedAt,
+        value: dt.toIso8601String(),
+      );
+
+  Future<void> deleteLastServerVerifiedAt() =>
+      _storage.delete(key: _storageKeyLastServerVerifiedAt);
 
   Future<void> clearAll() async {
     await _storage.deleteAll();

@@ -16,4 +16,6 @@
 14. Update documentation.
 15. Update project blueprint.
 
+16. If the feature involves multi-selection or batch actions, adhere strictly to `.agents/skills/bulk-operations/SKILL.md` (single HTTP request, payload validation, no sequential HTTP mutation loops).
+
 Do not implement unrelated features.

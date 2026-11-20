@@ -1,0 +1,415 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import 'package:events/l10n/app_localizations.dart';
+import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_keyboard_aware_sheet.dart';
+import '../../../../core/widgets/app_phone_field.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/elevated_card.dart';
+import '../../../events/data/repositories/events_repository.dart';
+import '../../../home/data/models/event_summary_model.dart';
+import '../../data/models/staff_member_model.dart';
+import '../../data/repositories/staff_repository.dart';
+import '../providers/staff_provider.dart';
+import 'credentials_sheet.dart';
+
+/// A universal, keyboard-aware modal bottom sheet for creating or editing staff members.
+/// Built on top of [AppKeyboardAwareSheet] to guarantee that input fields scroll freely
+/// and the primary submit button remains anchored above the virtual keyboard.
+class StaffFormSheet extends StatefulWidget {
+  final StaffMemberModel? initialStaff;
+  final VoidCallback? onStaffSaved;
+
+  const StaffFormSheet({
+    super.key,
+    this.initialStaff,
+    this.onStaffSaved,
+  });
+
+  /// Displays the staff form modal bottom sheet.
+  /// Returns `true` if staff was saved/created, `false` or `null` otherwise.
+  static Future<bool?> show(
+    BuildContext context, {
+    StaffMemberModel? initialStaff,
+    VoidCallback? onStaffSaved,
+  }) {
+    return AppKeyboardAwareSheet.show<bool>(
+      context: context,
+      builder: (_) => StaffFormSheet(
+        initialStaff: initialStaff,
+        onStaffSaved: onStaffSaved,
+      ),
+    );
+  }
+
+  @override
+  State<StaffFormSheet> createState() => _StaffFormSheetState();
+}
+
+class _StaffFormSheetState extends State<StaffFormSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  String _fullPhoneNumber = '';
+
+  final Set<int> _selectedEventIds = {};
+  List<EventSummaryModel> _availableEvents = [];
+  bool _isLoadingEvents = true;
+  bool _isSaving = false;
+
+  bool get isEdit => widget.initialStaff != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final staff = widget.initialStaff;
+    if (staff != null) {
+      _nameCtrl.text = staff.fullName;
+      _phoneCtrl.text = staff.phoneNumber;
+      _fullPhoneNumber = staff.phoneNumber;
+      _emailCtrl.text = staff.email;
+      _selectedEventIds.addAll(staff.assignedEvents.map((e) => e.id));
+    }
+
+    _loadAvailableEvents();
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadAvailableEvents() async {
+    try {
+      final eventsRepo = context.read<EventsRepository>();
+      final result = await eventsRepo.fetchEvents(status: 'upcoming');
+      if (mounted) {
+        setState(() {
+          _availableEvents = result.events;
+          _isLoadingEvents = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoadingEvents = false);
+      }
+    }
+  }
+
+  Future<void> _saveStaff() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (!isEdit) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.createStaff,
+      );
+      if (!allowed || !mounted) return;
+    }
+
+    setState(() => _isSaving = true);
+    final staffProv = context.read<StaffProvider>();
+
+    final fullName = _nameCtrl.text.trim();
+    final phone = _fullPhoneNumber.isNotEmpty ? _fullPhoneNumber : _phoneCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
+
+    try {
+      if (!isEdit) {
+        // Create Mode
+        final response = await staffProv.createStaff(
+          fullName: fullName,
+          phoneNumber: phone,
+          email: email.isNotEmpty ? email : null,
+          eventIds: _selectedEventIds.toList(),
+        );
+
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+
+        widget.onStaffSaved?.call();
+
+        // Show CredentialsSheet
+        await CredentialsSheet.show(
+          context,
+          fullName: response.staff.fullName,
+          phoneNumber: response.staff.phoneNumber,
+          temporaryPassword: response.temporaryPassword,
+        );
+
+        if (mounted) {
+          Navigator.of(context).pop(true);
+        }
+      } else {
+        // Edit Mode
+        final staffId = widget.initialStaff!.id;
+        await staffProv.updateStaff(
+          staffId,
+          fullName: fullName,
+          phoneNumber: phone,
+          email: email.isNotEmpty ? email : null,
+        );
+
+        // Update assigned events
+        await staffProv.assignEvents(staffId, _selectedEventIds.toList());
+
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+        final l10n = AppLocalizations.of(context);
+        AppToast.success(context, l10n?.staffUpdatedSuccess ?? 'Staff details updated successfully');
+        widget.onStaffSaved?.call();
+        Navigator.of(context).pop(true);
+      }
+    } on StaffLimitReachedException catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        AppToast.error(context, e.message);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        final parsed = ApiErrorParser.parse(e);
+        AppToast.error(context, parsed);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+
+    final sheetTitle = isEdit
+        ? (l10n?.editStaff ?? 'Edit Staff Member')
+        : (l10n?.addStaff ?? 'Add Staff Member');
+
+    final submitBtnLabel = isEdit
+        ? (l10n?.saveChangesBtn ?? 'Save Changes')
+        : (l10n?.createStaffSubmitBtn ?? 'Create Staff & Generate Credentials');
+
+    return AppKeyboardAwareSheet(
+      title: sheetTitle,
+      footer: Container(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.border)),
+        ),
+        child: AppButton(
+          label: submitBtnLabel,
+          isLoading: _isSaving,
+          onPressed: _isSaving ? null : _saveStaff,
+        ),
+      ),
+      content: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          children: [
+            // Staff Details Card
+            ElevatedFieldCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n?.staffInfoUpper ?? 'STAFF INFORMATION',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: textSecondary,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Full Name Field
+                    AppTextField(
+                      name: 'full_name',
+                      labelText: '${l10n?.staffName ?? 'Full Name'} *',
+                      controller: _nameCtrl,
+                      hintText: l10n?.staffNameHint ?? 'e.g. Ahmad Al-Mansoor',
+                      prefixIcon: Icons.person_outline_rounded,
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return l10n?.fullNameRequired ?? 'Full name is required';
+                        }
+                        if (val.trim().length < 2) {
+                          return l10n?.nameMinLength ?? 'Name must be at least 2 characters';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Phone Number Field with Country Prefix
+                    AppPhoneField(
+                      initialValue: widget.initialStaff?.phoneNumber,
+                      labelText: '${l10n?.staffPhone ?? 'Phone Number'} *',
+                      readOnly: isEdit,
+                      helperText: isEdit
+                          ? 'Phone number cannot be modified after account creation.'
+                          : null,
+                      onChanged: (full) {
+                        _fullPhoneNumber = full;
+                        _phoneCtrl.text = full;
+                      },
+                      validator: (val) {
+                        if (isEdit) return null;
+                        if (val == null || val.trim().isEmpty) {
+                          return l10n?.phoneRequired ?? 'Phone number is required';
+                        }
+                        final clean = val.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
+                        if (clean.length < 8) {
+                          return l10n?.invalidPhone ?? 'Please enter a valid phone number';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Email Field (Optional)
+                    AppTextField(
+                      name: 'email',
+                      labelText: l10n?.staffEmail ?? 'Email Address (Optional)',
+                      controller: _emailCtrl,
+                      hintText: l10n?.staffEmailHint ?? 'staff@example.com',
+                      prefixIcon: Icons.email_outlined,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (val) {
+                        if (val != null && val.trim().isNotEmpty) {
+                          final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                          if (!emailRegex.hasMatch(val.trim())) {
+                            return l10n?.invalidEmail ?? 'Invalid email address';
+                          }
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Event Assignment Section
+            ElevatedFieldCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n?.assignedEventsUpper ?? 'ASSIGNED EVENTS',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: textSecondary,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                        if (_selectedEventIds.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: colors.accent.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '${_selectedEventIds.length}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: colors.accent,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n?.assignEventsDescription ?? 'Select which events this staff member can verify tickets for.',
+                      style: TextStyle(fontSize: 12, color: textSecondary),
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (_isLoadingEvents)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    else if (_availableEvents.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          l10n?.noUpcomingEventsToAssign ?? 'No upcoming events available for assignment.',
+                          style: TextStyle(fontSize: 13, color: textSecondary),
+                        ),
+                      )
+                    else
+                      Column(
+                        children: _availableEvents.map((event) {
+                          final isSelected = _selectedEventIds.contains(event.id);
+                          final dateStr = DateFormat('EEE, MMM d, yyyy').format(event.date);
+
+                          return CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            activeColor: colors.accent,
+                            checkColor: colors.textOnAccent,
+                            value: isSelected,
+                            title: Text(
+                              event.title,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: textPrimary,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '$dateStr • ${event.effectiveVenueName}',
+                              style: TextStyle(fontSize: 12, color: textSecondary),
+                            ),
+                            onChanged: (val) {
+                              setState(() {
+                                if (val == true) {
+                                  _selectedEventIds.add(event.id);
+                                } else {
+                                  _selectedEventIds.remove(event.id);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}

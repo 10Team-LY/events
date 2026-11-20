@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../../core/database/app_database.dart';
+import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/sync/sync_service.dart';
 import '../../../../core/utils/arabic_text_utils.dart';
 import '../../data/models/staff_member_model.dart';
 import '../../data/repositories/staff_repository.dart';
@@ -7,8 +11,47 @@ enum StaffFilter { all, active, invited, disabled }
 
 class StaffProvider extends ChangeNotifier {
   final StaffRepository _repository;
+  final AppDatabase? _database;
+  final SyncService? _syncService;
 
-  StaffProvider(this._repository);
+  StreamSubscription? _staffSub;
+
+  StaffProvider(
+    this._repository, {
+    AppDatabase? database,
+    SyncService? syncService,
+  })  : _database = database,
+        _syncService = syncService {
+    if (_database != null) {
+      _initDriftStream();
+    }
+  }
+
+  void _initDriftStream() {
+    _primeFromLocal();
+    _staffSub = _database?.watchStaff().listen((localStaff) {
+      _staffList = localStaff.map((s) => StaffMemberModel.fromLocal(s)).toList();
+      _isLoading = false;
+      notifyListeners();
+    });
+  }
+
+  Future<void> _primeFromLocal() async {
+    if (_database == null) return;
+    try {
+      final localStaff = await _database.getStaffList();
+      if (localStaff.isNotEmpty && _staffList.isEmpty) {
+        _staffList = localStaff.map((s) => StaffMemberModel.fromLocal(s)).toList();
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _staffSub?.cancel();
+    super.dispose();
+  }
 
   StaffRepository get repository => _repository;
 
@@ -61,6 +104,17 @@ class StaffProvider extends ChangeNotifier {
   void clearSelection() {
     _selectedIds.clear();
     _isMultiSelectMode = false;
+    notifyListeners();
+  }
+
+  /// Complete local reset on logout or tenant switch to prevent cross-tenant staff leakage.
+  void clear() {
+    _staffList = [];
+    _selectedIds.clear();
+    _isMultiSelectMode = false;
+    _searchQuery = '';
+    _errorMessage = null;
+    _currentFilter = StaffFilter.all;
     notifyListeners();
   }
 
@@ -122,6 +176,13 @@ class StaffProvider extends ChangeNotifier {
   }
 
   Future<void> loadStaff({bool silent = false}) async {
+    if (_database != null) {
+      if (_staffList.isEmpty) {
+        await _primeFromLocal();
+      }
+      return;
+    }
+
     if (!silent) {
       _isLoading = true;
       _errorMessage = null;
@@ -133,7 +194,39 @@ class StaffProvider extends ChangeNotifier {
       _staffList = list;
       _errorMessage = null;
     } catch (e) {
-      _errorMessage = e.toString();
+      if (_staffList.isEmpty) {
+        _errorMessage = e.toString();
+      }
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Explicit pull-to-refresh for staff list
+  Future<void> refreshStaff() async {
+    if (_database != null) {
+      if (_syncService != null) {
+        try {
+          await _syncService.syncDelta(source: 'staff_pull_to_refresh', force: true);
+        } catch (e) {
+          _errorMessage = e.toString();
+        }
+      }
+      await _primeFromLocal();
+      return;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final list = await _repository.getStaffList();
+      _staffList = list;
+      _errorMessage = null;
+    } catch (e) {
+      _errorMessage = ApiErrorParser.parse(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -156,6 +249,22 @@ class StaffProvider extends ChangeNotifier {
     // Prepend newly created staff member to local list
     _staffList = [response.staff, ..._staffList];
     notifyListeners();
+    return response;
+  }
+
+  Future<BulkCreateStaffResponse> bulkCreateStaff({
+    required List<Map<String, dynamic>> staffList,
+    List<int>? eventIds,
+  }) async {
+    final response = await _repository.bulkCreateStaff(
+      staff: staffList,
+      eventIds: eventIds,
+    );
+
+    if (response.staff.isNotEmpty) {
+      _staffList = [...response.staff, ..._staffList];
+      notifyListeners();
+    }
     return response;
   }
 
@@ -239,19 +348,19 @@ class StaffProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Bulk deletes all currently selected staff members.
+  /// Bulk deletes all currently selected staff members using a single API request.
   Future<bool> deleteSelected() async {
     if (_selectedIds.isEmpty) return false;
     final idsToDelete = _selectedIds.toList();
     try {
-      for (final id in idsToDelete) {
-        await _repository.deleteStaff(id);
+      final result = await _repository.bulkDeleteStaff(idsToDelete);
+      _staffList.removeWhere((s) => result.deletedIds.contains(s.id));
+      _selectedIds.removeWhere((id) => result.deletedIds.contains(id));
+      if (_selectedIds.isEmpty) {
+        _isMultiSelectMode = false;
       }
-      _staffList.removeWhere((s) => idsToDelete.contains(s.id));
-      _selectedIds.clear();
-      _isMultiSelectMode = false;
       notifyListeners();
-      return true;
+      return result.deletedCount > 0;
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();

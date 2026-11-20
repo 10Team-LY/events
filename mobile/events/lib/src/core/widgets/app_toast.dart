@@ -51,6 +51,50 @@ class AppToast {
     );
   }
 
+  /// Displays a localized warning toast when user attempts an online-only operation without internet.
+  static void noInternet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+    final msg = l10n?.noInternetError ??
+        (isAr
+            ? 'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.'
+            : 'No internet connection. Please check your connection and try again.');
+    warning(context, msg);
+  }
+
+  /// Displays a localized error toast when a business API request fails due to server unreachability or connection errors.
+  static void serverUnreachable(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+    final msg = l10n?.serverUnreachableError ??
+        (isAr
+            ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
+            : 'Unable to reach the server. Please try again later.');
+    error(context, msg);
+  }
+
+  /// Displays a localized error toast when an API request times out.
+  static void requestTimeout(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+    final msg = l10n?.requestTimeoutError ??
+        (isAr
+            ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
+            : 'Unable to reach the server. Please try again later.');
+    error(context, msg);
+  }
+
+  /// Displays a localized success toast when an offline-capable action is saved locally in outbox.
+  static void offlineSaved(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+    final msg = l10n?.changesSavedOffline ??
+        (isAr
+            ? 'تم حفظ التغييرات محلياً وستتم مزامنتها عند توفر الإنترنت.'
+            : 'Changes saved locally and will sync when internet is available.');
+    success(context, msg);
+  }
+
   /// Displays the toast overlay with a smooth top-slide animation.
   static void show({
     required BuildContext context,

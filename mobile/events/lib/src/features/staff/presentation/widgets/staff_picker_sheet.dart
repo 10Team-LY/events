@@ -8,7 +8,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../data/models/staff_member_model.dart';
 import '../providers/staff_provider.dart';
-import '../screens/staff_form_screen.dart';
+import 'staff_form_sheet.dart';
 
 /// A reusable modal sheet for selecting one or multiple gate staff members.
 /// Designed for use in Event Details, Task assignments, and shifts.
@@ -91,7 +91,7 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final prov = context.read<StaffProvider>();
       if (prov.allStaff.isEmpty) {
-        prov.loadStaff();
+        prov.loadStaff(silent: true);
       }
     });
   }
@@ -133,8 +133,8 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
     final textSecondary = colors.textSecondary;
     final dividerColor = colors.border;
 
-    // Active staff only
-    final activeStaff = staffProv.allStaff.where((s) => s.isActive).toList();
+    // Active staff only (invited or active, not disabled)
+    final activeStaff = staffProv.allStaff.where((s) => s.isActive && !s.isDisabled).toList();
 
     // Filter by search query
     final displayStaff = activeStaff.where((staff) {
@@ -153,17 +153,31 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
         ? (l10n?.assignStaff ?? 'Assign Staff')
         : (l10n?.selectStaff ?? 'Select Staff');
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.85,
-      ),
-      decoration: BoxDecoration(
-        color: sheetBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.88,
+        ),
+        decoration: BoxDecoration(
+          color: sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.25),
+              blurRadius: 20,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          bottom: keyboardInset == 0,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -267,7 +281,7 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
                               'Add your first gate staff member to assign them to events.',
                           actionLabel: '+ ${l10n?.addStaff ?? 'Add Staff'}',
                           onAction: () async {
-                            await StaffFormScreen.push(context);
+                            await StaffFormSheet.show(context);
                             staffProv.loadStaff();
                           },
                         )
@@ -391,6 +405,7 @@ class _StaffPickerSheetState extends State<StaffPickerSheet> {
           ],
         ),
       ),
+    ),
     );
   }
 }

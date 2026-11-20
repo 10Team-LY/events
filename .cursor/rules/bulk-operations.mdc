@@ -1,0 +1,22 @@
+---
+description: Bulk Operations Architecture & Prevention of Sequential Loops
+globs: **/*.{dart,py}
+---
+
+# Bulk Operations Architecture & Sequential Loop Prevention
+
+- **NEVER loop over item IDs to execute sequential individual HTTP requests.**
+  - Prohibited: `for (final id in ids) { await api.delete(id); }`
+  - Required: Send a single `POST` request with `{"ids": [...]}`.
+- **Backend Endpoints:**
+  - Bulk endpoints must validate payload using `validate_bulk_ids(request, max_limit=500)` from `app.sync.bulk`.
+  - Always enforce tenant isolation via `self.get_queryset()`.
+  - Partition IDs to protect historical records (e.g. staff with logins/events, venues with events).
+  - Return mutation envelopes (`data`, `deleted`, `changes`) and record changes in `ChangeLog` via `record_changes_bulk()`.
+- **Flutter Repositories & Providers:**
+  - Apply mutations to Drift SQLite locally first inside a single `transaction()`.
+  - Dispatch exactly ONE HTTP request.
+  - Do NOT trigger redundant `fetch*()` GET calls or full delta syncs after successful bulk mutations.
+  - Enqueue exactly ONE bulk mutation in the Outbox when offline.
+- **Testing:**
+  - Always assert network request counts: `recordedRequests.length == 1` and 0 GET requests.

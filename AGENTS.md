@@ -37,6 +37,7 @@ Load and follow the matching skill in `.agents/skills/` before implementing work
 11. `flutter-performance`
 12. `solid-principles`
 13. `provider-agnostic-integration-architecture`
+14. `bulk-operations`
 
 Follow the matching workflow in `.agents/workflows/`:
 - `new-feature.md`

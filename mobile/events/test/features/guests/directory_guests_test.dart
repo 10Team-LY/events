@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/providers/auth_provider.dart';
 import 'package:events/src/core/widgets/always_right_fab_location.dart';
+import 'package:events/src/core/widgets/app_empty_state.dart';
 import 'package:events/src/features/home/presentation/providers/navigation_provider.dart';
 import 'package:events/src/features/home/presentation/widgets/custom_bottom_nav_bar.dart';
 import 'package:events/src/features/home/presentation/views/guests_view.dart';
@@ -108,6 +109,19 @@ class FakeDirectoryGuestRepository implements DirectoryGuestRepository {
   @override
   Future<void> deleteGuest(int id) async {
     guestsToReturn.removeWhere((g) => g.id == id);
+  }
+
+  int bulkDeleteCallCount = 0;
+
+  @override
+  Future<void> bulkDeleteGuests(List<int> ids) async {
+    bulkDeleteCallCount++;
+    guestsToReturn.removeWhere((g) => ids.contains(g.id));
+  }
+
+  @override
+  Future<void> bulkDeleteGroups(List<int> ids) async {
+    groupsToReturn.removeWhere((g) => ids.contains(g.id));
   }
 
   @override
@@ -480,8 +494,50 @@ void main() {
   });
 
   group('GuestsView FAB Tests', () {
-    testWidgets('FAB is configured with AlwaysRightFloatFabLocation above navigation bar', (tester) async {
+    testWidgets('Empty State displays AppEmptyState and hides FAB', (tester) async {
       final fakeRepo = FakeDirectoryGuestRepository();
+      fakeRepo.guestsToReturn = [];
+      final dirProv = DirectoryGuestsProvider(fakeRepo);
+      final mockAuth = MockAuthProvider()..isStaff = false;
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
+            ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: dirProv),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: Scaffold(
+              body: GuestsView(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byType(AppEmptyState), findsOneWidget);
+      expect(find.text('No guests yet'), findsOneWidget);
+    });
+
+    testWidgets('Populated State renders FAB with AlwaysRightFloatFabLocation above navigation bar', (tester) async {
+      final fakeRepo = FakeDirectoryGuestRepository();
+      fakeRepo.guestsToReturn = [
+        DirectoryGuestModel(
+          id: 1,
+          name: 'Tariq Al-Mansoor',
+          phone: '+966512345678',
+          createdAt: DateTime.now(),
+        ),
+      ];
       final dirProv = DirectoryGuestsProvider(fakeRepo);
       final mockAuth = MockAuthProvider()..isStaff = false;
 
@@ -626,6 +682,37 @@ void main() {
       expect(provider.selectedCount, 0);
       expect(provider.guests.length, 1);
       expect(provider.guests.first.id, 3);
+    });
+
+    test('DirectoryGuestsProvider allGuests exposes unfiltered list when search is active', () async {
+      final fakeRepo = FakeDirectoryGuestRepository();
+      fakeRepo.guestsToReturn = [
+        DirectoryGuestModel(
+          id: 1,
+          name: 'Ahmed Ali',
+          phone: '+218911111111',
+          createdAt: DateTime.now(),
+        ),
+        DirectoryGuestModel(
+          id: 2,
+          name: 'Mahmoud Omar',
+          phone: '+218922222222',
+          createdAt: DateTime.now(),
+        ),
+      ];
+      final provider = DirectoryGuestsProvider(fakeRepo);
+      await provider.loadInitialData();
+
+      expect(provider.allGuests.length, 2);
+      expect(provider.guests.length, 2);
+
+      provider.setSearchQuery('Ahmed');
+      // Simulated filter
+      expect(provider.allGuests.length, 2); // Unfiltered for SelectGuestsSheet!
+      
+      provider.clear();
+      expect(provider.allGuests, isEmpty);
+      expect(provider.guests, isEmpty);
     });
   });
 }

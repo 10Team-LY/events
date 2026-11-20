@@ -30,14 +30,14 @@ class PhoneNormalizer {
   }
 
   /// Normalizes a raw phone number into an international digits-only string
-  /// suitable for WhatsApp API (wa.me/<digits> and whatsapp://send?phone=<digits>).
+  /// suitable for WhatsApp API (`wa.me/<digits>` and `whatsapp://send?phone=<digits>`).
   ///
   /// Rules:
   /// - Strips whitespace, hyphens, brackets, dots, and + signs.
   /// - Converts Arabic-Indic numbers to Latin digits.
   /// - Strips international dialing prefixes (e.g. `00` -> stripped).
   /// - Converts domestic numbers starting with `0` (e.g. `050...`) to international with [defaultCountryCode].
-  /// - Returns `null` if the normalized digits are invalid (< 8 or > 15 digits).
+  /// - Returns `null` if the normalized digits are invalid (fewer than 8 or more than 15 digits).
   static String? toWhatsAppDigits(
     String? rawPhone, {
     String fallbackCountryCode = defaultCountryCode,

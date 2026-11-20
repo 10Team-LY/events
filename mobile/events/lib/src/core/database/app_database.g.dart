@@ -6171,6 +6171,945 @@ class StaffShiftsTableCompanion extends UpdateCompanion<LocalStaffShift> {
   }
 }
 
+class $StaffTableTable extends StaffTable
+    with TableInfo<$StaffTableTable, LocalStaff> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StaffTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _fullNameMeta = const VerificationMeta(
+    'fullName',
+  );
+  @override
+  late final GeneratedColumn<String> fullName = GeneratedColumn<String>(
+    'full_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneNumberMeta = const VerificationMeta(
+    'phoneNumber',
+  );
+  @override
+  late final GeneratedColumn<String> phoneNumber = GeneratedColumn<String>(
+    'phone_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('staff'),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('invited'),
+  );
+  static const VerificationMeta _assignedEventsCountMeta =
+      const VerificationMeta('assignedEventsCount');
+  @override
+  late final GeneratedColumn<int> assignedEventsCount = GeneratedColumn<int>(
+    'assigned_events_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _assignedEventIdsMeta = const VerificationMeta(
+    'assignedEventIds',
+  );
+  @override
+  late final GeneratedColumn<String> assignedEventIds = GeneratedColumn<String>(
+    'assigned_event_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _invitedAtMeta = const VerificationMeta(
+    'invitedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> invitedAt = GeneratedColumn<DateTime>(
+    'invited_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastLoginMeta = const VerificationMeta(
+    'lastLogin',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastLogin = GeneratedColumn<DateTime>(
+    'last_login',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _disabledAtMeta = const VerificationMeta(
+    'disabledAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> disabledAt = GeneratedColumn<DateTime>(
+    'disabled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mustChangePasswordMeta =
+      const VerificationMeta('mustChangePassword');
+  @override
+  late final GeneratedColumn<bool> mustChangePassword = GeneratedColumn<bool>(
+    'must_change_password',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("must_change_password" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    username,
+    email,
+    fullName,
+    phoneNumber,
+    role,
+    isActive,
+    status,
+    assignedEventsCount,
+    assignedEventIds,
+    invitedAt,
+    lastLogin,
+    disabledAt,
+    createdAt,
+    mustChangePassword,
+    version,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'staff';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalStaff> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('full_name')) {
+      context.handle(
+        _fullNameMeta,
+        fullName.isAcceptableOrUnknown(data['full_name']!, _fullNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fullNameMeta);
+    }
+    if (data.containsKey('phone_number')) {
+      context.handle(
+        _phoneNumberMeta,
+        phoneNumber.isAcceptableOrUnknown(
+          data['phone_number']!,
+          _phoneNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('assigned_events_count')) {
+      context.handle(
+        _assignedEventsCountMeta,
+        assignedEventsCount.isAcceptableOrUnknown(
+          data['assigned_events_count']!,
+          _assignedEventsCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('assigned_event_ids')) {
+      context.handle(
+        _assignedEventIdsMeta,
+        assignedEventIds.isAcceptableOrUnknown(
+          data['assigned_event_ids']!,
+          _assignedEventIdsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('invited_at')) {
+      context.handle(
+        _invitedAtMeta,
+        invitedAt.isAcceptableOrUnknown(data['invited_at']!, _invitedAtMeta),
+      );
+    }
+    if (data.containsKey('last_login')) {
+      context.handle(
+        _lastLoginMeta,
+        lastLogin.isAcceptableOrUnknown(data['last_login']!, _lastLoginMeta),
+      );
+    }
+    if (data.containsKey('disabled_at')) {
+      context.handle(
+        _disabledAtMeta,
+        disabledAt.isAcceptableOrUnknown(data['disabled_at']!, _disabledAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('must_change_password')) {
+      context.handle(
+        _mustChangePasswordMeta,
+        mustChangePassword.isAcceptableOrUnknown(
+          data['must_change_password']!,
+          _mustChangePasswordMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalStaff map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalStaff(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      )!,
+      fullName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}full_name'],
+      )!,
+      phoneNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone_number'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      assignedEventsCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}assigned_events_count'],
+      )!,
+      assignedEventIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_event_ids'],
+      )!,
+      invitedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}invited_at'],
+      ),
+      lastLogin: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_login'],
+      ),
+      disabledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}disabled_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      mustChangePassword: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}must_change_password'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $StaffTableTable createAlias(String alias) {
+    return $StaffTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalStaff extends DataClass implements Insertable<LocalStaff> {
+  final int id;
+  final String username;
+  final String email;
+  final String fullName;
+  final String phoneNumber;
+  final String role;
+  final bool isActive;
+  final String status;
+  final int assignedEventsCount;
+  final String assignedEventIds;
+  final DateTime? invitedAt;
+  final DateTime? lastLogin;
+  final DateTime? disabledAt;
+  final DateTime? createdAt;
+  final bool mustChangePassword;
+  final int version;
+  final DateTime? updatedAt;
+  const LocalStaff({
+    required this.id,
+    required this.username,
+    required this.email,
+    required this.fullName,
+    required this.phoneNumber,
+    required this.role,
+    required this.isActive,
+    required this.status,
+    required this.assignedEventsCount,
+    required this.assignedEventIds,
+    this.invitedAt,
+    this.lastLogin,
+    this.disabledAt,
+    this.createdAt,
+    required this.mustChangePassword,
+    required this.version,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['username'] = Variable<String>(username);
+    map['email'] = Variable<String>(email);
+    map['full_name'] = Variable<String>(fullName);
+    map['phone_number'] = Variable<String>(phoneNumber);
+    map['role'] = Variable<String>(role);
+    map['is_active'] = Variable<bool>(isActive);
+    map['status'] = Variable<String>(status);
+    map['assigned_events_count'] = Variable<int>(assignedEventsCount);
+    map['assigned_event_ids'] = Variable<String>(assignedEventIds);
+    if (!nullToAbsent || invitedAt != null) {
+      map['invited_at'] = Variable<DateTime>(invitedAt);
+    }
+    if (!nullToAbsent || lastLogin != null) {
+      map['last_login'] = Variable<DateTime>(lastLogin);
+    }
+    if (!nullToAbsent || disabledAt != null) {
+      map['disabled_at'] = Variable<DateTime>(disabledAt);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    map['must_change_password'] = Variable<bool>(mustChangePassword);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  StaffTableCompanion toCompanion(bool nullToAbsent) {
+    return StaffTableCompanion(
+      id: Value(id),
+      username: Value(username),
+      email: Value(email),
+      fullName: Value(fullName),
+      phoneNumber: Value(phoneNumber),
+      role: Value(role),
+      isActive: Value(isActive),
+      status: Value(status),
+      assignedEventsCount: Value(assignedEventsCount),
+      assignedEventIds: Value(assignedEventIds),
+      invitedAt: invitedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(invitedAt),
+      lastLogin: lastLogin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastLogin),
+      disabledAt: disabledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(disabledAt),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      mustChangePassword: Value(mustChangePassword),
+      version: Value(version),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory LocalStaff.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalStaff(
+      id: serializer.fromJson<int>(json['id']),
+      username: serializer.fromJson<String>(json['username']),
+      email: serializer.fromJson<String>(json['email']),
+      fullName: serializer.fromJson<String>(json['fullName']),
+      phoneNumber: serializer.fromJson<String>(json['phoneNumber']),
+      role: serializer.fromJson<String>(json['role']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      status: serializer.fromJson<String>(json['status']),
+      assignedEventsCount: serializer.fromJson<int>(
+        json['assignedEventsCount'],
+      ),
+      assignedEventIds: serializer.fromJson<String>(json['assignedEventIds']),
+      invitedAt: serializer.fromJson<DateTime?>(json['invitedAt']),
+      lastLogin: serializer.fromJson<DateTime?>(json['lastLogin']),
+      disabledAt: serializer.fromJson<DateTime?>(json['disabledAt']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      mustChangePassword: serializer.fromJson<bool>(json['mustChangePassword']),
+      version: serializer.fromJson<int>(json['version']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'username': serializer.toJson<String>(username),
+      'email': serializer.toJson<String>(email),
+      'fullName': serializer.toJson<String>(fullName),
+      'phoneNumber': serializer.toJson<String>(phoneNumber),
+      'role': serializer.toJson<String>(role),
+      'isActive': serializer.toJson<bool>(isActive),
+      'status': serializer.toJson<String>(status),
+      'assignedEventsCount': serializer.toJson<int>(assignedEventsCount),
+      'assignedEventIds': serializer.toJson<String>(assignedEventIds),
+      'invitedAt': serializer.toJson<DateTime?>(invitedAt),
+      'lastLogin': serializer.toJson<DateTime?>(lastLogin),
+      'disabledAt': serializer.toJson<DateTime?>(disabledAt),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'mustChangePassword': serializer.toJson<bool>(mustChangePassword),
+      'version': serializer.toJson<int>(version),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  LocalStaff copyWith({
+    int? id,
+    String? username,
+    String? email,
+    String? fullName,
+    String? phoneNumber,
+    String? role,
+    bool? isActive,
+    String? status,
+    int? assignedEventsCount,
+    String? assignedEventIds,
+    Value<DateTime?> invitedAt = const Value.absent(),
+    Value<DateTime?> lastLogin = const Value.absent(),
+    Value<DateTime?> disabledAt = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    bool? mustChangePassword,
+    int? version,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => LocalStaff(
+    id: id ?? this.id,
+    username: username ?? this.username,
+    email: email ?? this.email,
+    fullName: fullName ?? this.fullName,
+    phoneNumber: phoneNumber ?? this.phoneNumber,
+    role: role ?? this.role,
+    isActive: isActive ?? this.isActive,
+    status: status ?? this.status,
+    assignedEventsCount: assignedEventsCount ?? this.assignedEventsCount,
+    assignedEventIds: assignedEventIds ?? this.assignedEventIds,
+    invitedAt: invitedAt.present ? invitedAt.value : this.invitedAt,
+    lastLogin: lastLogin.present ? lastLogin.value : this.lastLogin,
+    disabledAt: disabledAt.present ? disabledAt.value : this.disabledAt,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+    version: version ?? this.version,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  LocalStaff copyWithCompanion(StaffTableCompanion data) {
+    return LocalStaff(
+      id: data.id.present ? data.id.value : this.id,
+      username: data.username.present ? data.username.value : this.username,
+      email: data.email.present ? data.email.value : this.email,
+      fullName: data.fullName.present ? data.fullName.value : this.fullName,
+      phoneNumber: data.phoneNumber.present
+          ? data.phoneNumber.value
+          : this.phoneNumber,
+      role: data.role.present ? data.role.value : this.role,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      status: data.status.present ? data.status.value : this.status,
+      assignedEventsCount: data.assignedEventsCount.present
+          ? data.assignedEventsCount.value
+          : this.assignedEventsCount,
+      assignedEventIds: data.assignedEventIds.present
+          ? data.assignedEventIds.value
+          : this.assignedEventIds,
+      invitedAt: data.invitedAt.present ? data.invitedAt.value : this.invitedAt,
+      lastLogin: data.lastLogin.present ? data.lastLogin.value : this.lastLogin,
+      disabledAt: data.disabledAt.present
+          ? data.disabledAt.value
+          : this.disabledAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      mustChangePassword: data.mustChangePassword.present
+          ? data.mustChangePassword.value
+          : this.mustChangePassword,
+      version: data.version.present ? data.version.value : this.version,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalStaff(')
+          ..write('id: $id, ')
+          ..write('username: $username, ')
+          ..write('email: $email, ')
+          ..write('fullName: $fullName, ')
+          ..write('phoneNumber: $phoneNumber, ')
+          ..write('role: $role, ')
+          ..write('isActive: $isActive, ')
+          ..write('status: $status, ')
+          ..write('assignedEventsCount: $assignedEventsCount, ')
+          ..write('assignedEventIds: $assignedEventIds, ')
+          ..write('invitedAt: $invitedAt, ')
+          ..write('lastLogin: $lastLogin, ')
+          ..write('disabledAt: $disabledAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('mustChangePassword: $mustChangePassword, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    username,
+    email,
+    fullName,
+    phoneNumber,
+    role,
+    isActive,
+    status,
+    assignedEventsCount,
+    assignedEventIds,
+    invitedAt,
+    lastLogin,
+    disabledAt,
+    createdAt,
+    mustChangePassword,
+    version,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalStaff &&
+          other.id == this.id &&
+          other.username == this.username &&
+          other.email == this.email &&
+          other.fullName == this.fullName &&
+          other.phoneNumber == this.phoneNumber &&
+          other.role == this.role &&
+          other.isActive == this.isActive &&
+          other.status == this.status &&
+          other.assignedEventsCount == this.assignedEventsCount &&
+          other.assignedEventIds == this.assignedEventIds &&
+          other.invitedAt == this.invitedAt &&
+          other.lastLogin == this.lastLogin &&
+          other.disabledAt == this.disabledAt &&
+          other.createdAt == this.createdAt &&
+          other.mustChangePassword == this.mustChangePassword &&
+          other.version == this.version &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StaffTableCompanion extends UpdateCompanion<LocalStaff> {
+  final Value<int> id;
+  final Value<String> username;
+  final Value<String> email;
+  final Value<String> fullName;
+  final Value<String> phoneNumber;
+  final Value<String> role;
+  final Value<bool> isActive;
+  final Value<String> status;
+  final Value<int> assignedEventsCount;
+  final Value<String> assignedEventIds;
+  final Value<DateTime?> invitedAt;
+  final Value<DateTime?> lastLogin;
+  final Value<DateTime?> disabledAt;
+  final Value<DateTime?> createdAt;
+  final Value<bool> mustChangePassword;
+  final Value<int> version;
+  final Value<DateTime?> updatedAt;
+  const StaffTableCompanion({
+    this.id = const Value.absent(),
+    this.username = const Value.absent(),
+    this.email = const Value.absent(),
+    this.fullName = const Value.absent(),
+    this.phoneNumber = const Value.absent(),
+    this.role = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.status = const Value.absent(),
+    this.assignedEventsCount = const Value.absent(),
+    this.assignedEventIds = const Value.absent(),
+    this.invitedAt = const Value.absent(),
+    this.lastLogin = const Value.absent(),
+    this.disabledAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.mustChangePassword = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  StaffTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.username = const Value.absent(),
+    this.email = const Value.absent(),
+    required String fullName,
+    this.phoneNumber = const Value.absent(),
+    this.role = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.status = const Value.absent(),
+    this.assignedEventsCount = const Value.absent(),
+    this.assignedEventIds = const Value.absent(),
+    this.invitedAt = const Value.absent(),
+    this.lastLogin = const Value.absent(),
+    this.disabledAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.mustChangePassword = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : fullName = Value(fullName);
+  static Insertable<LocalStaff> custom({
+    Expression<int>? id,
+    Expression<String>? username,
+    Expression<String>? email,
+    Expression<String>? fullName,
+    Expression<String>? phoneNumber,
+    Expression<String>? role,
+    Expression<bool>? isActive,
+    Expression<String>? status,
+    Expression<int>? assignedEventsCount,
+    Expression<String>? assignedEventIds,
+    Expression<DateTime>? invitedAt,
+    Expression<DateTime>? lastLogin,
+    Expression<DateTime>? disabledAt,
+    Expression<DateTime>? createdAt,
+    Expression<bool>? mustChangePassword,
+    Expression<int>? version,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (username != null) 'username': username,
+      if (email != null) 'email': email,
+      if (fullName != null) 'full_name': fullName,
+      if (phoneNumber != null) 'phone_number': phoneNumber,
+      if (role != null) 'role': role,
+      if (isActive != null) 'is_active': isActive,
+      if (status != null) 'status': status,
+      if (assignedEventsCount != null)
+        'assigned_events_count': assignedEventsCount,
+      if (assignedEventIds != null) 'assigned_event_ids': assignedEventIds,
+      if (invitedAt != null) 'invited_at': invitedAt,
+      if (lastLogin != null) 'last_login': lastLogin,
+      if (disabledAt != null) 'disabled_at': disabledAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (mustChangePassword != null)
+        'must_change_password': mustChangePassword,
+      if (version != null) 'version': version,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  StaffTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? username,
+    Value<String>? email,
+    Value<String>? fullName,
+    Value<String>? phoneNumber,
+    Value<String>? role,
+    Value<bool>? isActive,
+    Value<String>? status,
+    Value<int>? assignedEventsCount,
+    Value<String>? assignedEventIds,
+    Value<DateTime?>? invitedAt,
+    Value<DateTime?>? lastLogin,
+    Value<DateTime?>? disabledAt,
+    Value<DateTime?>? createdAt,
+    Value<bool>? mustChangePassword,
+    Value<int>? version,
+    Value<DateTime?>? updatedAt,
+  }) {
+    return StaffTableCompanion(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      email: email ?? this.email,
+      fullName: fullName ?? this.fullName,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      role: role ?? this.role,
+      isActive: isActive ?? this.isActive,
+      status: status ?? this.status,
+      assignedEventsCount: assignedEventsCount ?? this.assignedEventsCount,
+      assignedEventIds: assignedEventIds ?? this.assignedEventIds,
+      invitedAt: invitedAt ?? this.invitedAt,
+      lastLogin: lastLogin ?? this.lastLogin,
+      disabledAt: disabledAt ?? this.disabledAt,
+      createdAt: createdAt ?? this.createdAt,
+      mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+      version: version ?? this.version,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (fullName.present) {
+      map['full_name'] = Variable<String>(fullName.value);
+    }
+    if (phoneNumber.present) {
+      map['phone_number'] = Variable<String>(phoneNumber.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (assignedEventsCount.present) {
+      map['assigned_events_count'] = Variable<int>(assignedEventsCount.value);
+    }
+    if (assignedEventIds.present) {
+      map['assigned_event_ids'] = Variable<String>(assignedEventIds.value);
+    }
+    if (invitedAt.present) {
+      map['invited_at'] = Variable<DateTime>(invitedAt.value);
+    }
+    if (lastLogin.present) {
+      map['last_login'] = Variable<DateTime>(lastLogin.value);
+    }
+    if (disabledAt.present) {
+      map['disabled_at'] = Variable<DateTime>(disabledAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (mustChangePassword.present) {
+      map['must_change_password'] = Variable<bool>(mustChangePassword.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StaffTableCompanion(')
+          ..write('id: $id, ')
+          ..write('username: $username, ')
+          ..write('email: $email, ')
+          ..write('fullName: $fullName, ')
+          ..write('phoneNumber: $phoneNumber, ')
+          ..write('role: $role, ')
+          ..write('isActive: $isActive, ')
+          ..write('status: $status, ')
+          ..write('assignedEventsCount: $assignedEventsCount, ')
+          ..write('assignedEventIds: $assignedEventIds, ')
+          ..write('invitedAt: $invitedAt, ')
+          ..write('lastLogin: $lastLogin, ')
+          ..write('disabledAt: $disabledAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('mustChangePassword: $mustChangePassword, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PendingScansTable extends PendingScans
     with TableInfo<$PendingScansTable, PendingScan> {
   @override
@@ -7779,6 +8718,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StaffShiftsTableTable staffShiftsTable = $StaffShiftsTableTable(
     this,
   );
+  late final $StaffTableTable staffTable = $StaffTableTable(this);
   late final $PendingScansTable pendingScans = $PendingScansTable(this);
   late final $SyncMetadataTableTable syncMetadataTable =
       $SyncMetadataTableTable(this);
@@ -7798,6 +8738,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     eventGuestsTable,
     tasksTable,
     staffShiftsTable,
+    staffTable,
     pendingScans,
     syncMetadataTable,
     outboxMutationsTable,
@@ -10810,6 +11751,435 @@ typedef $$StaffShiftsTableTableProcessedTableManager =
       LocalStaffShift,
       PrefetchHooks Function()
     >;
+typedef $$StaffTableTableCreateCompanionBuilder =
+    StaffTableCompanion Function({
+      Value<int> id,
+      Value<String> username,
+      Value<String> email,
+      required String fullName,
+      Value<String> phoneNumber,
+      Value<String> role,
+      Value<bool> isActive,
+      Value<String> status,
+      Value<int> assignedEventsCount,
+      Value<String> assignedEventIds,
+      Value<DateTime?> invitedAt,
+      Value<DateTime?> lastLogin,
+      Value<DateTime?> disabledAt,
+      Value<DateTime?> createdAt,
+      Value<bool> mustChangePassword,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+typedef $$StaffTableTableUpdateCompanionBuilder =
+    StaffTableCompanion Function({
+      Value<int> id,
+      Value<String> username,
+      Value<String> email,
+      Value<String> fullName,
+      Value<String> phoneNumber,
+      Value<String> role,
+      Value<bool> isActive,
+      Value<String> status,
+      Value<int> assignedEventsCount,
+      Value<String> assignedEventIds,
+      Value<DateTime?> invitedAt,
+      Value<DateTime?> lastLogin,
+      Value<DateTime?> disabledAt,
+      Value<DateTime?> createdAt,
+      Value<bool> mustChangePassword,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+
+class $$StaffTableTableFilterComposer
+    extends Composer<_$AppDatabase, $StaffTableTable> {
+  $$StaffTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phoneNumber => $composableBuilder(
+    column: $table.phoneNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get assignedEventsCount => $composableBuilder(
+    column: $table.assignedEventsCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assignedEventIds => $composableBuilder(
+    column: $table.assignedEventIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get invitedAt => $composableBuilder(
+    column: $table.invitedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastLogin => $composableBuilder(
+    column: $table.lastLogin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get disabledAt => $composableBuilder(
+    column: $table.disabledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get mustChangePassword => $composableBuilder(
+    column: $table.mustChangePassword,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StaffTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $StaffTableTable> {
+  $$StaffTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phoneNumber => $composableBuilder(
+    column: $table.phoneNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get assignedEventsCount => $composableBuilder(
+    column: $table.assignedEventsCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assignedEventIds => $composableBuilder(
+    column: $table.assignedEventIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get invitedAt => $composableBuilder(
+    column: $table.invitedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastLogin => $composableBuilder(
+    column: $table.lastLogin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get disabledAt => $composableBuilder(
+    column: $table.disabledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get mustChangePassword => $composableBuilder(
+    column: $table.mustChangePassword,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StaffTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StaffTableTable> {
+  $$StaffTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get fullName =>
+      $composableBuilder(column: $table.fullName, builder: (column) => column);
+
+  GeneratedColumn<String> get phoneNumber => $composableBuilder(
+    column: $table.phoneNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get assignedEventsCount => $composableBuilder(
+    column: $table.assignedEventsCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get assignedEventIds => $composableBuilder(
+    column: $table.assignedEventIds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get invitedAt =>
+      $composableBuilder(column: $table.invitedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastLogin =>
+      $composableBuilder(column: $table.lastLogin, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get disabledAt => $composableBuilder(
+    column: $table.disabledAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get mustChangePassword => $composableBuilder(
+    column: $table.mustChangePassword,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StaffTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StaffTableTable,
+          LocalStaff,
+          $$StaffTableTableFilterComposer,
+          $$StaffTableTableOrderingComposer,
+          $$StaffTableTableAnnotationComposer,
+          $$StaffTableTableCreateCompanionBuilder,
+          $$StaffTableTableUpdateCompanionBuilder,
+          (
+            LocalStaff,
+            BaseReferences<_$AppDatabase, $StaffTableTable, LocalStaff>,
+          ),
+          LocalStaff,
+          PrefetchHooks Function()
+        > {
+  $$StaffTableTableTableManager(_$AppDatabase db, $StaffTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StaffTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StaffTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StaffTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<String> fullName = const Value.absent(),
+                Value<String> phoneNumber = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> assignedEventsCount = const Value.absent(),
+                Value<String> assignedEventIds = const Value.absent(),
+                Value<DateTime?> invitedAt = const Value.absent(),
+                Value<DateTime?> lastLogin = const Value.absent(),
+                Value<DateTime?> disabledAt = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<bool> mustChangePassword = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => StaffTableCompanion(
+                id: id,
+                username: username,
+                email: email,
+                fullName: fullName,
+                phoneNumber: phoneNumber,
+                role: role,
+                isActive: isActive,
+                status: status,
+                assignedEventsCount: assignedEventsCount,
+                assignedEventIds: assignedEventIds,
+                invitedAt: invitedAt,
+                lastLogin: lastLogin,
+                disabledAt: disabledAt,
+                createdAt: createdAt,
+                mustChangePassword: mustChangePassword,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                required String fullName,
+                Value<String> phoneNumber = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> assignedEventsCount = const Value.absent(),
+                Value<String> assignedEventIds = const Value.absent(),
+                Value<DateTime?> invitedAt = const Value.absent(),
+                Value<DateTime?> lastLogin = const Value.absent(),
+                Value<DateTime?> disabledAt = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<bool> mustChangePassword = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => StaffTableCompanion.insert(
+                id: id,
+                username: username,
+                email: email,
+                fullName: fullName,
+                phoneNumber: phoneNumber,
+                role: role,
+                isActive: isActive,
+                status: status,
+                assignedEventsCount: assignedEventsCount,
+                assignedEventIds: assignedEventIds,
+                invitedAt: invitedAt,
+                lastLogin: lastLogin,
+                disabledAt: disabledAt,
+                createdAt: createdAt,
+                mustChangePassword: mustChangePassword,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StaffTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StaffTableTable,
+      LocalStaff,
+      $$StaffTableTableFilterComposer,
+      $$StaffTableTableOrderingComposer,
+      $$StaffTableTableAnnotationComposer,
+      $$StaffTableTableCreateCompanionBuilder,
+      $$StaffTableTableUpdateCompanionBuilder,
+      (LocalStaff, BaseReferences<_$AppDatabase, $StaffTableTable, LocalStaff>),
+      LocalStaff,
+      PrefetchHooks Function()
+    >;
 typedef $$PendingScansTableCreateCompanionBuilder =
     PendingScansCompanion Function({
       required String idempotencyKey,
@@ -11658,6 +13028,8 @@ class $AppDatabaseManager {
       $$TasksTableTableTableManager(_db, _db.tasksTable);
   $$StaffShiftsTableTableTableManager get staffShiftsTable =>
       $$StaffShiftsTableTableTableManager(_db, _db.staffShiftsTable);
+  $$StaffTableTableTableManager get staffTable =>
+      $$StaffTableTableTableManager(_db, _db.staffTable);
   $$PendingScansTableTableManager get pendingScans =>
       $$PendingScansTableTableManager(_db, _db.pendingScans);
   $$SyncMetadataTableTableTableManager get syncMetadataTable =>

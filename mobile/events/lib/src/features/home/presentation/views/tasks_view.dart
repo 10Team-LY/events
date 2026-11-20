@@ -2,6 +2,7 @@ import 'package:events/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/layout/shell_insets.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../providers/dashboard_provider.dart';
@@ -53,6 +54,12 @@ class TasksView extends StatelessWidget {
                 icon: Icons.task_alt_rounded,
                 title: l10n.noTasksAssigned,
                 description: l10n.noTasksAssignedDesc,
+                padding: EdgeInsets.fromLTRB(
+                  32,
+                  32,
+                  32,
+                  context.shellInsets.navClearance,
+                ),
                 secondaryActionLabel: l10n.refreshTasksBtn,
                 onSecondaryAction: () => dashProvider.refresh(),
               ),
@@ -60,7 +67,12 @@ class TasksView extends StatelessWidget {
           : AppPullToRefresh(
               onRefresh: () => dashProvider.refresh(),
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  context.shellInsets.bottomInset,
+                ),
                 itemCount: tasks.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (ctx, index) {

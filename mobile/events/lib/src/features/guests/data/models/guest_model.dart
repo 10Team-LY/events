@@ -16,6 +16,7 @@ class GuestItemModel {
   final String qrToken;
   final bool isConfirmed;
   final bool isCheckedIn;
+  final bool seatLocked;
   final DateTime? confirmedAt;
   final DateTime createdAt;
 
@@ -35,6 +36,7 @@ class GuestItemModel {
     required this.qrToken,
     this.isConfirmed = false,
     this.isCheckedIn = false,
+    this.seatLocked = false,
     this.confirmedAt,
     required this.createdAt,
   });
@@ -83,6 +85,7 @@ class GuestItemModel {
       qrToken: json['qr_token']?.toString() ?? '',
       isConfirmed: json['is_confirmed'] as bool? ?? false,
       isCheckedIn: json['is_checked_in'] as bool? ?? false,
+      seatLocked: json['seat_locked'] as bool? ?? false,
       confirmedAt: parseNullableDate(json['confirmed_at']),
       createdAt: parseDate(json['created_at']),
     );
@@ -105,6 +108,7 @@ class GuestItemModel {
       qrToken: local.qrToken,
       isConfirmed: local.rsvpStatus.toLowerCase() == 'confirmed',
       isCheckedIn: local.isCheckedIn,
+      seatLocked: false,
       confirmedAt: local.rsvpRespondedAt,
       createdAt: local.updatedAt ?? DateTime.now(),
     );
@@ -127,6 +131,7 @@ class GuestItemModel {
       'qr_token': qrToken,
       'is_confirmed': isConfirmed,
       'is_checked_in': isCheckedIn,
+      'seat_locked': seatLocked,
       if (confirmedAt != null) 'confirmed_at': confirmedAt!.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
     };
@@ -148,6 +153,7 @@ class GuestItemModel {
     String? qrToken,
     bool? isConfirmed,
     bool? isCheckedIn,
+    bool? seatLocked,
     DateTime? confirmedAt,
     DateTime? createdAt,
   }) {
@@ -167,6 +173,7 @@ class GuestItemModel {
       qrToken: qrToken ?? this.qrToken,
       isConfirmed: isConfirmed ?? this.isConfirmed,
       isCheckedIn: isCheckedIn ?? this.isCheckedIn,
+      seatLocked: seatLocked ?? this.seatLocked,
       confirmedAt: confirmedAt ?? this.confirmedAt,
       createdAt: createdAt ?? this.createdAt,
     );

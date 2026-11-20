@@ -5,19 +5,21 @@ import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/database/app_database.dart';
+import '../../../../core/constants/app_navigation_constants.dart';
+
 import '../../../../core/map/controllers/map_venues_layer_controller.dart';
 import '../../../../core/map/map_config.dart';
 import '../../../../core/map/widgets/app_map_view.dart';
-import '../../../../core/sync/sync_service.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_dropdown_search_bar.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/sync_freshness_subtitle.dart';
 import '../../../home/data/models/venue_model.dart';
-import '../../../home/presentation/providers/dashboard_provider.dart';
 import '../providers/venues_provider.dart';
 import '../widgets/venue_details_sheet.dart';
 import '../widgets/venue_list_item.dart';
@@ -28,17 +30,7 @@ class VenuesHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dashProvider = context.read<DashboardProvider>();
-    final db = context.read<AppDatabase>();
-    final syncService = context.read<SyncService>();
-    return ChangeNotifierProvider(
-      create: (_) => VenuesProvider(
-        dashProvider.repository,
-        database: db,
-        syncService: syncService,
-      )..loadVenues(),
-      child: const _VenuesHubContent(),
-    );
+    return const _VenuesHubContent();
   }
 }
 
@@ -281,6 +273,13 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
     final textSecondary = colors.textSecondary;
     final borderCol = colors.border;
 
+    final fabBottom = AppNavigationConstants.getFloatingBottomOffset(
+      context,
+      hasBottomNav: false,
+      additionalOffset: 72.0,
+    );
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
     final filteredVenues = venuesProvider.filteredVenues;
     final selectedVenue = venuesProvider.selectedVenue;
     final unlocatedCount = _layerController.venuesWithoutLocation.length;
@@ -316,9 +315,16 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(
-          l10n.venuesAndHalls,
-          style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.venuesAndHalls,
+              style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary),
+            ),
+            const SyncFreshnessSubtitle(),
+          ],
         ),
         actions: [
           searchButton,
@@ -728,13 +734,19 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                                       ? l10n.createFirstVenueDesc
                                       : l10n.noVenuesFoundDesc,
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  actionLabel: venuesProvider.allVenues.isEmpty ? l10n.newVenue : null,
+                                  actionLabel: venuesProvider.allVenues.isEmpty
+                                      ? l10n.newVenue
+                                      : l10n.clearFilter,
                                   onAction: venuesProvider.allVenues.isEmpty
                                       ? () async {
                                           final created = await VenueFormScreen.push(context);
                                           await _handleVenueCreated(created);
                                         }
-                                      : null,
+                                      : () {
+                                          _searchController.clear();
+                                          venuesProvider.setSearchQuery('');
+                                          venuesProvider.setFilter(VenuesFilter.all);
+                                        },
                                 ),
                               ],
                             )
@@ -790,12 +802,12 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
             right: 16,
-            bottom: _isFabVisible ? 165 : 100,
+            bottom: (_isFabVisible && filteredVenues.isNotEmpty) ? fabBottom + 65.0 : fabBottom,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 200),
-              opacity: _isFabVisible ? 1.0 : 0.0,
+              opacity: (_isFabVisible && !isKeyboardOpen) ? 1.0 : 0.0,
               child: IgnorePointer(
-                ignoring: !_isFabVisible,
+                ignoring: !_isFabVisible || isKeyboardOpen,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -839,16 +851,16 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             ),
           ),
 
-          // 6. Floating Action Button: "New Venue" - Layered UPPER from bottom sheet, strictly right-aligned (hidden during multi-select)
-          if (!venuesProvider.isMultiSelectMode)
+          // 6. Floating Action Button: "New Venue" - Layered UPPER from bottom sheet, strictly right-aligned (hidden during multi-select and when venues list is empty)
+          if (!venuesProvider.isMultiSelectMode && filteredVenues.isNotEmpty)
             Positioned(
               right: 16,
-              bottom: 100,
+              bottom: fabBottom,
               child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
-                opacity: _isFabVisible ? 1.0 : 0.0,
+                opacity: (_isFabVisible && !isKeyboardOpen) ? 1.0 : 0.0,
                 child: IgnorePointer(
-                  ignoring: !_isFabVisible,
+                  ignoring: !_isFabVisible || isKeyboardOpen,
                   child: FloatingActionButton.extended(
                     heroTag: 'fab_venues_hub_new_venue',
                     onPressed: () async {
@@ -967,10 +979,16 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
       ),
     );
 
-    if (confirm != true || !mounted) return;
+    if (confirm != true || !mounted || !context.mounted) return;
+
+    final allowed = await ConnectivityGate.ensureActionAllowed(
+      context,
+      action: AppAction.deleteItem,
+    );
+    if (!allowed || !mounted || !context.mounted) return;
 
     final success = await venuesProv.deleteSelected();
-    if (!mounted) return;
+    if (!mounted || !context.mounted) return;
 
     if (success) {
       _layerController.updateVenues(venuesProv.filteredVenues);

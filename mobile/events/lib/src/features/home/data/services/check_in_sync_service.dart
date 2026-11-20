@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/network/connectivity/connectivity_monitor.dart';
 import '../models/sync_models.dart';
 import '../repositories/dashboard_repository.dart';
 
@@ -35,9 +35,8 @@ class CheckInScanOutcome {
 class CheckInSyncService extends ChangeNotifier {
   final AppDatabase _db;
   final DashboardRepository _repository;
-  final Connectivity _connectivity;
+  final ConnectivityMonitor? _connectivityMonitor;
 
-  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _isSyncing = false;
   bool get isSyncing => _isSyncing;
 
@@ -47,25 +46,32 @@ class CheckInSyncService extends ChangeNotifier {
   CheckInSyncService({
     required AppDatabase database,
     required DashboardRepository repository,
-    Connectivity? connectivity,
+    ConnectivityMonitor? connectivityMonitor,
   })  : _db = database,
         _repository = repository,
-        _connectivity = connectivity ?? Connectivity() {
+        _connectivityMonitor = connectivityMonitor {
     _initConnectivity();
   }
 
   void _initConnectivity() {
-    _connectivitySub = _connectivity.onConnectivityChanged.listen((results) {
-      final online = results.any((r) => r != ConnectivityResult.none);
-      final wasOffline = !_isOnline;
-      _isOnline = online;
-      notifyListeners();
+    final monitor = _connectivityMonitor;
+    if (monitor != null) {
+      _isOnline = monitor.isOnline;
+      monitor.addListener(_onConnectivityChanged);
+    }
+  }
 
-      if (wasOffline && _isOnline) {
-        // Automatically trigger sync when coming back online
-        syncPendingScans();
-      }
-    });
+  void _onConnectivityChanged() {
+    final monitor = _connectivityMonitor;
+    if (monitor == null) return;
+    final wasOffline = !_isOnline;
+    _isOnline = monitor.isOnline;
+    notifyListeners();
+
+    if (wasOffline && _isOnline) {
+      // Automatically trigger sync when coming back online
+      syncPendingScans();
+    }
   }
 
   /// Watch real-time pending scans count for UI badge
@@ -196,7 +202,7 @@ class CheckInSyncService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _connectivitySub?.cancel();
+    _connectivityMonitor?.removeListener(_onConnectivityChanged);
     super.dispose();
   }
 }

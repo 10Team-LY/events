@@ -4,12 +4,22 @@ import 'package:flutter/widgets.dart';
 import '../network/dio_client.dart';
 import '../utils/secure_storage_service.dart';
 
+enum AuthStatus {
+  unauthenticated,
+  authenticated,
+  authenticatedOffline,
+}
+
 class AuthProvider extends ChangeNotifier {
   final SecureStorageService _secureStorage;
   final Dio? _dio;
 
   bool _isCheckingAuth = true;
-  bool _isAuthenticated = false;
+  AuthStatus _status = AuthStatus.unauthenticated;
+  bool _isGracePeriodExpired = false;
+  DateTime? _lastServerVerifiedAt;
+  int? _customGraceDays;
+
   String? _role;
   String? _tenantSlug;
   String? _fullName;
@@ -27,7 +37,18 @@ class AuthProvider extends ChangeNotifier {
         _dio = dio;
 
   bool get isCheckingAuth => _isCheckingAuth;
-  bool get isAuthenticated => _isAuthenticated;
+  AuthStatus get authStatus => _status;
+  bool get isAuthenticated =>
+      _status == AuthStatus.authenticated || _status == AuthStatus.authenticatedOffline;
+  bool get isOfflineSession => _status == AuthStatus.authenticatedOffline;
+  bool get isGracePeriodExpired => _isGracePeriodExpired;
+  DateTime? get lastServerVerifiedAt => _lastServerVerifiedAt;
+
+  int get offlineGraceDays => _customGraceDays ?? (isStaff ? 7 : 14);
+  void setOfflineGraceDays(int days) {
+    _customGraceDays = days;
+  }
+
   String? get role => _role;
   String? get tenantSlug => _tenantSlug;
   String? get fullName => _fullName;
@@ -189,27 +210,57 @@ class AuthProvider extends ChangeNotifier {
     return _permissions.contains(permission);
   }
 
+  /// Marks session as actively verified by backend on 2xx authenticated response
+  void markServerVerified() {
+    final wasOffline = _status == AuthStatus.authenticatedOffline;
+    _status = AuthStatus.authenticated;
+    _lastServerVerifiedAt = DateTime.now();
+    _secureStorage.writeLastServerVerifiedAt(_lastServerVerifiedAt!);
+    if (wasOffline) {
+      notifyListeners();
+    }
+  }
+
   Future<void> checkAuthStatus() async {
     _isCheckingAuth = true;
+    _isGracePeriodExpired = false;
     notifyListeners();
 
     try {
       final token = await _secureStorage.readAccessToken();
-      if (token != null && token.isNotEmpty) {
-        _isAuthenticated = true;
-        _role = await _secureStorage.readUserRole();
-        _tenantSlug = await _secureStorage.readTenantSlug();
-        _fullName = await _secureStorage.readFullName();
-        _username = await _secureStorage.readUsername();
-        _organizationName = await _secureStorage.readOrganizationName();
-        _permissions = await _secureStorage.readPermissions();
-        _mustChangePassword = await _secureStorage.readMustChangePassword();
+      final refreshToken = await _secureStorage.readRefreshToken();
 
-        // Fetch fresh profile in the background to ensure real name & tenant name are up to date
-        fetchUserProfile();
-      } else {
+      // If no token stored, user is not logged in
+      if ((token == null || token.isEmpty) && (refreshToken == null || refreshToken.isEmpty)) {
         _resetState();
+        return;
       }
+
+      // Restore user details from local secure storage
+      _role = await _secureStorage.readUserRole();
+      _tenantSlug = await _secureStorage.readTenantSlug();
+      _fullName = await _secureStorage.readFullName();
+      _username = await _secureStorage.readUsername();
+      _organizationName = await _secureStorage.readOrganizationName();
+      _permissions = await _secureStorage.readPermissions();
+      _mustChangePassword = await _secureStorage.readMustChangePassword();
+      _lastServerVerifiedAt = await _secureStorage.readLastServerVerifiedAt();
+
+      // Enforce offline grace period
+      if (_lastServerVerifiedAt != null) {
+        final days = DateTime.now().difference(_lastServerVerifiedAt!).inDays;
+        if (days > offlineGraceDays) {
+          _isGracePeriodExpired = true;
+          _status = AuthStatus.unauthenticated;
+          return;
+        }
+      }
+
+      // Restored offline-first session without waiting for network!
+      _status = AuthStatus.authenticatedOffline;
+
+      // Lazy background check without delaying first frame or route navigation
+      fetchUserProfile();
     } catch (e) {
       _resetState();
     } finally {
@@ -227,7 +278,11 @@ class AuthProvider extends ChangeNotifier {
     Set<String> permissions = const <String>{},
     bool mustChangePassword = false,
   }) {
-    _isAuthenticated = true;
+    _status = AuthStatus.authenticated;
+    _isGracePeriodExpired = false;
+    _lastServerVerifiedAt = DateTime.now();
+    _secureStorage.writeLastServerVerifiedAt(_lastServerVerifiedAt!);
+
     _role = role;
     _tenantSlug = tenantSlug;
     if (fullName != null && fullName.isNotEmpty) {
@@ -251,16 +306,26 @@ class AuthProvider extends ChangeNotifier {
     fetchUserProfile();
   }
 
-  /// Calls `/api/accounts/me/` to refresh full name, username, organization name, role & permissions
+  /// Calls `/api/accounts/me/` with a short timeout to refresh profile in background
   Future<void> fetchUserProfile() async {
-    if (!_isAuthenticated) return;
+    if (!isAuthenticated) return;
     try {
       final dio = _dio ?? DioClient.instance?.dio;
       if (dio == null) return;
-      final response = await dio.get('accounts/me/');
+      final response = await dio.get(
+        'accounts/me/',
+        options: Options(
+          sendTimeout: const Duration(milliseconds: 3000),
+          receiveTimeout: const Duration(milliseconds: 3000),
+        ),
+      );
       if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
         final data = response.data as Map<String, dynamic>;
         bool changed = false;
+
+        _status = AuthStatus.authenticated;
+        _lastServerVerifiedAt = DateTime.now();
+        await _secureStorage.writeLastServerVerifiedAt(_lastServerVerifiedAt!);
 
         final newFullName = data['full_name'] as String?;
         if (newFullName != null && newFullName.isNotEmpty && newFullName != _fullName) {
@@ -319,14 +384,36 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> logout() async {
+  final List<Future<void> Function()> _logoutHooks = [];
+
+  /// Register an asynchronous cleanup callback (e.g., database wipe, memory reset)
+  /// executed immediately whenever logout is triggered.
+  void registerLogoutHook(Future<void> Function() hook) {
+    _logoutHooks.add(hook);
+  }
+
+  Future<void> logout({Future<void> Function()? onBeforeReset}) async {
+    if (onBeforeReset != null) {
+      try {
+        await onBeforeReset();
+      } catch (e) {
+        debugPrint('AuthProvider.logout onBeforeReset error: $e');
+      }
+    }
+    for (final hook in _logoutHooks) {
+      try {
+        await hook();
+      } catch (e) {
+        debugPrint('AuthProvider.logout hook error: $e');
+      }
+    }
     await _secureStorage.clearAll();
     _resetState();
     notifyListeners();
   }
 
   void _resetState() {
-    _isAuthenticated = false;
+    _status = AuthStatus.unauthenticated;
     _role = null;
     _tenantSlug = null;
     _fullName = null;
@@ -336,5 +423,6 @@ class AuthProvider extends ChangeNotifier {
     _email = null;
     _permissions = <String>{};
     _mustChangePassword = false;
+    _lastServerVerifiedAt = null;
   }
 }

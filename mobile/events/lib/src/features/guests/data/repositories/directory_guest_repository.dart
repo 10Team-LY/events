@@ -158,6 +158,50 @@ class DirectoryGuestRepository {
     }
   }
 
+  /// Bulk deletes multiple directory guests in a single request.
+  Future<void> bulkDeleteGuests(List<int> ids) async {
+    if (ids.isEmpty) return;
+
+    if (_db != null) {
+      await _db.applySyncChanges(
+        changes: const {},
+        deleted: {'guests': ids},
+      );
+    }
+
+    final response = await _dio.post(
+      ApiConstants.directoryGuestsBulkDelete,
+      data: {'ids': ids},
+      options: _idempotentOptions(),
+    );
+
+    if (response.data != null) {
+      await _applyEnvelope(response.data);
+    }
+  }
+
+  /// Bulk deletes multiple guest groups in a single request.
+  Future<void> bulkDeleteGroups(List<int> ids) async {
+    if (ids.isEmpty) return;
+
+    if (_db != null) {
+      await _db.applySyncChanges(
+        changes: const {},
+        deleted: {'guest_groups': ids},
+      );
+    }
+
+    final response = await _dio.post(
+      ApiConstants.guestGroupsBulkDelete,
+      data: {'ids': ids},
+      options: _idempotentOptions(),
+    );
+
+    if (response.data != null) {
+      await _applyEnvelope(response.data);
+    }
+  }
+
   Future<List<GuestGroupModel>> fetchGroups() async {
     final response = await _dio.get(ApiConstants.guestGroups);
     final data = response.data;

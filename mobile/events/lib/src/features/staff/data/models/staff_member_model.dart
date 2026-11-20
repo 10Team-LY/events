@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'package:drift/drift.dart';
+import '../../../../core/database/app_database.dart';
+
 class StaffAssignedEventModel {
   final int id;
   final String title;
@@ -41,6 +45,7 @@ class StaffMemberModel {
   final String fullName;
   final String phoneNumber;
   final String role;
+  final String defaultRole;
   final bool isActive;
   final String status;
   final int assignedEventsCount;
@@ -58,6 +63,7 @@ class StaffMemberModel {
     required this.fullName,
     required this.phoneNumber,
     this.role = 'staff',
+    this.defaultRole = 'gate_scanner',
     this.isActive = true,
     this.status = 'invited',
     this.assignedEventsCount = 0,
@@ -109,6 +115,7 @@ class StaffMemberModel {
       fullName: resolvedName,
       phoneNumber: json['phone_number'] as String? ?? '',
       role: json['role'] as String? ?? 'staff',
+      defaultRole: json['default_role'] as String? ?? 'gate_scanner',
       isActive: isActiveVal,
       status: derivedStatus,
       assignedEventsCount: (json['assigned_events_count'] as int?) ?? events.length,
@@ -118,6 +125,61 @@ class StaffMemberModel {
       disabledAt: json['disabled_at'] != null ? DateTime.tryParse(json['disabled_at'] as String) : null,
       createdAt: json['date_joined'] != null ? DateTime.tryParse(json['date_joined'] as String) : null,
       mustChangePassword: json['must_change_password'] as bool? ?? false,
+    );
+  }
+
+  factory StaffMemberModel.fromLocal(LocalStaff local) {
+    List<int> eventIds = [];
+    try {
+      final decoded = jsonDecode(local.assignedEventIds);
+      if (decoded is List) {
+        eventIds = decoded
+            .map((e) => (e is num) ? e.toInt() : int.tryParse(e.toString()) ?? 0)
+            .where((e) => e > 0)
+            .toList();
+      }
+    } catch (_) {}
+
+    final assignedEvents = eventIds.map((id) => StaffAssignedEventModel(id: id, title: '')).toList();
+
+    return StaffMemberModel(
+      id: local.id,
+      username: local.username,
+      email: local.email,
+      fullName: local.fullName,
+      phoneNumber: local.phoneNumber,
+      role: local.role,
+      defaultRole: 'gate_scanner',
+      isActive: local.isActive,
+      status: local.status,
+      assignedEventsCount: local.assignedEventsCount > 0 ? local.assignedEventsCount : eventIds.length,
+      assignedEvents: assignedEvents,
+      invitedAt: local.invitedAt,
+      lastLogin: local.lastLogin,
+      disabledAt: local.disabledAt,
+      createdAt: local.createdAt,
+      mustChangePassword: local.mustChangePassword,
+    );
+  }
+
+  StaffTableCompanion toCompanion() {
+    final eventIds = assignedEvents.map((e) => e.id).toList();
+    return StaffTableCompanion(
+      id: Value(id),
+      username: Value(username),
+      email: Value(email),
+      fullName: Value(fullName),
+      phoneNumber: Value(phoneNumber),
+      role: Value(role),
+      isActive: Value(isActive),
+      status: Value(status),
+      assignedEventsCount: Value(assignedEventsCount),
+      assignedEventIds: Value(jsonEncode(eventIds)),
+      invitedAt: Value(invitedAt),
+      lastLogin: Value(lastLogin),
+      disabledAt: Value(disabledAt),
+      createdAt: Value(createdAt),
+      mustChangePassword: Value(mustChangePassword),
     );
   }
 
@@ -143,6 +205,7 @@ class StaffMemberModel {
       'full_name': fullName,
       'phone_number': phoneNumber,
       'role': role,
+      'default_role': defaultRole,
       'is_active': isActive,
       'status': status,
       'assigned_events_count': assignedEventsCount,
@@ -173,6 +236,9 @@ class StaffMemberModel {
   bool get isCurrentlyActive => isActive && status == 'active';
   bool get isDisabled => !isActive || status == 'disabled';
 
+  /// Convenience alias for phoneNumber
+  String get phone => phoneNumber;
+
   /// Set of assigned event IDs for fast lookup
   Set<int> get assignedEventIds => assignedEvents.map((e) => e.id).toSet();
 
@@ -183,6 +249,7 @@ class StaffMemberModel {
     String? fullName,
     String? phoneNumber,
     String? role,
+    String? defaultRole,
     bool? isActive,
     String? status,
     int? assignedEventsCount,
@@ -200,6 +267,7 @@ class StaffMemberModel {
       fullName: fullName ?? this.fullName,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       role: role ?? this.role,
+      defaultRole: defaultRole ?? this.defaultRole,
       isActive: isActive ?? this.isActive,
       status: status ?? this.status,
       assignedEventsCount: assignedEventsCount ?? this.assignedEventsCount,
@@ -211,6 +279,14 @@ class StaffMemberModel {
       mustChangePassword: mustChangePassword ?? this.mustChangePassword,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StaffMemberModel && runtimeType == other.runtimeType && id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 class CreateStaffResponse {
@@ -240,4 +316,52 @@ class CreateStaffResponse {
       tempPasswordExpiresAt: expires != null ? DateTime.tryParse(expires) : null,
     );
   }
+}
+
+class BulkCreateStaffResponse {
+  final int createdCount;
+  final int duplicatesCount;
+  final List<StaffMemberModel> staff;
+  final List<Map<String, dynamic>> duplicates;
+
+  const BulkCreateStaffResponse({
+    required this.createdCount,
+    required this.duplicatesCount,
+    required this.staff,
+    this.duplicates = const [],
+  });
+
+  factory BulkCreateStaffResponse.fromJson(Map<String, dynamic> json) {
+    final rawData = json['data'] is Map<String, dynamic> ? json['data'] as Map<String, dynamic> : json;
+    final staffList = (rawData['staff'] as List? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(StaffMemberModel.fromJson)
+        .toList();
+    final dupList = (rawData['duplicates'] as List? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+
+    return BulkCreateStaffResponse(
+      createdCount: rawData['created_count'] as int? ?? staffList.length,
+      duplicatesCount: rawData['duplicates_count'] as int? ?? dupList.length,
+      staff: staffList,
+      duplicates: dupList,
+    );
+  }
+}
+
+class BulkDeleteStaffResult {
+  final int deletedCount;
+  final List<int> deletedIds;
+  final int failedCount;
+  final List<Map<String, dynamic>> failed;
+
+  const BulkDeleteStaffResult({
+    required this.deletedCount,
+    required this.deletedIds,
+    required this.failedCount,
+    required this.failed,
+  });
+
+  bool get hasFailures => failedCount > 0;
 }

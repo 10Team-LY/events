@@ -231,4 +231,13 @@ class VenueModel {
       eventsSummary: eventsSummary ?? this.eventsSummary,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is VenueModel && other.id == id;
+  }
+
+  @override
+  int get hashCode => id.hashCode;
 }

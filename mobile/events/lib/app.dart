@@ -10,12 +10,16 @@ import 'src/core/theme/app_theme.dart';
 import 'src/core/widgets/app_directionality.dart';
 import 'src/core/providers/auth_provider.dart';
 import 'src/core/database/app_database.dart';
+import 'src/core/network/connectivity/connectivity_monitor.dart';
 import 'src/core/network/dio_client.dart';
+import 'src/core/sync/outbox_service.dart';
 import 'src/core/sync/sync_service.dart';
 import 'src/core/utils/secure_storage_service.dart';
+import 'src/core/widgets/global_connectivity_banner.dart';
 import 'src/features/home/data/repositories/dashboard_repository.dart';
 import 'src/features/home/data/services/check_in_sync_service.dart';
 import 'src/features/home/presentation/providers/dashboard_provider.dart';
+import 'src/features/home/presentation/providers/navigation_provider.dart';
 import 'src/features/events/data/repositories/events_repository.dart';
 import 'src/features/events/presentation/providers/events_provider.dart';
 import 'src/features/guests/data/repositories/guest_repository.dart';
@@ -24,6 +28,8 @@ import 'src/features/guests/presentation/providers/guests_provider.dart';
 import 'src/features/guests/presentation/providers/directory_guests_provider.dart';
 import 'src/features/staff/data/repositories/staff_repository.dart';
 import 'src/features/staff/presentation/providers/staff_provider.dart';
+import 'src/features/venues/data/repositories/venues_repository.dart';
+import 'src/features/venues/presentation/providers/venues_provider.dart';
 import 'src/routing/app_router.dart';
 
 class App extends StatefulWidget {
@@ -39,7 +45,9 @@ class _AppState extends State<App> {
   late final AuthProvider _authProvider;
   late final AppDatabase _database;
   late final DioClient _dioClient;
+  late final ConnectivityMonitor _connectivityMonitor;
   late final SyncService _syncService;
+  late final OutboxService _outboxService;
   late final DashboardRepository _dashboardRepository;
   late final CheckInSyncService _checkInSyncService;
   late final DashboardProvider _dashboardProvider;
@@ -51,24 +59,44 @@ class _AppState extends State<App> {
   late final DirectoryGuestsProvider _directoryGuestsProvider;
   late final StaffRepository _staffRepository;
   late final StaffProvider _staffProvider;
+  late final VenuesRepository _venuesRepository;
+  late final VenuesProvider _venuesProvider;
+  late final NavigationProvider _navigationProvider;
 
   @override
   void initState() {
     super.initState();
+    _navigationProvider = NavigationProvider();
     _authProvider = AuthProvider()..checkAuthStatus();
     _database = AppDatabase();
-    _dioClient = DioClient.getInstance(SecureStorageService(), () {
-      _authProvider.logout();
-      _syncService.wipeAllAndReset();
-    });
+    _dioClient = DioClient.getInstance(
+      SecureStorageService(),
+      () {
+        _authProvider.logout();
+        _syncService.wipeAllAndReset();
+      },
+      onServerVerified: () {
+        _authProvider.markServerVerified();
+      },
+    );
+    _connectivityMonitor = ConnectivityMonitor();
+    _dioClient.attachConnectivityMonitor(_connectivityMonitor);
+
     _syncService = SyncService(
       database: _database,
       dio: _dioClient.dio,
+      connectivityMonitor: _connectivityMonitor,
+    );
+    _outboxService = OutboxService(
+      database: _database,
+      dio: _dioClient.dio,
+      connectivityMonitor: _connectivityMonitor,
     );
     _dashboardRepository = DashboardRepository(_dioClient, _database);
     _checkInSyncService = CheckInSyncService(
       database: _database,
       repository: _dashboardRepository,
+      connectivityMonitor: _connectivityMonitor,
     );
     _dashboardProvider = DashboardProvider(
       _dashboardRepository,
@@ -94,19 +122,41 @@ class _AppState extends State<App> {
       syncService: _syncService,
     );
     _staffRepository = StaffRepository(_dioClient, database: _database);
-    _staffProvider = StaffProvider(_staffRepository);
+    _staffProvider = StaffProvider(
+      _staffRepository,
+      database: _database,
+      syncService: _syncService,
+    );
+    _venuesRepository = VenuesRepository(_dioClient, _database);
+    _venuesProvider = VenuesProvider(
+      _venuesRepository,
+      database: _database,
+      syncService: _syncService,
+    );
+
+    // Register central logout hook ensuring complete tenant isolation and cache purging
+    _authProvider.registerLogoutHook(() async {
+      await _syncService.wipeAllAndReset();
+      _staffProvider.clear();
+      _dashboardProvider.clear();
+      _directoryGuestsProvider.clear();
+    });
   }
 
   @override
   void dispose() {
     _database.close();
+    _connectivityMonitor.dispose();
     _syncService.dispose();
+    _outboxService.dispose();
     _checkInSyncService.dispose();
     _dashboardProvider.dispose();
     _eventsProvider.dispose();
     _guestsProvider.dispose();
     _directoryGuestsProvider.dispose();
     _staffProvider.dispose();
+    _venuesProvider.dispose();
+    _navigationProvider.dispose();
     super.dispose();
   }
 
@@ -116,8 +166,11 @@ class _AppState extends State<App> {
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
         ChangeNotifierProvider.value(value: _authProvider),
+        ChangeNotifierProvider<NavigationProvider>.value(value: _navigationProvider),
+        ChangeNotifierProvider<ConnectivityMonitor>.value(value: _connectivityMonitor),
         Provider<AppDatabase>.value(value: _database),
         ChangeNotifierProvider<SyncService>.value(value: _syncService),
+        ChangeNotifierProvider<OutboxService>.value(value: _outboxService),
         Provider<DashboardRepository>.value(value: _dashboardRepository),
         ChangeNotifierProvider<CheckInSyncService>.value(value: _checkInSyncService),
         ChangeNotifierProvider<DashboardProvider>.value(value: _dashboardProvider),
@@ -129,6 +182,8 @@ class _AppState extends State<App> {
         ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: _directoryGuestsProvider),
         Provider<StaffRepository>.value(value: _staffRepository),
         ChangeNotifierProvider<StaffProvider>.value(value: _staffProvider),
+        Provider<VenuesRepository>.value(value: _venuesRepository),
+        ChangeNotifierProvider<VenuesProvider>.value(value: _venuesProvider),
       ],
       child: AdaptiveTheme(
         light: AppTheme.buildLightTheme(),
@@ -167,7 +222,9 @@ class _AppState extends State<App> {
                   routerConfig: AppRouter.createRouter(_authProvider),
                   builder: (context, child) {
                     return AppDirectionality(
-                      child: child ?? const SizedBox(),
+                      child: GlobalConnectivityBanner(
+                        child: child,
+                      ),
                     );
                   },
                 );

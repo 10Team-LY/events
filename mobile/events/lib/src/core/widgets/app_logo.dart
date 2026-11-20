@@ -4,8 +4,14 @@ import '../theme/app_typography.dart';
 class AppLogo extends StatelessWidget {
   final double size;
   final Color? textColor;
+  final bool showBrandIcon;
 
-  const AppLogo({super.key, this.size = 28, this.textColor});
+  const AppLogo({
+    super.key,
+    this.size = 28,
+    this.textColor,
+    this.showBrandIcon = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +23,22 @@ class AppLogo extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(
-          Icons.event_available_rounded,
-          color: colorScheme.primary,
-          size: size,
-        ),
+        if (showBrandIcon)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(size * 0.24),
+            child: Image.asset(
+              'assets/icons/app_icon.png',
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+            ),
+          )
+        else
+          Icon(
+            Icons.event_available_rounded,
+            color: colorScheme.primary,
+            size: size,
+          ),
         const SizedBox(width: 8),
         Text(
           'GuestFlow',

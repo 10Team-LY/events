@@ -18,6 +18,19 @@ class FakeSecureStorageService implements SecureStorageService {
   Future<void> deleteMustChangePassword() async => _store.remove('must_change_password');
 
   @override
+  Future<void> deleteLastServerVerifiedAt() async => _store.remove('last_server_verified_at');
+
+  @override
+  Future<DateTime?> readLastServerVerifiedAt() async {
+    final val = _store['last_server_verified_at'];
+    return val != null ? DateTime.tryParse(val) : null;
+  }
+
+  @override
+  Future<void> writeLastServerVerifiedAt(DateTime dt) async =>
+      _store['last_server_verified_at'] = dt.toIso8601String();
+
+  @override
   Future<void> deleteOrganizationName() async => _store.remove('organization_name');
 
   @override

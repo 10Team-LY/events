@@ -1349,7 +1349,7 @@ abstract class AppLocalizations {
   /// No description provided for @cityHint.
   ///
   /// In ar, this message translates to:
-  /// **'مثال: الرياض'**
+  /// **'مثال: طرابلس'**
   String get cityHint;
 
   /// No description provided for @capacityLabel.
@@ -2324,6 +2324,12 @@ abstract class AppLocalizations {
   /// **'واتساب'**
   String get whatsAppGuestTooltip;
 
+  /// No description provided for @whatsAppCallGuestTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال واتساب'**
+  String get whatsAppCallGuestTooltip;
+
   /// No description provided for @setRsvpManually.
   ///
   /// In ar, this message translates to:
@@ -3113,7 +3119,7 @@ abstract class AppLocalizations {
   /// No description provided for @deselectAll.
   ///
   /// In ar, this message translates to:
-  /// **'إلغاء التحديد'**
+  /// **'إلغاء تحديد الكل'**
   String get deselectAll;
 
   /// No description provided for @selectedOfTotal.
@@ -3529,6 +3535,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'واتساب'**
   String get whatsAppAction;
+
+  /// No description provided for @whatsAppCallAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال واتساب'**
+  String get whatsAppCallAction;
 
   /// No description provided for @resetPasswordAction.
   ///
@@ -4123,6 +4135,600 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حذف الضيوف المحددين بنجاح'**
   String get guestsDeletedSuccess;
+
+  /// No description provided for @connectivityOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت غير متصل بالإنترنت. تم حفظ التغييرات محلياً.'**
+  String get connectivityOffline;
+
+  /// No description provided for @connectivityReconnecting.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ إعادة الاتصال بالشبكة...'**
+  String get connectivityReconnecting;
+
+  /// No description provided for @connectivityOnline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت استعادة الاتصال بالإنترنت'**
+  String get connectivityOnline;
+
+  /// No description provided for @connectivitySyncing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ مزامنة التغييرات المعلقة...'**
+  String get connectivitySyncing;
+
+  /// No description provided for @noInternetError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.'**
+  String get noInternetError;
+
+  /// No description provided for @serverUnreachableError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'**
+  String get serverUnreachableError;
+
+  /// No description provided for @requestTimeoutError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'**
+  String get requestTimeoutError;
+
+  /// No description provided for @saveGuestBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الضيف'**
+  String get saveGuestBtn;
+
+  /// No description provided for @saveAllGuestsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الكل ({count})'**
+  String saveAllGuestsBtn(int count);
+
+  /// No description provided for @guestPhoneAlreadyExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف مسجل بالفعل لضيف آخر في الدليل.'**
+  String get guestPhoneAlreadyExists;
+
+  /// No description provided for @guestNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الضيف مطلوب'**
+  String get guestNameRequired;
+
+  /// No description provided for @guestPhoneRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف مطلوب'**
+  String get guestPhoneRequired;
+
+  /// No description provided for @guestsAddedWithDuplicates.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة {created} ضيف (وتم تخطي {duplicates} مكرر)'**
+  String guestsAddedWithDuplicates(int created, int duplicates);
+
+  /// No description provided for @noGuestsToAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال بيانات الضيف أو إضافة ضيوف للحفظ'**
+  String get noGuestsToAdd;
+
+  /// No description provided for @guestNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل للضيف'**
+  String get guestNameHint;
+
+  /// No description provided for @queuedGuestsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف في القائمة'**
+  String get queuedGuestsCount;
+
+  /// No description provided for @changesSavedOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التغييرات محلياً وستتم مزامنتها عند توفر الإنترنت.'**
+  String get changesSavedOffline;
+
+  /// No description provided for @reconnectRequiredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب التحقق من الجلسة'**
+  String get reconnectRequiredTitle;
+
+  /// No description provided for @reconnectRequiredDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت فترة السماح لاستخدام التطبيق دون اتصال. يرجى الاتصال بالإنترنت للتحقق من حسابك ومتابعة العمل.'**
+  String get reconnectRequiredDesc;
+
+  /// No description provided for @retryVerification.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التحقق'**
+  String get retryVerification;
+
+  /// No description provided for @setupRequiredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب الإعداد الأولي'**
+  String get setupRequiredTitle;
+
+  /// No description provided for @setupRequiredDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال بالإنترنت مطلوب لتنزيل بيانات مؤسستك قبل بدء العمل دون اتصال.'**
+  String get setupRequiredDesc;
+
+  /// No description provided for @retrySetup.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retrySetup;
+
+  /// No description provided for @initialDownloadIncomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيل الأولي غير مكتمل. قد تكون بعض البيانات مفقودة.'**
+  String get initialDownloadIncomplete;
+
+  /// No description provided for @retryDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التنزيل'**
+  String get retryDownload;
+
+  /// No description provided for @actionRequiresInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتطلب هذا الإجراء اتصالاً بالإنترنت: {action}'**
+  String actionRequiresInternet(String action);
+
+  /// No description provided for @actionWifiSignInRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة الواي فاي تتطلب تسجيل الدخول'**
+  String get actionWifiSignInRequired;
+
+  /// No description provided for @actionWifiSignInDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت متصل بشبكة واي فاي تتطلب تسجيل الدخول. يرجى تسجيل الدخول إلى الشبكة أو التبديل لشبكة أخرى للمتابعة.'**
+  String get actionWifiSignInDesc;
+
+  /// No description provided for @openSignInPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح صفحة الدخول'**
+  String get openSignInPage;
+
+  /// No description provided for @promptOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمل دون اتصال'**
+  String get promptOfflineTitle;
+
+  /// No description provided for @promptOfflineDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت غير متصل بالإنترنت حالياً. هل ترغب في حفظ هذا التغيير محلياً ومزامنته لاحقاً، أم الانتظار لحين توفر الاتصال؟'**
+  String get promptOfflineDesc;
+
+  /// No description provided for @proceedOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة دون اتصال'**
+  String get proceedOffline;
+
+  /// No description provided for @waitForConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتظار الاتصال'**
+  String get waitForConnection;
+
+  /// No description provided for @retryConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص الاتصال'**
+  String get retryConnection;
+
+  /// No description provided for @connectionChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ فحص الاتصال...'**
+  String get connectionChecking;
+
+  /// No description provided for @connectionStillOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يزال التطبيق دون اتصال. يرجى التأكد من اتصالك بالإنترنت.'**
+  String get connectionStillOffline;
+
+  /// No description provided for @actionCreateEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء فعالية'**
+  String get actionCreateEvent;
+
+  /// No description provided for @actionCreateVenue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة قاعة'**
+  String get actionCreateVenue;
+
+  /// No description provided for @actionCreateStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة موظف'**
+  String get actionCreateStaff;
+
+  /// No description provided for @actionCreateTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء مهمة'**
+  String get actionCreateTask;
+
+  /// No description provided for @actionCreateGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ضيف'**
+  String get actionCreateGuest;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get actionDelete;
+
+  /// No description provided for @actionSendInvitations.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات'**
+  String get actionSendInvitations;
+
+  /// No description provided for @actionCopyFromEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ من فعالية'**
+  String get actionCopyFromEvent;
+
+  /// No description provided for @actionExportData.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير البيانات'**
+  String get actionExportData;
+
+  /// No description provided for @actionChangePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get actionChangePassword;
+
+  /// No description provided for @actionLogoutAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج من جميع الأجهزة'**
+  String get actionLogoutAll;
+
+  /// No description provided for @actionDeleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get actionDeleteAccount;
+
+  /// No description provided for @actionResetPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get actionResetPassword;
+
+  /// No description provided for @actionManualSync.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزامنة يدوية'**
+  String get actionManualSync;
+
+  /// No description provided for @actionBulkImport.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد مجمّع'**
+  String get actionBulkImport;
+
+  /// No description provided for @actionCompleteTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال المهمة'**
+  String get actionCompleteTask;
+
+  /// No description provided for @actionReopenTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فتح المهمة'**
+  String get actionReopenTask;
+
+  /// No description provided for @actionEditTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المهمة'**
+  String get actionEditTask;
+
+  /// No description provided for @actionChangeRsvp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل حالة الحضور'**
+  String get actionChangeRsvp;
+
+  /// No description provided for @actionAssignTable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخصيص الطاولة'**
+  String get actionAssignTable;
+
+  /// No description provided for @actionEditCompanions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المرافقين'**
+  String get actionEditCompanions;
+
+  /// No description provided for @actionEditGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات الضيف'**
+  String get actionEditGuest;
+
+  /// No description provided for @actionGroupMembership.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المجموعات'**
+  String get actionGroupMembership;
+
+  /// No description provided for @actionEditEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الفعالية'**
+  String get actionEditEvent;
+
+  /// No description provided for @actionCheckInScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الحضور'**
+  String get actionCheckInScan;
+
+  /// No description provided for @connectivityCaptivePortal.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة الواي فاي تتطلب تسجيل الدخول'**
+  String get connectivityCaptivePortal;
+
+  /// No description provided for @connectivityBackendUnreachable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخادم غير متاح حالياً • التطبيق يعمل دون اتصال'**
+  String get connectivityBackendUnreachable;
+
+  /// No description provided for @syncAndOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزامنة والتخزين دون اتصال'**
+  String get syncAndOfflineTitle;
+
+  /// No description provided for @syncStatusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة المزامنة'**
+  String get syncStatusTitle;
+
+  /// No description provided for @pendingOutboxChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغييرات معلقة للمزامنة'**
+  String get pendingOutboxChanges;
+
+  /// No description provided for @allChangesSynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع التغييرات متزامنة'**
+  String get allChangesSynced;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزامنة الآن'**
+  String get syncNow;
+
+  /// No description provided for @lastSyncedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مزامنة {time}'**
+  String lastSyncedAt(String time);
+
+  /// No description provided for @lastOnlineAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر اتصال {time}'**
+  String lastOnlineAt(String time);
+
+  /// No description provided for @databaseStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعدة البيانات المحلية'**
+  String get databaseStorage;
+
+  /// No description provided for @cachedRecords.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجلات المخزنة: {count}'**
+  String cachedRecords(int count);
+
+  /// No description provided for @importFromContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد من جهات الاتصال'**
+  String get importFromContacts;
+
+  /// No description provided for @importFromVcf.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد من ملف VCF'**
+  String get importFromVcf;
+
+  /// No description provided for @importContactsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد جهات الاتصال'**
+  String get importContactsTitle;
+
+  /// No description provided for @chooseImportMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طريقة الاستيراد'**
+  String get chooseImportMethod;
+
+  /// No description provided for @phoneContactsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر جهات اتصال مباشرة من سجل الهاتف'**
+  String get phoneContactsDesc;
+
+  /// No description provided for @vcfFileDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد جهات اتصال من ملف vCard (.vcf)'**
+  String get vcfFileDesc;
+
+  /// No description provided for @contactsPermissionRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن جهات الاتصال مطلوب'**
+  String get contactsPermissionRequired;
+
+  /// No description provided for @contactsPermissionRequiredDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج GuestFlow إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.'**
+  String get contactsPermissionRequiredDesc;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettings;
+
+  /// No description provided for @selectPhoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر رقم الهاتف'**
+  String get selectPhoneTitle;
+
+  /// No description provided for @selectPhoneDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتوي جهة الاتصال هذه على أرقام هواتف متعددة. اختر الرقم المراد استيراده:'**
+  String get selectPhoneDesc;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get selectAll;
+
+  /// No description provided for @validFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالحة'**
+  String get validFilter;
+
+  /// No description provided for @duplicatesFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكررة'**
+  String get duplicatesFilter;
+
+  /// No description provided for @invalidFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير صالحة'**
+  String get invalidFilter;
+
+  /// No description provided for @importSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {selected} · {duplicates} مكرر · {invalid} غير صالح'**
+  String importSummary(int selected, int duplicates, int invalid);
+
+  /// No description provided for @importGuestsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد {count} ضيف'**
+  String importGuestsBtn(int count);
+
+  /// No description provided for @importStaffBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد {count} موظف'**
+  String importStaffBtn(int count);
+
+  /// No description provided for @duplicateBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكرر'**
+  String get duplicateBadge;
+
+  /// No description provided for @missingInfoBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات ناقصة'**
+  String get missingInfoBadge;
+
+  /// No description provided for @noContactsFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على جهات اتصال'**
+  String get noContactsFound;
+
+  /// No description provided for @noContactsFoundDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرب البحث باسم أو رقم آخر.'**
+  String get noContactsFoundDesc;
+
+  /// No description provided for @noVcfContactsFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد جهات اتصال في الملف'**
+  String get noVcfContactsFound;
+
+  /// No description provided for @noVcfContactsFoundDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف VCF المحدد لا يحتوي على جهات اتصال صالحة.'**
+  String get noVcfContactsFoundDesc;
+
+  /// No description provided for @importingContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ استيراد جهات الاتصال...'**
+  String get importingContacts;
+
+  /// No description provided for @staffImportSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استيراد {count} من الموظفين بنجاح'**
+  String staffImportSuccess(int count);
+
+  /// No description provided for @guestsImportSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استيراد {count} من الضيوف بنجاح'**
+  String guestsImportSuccess(int count);
 }
 
 class _AppLocalizationsDelegate

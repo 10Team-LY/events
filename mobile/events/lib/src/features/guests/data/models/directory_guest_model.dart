@@ -100,6 +100,7 @@ class DirectoryGuestModel {
   final int id;
   final String name;
   final String phone;
+  final String email;
   final int defaultCompanions;
   final String notes;
   final bool isActive;
@@ -112,6 +113,7 @@ class DirectoryGuestModel {
     required this.id,
     required this.name,
     required this.phone,
+    this.email = '',
     this.defaultCompanions = 0,
     this.notes = '',
     this.isActive = true,
@@ -147,6 +149,7 @@ class DirectoryGuestModel {
       id: json['id'] as int? ?? 0,
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String? ?? '',
+      email: json['email'] as String? ?? '',
       defaultCompanions: json['default_companions'] as int? ?? 0,
       notes: json['notes'] as String? ?? '',
       isActive: json['is_active'] as bool? ?? true,
@@ -170,6 +173,7 @@ class DirectoryGuestModel {
       id: local.id,
       name: local.name,
       phone: local.phone,
+      email: '',
       defaultCompanions: local.defaultCompanions,
       notes: local.notes,
       isActive: local.isActive,
@@ -185,6 +189,7 @@ class DirectoryGuestModel {
       'id': id,
       'name': name,
       'phone': phone,
+      'email': email,
       'default_companions': defaultCompanions,
       'notes': notes,
       'is_active': isActive,
@@ -196,6 +201,7 @@ class DirectoryGuestModel {
     int? id,
     String? name,
     String? phone,
+    String? email,
     int? defaultCompanions,
     String? notes,
     bool? isActive,
@@ -208,6 +214,7 @@ class DirectoryGuestModel {
       id: id ?? this.id,
       name: name ?? this.name,
       phone: phone ?? this.phone,
+      email: email ?? this.email,
       defaultCompanions: defaultCompanions ?? this.defaultCompanions,
       notes: notes ?? this.notes,
       isActive: isActive ?? this.isActive,

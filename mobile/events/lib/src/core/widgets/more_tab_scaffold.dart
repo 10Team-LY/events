@@ -71,7 +71,7 @@ class MoreTabScaffold extends StatelessWidget {
       ),
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButton != null
-          ? const AlwaysRightFloatFabLocation()
+          ? AlwaysRightFloatFabLocation.of(context, respectBottomNav: false)
           : null,
       bottomNavigationBar: bottomNavigationBar,
       body: SafeArea(

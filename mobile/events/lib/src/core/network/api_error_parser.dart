@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 
 /// Central utility to extract user-friendly error messages from API responses,
@@ -20,6 +21,19 @@ class ApiErrorParser {
     String? locale,
   }) {
     final isArabic = locale?.toLowerCase().startsWith('ar') ?? false;
+
+    if (error is TimeoutException) {
+      return isArabic
+          ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
+          : 'Unable to reach the server. Please try again later.';
+    }
+
+    if (error is Map) {
+      final parsed = _extractFromData(error);
+      if (parsed != null && parsed.trim().isNotEmpty) {
+        return parsed;
+      }
+    }
 
     if (error is DioException) {
       final response = error.response;
@@ -58,13 +72,10 @@ class ApiErrorParser {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
-          return isArabic
-              ? 'انتهت مهلة الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت.'
-              : 'Connection timed out. Please check your internet connection.';
         case DioExceptionType.connectionError:
           return isArabic
-              ? 'تعذر الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت.'
-              : 'Network connection error. Please check your internet connection.';
+              ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
+              : 'Unable to reach the server. Please try again later.';
         case DioExceptionType.cancel:
           return isArabic ? 'تم إلغاء العملية.' : 'Request was cancelled.';
         default:
@@ -74,6 +85,11 @@ class ApiErrorParser {
 
     if (error != null) {
       final str = error.toString();
+      if (str.contains('SocketException') || str.contains('TimeoutException')) {
+        return isArabic
+            ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
+            : 'Unable to reach the server. Please try again later.';
+      }
       if (str.startsWith('Exception: ')) {
         return str.substring('Exception: '.length);
       }

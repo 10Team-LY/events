@@ -394,7 +394,7 @@ class GuestsProvider extends ChangeNotifier {
         _errorMessage = null;
         notifyListeners();
         try {
-          await _syncService.syncDelta();
+          await _syncService.syncDelta(source: 'event_guests_refresh');
         } catch (e) {
           _errorMessage = ApiErrorParser.parse(e);
         }
@@ -488,6 +488,12 @@ class GuestsProvider extends ChangeNotifier {
   }
 
   Future<void> updateGuest(int guestId, Map<String, dynamic> data) async {
+    if (data.containsKey('allowed_companions') && _db != null) {
+      final comp = data['allowed_companions'] as int?;
+      if (comp != null) {
+        await _db.updateEventGuestCompanions(guestId, comp);
+      }
+    }
     final updated = await _repository.updateGuest(guestId, data);
     final idx = _guests.indexWhere((g) => g.id == guestId);
     if (idx != -1) {
@@ -523,7 +529,9 @@ class GuestsProvider extends ChangeNotifier {
     );
 
     clearSelection();
-    await loadGuests(refresh: true);
+    if (_db == null) {
+      await loadGuests(refresh: true);
+    }
     return result;
   }
 
@@ -536,11 +544,7 @@ class GuestsProvider extends ChangeNotifier {
 
   Future<void> loadTables() async {
     if (_db != null) {
-      if (_syncService != null) {
-        try {
-          await _syncService.syncDelta();
-        } catch (_) {}
-      }
+      // Tables are streamed reactively from Drift via _tablesSub
       return;
     }
 

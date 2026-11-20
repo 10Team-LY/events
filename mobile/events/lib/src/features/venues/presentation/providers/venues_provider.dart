@@ -6,14 +6,16 @@ import '../../../../core/sync/sync_service.dart';
 import '../../../../core/utils/arabic_text_utils.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../home/data/models/venue_model.dart';
-import '../../../home/data/repositories/dashboard_repository.dart';
+import '../../data/repositories/venues_repository.dart';
 
 enum VenuesFilter { all, withEvents, noEvents, active, archived, needsLocation }
 
 class VenuesProvider extends ChangeNotifier {
-  final DashboardRepository _repository;
+  final VenuesRepository _repository;
   final AppDatabase? _db;
   final SyncService? _syncService;
+
+  VenuesRepository get repository => _repository;
 
   StreamSubscription? _venuesSub;
   StreamSubscription? _eventsSub;
@@ -71,8 +73,8 @@ class VenuesProvider extends ChangeNotifier {
     if (_selectedIds.isEmpty) return false;
     final idsToDelete = _selectedIds.toList();
     try {
+      await _repository.bulkDeleteVenues(idsToDelete);
       for (final id in idsToDelete) {
-        await _repository.deleteVenue(id);
         invalidateVenueEvents(id);
       }
       _venues.removeWhere((v) => idsToDelete.contains(v.id));
@@ -94,10 +96,12 @@ class VenuesProvider extends ChangeNotifier {
     if (_selectedIds.isEmpty) return false;
     final idsToToggle = _selectedIds.toList();
     try {
+      await _repository.bulkSetArchiveVenues(idsToToggle, isActive);
       for (final id in idsToToggle) {
-        final updated = await _repository.updateVenue(id, {'is_active': isActive});
         final idx = _venues.indexWhere((v) => v.id == id);
-        if (idx != -1) _venues[idx] = updated;
+        if (idx != -1) {
+          _venues[idx] = _venues[idx].copyWith(isActive: isActive);
+        }
       }
       _selectedIds.clear();
       _isMultiSelectMode = false;
@@ -130,7 +134,7 @@ class VenuesProvider extends ChangeNotifier {
 
   void _initDriftStreams() {
     if (_db == null) return;
-    _venuesSub = _db.watchVenues().listen((venues) {
+    _venuesSub = _db.watchAllVenues().listen((venues) {
       _rawLocalVenues = venues;
       _rebuildFromLocal();
     });
@@ -187,6 +191,7 @@ class VenuesProvider extends ChangeNotifier {
   }
 
   List<VenueModel> get allVenues => _venues;
+  List<VenueModel> get venues => _venues;
   VenueModel? get selectedVenue => _selectedVenue;
   VenuesFilter get currentFilter => _currentFilter;
   String get searchQuery => _searchQuery;
@@ -243,19 +248,52 @@ class VenuesProvider extends ChangeNotifier {
   }
 
   Future<void> loadVenues() async {
+    if (_db != null) {
+      _rebuildFromLocal();
+      return;
+    }
+
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
+      _venues = await _repository.fetchVenues();
+      if (_selectedVenue != null) {
+        final match = _venues.where((v) => v.id == _selectedVenue!.id);
+        _selectedVenue = match.isNotEmpty ? match.first : null;
+      }
+    } catch (e) {
+      _errorMessage = ApiErrorParser.extractMessage(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Explicit pull-to-refresh for venues
+  Future<void> refreshVenues() async {
+    if (_db != null) {
       if (_syncService != null) {
-        await _syncService.syncDelta();
-      } else {
-        _venues = await _repository.fetchVenues();
-        if (_selectedVenue != null) {
-          final match = _venues.where((v) => v.id == _selectedVenue!.id);
-          _selectedVenue = match.isNotEmpty ? match.first : null;
+        try {
+          await _syncService.syncDelta(source: 'venues_pull_to_refresh', force: true);
+        } catch (e) {
+          _errorMessage = ApiErrorParser.extractMessage(e);
         }
+      }
+      _rebuildFromLocal();
+      return;
+    }
+
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _venues = await _repository.fetchVenues();
+      if (_selectedVenue != null) {
+        final match = _venues.where((v) => v.id == _selectedVenue!.id);
+        _selectedVenue = match.isNotEmpty ? match.first : null;
       }
     } catch (e) {
       _errorMessage = ApiErrorParser.extractMessage(e);

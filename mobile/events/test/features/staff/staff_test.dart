@@ -111,6 +111,18 @@ class MockStaffRepository extends Fake implements StaffRepository {
     deleteCalled = true;
     staffToReturn.removeWhere((s) => s.id == staffId);
   }
+
+  @override
+  Future<BulkDeleteStaffResult> bulkDeleteStaff(List<int> staffIds) async {
+    deleteCalled = true;
+    staffToReturn.removeWhere((s) => staffIds.contains(s.id));
+    return BulkDeleteStaffResult(
+      deletedCount: staffIds.length,
+      deletedIds: staffIds,
+      failedCount: 0,
+      failed: const [],
+    );
+  }
 }
 
 void main() {
@@ -378,6 +390,41 @@ void main() {
       expect(provider.selectedCount, 0);
       expect(provider.allStaff.length, 1);
       expect(provider.allStaff.first.id, 2);
+    });
+
+    test('StaffMemberModel assignedEventIds and picker active staff qualification', () {
+      final invitedStaff = StaffMemberModel(
+        id: 1,
+        fullName: 'New Invited Staff',
+        phoneNumber: '0910000001',
+        isActive: true,
+        status: 'invited',
+        assignedEvents: [
+          StaffAssignedEventModel(id: 10, title: 'Wedding'),
+          StaffAssignedEventModel(id: 20, title: 'Conference'),
+        ],
+      );
+
+      final activeStaff = StaffMemberModel(
+        id: 2,
+        fullName: 'Active Staff',
+        phoneNumber: '0910000002',
+        isActive: true,
+        status: 'active',
+      );
+
+      final disabledStaff = StaffMemberModel(
+        id: 3,
+        fullName: 'Disabled Staff',
+        phoneNumber: '0910000003',
+        isActive: false,
+        status: 'disabled',
+      );
+
+      expect(invitedStaff.assignedEventIds, {10, 20});
+      expect(invitedStaff.isActive && !invitedStaff.isDisabled, isTrue);
+      expect(activeStaff.isActive && !activeStaff.isDisabled, isTrue);
+      expect(disabledStaff.isActive && !disabledStaff.isDisabled, isFalse);
     });
   });
 }

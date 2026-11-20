@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 part 'app_database.g.dart';
 
@@ -209,6 +210,33 @@ class StaffShiftsTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('LocalStaff')
+class StaffTable extends Table {
+  @override
+  String? get tableName => 'staff';
+
+  IntColumn get id => integer()();
+  TextColumn get username => text().withDefault(const Constant(''))();
+  TextColumn get email => text().withDefault(const Constant(''))();
+  TextColumn get fullName => text()();
+  TextColumn get phoneNumber => text().withDefault(const Constant(''))();
+  TextColumn get role => text().withDefault(const Constant('staff'))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  TextColumn get status => text().withDefault(const Constant('invited'))();
+  IntColumn get assignedEventsCount => integer().withDefault(const Constant(0))();
+  TextColumn get assignedEventIds => text().withDefault(const Constant('[]'))(); // Serialized JSON array of IDs
+  DateTimeColumn get invitedAt => dateTime().nullable()();
+  DateTimeColumn get lastLogin => dateTime().nullable()();
+  DateTimeColumn get disabledAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  BoolColumn get mustChangePassword => boolean().withDefault(const Constant(false))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 class PendingScans extends Table {
   TextColumn get idempotencyKey => text()();
   IntColumn get eventId => integer()();
@@ -273,6 +301,7 @@ class OutboxMutationsTable extends Table {
   EventGuestsTable,
   TasksTable,
   StaffShiftsTable,
+  StaffTable,
   PendingScans,
   SyncMetadataTable,
   OutboxMutationsTable,
@@ -281,7 +310,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -298,6 +327,8 @@ class AppDatabase extends _$AppDatabase {
               await m.deleteTable(table.actualTableName);
               await m.createTable(table);
             }
+          } else if (from == 2 && to >= 3) {
+            await m.createTable(staffTable);
           }
         },
       );
@@ -350,6 +381,9 @@ class AppDatabase extends _$AppDatabase {
             break;
           case 'staff_shifts':
             await (delete(staffShiftsTable)..where((t) => t.id.isIn(ids))).go();
+            break;
+          case 'staff':
+            await (delete(staffTable)..where((t) => t.id.isIn(ids))).go();
             break;
         }
       }
@@ -570,6 +604,41 @@ class AppDatabase extends _$AppDatabase {
             }).toList();
             await batch((b) => b.insertAllOnConflictUpdate(staffShiftsTable, companions));
             break;
+
+          case 'staff':
+            final companions = rawList.map((item) {
+              final m = item as Map<String, dynamic>;
+              List<dynamic> eventIds = [];
+              if (m['assigned_event_ids'] is List) {
+                eventIds = m['assigned_event_ids'] as List;
+              } else if (m['assigned_events'] is List) {
+                eventIds = (m['assigned_events'] as List)
+                    .map((e) => e is Map ? e['id'] : e)
+                    .where((e) => e != null)
+                    .toList();
+              }
+              return StaffTableCompanion(
+                id: Value(_parseInt(m['id'])),
+                username: Value(m['username']?.toString() ?? ''),
+                email: Value(m['email']?.toString() ?? ''),
+                fullName: Value(m['full_name']?.toString() ?? m['name']?.toString() ?? ''),
+                phoneNumber: Value(m['phone_number']?.toString() ?? m['phone']?.toString() ?? ''),
+                role: Value(m['role']?.toString() ?? 'staff'),
+                isActive: Value(_parseBool(m['is_active'], true)),
+                status: Value(m['status']?.toString() ?? 'invited'),
+                assignedEventsCount: Value(_parseInt(m['assigned_events_count'], eventIds.length)),
+                assignedEventIds: Value(jsonEncode(eventIds)),
+                invitedAt: Value(_parseDateTime(m['invited_at'])),
+                lastLogin: Value(_parseDateTime(m['last_login'])),
+                disabledAt: Value(_parseDateTime(m['disabled_at'])),
+                createdAt: Value(_parseDateTime(m['date_joined'] ?? m['created_at'])),
+                mustChangePassword: Value(_parseBool(m['must_change_password'], false)),
+                version: Value(_parseInt(m['version'], 1)),
+                updatedAt: Value(_parseDateTime(m['updated_at'])),
+              );
+            }).toList();
+            await batch((b) => b.insertAllOnConflictUpdate(staffTable, companions));
+            break;
         }
       }
 
@@ -607,6 +676,7 @@ class AppDatabase extends _$AppDatabase {
   // ---------- REACTIVE UI STREAMS ----------
 
   Stream<List<LocalEvent>> watchEvents() {
+    debugPrint('[LOCAL_READ] Table: events');
     return (select(eventsTable)
           ..where((t) => t.isActive.equals(true))
           ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc)]))
@@ -614,17 +684,88 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Stream<LocalEvent?> watchEvent(int id) {
+    debugPrint('[LOCAL_READ] Table: events, id: $id');
     return (select(eventsTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
+  Future<LocalEvent?> getEvent(int id) {
+    return (select(eventsTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<List<LocalEvent>> getEvents() {
+    return (select(eventsTable)
+          ..where((t) => t.isActive.equals(true))
+          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc)]))
+        .get();
+  }
+
   Stream<List<LocalVenue>> watchVenues() {
+    debugPrint('[LOCAL_READ] Table: venues');
     return (select(venuesTable)
           ..where((t) => t.isActive.equals(true))
           ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
         .watch();
   }
 
+  Stream<List<LocalVenue>> watchAllVenues() {
+    debugPrint('[LOCAL_READ] Table: venues (all)');
+    return (select(venuesTable)
+          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+        .watch();
+  }
+
+  Future<LocalVenue?> getVenue(int id) {
+    return (select(venuesTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<List<LocalVenue>> getVenues() {
+    return (select(venuesTable)
+          ..where((t) => t.isActive.equals(true))
+          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+        .get();
+  }
+
+  Future<List<LocalVenue>> getAllVenues() {
+    return (select(venuesTable)
+          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+        .get();
+  }
+
+  Future<void> upsertVenue(VenuesTableCompanion companion) {
+    return into(venuesTable).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteVenue(int id) {
+    return (delete(venuesTable)..where((t) => t.id.equals(id))).go();
+  }
+
+  Stream<List<LocalStaff>> watchStaff() {
+    debugPrint('[LOCAL_READ] Table: staff');
+    return (select(staffTable)
+          ..orderBy([(t) => OrderingTerm(expression: t.fullName, mode: OrderingMode.asc)]))
+        .watch();
+  }
+
+  Future<List<LocalStaff>> getStaffList() {
+    return (select(staffTable)
+          ..orderBy([(t) => OrderingTerm(expression: t.fullName, mode: OrderingMode.asc)]))
+        .get();
+  }
+
+  Future<LocalStaff?> getStaffMember(int id) {
+    return (select(staffTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<void> upsertStaff(StaffTableCompanion companion) {
+    return into(staffTable).insertOnConflictUpdate(companion);
+  }
+
+  Future<void> deleteStaff(int id) {
+    return (delete(staffTable)..where((t) => t.id.equals(id))).go();
+  }
+
   Stream<List<LocalTable>> watchTables(int eventId) {
+    debugPrint('[LOCAL_READ] Table: tables, eventId: $eventId');
     return (select(tablesTable)
           ..where((t) => t.eventId.equals(eventId))
           ..orderBy([(t) => OrderingTerm(expression: t.tableNumber, mode: OrderingMode.asc)]))
@@ -632,10 +773,18 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Stream<List<LocalDirectoryGuest>> watchDirectoryGuests() {
+    debugPrint('[LOCAL_READ] Table: directory_guests');
     return (select(directoryGuestsTable)
           ..where((t) => t.isActive.equals(true))
           ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
         .watch();
+  }
+
+  Future<List<LocalDirectoryGuest>> getDirectoryGuests() {
+    return (select(directoryGuestsTable)
+          ..where((t) => t.isActive.equals(true))
+          ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+        .get();
   }
 
   Stream<List<LocalGuestGroup>> watchGuestGroups() {
@@ -643,18 +792,33 @@ class AppDatabase extends _$AppDatabase {
         .watch();
   }
 
+  Future<List<LocalGuestGroup>> getGuestGroups() {
+    return (select(guestGroupsTable)..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
+        .get();
+  }
+
   Stream<List<LocalGuestGroupMembership>> watchGuestGroupMemberships() {
     return select(guestGroupMembershipsTable).watch();
   }
 
+  Future<List<LocalGuestGroupMembership>> getGuestGroupMemberships() {
+    return select(guestGroupMembershipsTable).get();
+  }
+
   Stream<List<LocalEventGuest>> watchEventGuests(int eventId) {
+    debugPrint('[LOCAL_READ] Table: event_guests, eventId: $eventId');
     return (select(eventGuestsTable)
           ..where((t) => t.eventId.equals(eventId))
           ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
         .watch();
   }
 
+  Future<List<LocalEventGuest>> getEventGuests(int eventId) {
+    return (select(eventGuestsTable)..where((t) => t.eventId.equals(eventId))).get();
+  }
+
   Stream<List<LocalTask>> watchTasks(int eventId) {
+    debugPrint('[LOCAL_READ] Table: tasks, eventId: $eventId');
     return (select(tasksTable)
           ..where((t) => t.eventId.equals(eventId))
           ..orderBy([(t) => OrderingTerm(expression: t.dueDate, mode: OrderingMode.asc)]))
@@ -674,6 +838,163 @@ class AppDatabase extends _$AppDatabase {
 
   Future<LocalSyncMetadata?> getSyncMetadata() {
     return (select(syncMetadataTable)..where((t) => t.key.equals('sync_state'))).getSingleOrNull();
+  }
+
+  /// Statically stamps the currently active tenant slug in sync metadata for tenant isolation.
+  Future<void> setActiveTenantSlug(String tenantSlug) async {
+    await into(syncMetadataTable).insertOnConflictUpdate(
+      SyncMetadataTableCompanion(
+        key: const Value('active_tenant_slug'),
+        serverTime: Value(tenantSlug),
+      ),
+    );
+  }
+
+  /// Returns the cached tenant slug associated with this local database instance.
+  Future<String?> getActiveTenantSlug() async {
+    final row = await (select(syncMetadataTable)..where((t) => t.key.equals('active_tenant_slug'))).getSingleOrNull();
+    return row?.serverTime;
+  }
+
+  /// Checks whether the initial database bootstrap completed successfully.
+  Future<bool> isBootstrapComplete() async {
+    final meta = await getSyncMetadata();
+    return meta != null && meta.lastBootstrapAt != null && meta.cursor >= BigInt.zero;
+  }
+
+  /// Checks whether any Tier-1 local data (events or venues) is cached in Drift.
+  Future<bool> hasTier1Data() async {
+    final eventCountExpr = eventsTable.id.count();
+    final eventRow = await (selectOnly(eventsTable)..addColumns([eventCountExpr])).getSingleOrNull();
+    final eventCount = eventRow?.read(eventCountExpr) ?? 0;
+    if (eventCount > 0) return true;
+
+    final venueCountExpr = venuesTable.id.count();
+    final venueRow = await (selectOnly(venuesTable)..addColumns([venueCountExpr])).getSingleOrNull();
+    final venueCount = venueRow?.read(venueCountExpr) ?? 0;
+    return venueCount > 0;
+  }
+
+  /// Returns the count of pending outbox mutations waiting for sync.
+  Future<int> getPendingOutboxCount() async {
+    final countExpr = outboxMutationsTable.id.count();
+    final row = await (selectOnly(outboxMutationsTable)
+          ..addColumns([countExpr])
+          ..where(outboxMutationsTable.status.equals('pending')))
+        .getSingleOrNull();
+    return row?.read(countExpr) ?? 0;
+  }
+
+  /// Stream emitting the count of pending outbox mutations.
+  Stream<int> watchPendingOutboxCount() {
+    final countExpr = outboxMutationsTable.id.count();
+    return (selectOnly(outboxMutationsTable)
+          ..addColumns([countExpr])
+          ..where(outboxMutationsTable.status.equals('pending')))
+        .watchSingle()
+        .map((row) => row.read(countExpr) ?? 0);
+  }
+
+  /// Enqueue an outbox mutation for background sync.
+  Future<int> enqueueOutboxMutation({
+    required String idempotencyKey,
+    required String endpoint,
+    required String httpMethod,
+    String payloadJson = '{}',
+    int expectedVersion = 1,
+  }) {
+    return into(outboxMutationsTable).insert(
+      OutboxMutationsTableCompanion.insert(
+        idempotencyKey: idempotencyKey,
+        endpoint: endpoint,
+        httpMethod: httpMethod,
+        payloadJson: Value(payloadJson),
+        expectedVersion: Value(expectedVersion),
+        createdAt: DateTime.now(),
+        attempts: const Value(0),
+        status: const Value('pending'),
+      ),
+    );
+  }
+
+  /// Get pending or stalled outbox mutations ordered by id (FIFO).
+  Future<List<LocalOutboxMutation>> getPendingOutboxMutations() {
+    return (select(outboxMutationsTable)
+          ..where((t) => t.status.equals('pending') | t.status.equals('in_flight'))
+          ..orderBy([(t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc)]))
+        .get();
+  }
+
+  /// Update the status of an outbox mutation.
+  Future<int> updateOutboxMutationStatus(
+    int id, {
+    required String status,
+    String? errorMessage,
+    int? attempts,
+  }) {
+    return (update(outboxMutationsTable)..where((t) => t.id.equals(id))).write(
+      OutboxMutationsTableCompanion(
+        status: Value(status),
+        errorMessage: Value(errorMessage),
+        attempts: attempts != null ? Value(attempts) : const Value.absent(),
+      ),
+    );
+  }
+
+  /// Delete an outbox mutation after successful sync and reconciliation.
+  Future<int> deleteOutboxMutation(int id) {
+    return (delete(outboxMutationsTable)..where((t) => t.id.equals(id))).go();
+  }
+
+  /// Watch single staff member by id.
+  Stream<LocalStaff?> watchStaffMember(int id) {
+    debugPrint('[LOCAL_READ] Table: staff, id: $id');
+    return (select(staffTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+  }
+
+  /// Watch single directory guest by id.
+  Stream<LocalDirectoryGuest?> watchDirectoryGuest(int id) {
+    debugPrint('[LOCAL_READ] Table: directory_guests, id: $id');
+    return (select(directoryGuestsTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+  }
+
+  /// Watch single event guest by id.
+  Stream<LocalEventGuest?> watchEventGuest(int id) {
+    debugPrint('[LOCAL_READ] Table: event_guests, id: $id');
+    return (select(eventGuestsTable)..where((t) => t.id.equals(id))).watchSingleOrNull();
+  }
+
+  /// Watch events for a specific venue.
+  Stream<List<LocalEvent>> watchEventsForVenue(int venueId) {
+    debugPrint('[LOCAL_READ] Table: events, venueId: $venueId');
+    return (select(eventsTable)
+          ..where((t) => t.venueId.equals(venueId) & t.isActive.equals(true))
+          ..orderBy([(t) => OrderingTerm(expression: t.date, mode: OrderingMode.asc)]))
+        .watch();
+  }
+
+  /// Returns total count of cached business entities in SQLite.
+  Future<int> getTotalCachedCount() async {
+    int total = 0;
+    final vCount = await (selectOnly(venuesTable)..addColumns([venuesTable.id.count()])).getSingleOrNull();
+    total += vCount?.read(venuesTable.id.count()) ?? 0;
+
+    final eCount = await (selectOnly(eventsTable)..addColumns([eventsTable.id.count()])).getSingleOrNull();
+    total += eCount?.read(eventsTable.id.count()) ?? 0;
+
+    final gCount = await (selectOnly(directoryGuestsTable)..addColumns([directoryGuestsTable.id.count()])).getSingleOrNull();
+    total += gCount?.read(directoryGuestsTable.id.count()) ?? 0;
+
+    final egCount = await (selectOnly(eventGuestsTable)..addColumns([eventGuestsTable.id.count()])).getSingleOrNull();
+    total += egCount?.read(eventGuestsTable.id.count()) ?? 0;
+
+    final tCount = await (selectOnly(tasksTable)..addColumns([tasksTable.id.count()])).getSingleOrNull();
+    total += tCount?.read(tasksTable.id.count()) ?? 0;
+
+    final sCount = await (selectOnly(staffTable)..addColumns([staffTable.id.count()])).getSingleOrNull();
+    total += sCount?.read(staffTable.id.count()) ?? 0;
+
+    return total;
   }
 
   // ---------- GATE SCANNER & OFFLINE COMPATIBILITY HELPERS ----------
@@ -696,6 +1017,16 @@ class AppDatabase extends _$AppDatabase {
   Future<int> markGuestCheckedIn(String qrToken) {
     return (update(eventGuestsTable)..where((t) => t.qrToken.equals(qrToken))).write(
       const EventGuestsTableCompanion(isCheckedIn: Value(true)),
+    );
+  }
+
+  /// Update guest allowed companions locally
+  Future<int> updateEventGuestCompanions(int guestId, int allowedCompanions) {
+    return (update(eventGuestsTable)..where((t) => t.id.equals(guestId))).write(
+      EventGuestsTableCompanion(
+        allowedCompanions: Value(allowedCompanions),
+        updatedAt: Value(DateTime.now()),
+      ),
     );
   }
 

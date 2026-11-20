@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/utils/arabic_text_utils.dart';
 import '../../data/models/directory_guest_model.dart';
@@ -34,6 +35,8 @@ class DirectoryGuestsProvider extends ChangeNotifier {
   }
 
   void _initDriftStreams() {
+    primeFromLocal();
+
     _metadataSub = _db!.watchSyncMetadata().listen((meta) {
       if (meta != null) {
         _directoryMode = meta.directoryMode;
@@ -56,9 +59,22 @@ class DirectoryGuestsProvider extends ChangeNotifier {
     });
   }
 
-  void _applyLocalGuests() {
-    if (_directoryMode != 'full') return;
+  Future<void> primeFromLocal() async {
+    if (_db == null) return;
+    try {
+      final results = await Future.wait([
+        _db.getDirectoryGuests(),
+        _db.getGuestGroups(),
+        _db.getGuestGroupMemberships(),
+      ]);
+      _rawLocalGuests = results[0] as List<LocalDirectoryGuest>;
+      _rawLocalGroups = results[1] as List<LocalGuestGroup>;
+      _rawLocalMemberships = results[2] as List<LocalGuestGroupMembership>;
+      _applyLocalGuests();
+    } catch (_) {}
+  }
 
+  void _applyLocalGuests() {
     // 1. Build guestId -> Set<groupId> map from reactive memberships table
     final guestGroupIdsMap = <int, Set<int>>{};
     for (final m in _rawLocalMemberships) {
@@ -113,6 +129,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       allGuests.add(DirectoryGuestModel.fromLocal(raw, guestGroups));
     }
 
+    _allGuests = allGuests;
     var filtered = allGuests;
 
     if (_selectedGroupId != null) {
@@ -143,6 +160,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<DirectoryGuestModel> _allGuests = [];
   List<DirectoryGuestModel> _guests = [];
   List<GuestGroupModel> _groups = [];
   int? _selectedGroupId;
@@ -156,6 +174,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
   final Set<int> _selectedIds = {};
   bool _isMultiSelectMode = false;
 
+  List<DirectoryGuestModel> get allGuests => _allGuests;
   List<DirectoryGuestModel> get guests => _guests;
   List<GuestGroupModel> get groups => _groups;
   int? get selectedGroupId => _selectedGroupId;
@@ -166,30 +185,40 @@ class DirectoryGuestsProvider extends ChangeNotifier {
   bool get hasNext => _hasNext;
   Set<int> get selectedIds => _selectedIds;
   bool get isMultiSelectMode => _isMultiSelectMode;
+  bool get isSelectionMode => _isMultiSelectMode;
   int get selectedCount => _selectedIds.length;
 
-  Future<void> loadInitialData() async {
-    if (_db != null && _directoryMode == 'full') {
-      if (_syncService != null) {
-        _isLoading = true;
-        _errorMessage = null;
-        notifyListeners();
-        try {
-          await _syncService.syncDelta();
-        } catch (e) {
-          _errorMessage = e.toString();
-        } finally {
-          _isLoading = false;
-          notifyListeners();
-        }
+  /// Complete local reset on logout or tenant switch to prevent cross-tenant guest leakage.
+  void clear() {
+    _allGuests = [];
+    _guests = [];
+    _groups = [];
+    _rawLocalGuests = [];
+    _rawLocalGroups = [];
+    _rawLocalMemberships = [];
+    _selectedIds.clear();
+    _isMultiSelectMode = false;
+    _searchQuery = '';
+    _selectedGroupId = null;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  Future<void> loadDirectory({bool silent = false}) async {
+    if (_db != null) {
+      // Local SQLite is the primary source of truth - zero network read
+      if (_allGuests.isEmpty) {
+        await primeFromLocal();
       }
       _applyLocalGuests();
       return;
     }
 
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       final results = await Future.wait([
@@ -203,34 +232,39 @@ class DirectoryGuestsProvider extends ChangeNotifier {
 
       _groups = results[0] as List<GuestGroupModel>;
       final guestResp = results[1] as PaginatedDirectoryGuestsResponse;
-      _guests = guestResp.guests;
-      _totalCount = guestResp.totalCount;
-      _hasNext = guestResp.hasNext;
-      _currentPage = 1;
+      if (guestResp.guests.isNotEmpty || _allGuests.isEmpty) {
+        _guests = guestResp.guests;
+        _allGuests = guestResp.guests;
+        _totalCount = guestResp.totalCount;
+        _hasNext = guestResp.hasNext;
+        _currentPage = 1;
+      }
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
+  Future<void> loadInitialData({bool silent = false}) => loadDirectory(silent: silent);
+
   Future<void> refresh() async {
-    if (_db != null && _directoryMode == 'full') {
+    if (_db != null) {
       if (_syncService != null) {
-        await _syncService.syncDelta();
+        await _syncService.syncDelta(source: 'directory_guests_refresh');
       }
-      _applyLocalGuests();
+      await primeFromLocal();
       return;
     }
-    await loadInitialData();
+    await loadDirectory();
   }
 
   Future<void> setSelectedGroup(int? groupId) async {
     if (_selectedGroupId == groupId) return;
     _selectedGroupId = groupId;
     clearSelection();
-    if (_db != null && _directoryMode == 'full') {
+    if (_db != null) {
       _applyLocalGuests();
     } else {
       await _loadGuestsPage(1);
@@ -241,7 +275,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
     if (_searchQuery == query) return;
     _searchQuery = query;
     clearSelection();
-    if (_db != null && _directoryMode == 'full') {
+    if (_db != null) {
       _applyLocalGuests();
     } else {
       await _loadGuestsPage(1);
@@ -263,7 +297,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       _currentPage = nextPage;
       notifyListeners();
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
     }
   }
@@ -284,7 +318,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       _hasNext = resp.hasNext;
       _currentPage = page;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -338,13 +372,16 @@ class DirectoryGuestsProvider extends ChangeNotifier {
         groupIds: groupIds,
       );
       _guests.insert(0, created);
+      if (!_allGuests.any((g) => g.id == created.id)) {
+        _allGuests.insert(0, created);
+      }
       _totalCount += 1;
       // Refresh groups to update member counts
       _groups = await _repository.fetchGroups();
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
@@ -377,7 +414,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
@@ -393,29 +430,26 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
   }
 
-  /// Bulk deletes all currently selected guests from the directory.
+  /// Bulk deletes all currently selected guests from the directory using a single API request.
   Future<bool> deleteSelected() async {
     if (_selectedIds.isEmpty) return false;
     final idsToDelete = _selectedIds.toList();
     try {
-      for (final id in idsToDelete) {
-        await _repository.deleteGuest(id);
-      }
+      await _repository.bulkDeleteGuests(idsToDelete);
       _guests.removeWhere((g) => idsToDelete.contains(g.id));
       _totalCount = (_totalCount - idsToDelete.length).clamp(0, double.infinity).toInt();
       _selectedIds.clear();
       _isMultiSelectMode = false;
-      _groups = await _repository.fetchGroups();
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
@@ -433,7 +467,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       notifyListeners();
       return created;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return null;
     }
@@ -449,7 +483,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
@@ -467,7 +501,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
@@ -481,7 +515,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       await refresh();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }
@@ -493,7 +527,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
       await refresh();
       return true;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = ApiErrorParser.parse(e);
       notifyListeners();
       return false;
     }

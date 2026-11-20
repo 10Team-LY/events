@@ -2,21 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
+import '../../../../core/layout/shell_insets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/always_right_fab_location.dart';
 import '../../../../core/widgets/app_dropdown_search_bar.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
+import '../../../../core/widgets/app_floating_action_button.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../routing/app_router.dart';
 import '../../../events/data/repositories/events_repository.dart';
 import '../../../events/presentation/providers/events_provider.dart';
 import '../../../events/presentation/screens/event_details_screen.dart';
 import '../../../events/presentation/screens/event_form_screen.dart';
 import '../../../events/presentation/widgets/event_card.dart';
+import '../../../venues/presentation/providers/venues_provider.dart';
 import '../dialogs/create_venue_dialog.dart';
-import '../providers/dashboard_provider.dart';
 
 class EventsView extends StatefulWidget {
   const EventsView({super.key});
@@ -69,20 +72,17 @@ class _EventsViewState extends State<EventsView> {
   }
 
   void _openCreateEvent(BuildContext context) async {
-    final dashProvider = context.read<DashboardProvider>();
+    final venuesProv = context.read<VenuesProvider>();
     final isOwner = context.read<AuthProvider>().isOwner;
 
-    // Check if venue onboarding step 1 is required
-    if (isOwner && dashProvider.venues.isEmpty) {
+    // Check if venue onboarding step 1 is required (no venues created yet)
+    if (isOwner && venuesProv.allVenues.isEmpty) {
       final venue = await CreateVenueDialog.show(context);
       if (venue == null || !context.mounted) return;
     }
 
     if (!context.mounted) return;
-    final created = await EventFormScreen.push(context);
-    if (created != null && context.mounted) {
-      context.read<EventsProvider>().loadEvents(refresh: true);
-    }
+    context.pushNewEvent();
   }
 
   Future<void> _handleEventCardAction(
@@ -233,9 +233,14 @@ class _EventsViewState extends State<EventsView> {
     final authProvider = context.watch<AuthProvider>();
     final isOwner = authProvider.isOwner;
     final eventsProv = context.watch<EventsProvider>();
+    final hasFab = isOwner && eventsProv.events.isNotEmpty;
+    final baseInsets = ShellInsets.of(context);
+    final insets = baseInsets.copyWith(fabVisible: hasFab);
 
-    return Scaffold(
-      backgroundColor: scaffoldBg,
+    return ShellInsets(
+      data: insets,
+      child: Scaffold(
+        backgroundColor: scaffoldBg,
       appBar: AppBar(
         title: Text(
           l10n.eventsHeader,
@@ -318,7 +323,7 @@ class _EventsViewState extends State<EventsView> {
                                     )
                               : ListView.separated(
                                   controller: _scrollController,
-                                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+                                  padding: EdgeInsets.fromLTRB(16, 16, 16, insets.bottomInset),
                                   itemCount: eventsProv.events.length + (eventsProv.isLoadingMore ? 1 : 0),
                                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                                   itemBuilder: (ctx, idx) {
@@ -335,11 +340,15 @@ class _EventsViewState extends State<EventsView> {
                                       event: event,
                                       isOwner: isOwner,
                                       onTap: () {
-                                        EventDetailsScreen.push(
-                                          context,
-                                          eventId: event.id,
-                                          initialEvent: event,
-                                        );
+                                        if (event.isDraft) {
+                                          context.pushEventSetup(event.id);
+                                        } else {
+                                          EventDetailsScreen.push(
+                                            context,
+                                            eventId: event.id,
+                                            initialEvent: event,
+                                          );
+                                        }
                                       },
                                       onAction: isOwner
                                           ? (action) => _handleEventCardAction(action, event, eventsProv, l10n)
@@ -381,34 +390,17 @@ class _EventsViewState extends State<EventsView> {
           ),
         ],
       ),
-      floatingActionButton: isOwner
-          ? AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
-              child: _isFabExpanded
-                  ? FloatingActionButton.extended(
-                      heroTag: 'events_view_fab_extended',
-                      backgroundColor: const Color(0xFF8B6BF7),
-                      foregroundColor: Colors.white,
-                      elevation: 4,
-                      icon: const Icon(Icons.add_rounded),
-                      label: Text(
-                        l10n.newEventBtn,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      onPressed: () => _openCreateEvent(context),
-                    )
-                  : FloatingActionButton(
-                      heroTag: 'events_view_fab_collapsed',
-                      backgroundColor: const Color(0xFF8B6BF7),
-                      foregroundColor: Colors.white,
-                      elevation: 4,
-                      child: const Icon(Icons.add_rounded),
-                      onPressed: () => _openCreateEvent(context),
-                    ),
+      floatingActionButton: isOwner && eventsProv.events.isNotEmpty
+          ? AppFloatingActionButton.extended(
+              heroTag: 'events_view_fab',
+              label: l10n.newEventBtn,
+              icon: const Icon(Icons.add_rounded),
+              isExtended: _isFabExpanded,
+              onPressed: () => _openCreateEvent(context),
             )
           : null,
-      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(),
+      floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
+      ),
     );
   }
 
@@ -417,6 +409,7 @@ class _EventsViewState extends State<EventsView> {
       children: [
         _buildFilterChip('upcoming', l10n.statusUpcoming, eventsProv),
         _buildFilterChip('live', l10n.statusLive, eventsProv),
+        _buildFilterChip('draft', 'Drafts', eventsProv),
         _buildFilterChip('finished', l10n.statusFinished, eventsProv),
         _buildFilterChip('cancelled', l10n.statusCancelled, eventsProv),
       ],

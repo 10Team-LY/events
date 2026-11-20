@@ -3,6 +3,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -125,12 +126,15 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
 
               if (provider.pollingState == PollingState.ready) {
                 final fullName = '${provider.firstName} ${provider.lastName}'.trim();
+                SharedPreferences.getInstance().then((prefs) {
+                  prefs.setBool('has_seen_onboarding', true);
+                });
                 context.read<AuthProvider>().setAuthenticated(
                   role: provider.role ?? 'admin',
                   tenantSlug: provider.tenantSlugResult ?? '',
                   fullName: fullName.isNotEmpty ? fullName : null,
                 );
-                context.go(RouteNames.decider);
+                context.go(RouteNames.authGate);
               }
             });
 

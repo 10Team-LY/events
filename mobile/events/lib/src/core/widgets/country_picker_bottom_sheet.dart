@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/models/country_code.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/utils/arabic_text_utils.dart';
@@ -52,7 +51,6 @@ class _CountryPickerBottomSheetState extends State<CountryPickerBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final l10n = AppLocalizations.of(context);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     final normQuery = normalizeArabicText(_searchQuery.toLowerCase());
@@ -69,17 +67,24 @@ class _CountryPickerBottomSheetState extends State<CountryPickerBottomSheet> {
           dial.contains(cleanDigitsQuery);
     }).toList();
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.82,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          top: false,
+          bottom: keyboardInset == 0,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -225,6 +230,7 @@ class _CountryPickerBottomSheetState extends State<CountryPickerBottomSheet> {
           ],
         ),
       ),
+    ),
     );
   }
 }

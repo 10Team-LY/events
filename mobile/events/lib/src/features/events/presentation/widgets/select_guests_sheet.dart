@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../core/database/app_database.dart';
+import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/arabic_text_utils.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../guests/data/models/directory_guest_model.dart';
 import '../../../guests/data/repositories/guest_repository.dart';
 import '../../../guests/presentation/providers/directory_guests_provider.dart';
 import '../../../guests/presentation/widgets/add_guests_sheet.dart';
@@ -15,12 +21,14 @@ class SelectGuestsSheet extends StatefulWidget {
   final int eventId;
   final Set<String> existingPhones;
   final VoidCallback? onGuestsAdded;
+  final int initialTab;
 
   const SelectGuestsSheet({
     super.key,
     required this.eventId,
     this.existingPhones = const {},
     this.onGuestsAdded,
+    this.initialTab = 0,
   });
 
   static Future<void> show(
@@ -28,6 +36,7 @@ class SelectGuestsSheet extends StatefulWidget {
     required int eventId,
     Set<String> existingPhones = const {},
     VoidCallback? onGuestsAdded,
+    int initialTab = 0,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -37,6 +46,7 @@ class SelectGuestsSheet extends StatefulWidget {
         eventId: eventId,
         existingPhones: existingPhones,
         onGuestsAdded: onGuestsAdded,
+        initialTab: initialTab,
       ),
     );
   }
@@ -57,19 +67,39 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
   int? _filterGroupId;
 
   bool _isSubmitting = false;
+  List<DirectoryGuestModel> _localGuestsFallback = [];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 2),
+    );
+    _loadLocalGuestsDirectly();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<DirectoryGuestsProvider>().loadInitialData();
+      context.read<DirectoryGuestsProvider>().loadDirectory(silent: true);
       final evProv = context.read<EventsProvider>();
       if (evProv.events.isEmpty && !evProv.isLoading) {
         evProv.loadEvents();
       }
     });
+  }
+
+  Future<void> _loadLocalGuestsDirectly() async {
+    try {
+      final db = context.read<AppDatabase?>();
+      if (db != null) {
+        final local = await db.getDirectoryGuests();
+        if (local.isNotEmpty && mounted) {
+          setState(() {
+            _localGuestsFallback = local.map((g) => DirectoryGuestModel.fromLocal(g)).toList();
+          });
+        }
+      }
+    } catch (_) {}
   }
 
   @override
@@ -89,16 +119,32 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
 
     final totalSelected = _selectedGuestIds.length + _selectedGroupIds.length + (_selectedSourceEventId != null ? 1 : 0);
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.90,
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        child: Column(
-          children: [
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        ),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.25),
+              blurRadius: 20,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          bottom: keyboardInset == 0,
+          child: Column(
+            children: [
             // Handle
             const SizedBox(height: 12),
             Container(
@@ -194,6 +240,7 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -204,14 +251,21 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
     final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
-    final filteredGuests = dirProv.guests.where((g) {
+    var sourceGuests = dirProv.allGuests.isNotEmpty ? dirProv.allGuests : dirProv.guests;
+    if (sourceGuests.isEmpty && _localGuestsFallback.isNotEmpty) {
+      sourceGuests = _localGuestsFallback;
+    }
+    final filteredGuests = sourceGuests.where((g) {
       if (_filterGroupId != null && !g.groups.any((grp) => grp.id == _filterGroupId)) {
         return false;
       }
       if (_searchCtrl.text.trim().isNotEmpty) {
-        final query = _searchCtrl.text.trim().toLowerCase();
-        final matchName = g.name.toLowerCase().contains(query);
-        final matchPhone = g.phone.contains(query);
+        final query = normalizeArabicText(_searchCtrl.text.trim().toLowerCase());
+        final normName = normalizeArabicText(g.name.toLowerCase());
+        final cleanPhone = g.phone.replaceAll(RegExp(r'[^0-9+]'), '');
+        final cleanQuery = _searchCtrl.text.trim().replaceAll(RegExp(r'[^0-9+]'), '');
+        final matchName = normName.contains(query);
+        final matchPhone = cleanQuery.isNotEmpty && cleanPhone.contains(cleanQuery);
         if (!matchName && !matchPhone) return false;
       }
       return true;
@@ -275,10 +329,12 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         Expanded(
           child: filteredGuests.isEmpty
               ? Center(
-                  child: Text(
-                    l10n?.clearFilter ?? 'لا توجد جهات اتصال مطابقة',
-                    style: AppTypography.bodySm.copyWith(color: mutedColor),
-                  ),
+                  child: dirProv.isLoading && sourceGuests.isEmpty
+                      ? const CircularProgressIndicator()
+                      : Text(
+                          l10n?.clearFilter ?? 'لا توجد جهات اتصال مطابقة',
+                          style: AppTypography.bodySm.copyWith(color: mutedColor),
+                        ),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -580,6 +636,12 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
   }
 
   Future<void> _submit() async {
+    final allowed = await ConnectivityGate.ensureActionAllowed(
+      context,
+      action: AppAction.createGuest,
+    );
+    if (!allowed || !mounted) return;
+
     setState(() => _isSubmitting = true);
     final repo = context.read<GuestRepository>();
     final l10n = AppLocalizations.of(context);
@@ -600,17 +662,31 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         setState(() => _isSubmitting = false);
         Navigator.of(context).pop();
 
-        String msg = l10n?.guestsAddedSuccess(added) ?? 'تمت إضافة $added ضيف بنجاح';
-        if (already > 0) {
-          msg += ' ($already كانوا مضافين مسبقاً)';
+        if (added > 0) {
+          String msg = l10n?.guestsAddedSuccess(added) ?? 'تمت إضافة $added ضيف بنجاح';
+          if (already > 0) {
+            msg += ' ($already كانوا مضافين مسبقاً)';
+          }
+          AppToast.success(context, msg);
+          widget.onGuestsAdded?.call();
+        } else if (already > 0) {
+          AppToast.info(
+            context,
+            l10n?.localeName == 'ar'
+                ? 'جميع الضيوف المحددين ($already) مضافون بالفعل لهذه الفعالية'
+                : 'All selected guests ($already) are already in this event',
+          );
+        } else {
+          AppToast.info(
+            context,
+            l10n?.noGuestsToAdd ?? 'لم تتم إضافة أي ضيوف',
+          );
         }
-        AppToast.success(context, msg);
-        widget.onGuestsAdded?.call();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        AppToast.error(context, e.toString());
+        AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }

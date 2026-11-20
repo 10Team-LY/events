@@ -52,8 +52,6 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
       final prov = context.read<GuestsProvider>();
       if (widget.eventId != null && prov.currentEventId != widget.eventId) {
         prov.setEventScope(widget.eventId);
-      } else if (prov.guests.isEmpty && !prov.isLoading) {
-        prov.loadGuests(refresh: true);
       }
     });
   }
@@ -100,6 +98,10 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
 
   Future<void> _whatsAppGuest(String phone) async {
     await ExternalLauncher.openWhatsAppChat(phone, '', context: context);
+  }
+
+  Future<void> _whatsAppCallGuest(String phone) async {
+    await ExternalLauncher.openWhatsAppCall(phone, context: context);
   }
 
   void _openDetails(GuestItemModel guest, GuestsProvider prov) {
@@ -256,6 +258,7 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
                                         : null,
                                     onCall: () => _callGuest(guest.phone),
                                     onWhatsApp: () => _whatsAppGuest(guest.phone),
+                                    onWhatsAppCall: () => _whatsAppCallGuest(guest.phone),
                                   );
                                 },
                               ),

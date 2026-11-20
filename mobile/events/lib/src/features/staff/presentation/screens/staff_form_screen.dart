@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -17,6 +19,7 @@ import '../../data/models/staff_member_model.dart';
 import '../../data/repositories/staff_repository.dart';
 import '../providers/staff_provider.dart';
 import '../widgets/credentials_sheet.dart';
+import '../widgets/staff_form_sheet.dart';
 
 class StaffFormScreen extends StatefulWidget {
   final StaffMemberModel? initialStaff;
@@ -28,6 +31,19 @@ class StaffFormScreen extends StatefulWidget {
       MaterialPageRoute(
         builder: (_) => StaffFormScreen(initialStaff: initialStaff),
       ),
+    );
+  }
+
+  /// Displays the staff creation/editing flow as a keyboard-aware bottom sheet.
+  static Future<bool?> showSheet(
+    BuildContext context, {
+    StaffMemberModel? initialStaff,
+    VoidCallback? onStaffSaved,
+  }) {
+    return StaffFormSheet.show(
+      context,
+      initialStaff: initialStaff,
+      onStaffSaved: onStaffSaved,
     );
   }
 
@@ -91,6 +107,14 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
 
   Future<void> _saveStaff() async {
     if (!_formKey.currentState!.validate()) return;
+
+    if (!isEdit) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.createStaff,
+      );
+      if (!allowed || !mounted) return;
+    }
 
     setState(() => _isSaving = true);
     final staffProv = context.read<StaffProvider>();
@@ -166,6 +190,8 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
     final textPrimary = colors.textPrimary;
     final textSecondary = colors.textSecondary;
 
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+
     return Scaffold(
       backgroundColor: scaffoldBg,
       appBar: AppBar(
@@ -182,13 +208,22 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
         foregroundColor: textPrimary,
         elevation: 0,
       ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // Staff Details Card
+      body: AnimatedPadding(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        padding: EdgeInsets.only(bottom: keyboardInset),
+        child: SafeArea(
+          top: false,
+          bottom: keyboardInset == 0,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      // Staff Details Card
               ElevatedFieldCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -364,20 +399,28 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Submit Button
-              AppButton(
-                label: isEdit
-                    ? (l10n?.saveChangesBtn ?? 'Save Changes')
-                    : (l10n?.createStaffSubmitBtn ?? 'Create Staff & Generate Credentials'),
-                isLoading: _isSaving,
-                onPressed: _isSaving ? null : _saveStaff,
-              ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
             ],
           ),
         ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: BoxDecoration(
+            color: cardBg,
+            border: Border(top: BorderSide(color: colors.border)),
+          ),
+          child: AppButton(
+            label: isEdit
+                ? (l10n?.saveChangesBtn ?? 'Save Changes')
+                : (l10n?.createStaffSubmitBtn ?? 'Create Staff & Generate Credentials'),
+            isLoading: _isSaving,
+            onPressed: _isSaving ? null : _saveStaff,
+          ),
+        ),
+      ],
+    ),
+  ),
+),
       ),
     );
   }

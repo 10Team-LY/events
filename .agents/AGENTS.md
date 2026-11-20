@@ -33,6 +33,7 @@ Recommended order:
 11. `flutter-performance`
 12. `solid-principles`
 13. `provider-agnostic-integration-architecture`
+14. `bulk-operations`
 
 ## Workflows
 

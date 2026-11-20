@@ -1,19 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../core/constants/app_navigation_constants.dart';
+import '../../../../core/layout/shell_insets.dart';
+import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/always_right_fab_location.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_dropdown_search_bar.dart';
+import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
+import '../../../../core/widgets/app_floating_action_button.dart';
+import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/sync_freshness_subtitle.dart';
 import '../../../guests/data/models/directory_guest_model.dart';
 import '../../../guests/presentation/providers/directory_guests_provider.dart';
 import '../../../guests/presentation/screens/groups_screen.dart';
 import '../../../guests/presentation/widgets/add_guests_sheet.dart';
 import '../../../guests/presentation/widgets/directory_guest_details_sheet.dart';
+import '../../../../core/utils/external_launcher.dart';
 
 class GuestsView extends StatefulWidget {
   const GuestsView({super.key});
@@ -91,12 +101,25 @@ class _GuestsViewState extends State<GuestsView> {
     final cardBg = context.colors.surface;
     final textPrimary = context.colors.textPrimary;
 
-    return Scaffold(
+    final hasFab = !dirProv.isMultiSelectMode && dirProv.guests.isNotEmpty;
+    final baseInsets = ShellInsets.of(context);
+    final insets = baseInsets.copyWith(fabVisible: hasFab);
+
+    return ShellInsets(
+      data: insets,
+      child: Scaffold(
       backgroundColor: scaffoldBg,
       appBar: AppBar(
-        title: Text(
-          l10n?.guestsTitle ?? 'قائمة الضيوف',
-          style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 20),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n?.guestsTitle ?? 'قائمة الضيوف',
+              style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            const SyncFreshnessSubtitle(),
+          ],
         ),
         backgroundColor: cardBg,
         foregroundColor: textPrimary,
@@ -145,7 +168,7 @@ class _GuestsViewState extends State<GuestsView> {
                 }
               } catch (e) {
                 if (context.mounted) {
-                  AppToast.error(context, e.toString());
+                  AppToast.error(context, ApiErrorParser.parse(e));
                 }
               }
             },
@@ -161,7 +184,7 @@ class _GuestsViewState extends State<GuestsView> {
 
               // 2. Contact List
               Expanded(
-                child: RefreshIndicator(
+                child: AppPullToRefresh(
                   onRefresh: dirProv.refresh,
                   child: _buildBody(context, dirProv, isDark),
                 ),
@@ -195,15 +218,30 @@ class _GuestsViewState extends State<GuestsView> {
             Positioned(
               left: 16,
               right: 16,
-              bottom: 86, // Positioned comfortably right above bottom navigation bar
+              bottom: AppNavigationConstants.getFloatingBottomOffset(
+                context,
+                hasBottomNav: true,
+              ),
               child: _buildMultiSelectBar(context, dirProv),
             ),
         ],
       ),
-      floatingActionButton: !dirProv.isMultiSelectMode
-          ? _buildAlwaysRightFab(context)
+      floatingActionButton: (!dirProv.isMultiSelectMode && dirProv.guests.isNotEmpty)
+          ? AppFloatingActionButton.extended(
+              heroTag: 'guests_view_fab',
+              label: l10n?.addGuestsBtn ?? 'إضافة ضيوف',
+              icon: const Icon(Icons.person_add_rounded),
+              isExtended: _isFabExpanded,
+              onPressed: () {
+                AddGuestsSheet.show(
+                  context,
+                  onGuestsAdded: () => context.read<DirectoryGuestsProvider>().refresh(),
+                );
+              },
+            )
           : null,
-      floatingActionButtonLocation: const AlwaysRightFloatFabLocation(),
+      floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
+      ),
     );
   }
 
@@ -254,54 +292,44 @@ class _GuestsViewState extends State<GuestsView> {
 
   Widget _buildBody(BuildContext context, DirectoryGuestsProvider dirProv, bool isDark) {
     final l10n = AppLocalizations.of(context);
-    final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
 
     if (dirProv.isLoading && dirProv.guests.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
 
     if (dirProv.guests.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.contacts_outlined, size: 64, color: mutedColor),
-              const SizedBox(height: 16),
-              Text(
-                dirProv.searchQuery.isNotEmpty
-                    ? (l10n?.clearFilter ?? 'لا توجد نتائج بحث')
-                    : (l10n?.noGuestsYet ?? 'لا يوجد ضيوف في الدليل'),
-                style: AppTypography.headlineSm.copyWith(color: mutedColor),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n?.addGuestsToDirectoryHint ??
-                    'أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة',
-                style: AppTypography.bodySm.copyWith(color: mutedColor),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              AppButton(
-                label: l10n?.addGuestsSheetTitle ?? 'إضافة ضيف جديد',
-                icon: Icons.person_add,
-                onPressed: () {
-                  AddGuestsSheet.show(
-                    context,
-                    onGuestsAdded: () => dirProv.refresh(),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
+      final isFiltered = dirProv.searchQuery.isNotEmpty || dirProv.selectedGroupId != null;
+      return AppEmptyState(
+        icon: isFiltered ? Icons.filter_alt_off_rounded : Icons.contacts_outlined,
+        title: isFiltered
+            ? (l10n?.clearFilter ?? 'لا توجد نتائج بحث')
+            : (l10n?.noGuestsYet ?? 'لا يوجد ضيوف في الدليل'),
+        description: isFiltered
+            ? (l10n?.clearFilter ?? 'إعادة تعيين الفلتر والبحث')
+            : (l10n?.addGuestsToDirectoryHint ??
+                'أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة'),
+        actionLabel: isFiltered
+            ? (l10n?.clearFilter ?? 'مسح الفلتر')
+            : (l10n?.addGuestsSheetTitle ?? 'إضافة ضيف جديد'),
+        actionIcon: isFiltered ? Icons.clear_rounded : Icons.person_add_rounded,
+        onAction: () {
+          if (isFiltered) {
+            _searchController.clear();
+            dirProv.setSearchQuery('');
+            dirProv.setSelectedGroup(null);
+          } else {
+            AddGuestsSheet.show(
+              context,
+              onGuestsAdded: () => dirProv.refresh(),
+            );
+          }
+        },
       );
     }
 
     return ListView.separated(
       controller: _scrollController,
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 120),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, context.shellInsets.bottomInset),
       itemCount: dirProv.guests.length + (dirProv.hasNext ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
@@ -461,20 +489,69 @@ class _GuestsViewState extends State<GuestsView> {
 
               const SizedBox(width: 8),
 
-              // Event attendance count chip
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: colors.accentContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '${guest.eventsCount} ${l10n?.eventsCountShort ?? "فعاليات"}',
-                  style: AppTypography.labelSm.copyWith(
-                    color: colors.accent,
-                    fontWeight: FontWeight.bold,
+              // Event attendance count chip & Quick Actions
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: colors.accentContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${guest.eventsCount} ${l10n?.eventsCountShort ?? "فعاليات"}',
+                      style: AppTypography.labelSm.copyWith(
+                        color: colors.accent,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                ),
+                  if (!dirProv.isMultiSelectMode && guest.phone.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Tooltip(
+                          message: l10n?.whatsAppGuestTooltip ?? 'WhatsApp',
+                          child: InkWell(
+                            onTap: () => ExternalLauncher.openWhatsAppChat(guest.phone, '', context: context),
+                            borderRadius: BorderRadius.circular(16),
+                            child: const Padding(
+                              padding: EdgeInsets.all(4),
+                              child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Tooltip(
+                          message: l10n?.whatsAppCallGuestTooltip ?? 'WhatsApp Call',
+                          child: InkWell(
+                            onTap: () => ExternalLauncher.openWhatsAppCall(guest.phone, context: context),
+                            borderRadius: BorderRadius.circular(16),
+                            child: const Padding(
+                              padding: EdgeInsets.all(4),
+                              child: Icon(Icons.phone_in_talk_rounded, size: 18, color: Color(0xFF25D366)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Tooltip(
+                          message: l10n?.callGuestTooltip ?? 'Call',
+                          child: InkWell(
+                            onTap: () => ExternalLauncher.openPhone(guest.phone, context: context),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(Icons.call_outlined, size: 18, color: colors.accent),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
@@ -557,27 +634,29 @@ class _GuestsViewState extends State<GuestsView> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n?.addGroup ?? 'إضافة لمجموعة'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: dirProv.groups.map((group) {
-            return ListTile(
-              leading: CircleAvatar(
-                radius: 8,
-                backgroundColor: group.displayColor,
-              ),
-              title: Text(group.name),
-              onTap: () async {
-                Navigator.of(ctx).pop();
-                final success = await dirProv.addSelectedToGroup(group.id);
-                if (context.mounted && success) {
-                  AppToast.success(
-                    context,
-                    l10n?.addedToGroupSuccess ?? 'تمت إضافة الضيوف للمجموعة بنجاح',
-                  );
-                }
-              },
-            );
-          }).toList(),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: dirProv.groups.map((group) {
+              return ListTile(
+                leading: CircleAvatar(
+                  radius: 8,
+                  backgroundColor: group.displayColor,
+                ),
+                title: Text(group.name),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  final success = await dirProv.addSelectedToGroup(group.id);
+                  if (context.mounted && success) {
+                    AppToast.success(
+                      context,
+                      l10n?.addedToGroupSuccess ?? 'تمت إضافة الضيوف للمجموعة بنجاح',
+                    );
+                  }
+                },
+              );
+            }).toList(),
+          ),
         ),
       ),
     );
@@ -587,32 +666,24 @@ class _GuestsViewState extends State<GuestsView> {
     final l10n = AppLocalizations.of(context);
     final count = dirProv.selectedCount;
 
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n?.bulkDeleteTitle ?? 'Delete Selected Guests?'),
-        content: Text(
-          l10n?.bulkDeleteConfirm(count) ??
-              'Are you sure you want to delete $count selected guests? This action cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n?.cancelBtn ?? 'Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.colors.danger,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n?.deleteBtn ?? 'Delete'),
-          ),
-        ],
-      ),
+    final confirm = await AppConfirmationDialog.show(
+      context,
+      title: l10n?.bulkDeleteTitle ?? 'Delete Selected Guests?',
+      message: l10n?.bulkDeleteConfirm(count) ??
+          'Are you sure you want to delete $count selected guests? This action cannot be undone.',
+      confirmLabel: l10n?.deleteBtn ?? 'Delete',
+      cancelLabel: l10n?.cancelBtn ?? 'Cancel',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
 
     if (confirm == true && context.mounted) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.deleteItem,
+      );
+      if (!allowed || !context.mounted) return;
+
       final success = await dirProv.deleteSelected();
       if (context.mounted && success) {
         AppToast.success(
@@ -623,42 +694,5 @@ class _GuestsViewState extends State<GuestsView> {
         AppToast.error(context, dirProv.errorMessage!);
       }
     }
-  }
-
-  Widget _buildAlwaysRightFab(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      height: 56,
-      child: FloatingActionButton.extended(
-        heroTag: 'guests_view_fab',
-        backgroundColor: colors.accent,
-        foregroundColor: colors.textOnAccent,
-        elevation: 4,
-        onPressed: () {
-          AddGuestsSheet.show(
-            context,
-            onGuestsAdded: () => context.read<DirectoryGuestsProvider>().refresh(),
-          );
-        },
-        icon: const Icon(Icons.person_add),
-        label: AnimatedCrossFade(
-          duration: const Duration(milliseconds: 200),
-          crossFadeState: _isFabExpanded
-              ? CrossFadeState.showFirst
-              : CrossFadeState.showSecond,
-          firstChild: Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Text(
-              l10n?.addGuestsBtn ?? 'إضافة ضيوف',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          secondChild: const SizedBox.shrink(),
-        ),
-      ),
-    );
   }
 }

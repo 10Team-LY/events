@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:events/src/core/network/api_error_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,10 +93,33 @@ void main() {
       );
 
       final msgAr = ApiErrorParser.extractMessage(dioException, locale: 'ar');
-      expect(msgAr, contains('انتهت مهلة الاتصال'));
+      expect(msgAr, 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.');
 
       final msgEn = ApiErrorParser.extractMessage(dioException, locale: 'en');
-      expect(msgEn, contains('Connection timed out'));
+      expect(msgEn, 'Unable to reach the server. Please try again later.');
+    });
+
+    test('handles connection error in Arabic and English', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/api/events/venues/'),
+        type: DioExceptionType.connectionError,
+      );
+
+      final msgAr = ApiErrorParser.extractMessage(dioException, locale: 'ar');
+      expect(msgAr, 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.');
+
+      final msgEn = ApiErrorParser.extractMessage(dioException, locale: 'en');
+      expect(msgEn, 'Unable to reach the server. Please try again later.');
+    });
+
+    test('handles TimeoutException in Arabic and English', () {
+      final timeoutEx = TimeoutException('Operation timed out');
+
+      final msgAr = ApiErrorParser.extractMessage(timeoutEx, locale: 'ar');
+      expect(msgAr, 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.');
+
+      final msgEn = ApiErrorParser.extractMessage(timeoutEx, locale: 'en');
+      expect(msgEn, 'Unable to reach the server. Please try again later.');
     });
 
     test('cleans generic Exception prefix', () {

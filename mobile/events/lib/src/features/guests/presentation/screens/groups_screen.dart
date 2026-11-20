@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/models/directory_guest_model.dart';
 import '../providers/directory_guests_provider.dart';
@@ -355,37 +356,25 @@ class GroupsScreen extends StatelessWidget {
     );
   }
 
-  void _confirmDeleteGroup(BuildContext context, GuestGroupModel group) {
+  Future<void> _confirmDeleteGroup(BuildContext context, GuestGroupModel group) async {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n?.deleteGroupConfirmTitle ?? 'حذف المجموعة؟'),
-        content: Text(
-          l10n?.deleteGroupConfirmDesc ??
-              'حذف المجموعة لن يحذف الضيوف الموجودين بداخلها. سيتم فقط إزالة تصنيفهم من هذه المجموعة.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n?.cancelBtn ?? 'إلغاء'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () async {
-              final dirProv = context.read<DirectoryGuestsProvider>();
-              final success = await dirProv.deleteGroup(group.id);
-              if (ctx.mounted) {
-                Navigator.of(ctx).pop();
-                if (success) {
-                  AppToast.success(ctx, l10n?.groupDeletedSuccess ?? 'تم حذف المجموعة');
-                }
-              }
-            },
-            child: Text(l10n?.deleteBtn ?? 'حذف'),
-          ),
-        ],
-      ),
+    final confirm = await AppConfirmationDialog.show(
+      context,
+      title: l10n?.deleteGroupConfirmTitle ?? 'حذف المجموعة؟',
+      message: l10n?.deleteGroupConfirmDesc ??
+          'حذف المجموعة لن يحذف الضيوف الموجودين بداخلها. سيتم فقط إزالة تصنيفهم من هذه المجموعة.',
+      confirmLabel: l10n?.deleteBtn ?? 'حذف',
+      cancelLabel: l10n?.cancelBtn ?? 'إلغاء',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
+
+    if (confirm == true && context.mounted) {
+      final dirProv = context.read<DirectoryGuestsProvider>();
+      final success = await dirProv.deleteGroup(group.id);
+      if (context.mounted && success) {
+        AppToast.success(context, l10n?.groupDeletedSuccess ?? 'تم حذف المجموعة');
+      }
+    }
   }
 }

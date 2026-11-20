@@ -103,6 +103,18 @@ void main() {
       expect(uri.queryParameters['text'], equals('Hello'));
     });
 
+    test('builds WhatsApp chat URI without text query when text is empty', () {
+      final uri = ExternalLauncher.whatsappChatUri('0927633595', '');
+      expect(uri, isNotNull);
+      expect(uri!.toString(), equals('https://wa.me/218927633595'));
+    });
+
+    test('builds native WhatsApp chat URI without text query when text is empty', () {
+      final uri = ExternalLauncher.whatsappNativeChatUri('0927633595', '');
+      expect(uri, isNotNull);
+      expect(uri!.toString(), equals('whatsapp://send?phone=218927633595'));
+    });
+
     test('builds Google Directions URI with coordinates', () {
       final uri = ExternalLauncher.googleDirectionsUri(24.7136, 46.6753);
       expect(uri.scheme, equals('https'));
@@ -185,6 +197,14 @@ void main() {
       final result = await ExternalLauncher.openWhatsAppChat('0501234567', 'SecretPass');
       expect(result, equals(LaunchResult.copied));
       expect(fakeDelegate.copiedStrings, contains('SecretPass'));
+    });
+
+    test('openWhatsAppCall launches native WhatsApp with empty message', () async {
+      final result = await ExternalLauncher.openWhatsAppCall('0501234567');
+      expect(result, equals(LaunchResult.opened));
+      expect(fakeDelegate.launchedUris.length, equals(1));
+      expect(fakeDelegate.launchedUris.first.scheme, equals('whatsapp'));
+      expect(fakeDelegate.launchedUris.first.toString(), equals('whatsapp://send?phone=218501234567'));
     });
 
     test('openDirections succeeds via Google Maps', () async {

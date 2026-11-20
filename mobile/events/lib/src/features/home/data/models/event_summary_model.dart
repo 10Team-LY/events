@@ -59,6 +59,8 @@ class EventSummaryModel {
   final bool detailsChangedAfterInvite;
   final DateTime? cancelledAt;
   final String cancelReason;
+  final int wizardStep;
+  final DateTime? publishedAt;
   final int guestCount;
   final int confirmedCount;
   final int checkedInCount;
@@ -78,16 +80,29 @@ class EventSummaryModel {
     this.detailsChangedAfterInvite = false,
     this.cancelledAt,
     this.cancelReason = '',
+    this.wizardStep = 1,
+    this.publishedAt,
     this.guestCount = 0,
     this.confirmedCount = 0,
     this.checkedInCount = 0,
     this.guestSummary = const GuestSummaryModel(),
   });
 
+  bool get isDraft => status.toLowerCase() == 'draft';
   bool get isLive => status.toLowerCase() == 'live';
   bool get isUpcoming => status.toLowerCase() == 'upcoming';
   bool get isFinished => status.toLowerCase() == 'finished';
   bool get isCancelled => status.toLowerCase() == 'cancelled';
+
+  /// Whether the event is within its active check-in/scanning window:
+  /// true if live now, or starts within 6 hours, or started recently without being finished.
+  bool get isScanWindowActive {
+    if (isCancelled || isFinished) return false;
+    if (isLive) return true;
+    final now = DateTime.now();
+    final difference = date.difference(now);
+    return difference.inHours <= 6 && !date.isBefore(now.subtract(const Duration(hours: 12)));
+  }
 
   int get totalInvitedPeople =>
       guestSummary.totalPeople > 0 ? guestSummary.totalPeople : guestCount;
@@ -134,6 +149,8 @@ class EventSummaryModel {
       detailsChangedAfterInvite: json['details_changed_after_invite'] as bool? ?? false,
       cancelledAt: parseNullableDate(json['cancelled_at']),
       cancelReason: json['cancel_reason'] as String? ?? '',
+      wizardStep: json['wizard_step'] as int? ?? 1,
+      publishedAt: parseNullableDate(json['published_at']),
       guestCount: json['guest_count'] as int? ?? 0,
       confirmedCount: json['confirmed_count'] as int? ?? 0,
       checkedInCount: json['checked_in_count'] as int? ?? 0,
@@ -168,6 +185,7 @@ class EventSummaryModel {
       detailsChangedAfterInvite: local.detailsChangedAfterInvite,
       cancelledAt: local.cancelledAt,
       cancelReason: local.cancelReason,
+      wizardStep: 1,
       guestCount: local.totalGuests,
       confirmedCount: local.confirmedGuests,
       checkedInCount: local.checkedInGuests,
@@ -183,6 +201,8 @@ class EventSummaryModel {
       'date': date.toIso8601String(),
       if (endsAt != null) 'ends_at': endsAt!.toIso8601String(),
       'status': status,
+      'wizard_step': wizardStep,
+      if (publishedAt != null) 'published_at': publishedAt!.toIso8601String(),
       'venue_name': venueName,
       'venue_address': venueAddress,
       if (venue != null) 'venue': venue!.toJson(),

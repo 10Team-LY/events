@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
@@ -10,6 +11,7 @@ import 'package:events/l10n/app_localizations.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../home/data/models/venue_model.dart';
 import '../../../home/presentation/providers/dashboard_provider.dart';
+import '../../../venues/presentation/providers/venues_provider.dart';
 import '../../../venues/presentation/screens/venue_form_screen.dart';
 import '../../data/repositories/events_repository.dart';
 import '../providers/events_provider.dart';
@@ -106,29 +108,41 @@ class _EventFormScreenState extends State<EventFormScreen> {
   }
 
   Future<void> _loadVenues() async {
-    final dashProvider = context.read<DashboardProvider>();
+    // 1. Immediately read from ambient VenuesProvider or local Drift SQLite
+    List<VenueModel> localVenues = [];
     try {
-      final venues = await dashProvider.repository.fetchVenues(isActive: true);
-      if (mounted) {
-        setState(() {
-          _venues = venues;
-          _isLoadingVenues = false;
+      final venuesProv = context.read<VenuesProvider>();
+      localVenues = venuesProv.allVenues.where((v) => v.isActive).toList();
+    } catch (_) {}
 
-          final ev = widget.initialEvent;
-          if (ev != null) {
-            final match = _venues.where(
-              (v) => (ev.venue != null && v.id == ev.venue!.id) || v.name == ev.venueName,
-            );
-            if (match.isNotEmpty) {
-              _selectedVenue = match.first;
-            }
-          } else if (_venues.isNotEmpty) {
-            _selectedVenue = _venues.first;
-          }
-        });
+    if (localVenues.isEmpty) {
+      try {
+        final db = context.read<AppDatabase>();
+        final dbVenues = await db.getVenues();
+        localVenues = dbVenues.map((v) => VenueModel.fromLocal(v)).toList();
+      } catch (_) {}
+    }
+
+    if (mounted) {
+      setState(() {
+        _venues = localVenues;
+        _isLoadingVenues = false;
+        _matchVenueSelection();
+      });
+    }
+  }
+
+  void _matchVenueSelection() {
+    final ev = widget.initialEvent;
+    if (ev != null) {
+      final match = _venues.where(
+        (v) => (ev.venue != null && v.id == ev.venue!.id) || v.name == ev.venueName,
+      );
+      if (match.isNotEmpty) {
+        _selectedVenue = match.first;
       }
-    } catch (_) {
-      if (mounted) setState(() => _isLoadingVenues = false);
+    } else if (_venues.isNotEmpty && _selectedVenue == null) {
+      _selectedVenue = _venues.first;
     }
   }
 

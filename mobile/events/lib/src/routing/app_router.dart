@@ -7,6 +7,7 @@ import '../core/network/auth_repository.dart';
 import '../core/network/dio_client.dart';
 import '../core/utils/secure_storage_service.dart';
 import '../core/providers/auth_provider.dart';
+import '../core/database/app_database.dart';
 import '../features/auth/presentation/auth_gate.dart';
 import '../features/auth/presentation/signup_wizard_screen.dart';
 import '../features/auth/presentation/signup_provider.dart';
@@ -16,9 +17,11 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/organizer_onboarding_wizard_screen.dart';
 import '../features/onboarding/presentation/providers/organizer_onboarding_provider.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/home/presentation/providers/navigation_provider.dart';
 import '../features/venues/presentation/screens/venues_hub_screen.dart';
 import '../features/events/presentation/screens/event_details_screen.dart';
 import '../features/events/presentation/screens/event_form_screen.dart';
+import '../features/events/presentation/wizard/event_wizard_screen.dart';
 import '../features/home/data/models/event_summary_model.dart';
 import '../features/staff/presentation/screens/staff_list_screen.dart';
 import '../features/staff/presentation/screens/staff_form_screen.dart';
@@ -39,7 +42,9 @@ class RouteNames {
   static const String signup = '/signup';
   static const String settings = '/settings';
   static const String venues = '/venues';
+  static const String events = '/events';
   static const String newEvent = '/events/new';
+  static const String eventSetup = '/events/:id/setup';
   static const String eventDetails = '/events/:id';
   static const String editEvent = '/events/:id/edit';
   static const String staff = '/staff';
@@ -53,7 +58,14 @@ class RouteNames {
 
 extension AppNavigationExtensions on BuildContext {
   void pushSettings() => push(RouteNames.settings);
+  void goEvents() {
+    try {
+      read<NavigationProvider>().setIndex(1);
+    } catch (_) {}
+    go(RouteNames.authGate);
+  }
   void pushNewEvent() => push(RouteNames.newEvent);
+  void pushEventSetup(int id) => push('/events/$id/setup');
   void pushEventDetails(int id) => push('/events/$id');
   void pushEditEvent(int id) => push('/events/$id/edit');
   void pushStaff() => push(RouteNames.staff);
@@ -102,9 +114,10 @@ class AppRouter {
           pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
             child: ChangeNotifierProvider(
-              create: (_) => OrganizerOnboardingProvider(
+              create: (ctx) => OrganizerOnboardingProvider(
                 OnboardingRepository(
                   DioClient.getInstance(SecureStorageService(), () => authProvider.logout()),
+                  ctx.read<AppDatabase>(),
                 ),
               ),
               child: const OrganizerOnboardingWizardScreen(),
@@ -150,12 +163,38 @@ class AppRouter {
           ),
         ),
         GoRoute(
+          path: RouteNames.events,
+          name: 'events',
+          pageBuilder: (context, state) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              try {
+                context.read<NavigationProvider>().setIndex(1);
+              } catch (_) {}
+            });
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: const AuthGate(),
+            );
+          },
+        ),
+        GoRoute(
           path: RouteNames.newEvent,
           name: 'newEvent',
           pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
-            child: const EventFormScreen(),
+            child: const EventWizardScreen(),
           ),
+        ),
+        GoRoute(
+          path: RouteNames.eventSetup,
+          name: 'eventSetup',
+          pageBuilder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: EventWizardScreen(eventId: id),
+            );
+          },
         ),
         GoRoute(
           path: RouteNames.eventDetails,

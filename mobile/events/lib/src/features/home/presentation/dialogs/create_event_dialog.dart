@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/models/venue_model.dart';
+import '../../../venues/presentation/providers/venues_provider.dart';
 import '../providers/dashboard_provider.dart';
 import 'create_venue_dialog.dart';
 
@@ -47,7 +50,7 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_selectedVenue == null) {
-        final venues = context.read<DashboardProvider>().venues;
+        final venues = context.read<VenuesProvider>().allVenues.where((v) => v.isActive).toList();
         if (venues.isNotEmpty && mounted) {
           setState(() {
             _selectedVenue = venues.first;
@@ -119,6 +122,12 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
       _selectedTime.minute,
     );
 
+    final allowed = await ConnectivityGate.ensureActionAllowed(
+      context,
+      action: AppAction.createEvent,
+    );
+    if (!allowed || !mounted) return;
+
     setState(() {
       _isSubmitting = true;
     });
@@ -180,7 +189,7 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
         '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
     final formattedTime = _selectedTime.format(context);
 
-    final venues = context.watch<DashboardProvider>().venues;
+    final venues = context.watch<VenuesProvider>().allVenues.where((v) => v.isActive).toList();
 
     return Dialog(
       backgroundColor: cardBg,
@@ -354,7 +363,7 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<int>(
-                      value: _selectedVenue?.id,
+                      value: venues.any((v) => v.id == _selectedVenue?.id) ? _selectedVenue?.id : null,
                       isExpanded: true,
                       dropdownColor: cardBg,
                       icon: const Icon(

@@ -61,6 +61,10 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
     await ExternalLauncher.openWhatsAppChat(widget.guest.phone, '', context: context);
   }
 
+  Future<void> _whatsAppCall() async {
+    await ExternalLauncher.openWhatsAppCall(widget.guest.phone, context: context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -135,14 +139,20 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
                   ),
                   IconButton.filledTonal(
                     icon: const Icon(Icons.phone_outlined),
-                    tooltip: 'Call',
+                    tooltip: l10n?.callGuestTooltip ?? 'Call',
                     onPressed: _call,
                   ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
-                    icon: const Icon(Icons.chat_outlined),
-                    tooltip: 'WhatsApp',
+                    icon: const Icon(Icons.chat_outlined, color: Color(0xFF25D366)),
+                    tooltip: l10n?.whatsAppGuestTooltip ?? 'WhatsApp',
                     onPressed: _whatsApp,
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    icon: const Icon(Icons.phone_in_talk_outlined, color: Color(0xFF25D366)),
+                    tooltip: l10n?.whatsAppCallGuestTooltip ?? 'WhatsApp Call',
+                    onPressed: _whatsAppCall,
                   ),
                 ],
               ),

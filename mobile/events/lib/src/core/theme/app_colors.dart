@@ -16,6 +16,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color surfaceRaised;
   final Color surfaceSunken;
   final Color scrim;
+  final Color navGlass;
+  final Color navGlassBorder;
 
   // 2. Borders
   final Color border;
@@ -65,6 +67,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.surfaceRaised,
     required this.surfaceSunken,
     required this.scrim,
+    required this.navGlass,
+    required this.navGlassBorder,
     required this.border,
     required this.borderStrong,
     required this.divider,
@@ -108,6 +112,8 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceRaised: Color(0xFFF7F8FA),
     surfaceSunken: Color(0xFFE4E6EB),
     scrim: Color(0x4D000000),
+    navGlass: Color(0xCCFFFFFF),
+    navGlassBorder: Color(0x4DE4E6EB),
     border: Color(0xFFE4E6EB),
     borderStrong: Color(0xFFCED0D4),
     divider: Color(0xFFE4E6EB),
@@ -151,6 +157,8 @@ class AppColors extends ThemeExtension<AppColors> {
     surfaceRaised: Color(0xFF3A3B3C),
     surfaceSunken: Color(0xFF1E1F22),
     scrim: Color(0x80000000),
+    navGlass: Color(0xBF242526),
+    navGlassBorder: Color(0x4D3E4042),
     border: Color(0xFF3E4042),
     borderStrong: Color(0xFF5A5D62),
     divider: Color(0xFF3E4042),
@@ -217,6 +225,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? surfaceRaised,
     Color? surfaceSunken,
     Color? scrim,
+    Color? navGlass,
+    Color? navGlassBorder,
     Color? border,
     Color? borderStrong,
     Color? divider,
@@ -256,6 +266,8 @@ class AppColors extends ThemeExtension<AppColors> {
       surfaceRaised: surfaceRaised ?? this.surfaceRaised,
       surfaceSunken: surfaceSunken ?? this.surfaceSunken,
       scrim: scrim ?? this.scrim,
+      navGlass: navGlass ?? this.navGlass,
+      navGlassBorder: navGlassBorder ?? this.navGlassBorder,
       border: border ?? this.border,
       borderStrong: borderStrong ?? this.borderStrong,
       divider: divider ?? this.divider,
@@ -300,6 +312,8 @@ class AppColors extends ThemeExtension<AppColors> {
       surfaceRaised: Color.lerp(surfaceRaised, other.surfaceRaised, t)!,
       surfaceSunken: Color.lerp(surfaceSunken, other.surfaceSunken, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
+      navGlass: Color.lerp(navGlass, other.navGlass, t)!,
+      navGlassBorder: Color.lerp(navGlassBorder, other.navGlassBorder, t)!,
       border: Color.lerp(border, other.border, t)!,
       borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
       divider: Color.lerp(divider, other.divider, t)!,

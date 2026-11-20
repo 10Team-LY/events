@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_constants.dart';
@@ -32,6 +33,34 @@ class StaffRepository {
   StaffRepository(this._client, {AppDatabase? database}) : _database = database;
 
   Dio get _dio => _client.dio;
+
+  Future<void> _applyEnvelope(dynamic data) async {
+    if (_database == null || data is! Map<String, dynamic>) return;
+    final changes = data['changes'];
+    final deleted = data['deleted'];
+    final cursor = data['cursor'] is int ? data['cursor'] as int : null;
+    if (changes is Map<String, dynamic> || deleted is Map<String, dynamic>) {
+      await _database.applySyncChanges(
+        changes: changes is Map<String, dynamic> ? changes : const {},
+        deleted: deleted is Map<String, dynamic> ? deleted : const {},
+        cursor: cursor,
+      );
+    }
+  }
+
+  Stream<List<LocalStaff>> watchStaff() {
+    if (_database != null) {
+      return _database.watchStaff();
+    }
+    return const Stream.empty();
+  }
+
+  Future<List<LocalStaff>> getLocalStaff() async {
+    if (_database != null) {
+      return _database.getStaffList();
+    }
+    return [];
+  }
 
   /// Fetches staff list with optional status, active, or event filtering.
   Future<List<StaffMemberModel>> getStaffList({
@@ -123,6 +152,40 @@ class StaffRepository {
     }
   }
 
+  /// Bulk creates staff accounts.
+  Future<BulkCreateStaffResponse> bulkCreateStaff({
+    required List<Map<String, dynamic>> staff,
+    List<int>? eventIds,
+  }) async {
+    try {
+      final payload = {
+        'staff': staff,
+        if (eventIds != null && eventIds.isNotEmpty) 'event_ids': eventIds,
+      };
+
+      final response = await _dio.post(
+        ApiConstants.staffBulkCreate,
+        data: payload,
+        options: Options(
+          headers: {'Idempotency-Key': generateIdempotencyKey()},
+        ),
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      final result = BulkCreateStaffResponse.fromJson(data);
+
+      await _applyEnvelope(data);
+
+      return result;
+    } on DioException catch (e) {
+      final respData = e.response?.data;
+      if (respData is Map && respData['code'] == 'staff_limit_reached') {
+        throw StaffLimitReachedException(respData['detail']?.toString() ?? 'Staff limit reached.');
+      }
+      rethrow;
+    }
+  }
+
   /// Updates editable staff information (name, phone, email).
   Future<StaffMemberModel> updateStaff(
     int staffId, {
@@ -143,6 +206,8 @@ class StaffRepository {
       ),
     );
 
+    await _applyEnvelope(response.data);
+
     final data = response.data is Map<String, dynamic>
         ? (response.data['data'] as Map<String, dynamic>? ?? response.data as Map<String, dynamic>)
         : <String, dynamic>{};
@@ -158,6 +223,8 @@ class StaffRepository {
       ),
     );
 
+    await _applyEnvelope(response.data);
+
     final data = response.data is Map<String, dynamic>
         ? (response.data['data'] as Map<String, dynamic>? ?? response.data as Map<String, dynamic>)
         : <String, dynamic>{};
@@ -172,6 +239,8 @@ class StaffRepository {
         headers: {'Idempotency-Key': generateIdempotencyKey()},
       ),
     );
+
+    await _applyEnvelope(response.data);
 
     final data = response.data is Map<String, dynamic>
         ? (response.data['data'] as Map<String, dynamic>? ?? response.data as Map<String, dynamic>)
@@ -209,6 +278,38 @@ class StaffRepository {
         deleted: (data['deleted'] as Map?)?.cast<String, dynamic>() ?? {},
         cursor: data['cursor'] as int?,
       );
+    } else if (_database != null) {
+      // Local fallback: update StaffTable companions directly
+      final allLocalStaff = await _database.getStaffList();
+      for (final staff in allLocalStaff) {
+        List<int> eventIds = [];
+        try {
+          final decoded = jsonDecode(staff.assignedEventIds);
+          if (decoded is List) {
+            eventIds = decoded
+                .map((e) => (e is num) ? e.toInt() : int.tryParse(e.toString()) ?? 0)
+                .where((e) => e > 0)
+                .toList();
+          }
+        } catch (_) {}
+
+        final shouldHave = staffIds.contains(staff.id);
+        final had = eventIds.contains(eventId);
+
+        if (shouldHave && !had) {
+          eventIds.add(eventId);
+          await _database.upsertStaff(StaffMemberModel.fromLocal(staff).copyWith(
+            assignedEvents: eventIds.map((id) => StaffAssignedEventModel(id: id, title: '')).toList(),
+            assignedEventsCount: eventIds.length,
+          ).toCompanion());
+        } else if (!shouldHave && had) {
+          eventIds.remove(eventId);
+          await _database.upsertStaff(StaffMemberModel.fromLocal(staff).copyWith(
+            assignedEvents: eventIds.map((id) => StaffAssignedEventModel(id: id, title: '')).toList(),
+            assignedEventsCount: eventIds.length,
+          ).toCompanion());
+        }
+      }
     }
   }
 
@@ -239,12 +340,17 @@ class StaffRepository {
   /// Deletes a staff member without activity or event history.
   Future<void> deleteStaff(int staffId) async {
     try {
-      await _dio.delete(
+      final response = await _dio.delete(
         ApiConstants.staffDetail(staffId),
         options: Options(
           headers: {'Idempotency-Key': generateIdempotencyKey()},
         ),
       );
+      if (response.data != null) {
+        await _applyEnvelope(response.data);
+      } else if (_database != null) {
+        await _database.deleteStaff(staffId);
+      }
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) {
         final resp = e.response?.data;
@@ -257,6 +363,47 @@ class StaffRepository {
       }
       rethrow;
     }
+  }
+
+  /// Bulk deletes multiple staff members in a single request.
+  Future<BulkDeleteStaffResult> bulkDeleteStaff(List<int> staffIds) async {
+    if (staffIds.isEmpty) {
+      return const BulkDeleteStaffResult(
+        deletedCount: 0,
+        deletedIds: [],
+        failedCount: 0,
+        failed: [],
+      );
+    }
+
+    final response = await _dio.post(
+      ApiConstants.staffBulkDelete,
+      data: {'ids': staffIds},
+      options: Options(
+        headers: {'Idempotency-Key': generateIdempotencyKey()},
+      ),
+    );
+
+    final data = response.data is Map<String, dynamic> ? response.data as Map<String, dynamic> : <String, dynamic>{};
+    await _applyEnvelope(data);
+
+    final inner = data['data'] is Map<String, dynamic> ? data['data'] as Map<String, dynamic> : data;
+    final deletedList = (inner['deleted_ids'] as List?)?.cast<int>() ?? [];
+    final failedList = (inner['failed'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+
+    if (_database != null && deletedList.isNotEmpty) {
+      await _database.applySyncChanges(
+        changes: const {},
+        deleted: {'staff': deletedList},
+      );
+    }
+
+    return BulkDeleteStaffResult(
+      deletedCount: inner['deleted_count'] as int? ?? deletedList.length,
+      deletedIds: deletedList,
+      failedCount: inner['failed_count'] as int? ?? failedList.length,
+      failed: failedList,
+    );
   }
 
   /// Changes password for the currently logged in user (e.g. staff on first login).

@@ -8,6 +8,7 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/widgets/more_tab_scaffold.dart';
+import 'widgets/sync_offline_status_sheet.dart';
 
 /// Settings screen for configuring app language, theme, and workspace preferences.
 /// Uses [MoreTabScaffold] for consistent secondary page layout and animations.
@@ -318,10 +319,12 @@ class SettingsScreen extends StatelessWidget {
                 Divider(height: 1, color: cardBorder),
                 _buildInfoRow(
                   icon: Icons.storage_rounded,
-                  label: isArabic ? 'محرك التخزين' : 'Data Engine',
-                  value: 'Drift SQLite',
+                  label: l10n?.syncAndOfflineTitle ?? 'Sync & Offline Storage',
+                  value: isArabic ? 'عرض الحالة' : 'View Status',
+                  valueColor: colors.accent,
                   textPrimary: textPrimary,
                   textSecondary: textSecondary,
+                  onTap: () => SyncOfflineStatusSheet.show(context),
                 ),
                 Divider(height: 1, color: cardBorder),
                 _buildInfoRow(
@@ -577,8 +580,9 @@ class SettingsScreen extends StatelessWidget {
     Color? valueColor,
     required Color textPrimary,
     required Color textSecondary,
+    VoidCallback? onTap,
   }) {
-    return Padding(
+    final rowContent = Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -597,17 +601,42 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: valueColor ?? textSecondary,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: valueColor ?? textSecondary,
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: valueColor ?? textSecondary,
+                ),
+              ],
+            ],
           ),
         ],
       ),
     );
+
+    if (onTap != null) {
+      return InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        borderRadius: BorderRadius.circular(10),
+        child: rowContent,
+      );
+    }
+    return rowContent;
   }
 }
 

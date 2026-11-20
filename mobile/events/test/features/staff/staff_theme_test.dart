@@ -6,7 +6,6 @@ import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_theme.dart';
 import 'package:events/src/core/widgets/app_phone_field.dart';
-import 'package:events/src/core/widgets/app_text_field.dart';
 import 'package:events/src/core/widgets/elevated_card.dart';
 import 'package:events/src/features/events/data/repositories/events_repository.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';

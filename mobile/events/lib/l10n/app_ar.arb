@@ -274,7 +274,7 @@
   "venueHallNameLabel": "اسم المكان / القاعة *",
   "venueHallNameHint": "مثال: قاعة الاحتفالات الكبرى",
   "cityLabel": "المدينة *",
-  "cityHint": "مثال: الرياض",
+  "cityHint": "مثال: طرابلس",
   "capacityLabel": "السعة (مقاعد)",
   "capacityHint": "مثال: 500",
   "streetAddressLabel": "العنوان التفصيلي *",
@@ -492,6 +492,7 @@
   "searchGuestsHint": "ابحث بالاسم أو رقم الهاتف...",
   "callGuestTooltip": "اتصال",
   "whatsAppGuestTooltip": "واتساب",
+  "whatsAppCallGuestTooltip": "اتصال واتساب",
   "setRsvpManually": "تحديد الحضور يدوياً",
   "addGuestsSheetTitle": "إضافة ضيوف",
   "pickFromContacts": "اختيار من جهات الاتصال",
@@ -800,6 +801,7 @@
   "noMatchingStaffFound": "لم يتم العثور على منظمين مطابقين للبحث",
   "callAction": "اتصال",
   "whatsAppAction": "واتساب",
+  "whatsAppCallAction": "اتصال واتساب",
   "resetPasswordAction": "إعادة تعيين كلمة المرور",
   "invitedPendingLogin": "تمت الدعوة (في انتظار أول دخول)",
   "assignedEventsUpper": "الفعاليات المعينة",
@@ -963,5 +965,191 @@
     }
   },
   "venuesDeletedSuccess": "تم حذف القاعات المحددة بنجاح",
-  "guestsDeletedSuccess": "تم حذف الضيوف المحددين بنجاح"
+  "guestsDeletedSuccess": "تم حذف الضيوف المحددين بنجاح",
+  "connectivityOffline": "أنت غير متصل بالإنترنت. تم حفظ التغييرات محلياً.",
+  "connectivityReconnecting": "جارٍ إعادة الاتصال بالشبكة...",
+  "connectivityOnline": "تمت استعادة الاتصال بالإنترنت",
+  "connectivitySyncing": "جارٍ مزامنة التغييرات المعلقة...",
+  "noInternetError": "لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.",
+  "serverUnreachableError": "لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.",
+  "requestTimeoutError": "لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.",
+  "saveGuestBtn": "حفظ الضيف",
+  "saveAllGuestsBtn": "حفظ الكل ({count})",
+  "@saveAllGuestsBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestPhoneAlreadyExists": "رقم الهاتف مسجل بالفعل لضيف آخر في الدليل.",
+  "guestNameRequired": "اسم الضيف مطلوب",
+  "guestPhoneRequired": "رقم الهاتف مطلوب",
+  "guestsAddedWithDuplicates": "تمت إضافة {created} ضيف (وتم تخطي {duplicates} مكرر)",
+  "@guestsAddedWithDuplicates": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "noGuestsToAdd": "يرجى إدخال بيانات الضيف أو إضافة ضيوف للحفظ",
+  "guestNameHint": "الاسم الكامل للضيف",
+  "queuedGuestsCount": "الضيوف في القائمة",
+  "changesSavedOffline": "تم حفظ التغييرات محلياً وستتم مزامنتها عند توفر الإنترنت.",
+  "reconnectRequiredTitle": "مطلوب التحقق من الجلسة",
+  "reconnectRequiredDesc": "انتهت فترة السماح لاستخدام التطبيق دون اتصال. يرجى الاتصال بالإنترنت للتحقق من حسابك ومتابعة العمل.",
+  "retryVerification": "إعادة التحقق",
+  "setupRequiredTitle": "مطلوب الإعداد الأولي",
+  "setupRequiredDesc": "الاتصال بالإنترنت مطلوب لتنزيل بيانات مؤسستك قبل بدء العمل دون اتصال.",
+  "retrySetup": "إعادة المحاولة",
+  "initialDownloadIncomplete": "التنزيل الأولي غير مكتمل. قد تكون بعض البيانات مفقودة.",
+  "retryDownload": "إعادة التنزيل",
+  "actionRequiresInternet": "يتطلب هذا الإجراء اتصالاً بالإنترنت: {action}",
+  "@actionRequiresInternet": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "actionWifiSignInRequired": "شبكة الواي فاي تتطلب تسجيل الدخول",
+  "actionWifiSignInDesc": "أنت متصل بشبكة واي فاي تتطلب تسجيل الدخول. يرجى تسجيل الدخول إلى الشبكة أو التبديل لشبكة أخرى للمتابعة.",
+  "openSignInPage": "فتح صفحة الدخول",
+  "promptOfflineTitle": "العمل دون اتصال",
+  "promptOfflineDesc": "أنت غير متصل بالإنترنت حالياً. هل ترغب في حفظ هذا التغيير محلياً ومزامنته لاحقاً، أم الانتظار لحين توفر الاتصال؟",
+  "proceedOffline": "المتابعة دون اتصال",
+  "waitForConnection": "انتظار الاتصال",
+  "retryConnection": "فحص الاتصال",
+  "connectionChecking": "جارٍ فحص الاتصال...",
+  "connectionStillOffline": "لا يزال التطبيق دون اتصال. يرجى التأكد من اتصالك بالإنترنت.",
+  "actionCreateEvent": "إنشاء فعالية",
+  "actionCreateVenue": "إضافة قاعة",
+  "actionCreateStaff": "إضافة موظف",
+  "actionCreateTask": "إنشاء مهمة",
+  "actionCreateGuest": "إضافة ضيف",
+  "actionDelete": "حذف",
+  "actionSendInvitations": "إرسال الدعوات",
+  "actionCopyFromEvent": "نسخ من فعالية",
+  "actionExportData": "تصدير البيانات",
+  "actionChangePassword": "تغيير كلمة المرور",
+  "actionLogoutAll": "تسجيل الخروج من جميع الأجهزة",
+  "actionDeleteAccount": "حذف الحساب",
+  "actionResetPassword": "إعادة تعيين كلمة المرور",
+  "actionManualSync": "مزامنة يدوية",
+  "actionBulkImport": "استيراد مجمّع",
+  "actionCompleteTask": "إكمال المهمة",
+  "actionReopenTask": "إعادة فتح المهمة",
+  "actionEditTask": "تعديل المهمة",
+  "actionChangeRsvp": "تعديل حالة الحضور",
+  "actionAssignTable": "تخصيص الطاولة",
+  "actionEditCompanions": "تعديل المرافقين",
+  "actionEditGuest": "تعديل بيانات الضيف",
+  "actionGroupMembership": "إدارة المجموعات",
+  "actionEditEvent": "تعديل الفعالية",
+  "actionCheckInScan": "تسجيل الحضور",
+  "connectivityCaptivePortal": "شبكة الواي فاي تتطلب تسجيل الدخول",
+  "connectivityBackendUnreachable": "الخادم غير متاح حالياً • التطبيق يعمل دون اتصال",
+  "syncAndOfflineTitle": "المزامنة والتخزين دون اتصال",
+  "syncStatusTitle": "حالة المزامنة",
+  "pendingOutboxChanges": "تغييرات معلقة للمزامنة",
+  "allChangesSynced": "جميع التغييرات متزامنة",
+  "syncNow": "مزامنة الآن",
+  "lastSyncedAt": "آخر مزامنة {time}",
+  "@lastSyncedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastOnlineAt": "آخر اتصال {time}",
+  "@lastOnlineAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseStorage": "قاعدة البيانات المحلية",
+  "cachedRecords": "السجلات المخزنة: {count}",
+  "importFromContacts": "استيراد من جهات الاتصال",
+  "importFromVcf": "استيراد من ملف VCF",
+  "importContactsTitle": "استيراد جهات الاتصال",
+  "chooseImportMethod": "اختر طريقة الاستيراد",
+  "phoneContactsDesc": "اختر جهات اتصال مباشرة من سجل الهاتف",
+  "vcfFileDesc": "استيراد جهات اتصال من ملف vCard (.vcf)",
+  "contactsPermissionRequired": "إذن جهات الاتصال مطلوب",
+  "contactsPermissionRequiredDesc": "يحتاج GuestFlow إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.",
+  "openSettings": "فتح الإعدادات",
+  "selectPhoneTitle": "اختر رقم الهاتف",
+  "selectPhoneDesc": "تحتوي جهة الاتصال هذه على أرقام هواتف متعددة. اختر الرقم المراد استيراده:",
+  "selectAll": "تحديد الكل",
+  "deselectAll": "إلغاء تحديد الكل",
+  "validFilter": "صالحة",
+  "duplicatesFilter": "مكررة",
+  "invalidFilter": "غير صالحة",
+  "importSummary": "تم تحديد {selected} · {duplicates} مكرر · {invalid} غير صالح",
+  "@importSummary": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "invalid": {
+        "type": "int"
+      }
+    }
+  },
+  "importGuestsBtn": "استيراد {count} ضيف",
+  "@importGuestsBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importStaffBtn": "استيراد {count} موظف",
+  "@importStaffBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicateBadge": "مكرر",
+  "missingInfoBadge": "معلومات ناقصة",
+  "noContactsFound": "لم يتم العثور على جهات اتصال",
+  "noContactsFoundDesc": "جرب البحث باسم أو رقم آخر.",
+  "noVcfContactsFound": "لا توجد جهات اتصال في الملف",
+  "noVcfContactsFoundDesc": "ملف VCF المحدد لا يحتوي على جهات اتصال صالحة.",
+  "importingContacts": "جارٍ استيراد جهات الاتصال...",
+  "staffImportSuccess": "تم استيراد {count} من الموظفين بنجاح",
+  "@staffImportSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsImportSuccess": "تم استيراد {count} من الضيوف بنجاح",
+  "@guestsImportSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@cachedRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

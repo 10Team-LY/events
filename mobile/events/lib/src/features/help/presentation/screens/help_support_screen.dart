@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../../../core/constants/app_support_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/external_launcher.dart';
-import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/more_tab_scaffold.dart';
 import 'package:events/l10n/app_localizations.dart';
 

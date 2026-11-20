@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/table_model.dart';
@@ -40,27 +42,29 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.addTableBtn),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.tableNumberLabel,
-                hintText: 'e.g. VIP-1',
-                border: const OutlineInputBorder(),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(
+                  labelText: l10n.tableNumberLabel,
+                  hintText: 'e.g. VIP-1',
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: capCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.capacityLabel,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 12),
+              TextField(
+                controller: capCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.capacityLabel,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -83,7 +87,7 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
         await widget.provider.createTable(tableNumber: name, capacity: cap);
         if (mounted) AppToast.success(context, 'Table created');
       } catch (e) {
-        if (mounted) AppToast.error(context, 'Failed to create table: $e');
+        if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -97,26 +101,28 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.editTableBtn),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.tableNumberLabel,
-                border: const OutlineInputBorder(),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(
+                  labelText: l10n.tableNumberLabel,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: capCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.capacityLabel,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: 12),
+              TextField(
+                controller: capCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.capacityLabel,
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -138,7 +144,7 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
         await widget.provider.updateTable(table.id, tableNumber: name, capacity: cap);
         if (mounted) AppToast.success(context, 'Table updated');
       } catch (e) {
-        if (mounted) AppToast.error(context, 'Failed to update table: $e');
+        if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -223,30 +229,21 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
         );
         if (mounted) AppToast.success(context, 'Tables generated successfully');
       } catch (e) {
-        if (mounted) AppToast.error(context, 'Failed to generate tables: $e');
+        if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
 
   Future<void> _deleteTable(TableModel table) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteTableBtn),
-        content: Text('Delete ${table.tableNumber}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancelBtn),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.deleteBtn),
-          ),
-        ],
-      ),
+    final confirm = await AppConfirmationDialog.show(
+      context,
+      title: l10n.deleteTableBtn,
+      message: 'Delete ${table.tableNumber}?',
+      confirmLabel: l10n.deleteBtn,
+      cancelLabel: l10n.cancelBtn,
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
 
     if (confirm == true && mounted) {
@@ -258,7 +255,7 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
         if (err.contains('table_has_guests') || err.contains('409') || err.contains('guests')) {
           if (mounted) AppToast.error(context, l10n.tableHasGuestsConflict);
         } else {
-          if (mounted) AppToast.error(context, 'Failed to delete table: $e');
+          if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
         }
       }
     }

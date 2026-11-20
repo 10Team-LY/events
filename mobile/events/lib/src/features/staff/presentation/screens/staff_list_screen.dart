@@ -4,17 +4,27 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../core/constants/app_navigation_constants.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/external_launcher.dart';
+import '../../../../core/widgets/always_right_fab_location.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
+import '../../../../core/widgets/app_floating_action_button.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/role_gate.dart';
+import '../../../../core/widgets/sync_freshness_subtitle.dart';
 import '../../data/models/staff_member_model.dart';
 import '../providers/staff_provider.dart';
+import '../widgets/staff_form_sheet.dart';
 import 'staff_details_screen.dart';
-import 'staff_form_screen.dart';
+import '../../../contacts_import/domain/models/import_contact_model.dart';
+import '../../../contacts_import/presentation/widgets/contact_import_sheet.dart';
 
 class StaffListScreen extends StatefulWidget {
   const StaffListScreen({super.key});
@@ -75,7 +85,10 @@ class _StaffListScreenState extends State<StaffListScreen> {
     final textPrimary = colors.textPrimary;
     final textSecondary = colors.textSecondary;
 
-    final fabBottom = MediaQuery.of(context).padding.bottom + 20.0;
+    final fabBottom = AppNavigationConstants.getFloatingBottomOffset(
+      context,
+      hasBottomNav: false,
+    );
 
     return RoleGate(
       requireOwner: true,
@@ -97,13 +110,20 @@ class _StaffListScreenState extends State<StaffListScreen> {
         backgroundColor: scaffoldBg,
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: Text(
-            l10n?.navStaff ?? 'Staff Management',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: textPrimary,
-            ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n?.navStaff ?? 'Staff Management',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: textPrimary,
+                ),
+              ),
+              const SyncFreshnessSubtitle(),
+            ],
           ),
           backgroundColor: cardBg,
           foregroundColor: textPrimary,
@@ -203,7 +223,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
         body: Stack(
           children: [
             AppPullToRefresh(
-              onRefresh: () => staffProv.loadStaff(silent: true),
+              onRefresh: () => staffProv.refreshStaff(),
               child: staffProv.isLoading && staffProv.allStaff.isEmpty
                   ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                   : staffProv.allStaff.isEmpty
@@ -213,21 +233,24 @@ class _StaffListScreenState extends State<StaffListScreen> {
                           description: l10n?.noStaffDesc ??
                               'Add your first gate operator to verify and scan attendee tickets.',
                           actionLabel: '+ ${l10n?.addStaff ?? 'Add Staff'}',
-                          onAction: () async {
-                            final added = await StaffFormScreen.push(context);
-                            if (added == true) staffProv.loadStaff();
-                          },
+                          onAction: () => _openAddStaffOptions(context, staffProv, l10n, colors),
                         )
                       : staffProv.filteredStaff.isEmpty
-                          ? Center(
-                              child: Text(
-                                l10n?.noMatchingStaffFound ?? 'No matching staff members found',
-                                style: TextStyle(color: textSecondary, fontSize: 14),
-                              ),
+                          ? AppEmptyState(
+                              icon: Icons.filter_alt_off_rounded,
+                              title: l10n?.noMatchingStaffFound ?? 'No matching staff members found',
+                              description: l10n?.clearFilter ?? 'Clear filter to see all staff members',
+                              actionLabel: l10n?.clearFilter ?? 'Clear Filter',
+                              actionIcon: Icons.clear_rounded,
+                              onAction: () {
+                                _searchCtrl.clear();
+                                staffProv.setSearchQuery('');
+                                staffProv.setFilter(StaffFilter.all);
+                              },
                             )
                           : ListView.separated(
                               controller: _scrollCtrl,
-                              padding: EdgeInsets.fromLTRB(16, 12, 16, fabBottom + 72),
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
                               itemCount: staffProv.filteredStaff.length,
                               separatorBuilder: (_, _) => const SizedBox(height: 10),
                               itemBuilder: (context, index) {
@@ -245,51 +268,116 @@ class _StaffListScreenState extends State<StaffListScreen> {
                 bottom: fabBottom,
                 child: _buildMultiSelectBar(context, staffProv, colors, l10n),
               ),
-
-            // Right-aligned Collapsing FAB (hidden during multi-select)
-            if (!staffProv.isMultiSelectMode)
-              PositionedDirectional(
-                end: 16,
-                bottom: fabBottom,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  height: 52,
-                  child: FloatingActionButton.extended(
-                    heroTag: 'staff_fab',
-                    backgroundColor: colors.accent,
-                    foregroundColor: colors.textOnAccent,
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    icon: const Icon(Icons.person_add_rounded, size: 22),
-                    label: AnimatedCrossFade(
-                      duration: const Duration(milliseconds: 180),
-                      crossFadeState: _isFabExtended
-                          ? CrossFadeState.showFirst
-                          : CrossFadeState.showSecond,
-                      firstChild: Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 4),
-                        child: Text(
-                          l10n?.addStaff ?? 'Add Staff',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                        ),
-                      ),
-                      secondChild: const SizedBox.shrink(),
-                    ),
-                    isExtended: _isFabExtended,
-                    onPressed: () async {
-                      final added = await StaffFormScreen.push(context);
-                      if (added == true && mounted) {
-                        staffProv.loadStaff();
-                      }
-                    },
-                  ),
-                ),
-              ),
           ],
         ),
+        floatingActionButton: (!staffProv.isMultiSelectMode && staffProv.filteredStaff.isNotEmpty)
+            ? AppFloatingActionButton.extended(
+                heroTag: 'staff_fab',
+                isExtended: _isFabExtended,
+                icon: const Icon(Icons.person_add_rounded, size: 22),
+                label: l10n?.addStaff ?? 'Add Staff',
+                onPressed: () => _openAddStaffOptions(context, staffProv, l10n, colors),
+              )
+            : null,
+        floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context, respectBottomNav: false),
       ),
+    );
+  }
+
+  void _openAddStaffOptions(BuildContext context, StaffProvider staffProv, AppLocalizations? l10n, AppColors colors) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.textSecondary.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n?.addStaff ?? 'Add Staff Member',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: colors.textPrimary),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colors.accent.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.person_add_rounded, color: colors.accent, size: 22),
+                ),
+                title: Text(l10n?.addStaff ?? 'Add Staff Member', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary)),
+                subtitle: Text('Enter staff details manually', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
+                trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: colors.textSecondary),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  final added = await StaffFormSheet.show(context);
+                  if (added == true && mounted) staffProv.loadStaff();
+                },
+              ),
+              Divider(height: 1, color: colors.border),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colors.accent.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.contacts_rounded, color: colors.accent, size: 22),
+                ),
+                title: Text(l10n?.importFromContacts ?? 'Import from Contacts', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary)),
+                subtitle: Text(l10n?.phoneContactsDesc ?? 'Select from device address book', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
+                trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: colors.textSecondary),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  ContactImportSheet.showPhoneContacts(
+                    context,
+                    target: ImportTarget.staff,
+                    onImportCompleted: () => staffProv.loadStaff(),
+                  );
+                },
+              ),
+              Divider(height: 1, color: colors.border),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.upload_file_rounded, color: Color(0xFF10B981), size: 22),
+                ),
+                title: Text(l10n?.importFromVcf ?? 'Import from VCF File', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary)),
+                subtitle: Text(l10n?.vcfFileDesc ?? 'Select a .vcf file to import', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
+                trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: colors.textSecondary),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  ContactImportSheet.showVcf(
+                    context,
+                    target: ImportTarget.staff,
+                    onImportCompleted: () => staffProv.loadStaff(),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -355,35 +443,26 @@ class _StaffListScreenState extends State<StaffListScreen> {
     StaffProvider staffProv,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
     final count = staffProv.selectedCount;
 
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n?.bulkDeleteStaffTitle ?? 'Delete Selected Staff?'),
-        content: Text(
-          l10n?.bulkDeleteStaffConfirm(count) ??
-              'Are you sure you want to delete $count selected staff members?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n?.cancelBtn ?? 'Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.danger,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n?.deleteBtn ?? 'Delete'),
-          ),
-        ],
-      ),
+    final confirm = await AppConfirmationDialog.show(
+      context,
+      title: l10n?.bulkDeleteStaffTitle ?? 'Delete Selected Staff?',
+      message: l10n?.bulkDeleteStaffConfirm(count) ??
+          'Are you sure you want to delete $count selected staff members?',
+      confirmLabel: l10n?.deleteBtn ?? 'Delete',
+      cancelLabel: l10n?.cancelBtn ?? 'Cancel',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
 
     if (confirm == true && context.mounted) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.deleteItem,
+      );
+      if (!allowed || !context.mounted) return;
+
       final success = await staffProv.deleteSelected();
       if (context.mounted && success) {
         AppToast.success(
@@ -517,21 +596,29 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       fontWeight: FontWeight.bold,
                       color: textPrimary,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     staff.phoneNumber,
                     style: TextStyle(fontSize: 13, color: textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       Icon(Icons.event_note_rounded, size: 14, color: textSecondary),
                       const SizedBox(width: 4),
-                      Text(
-                        l10n?.assignedEventsCount(staff.assignedEventsCount) ??
-                            '${staff.assignedEventsCount} events assigned',
-                        style: TextStyle(fontSize: 12, color: textSecondary),
+                      Expanded(
+                        child: Text(
+                          l10n?.assignedEventsCount(staff.assignedEventsCount) ??
+                              '${staff.assignedEventsCount} events assigned',
+                          style: TextStyle(fontSize: 12, color: textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -539,7 +626,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
               ),
             ),
 
-            // Status Chip & Arrow
+            // Status Chip, Actions & Arrow
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -559,12 +646,55 @@ class _StaffListScreenState extends State<StaffListScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-                  color: colors.textSecondary,
-                  size: 20,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (staff.phoneNumber.isNotEmpty) ...[
+                      Tooltip(
+                        message: l10n?.whatsAppAction ?? 'WhatsApp',
+                        child: InkWell(
+                          onTap: () => ExternalLauncher.openWhatsAppChat(staff.phoneNumber, '', context: context),
+                          borderRadius: BorderRadius.circular(16),
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Tooltip(
+                        message: l10n?.whatsAppCallAction ?? 'WhatsApp Call',
+                        child: InkWell(
+                          onTap: () => ExternalLauncher.openWhatsAppCall(staff.phoneNumber, context: context),
+                          borderRadius: BorderRadius.circular(16),
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(Icons.phone_in_talk_rounded, size: 18, color: Color(0xFF25D366)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Tooltip(
+                        message: l10n?.callAction ?? 'Call',
+                        child: InkWell(
+                          onTap: () => ExternalLauncher.openPhone(staff.phoneNumber, context: context),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(Icons.call_outlined, size: 18, color: colors.accent),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Icon(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? Icons.chevron_left_rounded
+                          : Icons.chevron_right_rounded,
+                      color: colors.textSecondary,
+                      size: 20,
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../providers/guests_provider.dart';
@@ -33,7 +34,7 @@ class GuestSelectionBottomBar extends StatelessWidget {
         onActionCompleted?.call();
         if (context.mounted) AppToast.success(context, l10n.tableAssignedSuccess);
       } catch (e) {
-        if (context.mounted) AppToast.error(context, 'Failed to assign tables: $e');
+        if (context.mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -88,7 +89,7 @@ class GuestSelectionBottomBar extends StatelessWidget {
         onActionCompleted?.call();
         if (context.mounted) AppToast.success(context, 'RSVP status updated');
       } catch (e) {
-        if (context.mounted) AppToast.error(context, 'Failed to update RSVP: $e');
+        if (context.mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -123,7 +124,7 @@ class GuestSelectionBottomBar extends StatelessWidget {
         onActionCompleted?.call();
         if (context.mounted) AppToast.success(context, 'Guests removed');
       } catch (e) {
-        if (context.mounted) AppToast.error(context, 'Failed to remove guests: $e');
+        if (context.mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
@@ -137,7 +138,7 @@ class GuestSelectionBottomBar extends StatelessWidget {
         AppToast.success(context, 'Exported ${csv.length} bytes');
       }
     } catch (e) {
-      if (context.mounted) AppToast.error(context, 'Export failed: $e');
+      if (context.mounted) AppToast.error(context, ApiErrorParser.parse(e));
     }
   }
 

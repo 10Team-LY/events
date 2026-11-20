@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../home/data/models/event_summary_model.dart';
@@ -7,8 +9,25 @@ import '../models/onboarding_models.dart';
 
 class OnboardingRepository {
   final Dio _dio;
+  final AppDatabase? _db;
 
-  OnboardingRepository(DioClient dioClient) : _dio = dioClient.dio;
+  OnboardingRepository(DioClient dioClient, [AppDatabase? database])
+      : _dio = dioClient.dio,
+        _db = database;
+
+  Future<void> _applyEnvelope(dynamic data) async {
+    if (_db == null || data is! Map<String, dynamic>) return;
+    final changes = data['changes'];
+    final deleted = data['deleted'];
+    final cursor = data['cursor'] is int ? data['cursor'] as int : null;
+    if (changes is Map<String, dynamic> || deleted is Map<String, dynamic>) {
+      await _db.applySyncChanges(
+        changes: changes is Map<String, dynamic> ? changes : const {},
+        deleted: deleted is Map<String, dynamic> ? deleted : const {},
+        cursor: cursor,
+      );
+    }
+  }
 
   /// Fetch onboarding status for the current tenant
   Future<OnboardingStatusModel> fetchOnboardingStatus() async {
@@ -68,7 +87,27 @@ class OnboardingRepository {
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
-      return VenueModel.fromJson(response.data as Map<String, dynamic>);
+      await _applyEnvelope(response.data);
+      final raw = response.data is Map<String, dynamic> && response.data['data'] != null
+          ? response.data['data']
+          : response.data;
+      final venue = VenueModel.fromJson(raw as Map<String, dynamic>);
+      if (_db != null && (response.data is! Map || response.data['changes'] == null)) {
+        await _db.upsertVenue(VenuesTableCompanion(
+          id: Value(venue.id),
+          name: Value(venue.name),
+          description: Value(venue.description),
+          address: Value(venue.address),
+          city: Value(venue.city),
+          latitude: Value(venue.latitude),
+          longitude: Value(venue.longitude),
+          mapsUrl: Value(venue.mapsUrl),
+          capacity: Value(venue.capacity),
+          contactPhone: Value(venue.contactPhone),
+          isActive: Value(venue.isActive),
+        ));
+      }
+      return venue;
     }
     throw Exception('Failed to create venue');
   }
@@ -92,7 +131,11 @@ class OnboardingRepository {
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
-      return EventSummaryModel.fromJson(response.data as Map<String, dynamic>);
+      await _applyEnvelope(response.data);
+      final raw = response.data is Map<String, dynamic> && response.data['data'] != null
+          ? response.data['data']
+          : response.data;
+      return EventSummaryModel.fromJson(raw as Map<String, dynamic>);
     }
     throw Exception('Failed to create event');
   }
@@ -111,6 +154,7 @@ class OnboardingRepository {
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
+      await _applyEnvelope(response.data);
       return BulkGuestResult.fromJson(response.data as Map<String, dynamic>);
     }
     throw Exception('Failed to create guests');
@@ -137,6 +181,7 @@ class OnboardingRepository {
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
+      await _applyEnvelope(response.data);
       return response.data as Map<String, dynamic>;
     }
     throw Exception('Failed to create staff account');

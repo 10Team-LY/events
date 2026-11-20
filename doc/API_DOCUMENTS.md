@@ -196,6 +196,8 @@ This document serves as the single source of truth for all REST API endpoints pr
   - `GET /api/events/venues/{id}/` (Retrieve venue)
   - `PUT/PATCH /api/events/venues/{id}/` (Update venue - Organizer/Owner)
   - `DELETE /api/events/venues/{id}/` (Delete venue - Organizer/Owner; blocked with `409 Conflict` (`venue_in_use`) if linked to any events)
+  - `POST /api/events/venues/bulk-delete/` (Bulk delete venues - deletes unconstrained venues, returns `venue_in_use` error codes for venues linked to events)
+  - `POST /api/events/venues/bulk-archive/` (Bulk update `is_active` status across multiple venues in a single query)
 - **Permissions:**
   - **Organizer / Owner / Admin:** Full CRUD across all venues within the current tenant.
   - **Staff:** Read-only (`GET` only), strictly scoped to venues of events they are assigned to.
@@ -251,6 +253,64 @@ This document serves as the single source of truth for all REST API endpoints pr
     "code": "venue_in_use",
     "detail": "Cannot delete venue because it is linked to 3 event(s). Archive it instead.",
     "events_count": 3
+  }
+  ```
+
+---
+
+#### 2.0.0.1 Bulk Delete Venues (`POST /api/events/venues/bulk-delete/`)
+- **Auth:** Authenticated (Owner / Organizer only)
+- **Description:** Deletes multiple venues in a single transaction. Validates IDs via `validate_bulk_ids` ($\le 500$). Venues linked to events are protected and returned in the `failed` array with code `venue_in_use`. Returns a mutation envelope with `deleted.venues`.
+- **Request Body:**
+  ```json
+  {
+    "ids": [1, 2, 3]
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "deleted_count": 2,
+      "deleted_ids": [1, 2],
+      "failed_count": 1,
+      "failed": [
+        {
+          "id": 3,
+          "reason": "Cannot delete venue linked to events.",
+          "code": "venue_in_use"
+        }
+      ]
+    },
+    "deleted": {
+      "venues": [1, 2]
+    }
+  }
+  ```
+
+#### 2.0.0.2 Bulk Archive Venues (`POST /api/events/venues/bulk-archive/`)
+- **Auth:** Authenticated (Owner / Organizer only)
+- **Description:** Toggles `is_active` status across multiple venues in a single database update query.
+- **Request Body:**
+  ```json
+  {
+    "ids": [1, 2],
+    "is_active": false
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "updated_count": 2,
+      "is_active": false
+    },
+    "changes": {
+      "venues": [
+        { "id": 1, "is_active": false },
+        { "id": 2, "is_active": false }
+      ]
+    }
   }
   ```
 
@@ -377,6 +437,8 @@ This document serves as the single source of truth for all REST API endpoints pr
   - `DELETE /api/events/events/{id}/` (Delete event - protected if guests exist)
   - `POST /api/events/events/{id}/cancel/` (Cancel event with optional reason)
   - `POST /api/events/events/{id}/duplicate/` (Duplicate event structure without guests)
+  - `POST /api/events/events/bulk-delete/` (Bulk delete events - deletes empty events, protects events with guests)
+  - `POST /api/events/events/bulk-cancel/` (Bulk cancel events with optional cancellation reason)
 - **Permissions:** Organizer (Full CRUD), Staff (Read-Only for assigned events).
 - **Query Parameters (`GET /api/events/events/`):**
   - `venue` *(optional)*: Filter events by Venue ID.
@@ -484,6 +546,66 @@ This document serves as the single source of truth for all REST API endpoints pr
 - **Description:** Clones an existing event's metadata (title suffixed with ` (copy)`, venue, description, expected_guests) without duplicating guests, tables, or check-in logs. The cloned event starts with `status: "upcoming"`, `date: null`, and `expected_guests: 0`.
 - **Response (201 Created):**
   Returns the newly created duplicate event object.
+
+---
+
+### 2.1.3 Bulk Delete Events (`POST /api/events/events/bulk-delete/`)
+- **Auth:** Authenticated (Owner / Organizer only)
+- **Description:** Deletes multiple events in a single transaction. Validates IDs via `validate_bulk_ids` ($\le 500$). Events with 1 or more guests are protected from deletion and reported in `failed` with code `event_has_guests`.
+- **Request Body:**
+  ```json
+  {
+    "ids": [10, 11]
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "deleted_count": 1,
+      "deleted_ids": [10],
+      "failed_count": 1,
+      "failed": [
+        {
+          "id": 11,
+          "reason": "Cannot delete event with registered guests. Cancel it instead.",
+          "code": "event_has_guests"
+        }
+      ]
+    },
+    "deleted": {
+      "events": [10]
+    }
+  }
+  ```
+
+---
+
+### 2.1.4 Bulk Cancel Events (`POST /api/events/events/bulk-cancel/`)
+- **Auth:** Authenticated (Owner / Organizer only)
+- **Description:** Cancels multiple events simultaneously, recording timestamp and optional cancellation reason. Retains all guest invitations and attendance snapshots.
+- **Request Body:**
+  ```json
+  {
+    "ids": [11, 12],
+    "reason": "Postponed until further notice"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "cancelled_count": 2,
+      "reason": "Postponed until further notice"
+    },
+    "changes": {
+      "events": [
+        { "id": 11, "status": "cancelled", "cancel_reason": "Postponed until further notice" },
+        { "id": 12, "status": "cancelled", "cancel_reason": "Postponed until further notice" }
+      ]
+    }
+  }
+  ```
 
 ---
 
@@ -1036,6 +1158,8 @@ This document serves as the single source of truth for all REST API endpoints pr
   - `GET /api/events/tasks/?event={event_id}` (List tasks)
   - `POST /api/events/tasks/` (Create task - Owner/Manager)
   - `PATCH /api/events/tasks/{id}/` (Toggle completed or reassign)
+  - `POST /api/events/tasks/bulk-update-status/` (Bulk update completion status for multiple tasks)
+  - `POST /api/events/tasks/bulk-delete/` (Bulk delete multiple tasks)
   - `GET /api/events/shifts/my-shift/?event={event_id}` (Get user shift instructions)
 - **Create Task Request Body:**
   ```json
@@ -1061,6 +1185,52 @@ This document serves as the single source of truth for all REST API endpoints pr
     "is_completed": false,
     "priority": "high",
     "created_at": "2026-10-24T12:00:00Z"
+  }
+  ```
+
+#### 2.9.1 Bulk Update Task Status (`POST /api/events/tasks/bulk-update-status/`)
+- **Auth:** Authenticated (Owner / Organizer / Assigned Staff)
+- **Request Body:**
+  ```json
+  {
+    "ids": [15, 16],
+    "status": "done"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "updated_count": 2,
+      "status": "done"
+    },
+    "changes": {
+      "tasks": [
+        { "id": 15, "is_completed": true },
+        { "id": 16, "is_completed": true }
+      ]
+    }
+  }
+  ```
+
+#### 2.9.2 Bulk Delete Tasks (`POST /api/events/tasks/bulk-delete/`)
+- **Auth:** Authenticated (Owner / Organizer only)
+- **Request Body:**
+  ```json
+  {
+    "ids": [15, 16]
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "deleted_count": 2,
+      "deleted_ids": [15, 16]
+    },
+    "deleted": {
+      "tasks": [15, 16]
+    }
   }
   ```
 
@@ -1164,6 +1334,53 @@ This document serves as the single source of truth for all REST API endpoints pr
 - **Auth:** Authenticated Admin (platform owner) (`IsAuthenticated` with admin role)
 - **Description:** Returns all tenant records (excluding the public schema).
 - **Response (200 OK):** List of tenant objects as above.
+
+### 3.4 Tenant Detail, Update & Cascade Deletion (`/api/public/tenants/<uuid:slug>/`)
+
+- **Endpoints:**
+  - `GET /api/public/tenants/<uuid:slug>/`
+  - `PATCH /api/public/tenants/<uuid:slug>/`
+  - `DELETE /api/public/tenants/<uuid:slug>/`
+- **Auth:** Authenticated Admin (platform owner) (`IsAuthenticated` with `IsAdmin`)
+- **Description:**
+  - `GET`: Retrieves tenant details by UUID slug.
+  - `PATCH`: Modifies tenant flags (`is_active`, `on_trial`, `paid_until`, etc.).
+  - `DELETE`: Permanently drops the PostgreSQL schema (`DROP SCHEMA "<schema_name>" CASCADE`), destroying all events, guests, tickets, venues, staff, and tasks associated with the organizer, and removes the client and UserDirectory record from the public schema. Protected from deleting the `public` schema.
+- **Delete Response:** `204 No Content`
+
+### 3.5 System Monitoring Telemetry (`/api/public/tenants/monitoring/`)
+
+- **Endpoint:** `GET /api/public/tenants/monitoring/`
+- **Auth:** Authenticated Admin (`IsAuthenticated` with `IsAdmin`)
+- **Description:** Returns real-time platform health metrics including PostgreSQL database latency, active Postgres schemas count, background Celery/RabbitMQ status, and multi-tenant provisioning lifecycle statistics.
+- **Response (200 OK):**
+```json
+{
+  "status": "healthy",
+  "server_time": "2026-11-13T17:23:09.776794+00:00",
+  "tenants": {
+    "total": 3,
+    "active": 2,
+    "on_trial": 3,
+    "provisioning": {
+      "ready": 2,
+      "pending": 1,
+      "provisioning": 0,
+      "failed": 0
+    }
+  },
+  "database": {
+    "status": "connected",
+    "latency_ms": 2.98,
+    "total_schemas": 7,
+    "engine": "PostgreSQL 16"
+  },
+  "celery": {
+    "status": "online",
+    "broker": "RabbitMQ 3.13"
+  }
+}
+```
 
 
 ### Register Tenant (Signup Step Final)
@@ -1352,6 +1569,28 @@ Venues created or retrieved via `/api/events/venues/` now enforce mandatory coor
 #### 5.2.4 Delete Contact (`DELETE /api/guests/guests/{id}/`)
 - **Description:** Removes contact from global directory. Any event attendance rows set `guest_id = NULL` with snapshots preserved.
 
+#### 5.2.5 Bulk Delete Contacts (`POST /api/guests/guests/bulk-delete/`)
+- **Auth:** Organizer / Owner only
+- **Description:** Bulk deletes multiple directory guests in a single transaction. Safely severs group memberships, updates member counts/versions on touched groups, preserves event guest snapshot history (sets `guest_id = NULL`), and returns a mutation envelope with `deleted.guests`.
+- **Request Body:**
+```json
+{
+  "ids": [1, 2, 3]
+}
+```
+- **Response (200 OK):**
+```json
+{
+  "data": {
+    "deleted_count": 3,
+    "deleted_ids": [1, 2, 3]
+  },
+  "deleted": {
+    "guests": [1, 2, 3]
+  }
+}
+```
+
 ---
 
 ### 5.3 Guest Groups API (`/api/guests/groups/`)
@@ -1360,9 +1599,31 @@ Venues created or retrieved via `/api/events/venues/` now enforce mandatory coor
   - `POST /api/guests/groups/`: Create group (`name`, `color`, `description`).
   - `PATCH /api/guests/groups/{id}/`: Update group details.
   - `DELETE /api/guests/groups/{id}/`: Delete group (contacts are preserved).
+  - `POST /api/guests/groups/bulk-delete/`: Bulk delete groups (contacts are preserved).
   - `POST /api/guests/groups/{id}/add-members/`: Add guest IDs `{"guest_ids": [1, 2, 3]}`.
   - `POST /api/guests/groups/{id}/remove-members/`: Remove guest IDs `{"guest_ids": [1, 2]}`.
   - `POST /api/guests/groups/{id}/set-members/`: Batch overwrite group members `{"guest_ids": [1, 2, 3]}`.
+
+#### 5.3.1 Bulk Delete Groups (`POST /api/guests/groups/bulk-delete/`)
+- **Auth:** Organizer / Owner only
+- **Request Body:**
+```json
+{
+  "ids": [5, 6]
+}
+```
+- **Response (200 OK):**
+```json
+{
+  "data": {
+    "deleted_count": 2,
+    "deleted_ids": [5, 6]
+  },
+  "deleted": {
+    "guest_groups": [5, 6]
+  }
+}
+```
 
 ---
 
@@ -1437,6 +1698,7 @@ Venues created or retrieved via `/api/events/venues/` now enforce mandatory coor
 {
   "cursor": 1042,
   "server_time": "2026-11-06T13:20:00Z",
+  "tenant_slug": "123e4567-e89b-12d3-a456-426614174000",
   "directory_mode": "full",
   "directory_total": 120,
   "data": {
@@ -1574,6 +1836,7 @@ Venues created or retrieved via `/api/events/venues/` now enforce mandatory coor
 ```json
 {
   "cursor": 1055,
+  "tenant_slug": "123e4567-e89b-12d3-a456-426614174000",
   "has_more": false,
   "changes": {
     "venues": [],
@@ -1786,6 +2049,381 @@ For 100% backward compatibility, top-level attributes of `data` (e.g. `id`, `tit
     "refresh": "<fresh_refresh_jwt>"
   }
   ```
+
+#### 7.2.11 Bulk Create Staff (`POST /api/accounts/staff/bulk-create/`)
+- **Auth:** Bearer JWT (Owner/Organizer only)
+- **Description:** Atomically provisions multiple staff members within the current tenant schema in a single transaction. Validates tenant-level phone and email uniqueness, enforces tenant staff quotas (`MAX_STAFF_PER_TENANT`), generates unique 10-character secure temporary passwords for each account, provisions public `UserDirectory` records, assigns optional events, and returns a single-trip mutation envelope with created staff records, one-time temporary credentials, and skipped contacts.
+- **Request Body:**
+  ```json
+  {
+    "staff": [
+      {
+        "full_name": "Salem Gatekeeper",
+        "phone_number": "+218911234567",
+        "email": "salem@example.com",
+        "event_ids": [1]
+      },
+      {
+        "full_name": "Tariq Scanner",
+        "phone_number": "+218921234567",
+        "email": "tariq@example.com"
+      }
+    ]
+  }
+  ```
+- **Response (201 Created):**
+  ```json
+  {
+    "data": {
+      "created_count": 2,
+      "skipped_count": 0,
+      "created": [
+        {
+          "id": 16,
+          "full_name": "Salem Gatekeeper",
+          "phone_number": "+218911234567",
+          "email": "salem@example.com",
+          "role": "staff",
+          "temporary_password": "4kX9mP2wRt",
+          "temp_password_expires_at": "2026-11-22T10:00:00Z",
+          "must_change_password": true,
+          "assigned_events_count": 1
+        },
+        {
+          "id": 17,
+          "full_name": "Tariq Scanner",
+          "phone_number": "+218921234567",
+          "email": "tariq@example.com",
+          "role": "staff",
+          "temporary_password": "9bT2wZ8pLm",
+          "temp_password_expires_at": "2026-11-22T10:00:00Z",
+          "must_change_password": true,
+          "assigned_events_count": 0
+        }
+      ],
+      "skipped": []
+    },
+    "changes": {
+      "staff": [
+        {
+          "id": 16,
+          "full_name": "Salem Gatekeeper",
+          "phone_number": "+218911234567",
+          "email": "salem@example.com",
+          "role": "staff",
+          "is_active": true,
+          "status": "invited",
+          "assigned_events_count": 1,
+          "version": 1
+        },
+        {
+          "id": 17,
+          "full_name": "Tariq Scanner",
+          "phone_number": "+218921234567",
+          "email": "tariq@example.com",
+          "role": "staff",
+          "is_active": true,
+          "status": "invited",
+          "assigned_events_count": 0,
+          "version": 1
+        }
+      ]
+    },
+    "deleted": {},
+    "cursor": 1089
+  }
+  ```
+
+#### 7.2.12 Bulk Delete Staff (`POST /api/accounts/staff/bulk-delete/`)
+- **Auth:** Bearer JWT (Owner/Organizer only)
+- **Description:** Deletes multiple staff accounts in a single transaction. Validates IDs via `validate_bulk_ids` ($\le 500$). Staff members with login history, assigned events, or check-in activity are protected and returned in the `failed` array with `code: "staff_has_history"`. Unconstrained staff accounts and their public `UserDirectory` records are deleted atomically, with tombstones recorded in the tenant `ChangeLog`.
+- **Request Body:**
+  ```json
+  {
+    "ids": [16, 17, 18]
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "deleted_count": 2,
+      "deleted_ids": [16, 17],
+      "failed_count": 1,
+      "failed": [
+        {
+          "id": 18,
+          "reason": "Staff member has login history, event assignments, or check-in activity. Deactivate instead.",
+          "code": "staff_has_history"
+        }
+      ]
+    },
+    "deleted": {
+      "staff": [16, 17]
+    }
+  }
+  ```
+
+---
+
+## 8. Platform Super Admin & Operations API (`/api/public/admin/` & `/api/public/tenants/`)
+
+All endpoints in this section require `role: "admin"` on the public platform domain with Bearer JWT authentication.
+
+### 8.1 Dashboard & Telemetry Overview
+- **Endpoint:** `GET /api/public/admin/dashboard/overview/?date_range={today|7d|30d|90d|all}`
+- **Auth:** Platform Admin
+- **Response (200 OK):**
+  ```json
+  {
+    "kpis": {
+      "total_organizers": 4,
+      "active_organizers": 4,
+      "suspended_organizers": 0,
+      "on_trial_organizers": 2,
+      "total_events": 12,
+      "active_events": 3,
+      "total_guests": 850,
+      "confirmed_rsvps": 620,
+      "total_checkins": 410,
+      "active_subscriptions": 4,
+      "pending_payments": 1,
+      "monthly_revenue": 1490
+    },
+    "activity_feed": [...],
+    "recent_organizers": [...],
+    "date_range": "30d"
+  }
+  ```
+
+### 8.2 RabbitMQ Broker Monitoring
+- **Endpoint:** `GET /api/public/admin/monitoring/rabbitmq/`
+- **Auth:** Platform Admin
+- **Description:** Server-side proxy to RabbitMQ HTTP Management API (`http://rabbitmq:15672/api/overview` and `/api/queues`). Credentials never exposed to client.
+- **Response (200 OK):** Live broker cluster status, messages ready, unacked, active consumers, publish/deliver rates, and queue breakdown.
+
+### 8.3 Celery Worker Telemetry
+- **Endpoint:** `GET /api/public/admin/monitoring/celery/`
+- **Auth:** Platform Admin
+- **Description:** Real-time inspect of live Celery worker fleet via AMQP ping, concurrency slots, in-flight task execution, and registered tasks.
+
+### 8.4 Cross-Tenant Events Overview
+- **Endpoint:** `GET /api/public/admin/events/?search={query}&status={upcoming|live|finished|cancelled}`
+- **Auth:** Platform Admin
+- **Response (200 OK):** Aggregated event records across all tenant schemas.
+
+### 8.5 Cross-Tenant Venues Overview
+- **Endpoint:** `GET /api/public/admin/venues/?search={query}`
+- **Auth:** Platform Admin
+- **Response (200 OK):** Aggregated venues list with GPS location status and linked event counts.
+
+### 8.6 Platform User Directory
+- **Endpoint:** `GET /api/public/admin/users/?search={query}&role={admin|owner|staff}`
+- **Auth:** Platform Admin
+- **Response (200 OK):** User accounts across public schema and all tenant schemas.
+
+### 8.7 Tenant Subscriptions Management
+- **Endpoints:**
+  - `GET /api/public/admin/subscriptions/`
+  - `PATCH /api/public/admin/subscriptions/`
+- **Auth:** Platform Admin
+- **PATCH Request Body:**
+  ```json
+  {
+    "tenant_slug": "123e4567-e89b-12d3-a456-426614174000",
+    "plan_id": 2,
+    "extend_days": 30,
+    "is_active": true
+  }
+  ```
+
+### 8.8 Payment Verification & Receipts Review
+- **Endpoints:**
+  - `GET /api/public/admin/payments/?status={all|pending|approved|rejected}`
+  - `PATCH /api/public/admin/payments/`
+- **Auth:** Platform Admin
+- **PATCH Request Body:**
+  ```json
+  {
+    "payment_id": 5,
+    "action": "approve",
+    "admin_notes": "Bank transfer verified in Al Rajhi."
+  }
+  ```
+
+### 8.9 WhatsApp Invitation Telemetry
+- **Endpoint:** `GET /api/public/admin/communication/whatsapp/`
+- **Auth:** Platform Admin
+- **Response (200 OK):** Delivery metrics aggregated across all tenant guest records (queued, sent, delivered, failed, and success rate).
+
+### 8.10 Platform Audit Logs
+- **Endpoint:** `GET /api/public/admin/audit-logs/?action={action_filter}`
+- **Auth:** Platform Admin
+- **Response (200 OK):** Immutable records of administrative actions.
+
+### 8.11 Platform Operational Controls & Settings
+- **Endpoints:**
+  - `GET /api/public/admin/settings/`
+  - `PATCH /api/public/admin/settings/`
+- **Auth:** Platform Admin
+- **PATCH Request Body:**
+  ```json
+  {
+    "maintenance_mode": false,
+    "allow_signups": true,
+    "default_trial_days": 14,
+    "announcement_banner": "Scheduled maintenance Saturday at 2 AM UTC",
+    "support_email": "support@guestflow.io"
+  }
+  ```
+
+### 8.12 Organizer / Tenant Management & Schema Cascade
+- **Endpoints:**
+  - `GET /api/public/tenants/` (List all subscribers)
+  - `GET, PATCH, DELETE /api/public/tenants/<uuid:slug>/`
+- **Auth:** Platform Admin
+- **PATCH:** Updates tenant details or toggles soft account suspension (`is_active: false`).
+- **DELETE:** Executes irreversible `DROP SCHEMA "<schema_name>" CASCADE` in PostgreSQL. Safe confirmation required in UI.
+
+---
+
+## 9. Event Creation Wizard, Scheduling, Staff Capabilities & Seating API
+
+### 9.1 Venue Availability & Scheduling
+- **Check Availability:** `GET /api/events/venues/availability/?starts_at={iso}&ends_at={iso}`
+  - **Auth:** Authenticated
+  - **Response (200 OK):**
+    ```json
+    [
+      {
+        "id": 1,
+        "name": "Tripoli Grand Palace",
+        "city": "Tripoli",
+        "capacity": 500,
+        "is_available": false,
+        "conflicts": [
+          {
+            "id": 42,
+            "title": "Corporate Gala",
+            "starts_at": "2026-11-20T18:00:00Z",
+            "ends_at": "2026-11-20T22:00:00Z"
+          }
+        ]
+      }
+    ]
+    ```
+- **Venue Schedule:** `GET /api/events/venues/{id}/schedule/?from={iso}&to={iso}`
+  - **Auth:** Authenticated
+  - **Response (200 OK):**
+    ```json
+    {
+      "venue_id": 1,
+      "venue_name": "Tripoli Grand Palace",
+      "window": { "from": "...", "to": "..." },
+      "events": [
+        { "id": 42, "title": "Corporate Gala", "starts_at": "...", "ends_at": "..." }
+      ]
+    }
+    ```
+
+### 9.2 Event Publishing & Conflict Prevention
+- **Endpoint:** `POST /api/events/events/{id}/publish/`
+- **Auth:** Organizer / Owner / Admin
+- **Description:** Transition draft to upcoming with authoritative `select_for_update` row lock on Venue.
+- **Success Response (200 OK):** Standard mutation envelope with non-blocking warnings list (`unseated_guests`, `no_staff`, `over_capacity`).
+- **Conflict Response (409 Conflict):**
+  ```json
+  {
+    "code": "venue_conflict",
+    "detail": "Venue 'Tripoli Grand Palace' is already booked for another event during this time window.",
+    "conflicting_event": {
+      "id": 42,
+      "title": "Corporate Gala",
+      "starts_at": "2026-11-20T18:00:00Z",
+      "ends_at": "2026-11-20T22:00:00Z"
+    },
+    "next_available_slots": [
+      {
+        "starts_at": "2026-11-20T22:30:00Z",
+        "ends_at": "2026-11-21T02:30:00Z"
+      }
+    ]
+  }
+  ```
+
+### 9.3 Staff Roles, Suggestions & Atomic Assignment
+- **Get Staff Suggestions:** `GET /api/events/events/{id}/staff-suggestions/`
+  - **Auth:** Organizer / Owner / Admin
+  - **Response (200 OK):**
+    ```json
+    [
+      {
+        "staff_id": 5,
+        "staff_name": "Salem Ali",
+        "staff_phone": "+218911111111",
+        "role": "gate_scanner",
+        "capabilities": ["scan_tickets", "manual_checkin", "view_guests"],
+        "gate_name": "Gate 1",
+        "shift_start": "2026-11-20T17:00:00Z",
+        "shift_end": "2026-11-20T22:30:00Z",
+        "instructions": "",
+        "has_conflict": false,
+        "conflict_details": null,
+        "included": true,
+        "reason": "Suggested as Gate Scanner based on default profile role."
+      }
+    ]
+    ```
+- **Replace Event Staff:** `PUT /api/events/events/{id}/staff/`
+  - **Auth:** Organizer / Owner / Admin
+  - **Request Body:** List of staff assignment objects (`staff_id`, `role`, `capabilities`, `gate_name`, `instructions`).
+  - **Response (200 OK):** Mutation envelope containing updated event, `EventStaff` rows, and double-booking warnings if any.
+
+### 9.4 Tables & Seating Management
+- **Generate Tables:** `POST /api/events/events/{id}/generate-tables/`
+  - **Body:** `{ "count": 10, "capacity": 8, "start_number": 1, "shape": "round", "zone": "VIP" }`
+  - **Response (201 Created):** Mutation envelope with created `Table` instances.
+- **Copy Tables from Event:** `POST /api/events/events/{id}/copy-tables/`
+  - **Body:** `{ "source_event_id": 42 }`
+  - **Response (201 Created):** Cloned tables wrapped in mutation envelope.
+- **Auto-Seat Guests:** `POST /api/events/events/{id}/auto-seat/`
+  - **Body:**
+    ```json
+    {
+      "mode": "balanced",
+      "keep_groups": true,
+      "spare_seats": 0,
+      "only_unseated": true,
+      "dry_run": false,
+      "plan_version": 3
+    }
+    ```
+  - **Response (200 OK):**
+    ```json
+    {
+      "dry_run": false,
+      "mode": "balanced",
+      "stats": {
+        "total_candidates": 50,
+        "seated_count": 50,
+        "unseated_count": 0,
+        "tables_used": 7,
+        "total_tables": 10
+      },
+      "assignments": [...],
+      "unseated": [],
+      "new_plan_version": 4
+    }
+    ```
+- **Clear Seating:** `POST /api/events/events/{id}/clear-seating/`
+  - **Response (200 OK):** `{ "success": true, "cleared_count": 50, "new_plan_version": 5 }`
+- **Move Guests:** `POST /api/events/guests/move/` (or `/api/events/event-guests/move/`)
+  - **Auth:** Organizer / Staff with `seat_guests` capability
+  - **Body:** `{ "guest_ids": [12, 13], "table_id": 5, "force": false }`
+  - **Response (200 OK):** `{ "success": true, "moved_count": 2, "target_table": {...}, "new_plan_version": 6 }`
+- **Toggle Seat Lock:** `POST /api/events/guests/{id}/toggle-lock/`
+  - **Response (200 OK):** `{ "id": 12, "seat_locked": true }`
+
 
 
 

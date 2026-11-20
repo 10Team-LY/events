@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -24,6 +25,33 @@ class AppNavigationConstants {
   static const double barRadius = 24;
   static const double iconSize = 23;
   static const double labelSize = 10;
+  static const double fabSpacing = 16.0;
+
+  /// Total vertical height consumed by the custom floating bottom bar,
+  /// including its bottom margin.
+  static double get totalNavBarHeight => barHeight + bottomMargin;
+
+  /// Centralized bottom offset for floating action buttons and sticky bottom bars.
+  /// When [hasBottomNav] is true: accounts for bottom safe area + total navbar height + fab spacing.
+  /// When [hasBottomNav] is false: accounts for bottom safe area + standard padding (16px).
+  static double getFloatingBottomOffset(
+    BuildContext context, {
+    bool hasBottomNav = true,
+    double additionalOffset = 0.0,
+  }) {
+    final media = MediaQuery.of(context);
+    final bottomSafeArea = math.max(media.viewPadding.bottom, media.padding.bottom);
+    if (!hasBottomNav) {
+      return bottomSafeArea + 16.0 + additionalOffset;
+    }
+    // When inside HomeScreen, bottomSafeArea (from MediaQuery.padding.bottom)
+    // already measures the exact top edge of the custom bottom navbar (systemInset + 76.0).
+    // If bottomSafeArea >= barHeight, avoid double-counting navbar height.
+    if (bottomSafeArea >= barHeight) {
+      return bottomSafeArea + fabSpacing + additionalOffset;
+    }
+    return bottomSafeArea + totalNavBarHeight + fabSpacing + additionalOffset;
+  }
 
   // Primary navigation destinations (shown for all users)
   static const NavigationItem home = NavigationItem(

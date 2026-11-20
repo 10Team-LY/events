@@ -203,20 +203,13 @@ class DashboardProvider extends ChangeNotifier {
   bool get hasData => _dashboardData != null;
   bool get isEmpty => _status == DashboardStatus.empty;
 
-  /// Load initial dashboard and events list
+  /// Load initial dashboard and events list strictly from local database without network calls
   Future<void> loadDashboard({bool refreshEvents = true}) async {
     _status = DashboardStatus.loading;
     _errorMessage = null;
     notifyListeners();
 
     if (_db != null) {
-      if (_syncService != null) {
-        try {
-          await _syncService.syncDelta();
-        } catch (e) {
-          _errorMessage = e.toString();
-        }
-      }
       _rebuildDashboardFromLocal();
       return;
     }
@@ -284,7 +277,7 @@ class DashboardProvider extends ChangeNotifier {
     if (_db != null) {
       if (_syncService != null) {
         try {
-          await _syncService.syncDelta();
+          await _syncService.syncDelta(source: 'dashboard_pull_to_refresh', force: true);
         } catch (e) {
           _errorMessage = e.toString();
         }
@@ -478,6 +471,22 @@ class DashboardProvider extends ChangeNotifier {
   void _stopLiveTimer() {
     _liveAutoRefreshTimer?.cancel();
     _liveAutoRefreshTimer = null;
+  }
+
+  /// Complete reset of in-memory dashboard and live event caches on logout or tenant switch.
+  void clear() {
+    _dashboardData = null;
+    _events = [];
+    _venues = [];
+    _rawLocalEvents = [];
+    _rawLocalVenues = [];
+    _rawLocalTasks = [];
+    _rawLocalStaffShifts = [];
+    _selectedEvent = null;
+    _errorMessage = null;
+    _status = DashboardStatus.initial;
+    _stopLiveTimer();
+    notifyListeners();
   }
 
   @override
