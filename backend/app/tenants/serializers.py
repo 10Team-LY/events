@@ -34,10 +34,32 @@ class TenantRegisterSerializer(serializers.Serializer):
     organizer_password = serializers.CharField(write_only=True, min_length=8)
 
     def validate(self, attrs):
-        email = attrs.get('contact_email')
-        phone = attrs.get('contact_phone')
+        from events.text_utils import normalize_phone_number
+        from .models import UserDirectory
+
+        email = (attrs.get('contact_email') or '').strip().lower()
+        raw_phone = (attrs.get('contact_phone') or '').strip()
+        phone = normalize_phone_number(raw_phone) if raw_phone else ''
+
         if not email and not phone:
             raise serializers.ValidationError("Either email or phone must be provided.")
+
+        if email:
+            attrs['contact_email'] = email
+            # Check organizer email uniqueness globally across tenants
+            if Client.objects.filter(contact_email__iexact=email).exists():
+                raise serializers.ValidationError({"contact_email": "An organizer with this email address is already registered."})
+            if UserDirectory.objects.filter(role__in=['organizer', 'owner'], email__iexact=email).exists():
+                raise serializers.ValidationError({"contact_email": "An organizer with this email address is already registered."})
+
+        if phone:
+            attrs['contact_phone'] = phone
+            # Check organizer phone uniqueness globally across tenants
+            if Client.objects.filter(contact_phone=phone).exists():
+                raise serializers.ValidationError({"contact_phone": "An organizer with this phone number is already registered."})
+            if UserDirectory.objects.filter(role__in=['organizer', 'owner'], phone_number=phone).exists():
+                raise serializers.ValidationError({"contact_phone": "An organizer with this phone number is already registered."})
+
         return attrs
 
     def create(self, validated_data):

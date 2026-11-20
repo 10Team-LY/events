@@ -1,37 +1,118 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
-
-from .models import User
-from .permissions import CanManageUsers
+from django.db.models import Q
+from .models import User, OTPVerification
+from .permissions import CanManageUsers, IsAdmin
 from .serializers import (
     UserSerializer,
     UserCreateSerializer,
     UserUpdateSerializer,
     UnifiedLoginSerializer,
+    CurrentUserProfileSerializer,
     SendOTPSerializer,
     VerifyOTPSerializer,
     CheckAvailabilitySerializer,
     UserDirectorySerializer,
 )
-from .permissions import CanManageUsers, IsAdmin
-from .models import User, OTPVerification
 from django.conf import settings
 from django.utils import timezone
 import random
 from rest_framework.views import APIView
 from integrations.services.notification_service import NotificationService
 from django_tenants.utils import schema_context
-from tenants.models import UserDirectory
-from tenants.models import Client
+from tenants.models import UserDirectory, Client
 from django.db import connection
 
 
 class UnifiedLoginView(TokenObtainPairView):
-    """POST /api/public/accounts/login/  -> {access, refresh, role, user_id, username, tenant_slug}"""
+    """POST /api/public/accounts/login/  -> {access, refresh, role, permissions, tenant_slug, user_id, username}"""
     serializer_class = UnifiedLoginSerializer
+
+
+class CurrentUserProfileView(APIView):
+    """
+    GET /api/accounts/me/
+    GET /api/public/accounts/me/
+
+    Provides refreshed permission and role data when tokens are refreshed
+    or when permissions change during a session.
+    Authentication: Bearer <access_token> (tenant-scoped)
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = CurrentUserProfileSerializer(request.user, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        full_name = request.data.get('full_name')
+        if full_name is not None and isinstance(full_name, str):
+            request.user.full_name = full_name.strip()
+            request.user.save()
+        serializer = CurrentUserProfileSerializer(request.user, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class OnboardingStatusView(APIView):
+    """
+    GET /api/accounts/onboarding-status/
+
+    Computes onboarding checklist status for the active tenant.
+    Never forces onboarding for gate staff accounts.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        # Gate staff never see onboarding
+        if user.is_staff_role:
+            return Response({
+                "needs_onboarding": False,
+                "venues_count": 0,
+                "events_count": 0,
+                "guests_count": 0,
+                "staff_count": 0,
+                "next_step": "done",
+            }, status=status.HTTP_200_OK)
+
+        from events.models import Venue, Event, Guest
+
+        venues_count = Venue.objects.count()
+        if user.is_organizer_role:
+            events_count = Event.objects.filter(organizer=user).count()
+            guests_count = Guest.objects.filter(event__organizer=user).count()
+        else:
+            events_count = Event.objects.count()
+            guests_count = Guest.objects.count()
+
+        staff_count = User.objects.filter(role=User.Role.STAFF).count()
+
+        # Step 1 (Venue) is mandatory. Once a venue exists, onboarding is no longer forced.
+        needs_onboarding = (venues_count == 0)
+
+        if venues_count == 0:
+            next_step = "venue"
+        elif events_count == 0:
+            next_step = "event"
+        elif guests_count == 0:
+            next_step = "guests"
+        elif staff_count == 0:
+            next_step = "staff"
+        else:
+            next_step = "done"
+
+        return Response({
+            "needs_onboarding": needs_onboarding,
+            "venues_count": venues_count,
+            "events_count": events_count,
+            "guests_count": guests_count,
+            "staff_count": staff_count,
+            "next_step": next_step,
+        }, status=status.HTTP_200_OK)
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -56,12 +137,19 @@ class UserViewSet(viewsets.ModelViewSet):
         return UserSerializer
 
     def get_queryset(self):
-        # No cross-tenant filtering needed here: django-tenants has already
-        # switched the DB connection to this request's schema, so
-        # User.objects.all() only ever sees rows from that one schema.
         user = self.request.user
+
+        # Admin: see all users and their own account
+        if user.is_admin_role:
+            return User.objects.all().order_by('-date_joined')
+
+        # Organizer: see themselves and Staff accounts they created
         if user.is_organizer_role:
-            return User.objects.filter(created_by=user) | User.objects.filter(pk=user.pk)
+            return User.objects.filter(
+                Q(created_by=user) | Q(pk=user.pk)
+            ).order_by('-date_joined')
+
+        # Staff: see only themselves
         return User.objects.filter(pk=user.pk)
 
     def perform_create(self, serializer):
@@ -81,7 +169,7 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def me(self, request):
-        serializer = UserSerializer(request.user)
+        serializer = CurrentUserProfileSerializer(request.user, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
@@ -164,13 +252,20 @@ class CheckAvailabilityView(APIView):
         id_type = serializer.validated_data['type']
         
         with schema_context('public'):
+            from tenants.models import Client, UserDirectory
             if id_type == 'email':
-                exists = UserDirectory.objects.filter(email__iexact=identifier).exists()
+                clean_email = identifier.strip().lower()
+                exists = (
+                    UserDirectory.objects.filter(role__in=['organizer', 'owner', 'admin'], email__iexact=clean_email).exists() or
+                    Client.objects.filter(contact_email__iexact=clean_email).exists()
+                )
             else:
-                exists = User.objects.filter(phone_number=identifier).exists()
-                if not exists:
-                    from tenants.models import Client
-                    exists = Client.objects.filter(contact_phone=identifier).exists()
+                from events.text_utils import normalize_phone_number
+                norm_phone = normalize_phone_number(identifier) or identifier.strip()
+                exists = (
+                    UserDirectory.objects.filter(role__in=['organizer', 'owner', 'admin'], phone_number=norm_phone).exists() or
+                    Client.objects.filter(contact_phone=norm_phone).exists()
+                )
                 
         if exists:
             message = "Email is already registered" if id_type == 'email' else "Phone number is already registered"
@@ -178,8 +273,6 @@ class CheckAvailabilityView(APIView):
             
         return Response({"available": True}, status=status.HTTP_200_OK)
 
-
-from rest_framework import generics
 
 class GlobalUserListView(generics.ListAPIView):
     """
@@ -189,4 +282,3 @@ class GlobalUserListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsAdmin]
     serializer_class = UserDirectorySerializer
     queryset = UserDirectory.objects.all().order_by('-created_at')
-

@@ -61,6 +61,9 @@ def provision_tenant_schema(self, client_id, base_domain, organizer_username,
                 username=organizer_username,
                 email=organizer_email if organizer_email else "",
                 phone_number=organizer_phone if organizer_phone else "",
+                first_name=client.first_name,
+                last_name=client.last_name,
+                full_name=client.name or f"{client.first_name} {client.last_name}".strip(),
                 role=User.Role.ORGANIZER,
             )
             user.password = hashed_password

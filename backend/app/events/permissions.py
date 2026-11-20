@@ -30,3 +30,95 @@ class IsOrganizerOrStaffReadOnly(permissions.BasePermission):
         if request.user.is_staff_role:
             return request.method in permissions.SAFE_METHODS
         return True
+
+
+class IsOrganizerOrStaffVenuePermission(permissions.BasePermission):
+    """
+    - Organizer / Owner / Admin: Full CRUD on venues within the tenant schema.
+    - Staff: Read-only access to venues associated with their assigned events.
+    """
+
+    def has_permission(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return False
+        if request.user.is_staff_role:
+            return request.method in permissions.SAFE_METHODS
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        if request.user.is_staff_role:
+            if request.method not in permissions.SAFE_METHODS:
+                return False
+            return obj.events.filter(assigned_staff=request.user).exists()
+        return True
+
+
+class HasEventCapability(permissions.BasePermission):
+    """
+    Enforces that staff users possess a specific capability on an Event's EventStaff assignment.
+    Organizers, owners, and admins always pass.
+    Staff never see or act on draft events.
+    """
+    required_capability = None
+
+    def __init__(self, required_capability=None):
+        if required_capability:
+            self.required_capability = required_capability
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_organizer_role or user.is_owner_role or user.is_admin_role:
+            return True
+        if not user.is_staff_role:
+            return False
+
+        cap = getattr(view, 'required_capability', self.required_capability)
+        if not cap:
+            return True
+
+        # Resolve event id from view kwargs or query parameters
+        event_id = (
+            view.kwargs.get('event_id')
+            or view.kwargs.get('event_pk')
+            or view.kwargs.get('pk')
+            or request.query_params.get('event')
+            or (request.data.get('event') if isinstance(request.data, dict) else None)
+        )
+        if not event_id:
+            return True
+
+        from .models import EventStaff, EventStatus
+        assignment = EventStaff.objects.filter(
+            event_id=event_id,
+            staff_id=user.id,
+            event__is_active=True,
+        ).exclude(event__status=EventStatus.DRAFT).first()
+
+        if not assignment:
+            return False
+
+        return assignment.has_capability(cap)
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+        if user.is_organizer_role or user.is_owner_role or user.is_admin_role:
+            return True
+        if not user.is_staff_role:
+            return False
+
+        from .models import EventStatus
+        event = obj if hasattr(obj, 'status') and hasattr(obj, 'organizer') else getattr(obj, 'event', None)
+        if not event or event.status == EventStatus.DRAFT or not event.is_active:
+            return False
+
+        cap = getattr(view, 'required_capability', self.required_capability)
+        if not cap:
+            return True
+
+        assignment = event.event_staff_assignments.filter(staff_id=user.id).first()
+        if not assignment:
+            return False
+
+        return assignment.has_capability(cap)

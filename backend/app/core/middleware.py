@@ -26,7 +26,10 @@ class TenantIDHeaderMiddleware:
 
     def __call__(self, request):
         # 1. First check: Is this an explicitly public API route?
-        if request.path_info.startswith('/api/public/'):
+        # Note: /api/public/accounts/me/ can route by X-Tenant-ID header if provided
+        if request.path_info.startswith('/api/public/') and not (
+            request.path_info.startswith('/api/public/accounts/me') and request.META.get('HTTP_X_TENANT_ID')
+        ):
             # Force the public schema
             from django_tenants.utils import get_public_schema_urlconf
             connection.set_schema_to_public()
