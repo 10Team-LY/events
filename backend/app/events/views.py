@@ -609,8 +609,18 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         ends_changed = 'ends_at' in serializer.validated_data and serializer.validated_data['ends_at'] != instance.ends_at
         venue_changed = 'venue' in serializer.validated_data and serializer.validated_data['venue'] != instance.venue
 
-        if (date_changed or ends_changed or venue_changed) and instance.guests.exists():
-            serializer.save(details_changed_after_invite=True)
+        if (date_changed or ends_changed or venue_changed):
+            if instance.guests.exists():
+                serializer.save(details_changed_after_invite=True)
+            else:
+                serializer.save()
+            try:
+                from notifications.services import notify
+                assigned_staff = list(instance.assigned_staff.all())
+                if assigned_staff:
+                    notify('event_updated', assigned_staff, {'event_id': instance.id, 'event_title': instance.title}, event=instance)
+            except Exception:
+                pass
         else:
             serializer.save()
 
@@ -778,6 +788,15 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         event.cancel_reason = reason
         event.version = (event.version or 1) + 1
         event.save(update_fields=['status', 'cancelled_at', 'cancel_reason', 'version', 'updated_at'])
+
+        try:
+            from notifications.services import notify
+            assigned_staff = list(event.assigned_staff.all())
+            if assigned_staff:
+                notify('event_cancelled', assigned_staff, {'event_id': event.id, 'event_title': event.title, 'reason': reason}, event=event)
+        except Exception:
+            pass
+
         envelope = create_mutation_envelope_for_instances(
             data=EventSerializer(event).data,
             upserted_instances=[event],
@@ -860,6 +879,14 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         from .staff_service import replace_event_staff_atomically
         new_assignments, warnings = replace_event_staff_atomically(event, raw_items, request.user)
 
+        try:
+            from notifications.services import notify
+            assigned_users = [a.staff for a in new_assignments if getattr(a, 'staff', None)]
+            if assigned_users:
+                notify('staff_assigned', assigned_users, {'event_id': event.id, 'event_title': event.title}, event=event)
+        except Exception:
+            pass
+
         event_data = EventSerializer(event).data
         envelope = create_mutation_envelope_for_instances(
             data=event_data,
@@ -907,6 +934,13 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                     'source': EventStaff.Source.MANUAL,
                 },
             )
+
+        try:
+            from notifications.services import notify
+            if affected_staff:
+                notify('staff_assigned', affected_staff, {'event_id': event.id, 'event_title': event.title}, event=event)
+        except Exception:
+            pass
 
         event_data = EventSerializer(event).data
 

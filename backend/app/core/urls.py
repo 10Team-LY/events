@@ -15,5 +15,6 @@ urlpatterns = [
     path('api/events/', include('events.urls')),
     path('api/guests/', include('guests.urls')),
     path('api/sync/', include('sync.urls')),
+    path('api/notifications/', include('notifications.urls')),
     path('api/geo/search/', GeoSearchView.as_view(), name='geo-search'),
 ]

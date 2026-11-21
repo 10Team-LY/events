@@ -6,6 +6,8 @@ from events.models import (
 )
 from guests.models import Guest, GuestGroup, GuestGroupMembership
 from accounts.models import User
+from notifications.models import Notification
+from notifications.serializers import SyncNotificationSerializer
 
 
 class SyncVenueSerializer(serializers.ModelSerializer):
@@ -261,6 +263,10 @@ class SyncRegistry:
             'model': StaffShift,
             'serializer': SyncStaffShiftSerializer,
         },
+        'notifications': {
+            'model': Notification,
+            'serializer': SyncNotificationSerializer,
+        },
     }
 
     MODEL_TO_ENTITY = {
@@ -274,6 +280,7 @@ class SyncRegistry:
         EventGuest: 'event_guests',
         Task: 'tasks',
         StaffShift: 'staff_shifts',
+        Notification: 'notifications',
     }
 
     @classmethod

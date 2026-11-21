@@ -1,0 +1,34 @@
+import logging
+from typing import List, Dict, Any
+from notifications.types import NotificationTypeSpec
+from .base import NotificationProvider, MulticastResult
+
+logger = logging.getLogger('notifications.noop')
+
+
+class NoopNotificationProvider(NotificationProvider):
+    """
+    No-op provider used when FCM is disabled or credentials are missing.
+    Allows local development, CI pipelines, and unit tests to execute cleanly without Firebase.
+    """
+
+    def send_multicast(
+        self,
+        tokens: List[str],
+        spec: NotificationTypeSpec,
+        params: Dict[str, Any],
+        locale: str = 'ar',
+    ) -> MulticastResult:
+        logger.debug(
+            "[NOOP_NOTIFY] Type: %s, Data-only: %s, Tokens: %d, Params: %s",
+            spec.name,
+            spec.is_data_only,
+            len(tokens),
+            params,
+        )
+        return MulticastResult(
+            success_count=len(tokens),
+            failure_count=0,
+            unregistered_tokens=[],
+            transient_error_tokens=[],
+        )

@@ -75,6 +75,7 @@ TENANT_APPS = (
     'events',
     'guests',
     'sync',
+    'notifications',
 )
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -197,6 +198,19 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
+CELERY_TASK_ROUTES = {
+    'notifications.tasks.*': {'queue': 'notifications'},
+}
+CELERY_BEAT_SCHEDULE = {
+    'rsvp-digest-periodic': {
+        'task': 'notifications.tasks.rsvp_digest_periodic_task',
+        'schedule': timedelta(minutes=config('RSVP_DIGEST_INTERVAL_MINUTES', default=15, cast=int)),
+    },
+    'cleanup-old-notifications-daily': {
+        'task': 'notifications.tasks.cleanup_old_notifications_task',
+        'schedule': timedelta(days=1),
+    },
+}
 
 # ------------------------------------------------------------------
 # Internationalization
@@ -310,5 +324,25 @@ LOGGING = {
             'level': LOG_LEVEL,
             'propagate': False,
         },
+        'notifications': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
     },
 }
+
+# ------------------------------------------------------------------
+# Firebase Cloud Messaging & Notifications
+# ------------------------------------------------------------------
+FCM_ENABLED = config('FCM_ENABLED', default=False, cast=bool)
+FIREBASE_CREDENTIALS_PATH = config('FIREBASE_CREDENTIALS_PATH', default='')
+FCM_BATCH_SIZE = config('FCM_BATCH_SIZE', default=500, cast=int)
+NOTIFICATION_RETENTION_DAYS = config('NOTIFICATION_RETENTION_DAYS', default=30, cast=int)
+RSVP_DIGEST_INTERVAL_MINUTES = config('RSVP_DIGEST_INTERVAL_MINUTES', default=15, cast=int)
+
+# ------------------------------------------------------------------
+# Google OAuth 2.0 Credentials (Organizers Only)
+# ------------------------------------------------------------------
+GOOGLE_WEB_CLIENT_ID = config('GOOGLE_WEB_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')

@@ -126,6 +126,32 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  celery_notifications:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    command: celery -A core worker -Q notifications --loglevel=info
+
+    environment:
+      PYTHONUNBUFFERED: "1"
+
+    volumes:
+      - ./app:/app
+
+    env_file:
+      - .env
+
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   rabbitmq_data:

@@ -11,6 +11,7 @@ from events.models import (
 )
 from guests.models import Guest, GuestGroup, GuestGroupMembership
 from accounts.models import User
+from notifications.models import Notification
 from .service import get_current_cursor, is_cursor_expired
 from .serializers import SyncRegistry
 from .models import ChangeLog
@@ -61,6 +62,7 @@ class BootstrapSyncView(APIView):
             shifts_qs = StaffShift.objects.filter(
                 Q(staff=user) | Q(event__in=events_qs)
             ).distinct()
+            notifications_qs = Notification.objects.filter(recipient=user).order_by('-created_at')[:100]
 
             payload = {
                 'cursor': cursor,
@@ -79,6 +81,7 @@ class BootstrapSyncView(APIView):
                     'tasks': SyncRegistry.serialize_instances('tasks', tasks_qs, user=user),
                     'staff_shifts': SyncRegistry.serialize_instances('staff_shifts', shifts_qs, user=user),
                     'staff': [],
+                    'notifications': SyncRegistry.serialize_instances('notifications', notifications_qs, user=user),
                 }
             }
             return Response(payload, status=status.HTTP_200_OK)
@@ -133,6 +136,7 @@ class BootstrapSyncView(APIView):
                 'tasks': SyncRegistry.serialize_instances('tasks', tasks_qs, user=user),
                 'staff_shifts': SyncRegistry.serialize_instances('staff_shifts', shifts_qs, user=user),
                 'staff': SyncRegistry.serialize_instances('staff', User.objects.filter(role=User.Role.STAFF), user=user),
+                'notifications': SyncRegistry.serialize_instances('notifications', Notification.objects.filter(recipient=user).order_by('-created_at')[:100], user=user),
             }
         }
         return Response(payload, status=status.HTTP_200_OK)
@@ -234,6 +238,9 @@ class ChangesSyncView(APIView):
                     qs = qs.filter(assigned_to=user, event__assigned_staff=user)
                 elif entity == 'staff_shifts':
                     qs = qs.filter(Q(staff=user) | Q(event__assigned_staff=user)).distinct()
+
+            if entity == 'notifications':
+                qs = qs.filter(recipient=user)
 
             if entity == 'guest_groups':
                 qs = qs.annotate(member_count=Count('memberships'))
