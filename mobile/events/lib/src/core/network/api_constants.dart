@@ -127,4 +127,12 @@ class ApiConstants {
   static String staffAssignEvents(int id) =>
       'accounts/staff/$id/assign-events/';
   static const String changePassword = 'accounts/change-password/';
+
+  // Notifications Endpoints
+  static const String notificationsDevices = 'notifications/devices/';
+  static const String notificationsDevicesUnregister = 'notifications/devices/unregister/';
+  static const String notificationsMarkRead = 'notifications/mark-read/';
+  static const String notificationsMarkAllRead = 'notifications/mark-all-read/';
+  static const String notificationsPreferences = 'notifications/preferences/';
+  static const String notificationsTestSend = 'notifications/test-send/';
 }

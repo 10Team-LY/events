@@ -898,8 +898,6 @@
   "newPasswordRequired": "New password is required",
   "confirmPasswordInputHint": "Re-enter your new password",
   "setPasswordAndAccessGate": "Set Password & Access Gate",
-  "noStaffAssignedToEvent": "No staff assigned to this event",
-  "staffAssignedUpdatedSuccess": "Assigned staff updated successfully",
   "contactSupport": "Contact Support",
   "contactSupportDesc": "Need help? Reach out directly to our dedicated support team.",
   "contactViaWhatsApp": "WhatsApp",
@@ -1088,7 +1086,6 @@
   "selectPhoneTitle": "Select Phone Number",
   "selectPhoneDesc": "This contact has multiple phone numbers. Choose the number to import:",
   "selectAll": "Select All",
-  "deselectAll": "Deselect All",
   "validFilter": "Valid",
   "duplicatesFilter": "Duplicates",
   "invalidFilter": "Invalid",
@@ -1201,5 +1198,105 @@
         "type": "int"
       }
     }
-  }
+  },
+  "filterUnread": "Unread",
+  "notificationsTitle": "Notifications",
+  "unreadNotificationsCount": "{count, plural, =1{1 unread} other{{count} unread}}",
+  "@unreadNotificationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllReadAction": "Mark all read",
+  "noUnreadNotificationsTitle": "All caught up!",
+  "noNotificationsTitle": "No notifications yet",
+  "noUnreadNotificationsDesc": "You have read all your notifications.",
+  "noNotificationsDesc": "When events, staff assignments, or RSVPs occur, you will see them here.",
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday",
+  "dayOlder": "Older",
+  "notificationStaffAssignedTitle": "New Event Assignment",
+  "notificationEventUpdatedTitle": "Event Details Updated",
+  "notificationEventCancelledTitle": "Event Cancelled",
+  "notificationRsvpDigestTitle": "RSVP Activity Digest",
+  "notificationStaffAssignedBody": "You have been assigned to event: {eventTitle}",
+  "@notificationStaffAssignedBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEventUpdatedBody": "Date, time, or venue updated for: {eventTitle}",
+  "@notificationEventUpdatedBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEventCancelledWithReason": "Event {eventTitle} was cancelled: {reason}",
+  "@notificationEventCancelledWithReason": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEventCancelledBody": "Event {eventTitle} has been cancelled",
+  "@notificationEventCancelledBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRsvpDigestBody": "{confirmed} confirmed, {declined} declined for {eventTitle}",
+  "@notificationRsvpDigestBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      },
+      "confirmed": {
+        "type": "int"
+      },
+      "declined": {
+        "type": "int"
+      }
+    }
+  },
+  "timeJustNow": "Just now",
+  "timeMinutesAgo": "{minutes}m ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{hours}h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYesterday": "Yesterday",
+  "notificationPreferencesTitle": "Notification Preferences",
+  "notificationPreferencesDesc": "Choose which notifications you want to receive",
+  "prefEventsTitle": "Events & Schedules",
+  "prefEventsDesc": "Assignments, date updates, and cancellations (Critical)",
+  "prefGateTitle": "Gate Check-in",
+  "prefGateDesc": "Capacity warnings and operational alerts",
+  "prefGuestsTitle": "Guest RSVPs",
+  "prefGuestsDesc": "Periodic digest of guest confirmations and declines",
+  "prefSystemTitle": "System Alerts",
+  "prefSystemDesc": "Platform maintenance and workspace updates",
+  "prefCannotMute": "Critical notifications cannot be muted"
 }

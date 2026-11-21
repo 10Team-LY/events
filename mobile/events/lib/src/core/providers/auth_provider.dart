@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import '../network/dio_client.dart';
+import '../notifications/notification_service.dart';
 import '../utils/secure_storage_service.dart';
 
 enum AuthStatus {
@@ -259,6 +261,9 @@ class AuthProvider extends ChangeNotifier {
       // Restored offline-first session without waiting for network!
       _status = AuthStatus.authenticatedOffline;
 
+      // Register device token with backend
+      unawaited(NotificationService.instance.registerDeviceToken());
+
       // Lazy background check without delaying first frame or route navigation
       fetchUserProfile();
     } catch (e) {
@@ -301,6 +306,9 @@ class AuthProvider extends ChangeNotifier {
     _mustChangePassword = mustChangePassword;
     _secureStorage.writeMustChangePassword(mustChangePassword);
     notifyListeners();
+
+    // Trigger device registration with backend
+    unawaited(NotificationService.instance.registerDeviceToken());
 
     // Trigger profile sync in the background
     fetchUserProfile();

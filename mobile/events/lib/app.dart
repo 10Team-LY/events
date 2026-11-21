@@ -32,6 +32,10 @@ import 'src/features/staff/data/repositories/staff_repository.dart';
 import 'src/features/staff/presentation/providers/staff_provider.dart';
 import 'src/features/venues/data/repositories/venues_repository.dart';
 import 'src/features/venues/presentation/providers/venues_provider.dart';
+import 'src/core/live_update/live_update_service.dart';
+import 'src/core/notifications/notification_service.dart';
+import 'src/features/notifications/data/repositories/notifications_repository.dart';
+import 'src/features/notifications/presentation/providers/notifications_provider.dart';
 import 'src/routing/app_router.dart';
 
 class App extends StatefulWidget {
@@ -64,6 +68,8 @@ class _AppState extends State<App> {
   late final StaffProvider _staffProvider;
   late final VenuesRepository _venuesRepository;
   late final VenuesProvider _venuesProvider;
+  late final NotificationsRepository _notificationsRepository;
+  late final NotificationsProvider _notificationsProvider;
   late final NavigationProvider _navigationProvider;
 
   @override
@@ -140,9 +146,27 @@ class _AppState extends State<App> {
       database: _database,
       syncService: _syncService,
     );
+    _notificationsRepository = NotificationsRepository(_database, _dioClient);
+    _notificationsProvider = NotificationsProvider(
+      repository: _notificationsRepository,
+      syncService: _syncService,
+    );
+
+    // Initialize notification and live update services and wire dependencies
+    final notifService = NotificationService.instance;
+    notifService.attachDioClient(_dioClient);
+    notifService.attachSyncService(_syncService);
+    notifService.attachConnectivityMonitor(_connectivityMonitor);
+    notifService.initialize();
+
+    final liveUpdateService = LiveUpdateService.instance;
+    liveUpdateService.attachSyncService(_syncService);
+    liveUpdateService.attachAuthProvider(_authProvider);
+    liveUpdateService.attachConnectivityMonitor(_connectivityMonitor);
 
     // Register central logout hook ensuring complete tenant isolation and cache purging
     _authProvider.registerLogoutHook(() async {
+      await NotificationService.instance.unregisterDeviceToken();
       await _syncService.wipeAllAndReset();
       _staffProvider.clear();
       _dashboardProvider.clear();
@@ -167,6 +191,7 @@ class _AppState extends State<App> {
     _directoryGuestsProvider.dispose();
     _staffProvider.dispose();
     _venuesProvider.dispose();
+    _notificationsProvider.dispose();
     _navigationProvider.dispose();
     super.dispose();
   }
@@ -196,6 +221,9 @@ class _AppState extends State<App> {
         ChangeNotifierProvider<StaffProvider>.value(value: _staffProvider),
         Provider<VenuesRepository>.value(value: _venuesRepository),
         ChangeNotifierProvider<VenuesProvider>.value(value: _venuesProvider),
+        Provider<NotificationsRepository>.value(value: _notificationsRepository),
+        ChangeNotifierProvider<NotificationsProvider>.value(value: _notificationsProvider),
+        Provider<ILiveUpdateService>.value(value: LiveUpdateService.instance),
       ],
       child: AdaptiveTheme(
         light: AppTheme.buildLightTheme(),

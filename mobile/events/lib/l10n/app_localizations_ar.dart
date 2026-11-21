@@ -1620,7 +1620,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupMembersUpdatedSuccess => 'تم تحديث ضيوف المجموعة بنجاح';
 
   @override
-  String get deselectAll => 'إلغاء تحديد الكل';
+  String get deselectAll => 'إلغاء التحديد';
 
   @override
   String selectedOfTotal(int selected, int total) {
@@ -2613,4 +2613,143 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get filterUnread => 'غير المقروءة';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String unreadNotificationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشعار غير مقروء',
+      many: '$count إشعاراً غير مقروء',
+      few: '$count إشعارات غير مقروءة',
+      two: 'إشعاران غير مقروءين',
+      one: 'إشعار واحد غير مقروء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markAllReadAction => 'تحديد الكل كمقروء';
+
+  @override
+  String get noUnreadNotificationsTitle => 'تم الاطلاع على كل شيء!';
+
+  @override
+  String get noNotificationsTitle => 'لا توجد إشعارات حتى الآن';
+
+  @override
+  String get noUnreadNotificationsDesc => 'لقد قرأت جميع إشعاراتك.';
+
+  @override
+  String get noNotificationsDesc =>
+      'عند حدوث فعاليات أو تعيين موظفين أو تأكيدات حضور، ستظهر هنا.';
+
+  @override
+  String get dayToday => 'اليوم';
+
+  @override
+  String get dayYesterday => 'أمس';
+
+  @override
+  String get dayOlder => 'أقدم';
+
+  @override
+  String get notificationStaffAssignedTitle => 'تكليف بفعالية جديدة';
+
+  @override
+  String get notificationEventUpdatedTitle => 'تحديث تفاصيل الفعالية';
+
+  @override
+  String get notificationEventCancelledTitle => 'إلغاء الفعالية';
+
+  @override
+  String get notificationRsvpDigestTitle => 'ملخص تأكيدات الحضور';
+
+  @override
+  String notificationStaffAssignedBody(String eventTitle) {
+    return 'تم تعيينك في الفعالية: $eventTitle';
+  }
+
+  @override
+  String notificationEventUpdatedBody(String eventTitle) {
+    return 'تم تحديث الموعد أو القاعة لفعالية: $eventTitle';
+  }
+
+  @override
+  String notificationEventCancelledWithReason(
+    String eventTitle,
+    String reason,
+  ) {
+    return 'تم إلغاء فعالية $eventTitle: $reason';
+  }
+
+  @override
+  String notificationEventCancelledBody(String eventTitle) {
+    return 'تم إلغاء فعالية $eventTitle';
+  }
+
+  @override
+  String notificationRsvpDigestBody(
+    String eventTitle,
+    int confirmed,
+    int declined,
+  ) {
+    return 'تأكيد $confirmed، اعتذار $declined لفعالية $eventTitle';
+  }
+
+  @override
+  String get timeJustNow => 'الآن';
+
+  @override
+  String timeMinutesAgo(int minutes) {
+    return 'منذ $minutes د';
+  }
+
+  @override
+  String timeHoursAgo(int hours) {
+    return 'منذ $hours س';
+  }
+
+  @override
+  String get timeYesterday => 'أمس';
+
+  @override
+  String get notificationPreferencesTitle => 'تفضيلات الإشعارات';
+
+  @override
+  String get notificationPreferencesDesc =>
+      'حدد أنواع الإشعارات التي ترغب في استلامها';
+
+  @override
+  String get prefEventsTitle => 'الفعاليات والمواعيد';
+
+  @override
+  String get prefEventsDesc => 'التكليفات وتحديثات المواعيد والإلغاء (حرجة)';
+
+  @override
+  String get prefGateTitle => 'تسجيل الحضور في البوابة';
+
+  @override
+  String get prefGateDesc => 'تنبيهات السعة وتحذيرات العمليات';
+
+  @override
+  String get prefGuestsTitle => 'تأكيدات حضور الضيوف';
+
+  @override
+  String get prefGuestsDesc => 'ملخص دوري لتأكيدات واعتذارات الضيوف';
+
+  @override
+  String get prefSystemTitle => 'تنبيهات النظام';
+
+  @override
+  String get prefSystemDesc => 'صيانة المنصة وتحديثات مساحة العمل';
+
+  @override
+  String get prefCannotMute => 'لا يمكن كتم الإشعارات الحرجة';
 }

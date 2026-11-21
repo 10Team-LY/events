@@ -1,13 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/live_update/live_update_service.dart';
 import '../../../../core/network/connectivity/connectivity_monitor.dart';
 import '../../../../core/network/connectivity/connectivity_state.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../notifications/presentation/providers/notifications_provider.dart';
 
 /// Modal bottom sheet displaying detailed Sync and Offline SQLite status.
 class SyncOfflineStatusSheet extends StatefulWidget {
@@ -276,6 +280,7 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
               ],
             ),
           ),
+          if (!kReleaseMode) _buildNotificationDiagnosticsCard(context),
           const SizedBox(height: 20),
 
           // Action Button: Sync Now
@@ -303,6 +308,113 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildNotificationDiagnosticsCard(BuildContext context) {
+    if (kReleaseMode) return const SizedBox.shrink();
+
+    final colors = context.colors;
+    final notifService = NotificationService.instance;
+    final liveUpdate = LiveUpdateService.instance;
+    final notifProvider = context.watch<NotificationsProvider?>();
+
+    final rawToken = notifService.lastRegisteredToken;
+    final tokenPreview = (rawToken != null && rawToken.length > 14)
+        ? '${rawToken.substring(0, 8)}...${rawToken.substring(rawToken.length - 6)}'
+        : (rawToken ?? 'Not registered');
+
+    final regStatus = notifService.lastRegistrationStatusCode != null
+        ? 'HTTP ${notifService.lastRegistrationStatusCode} (${_formatRelativeTime(notifService.lastRegistrationTime, AppLocalizations.of(context)!)})'
+        : 'Never';
+
+    final lastMsg = notifService.lastMessageReceivedType != null
+        ? '${notifService.lastMessageReceivedType} (${_formatRelativeTime(notifService.lastMessageReceivedTime, AppLocalizations.of(context)!)})'
+        : 'None received';
+
+    final lastEvent = liveUpdate.lastDispatchedEvent;
+    final lastLiveStr = lastEvent != null
+        ? '[${lastEvent.scopes.join(', ')}] via ${lastEvent.source}'
+        : 'None';
+
+    final unreadCount = notifProvider?.unreadCount ?? 0;
+
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.surfaceRaised,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.bug_report_rounded, size: 16, color: colors.accent),
+              const SizedBox(width: 8),
+              Text(
+                'Notification Diagnostics (Debug)',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: colors.accent,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: colors.success.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '1 Device (Active)',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: colors.success,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _buildDiagRow('FCM Token', tokenPreview, colors),
+          const SizedBox(height: 4),
+          _buildDiagRow('Registration', regStatus, colors),
+          const SizedBox(height: 4),
+          _buildDiagRow('Last Push Msg', lastMsg, colors),
+          const SizedBox(height: 4),
+          _buildDiagRow('Last LiveUpdate', lastLiveStr, colors),
+          const SizedBox(height: 4),
+          _buildDiagRow('Drift Inbox Unread', '$unreadCount unread', colors),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDiagRow(String label, String value, AppColors colors) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 110,
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 11, color: colors.textSecondary),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textPrimary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

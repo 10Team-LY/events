@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/live_update/live_update_listener.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -337,8 +338,19 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+      body: LiveUpdateListener(
+        scopes: {'event:${widget.eventId}', 'events'},
+        onUpdate: (event) {
+          if (mounted) {
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            AppToast.info(
+              context,
+              isAr ? 'تم تحديث بيانات الفعالية مباشرة' : 'Event details updated live',
+            );
+          }
+        },
+        child: TabBarView(
+          controller: _tabController,
         children: [
           // Tab 1: Overview
           AppPullToRefresh(
@@ -432,8 +444,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
         ],
       ),
     ),
-    );
-  }
+  ),
+  );
+}
 
   Widget _buildCountdownBanner(
     EventSummaryModel ev,

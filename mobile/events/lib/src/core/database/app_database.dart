@@ -315,6 +315,26 @@ class LoadedRangesTable extends Table {
   DateTimeColumn get loadedAt => dateTime()();
 }
 
+@DataClassName('LocalNotification')
+class NotificationsTable extends Table {
+  @override
+  String? get tableName => 'notifications';
+
+  IntColumn get id => integer()();
+  IntColumn get recipientId => integer()();
+  TextColumn get type => text()();
+  TextColumn get params => text().withDefault(const Constant('{}'))();
+  IntColumn get eventId => integer().nullable()();
+  BoolColumn get isRead => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get readAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 // ==========================================
 // DRIFT DATABASE IMPLEMENTATION
 // ==========================================
@@ -335,13 +355,14 @@ class LoadedRangesTable extends Table {
     SyncMetadataTable,
     OutboxMutationsTable,
     LoadedRangesTable,
+    NotificationsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -369,6 +390,12 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(loadedRangesTable);
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_events_calendar_range ON events (date, ends_at, venue_id, status);',
+          );
+        }
+        if (from < 5) {
+          await m.createTable(notificationsTable);
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_notifications_recipient_read ON notifications (recipient_id, is_read, created_at DESC);',
           );
         }
       }
@@ -433,6 +460,9 @@ class AppDatabase extends _$AppDatabase {
             break;
           case 'staff':
             await (delete(staffTable)..where((t) => t.id.isIn(ids))).go();
+            break;
+          case 'notifications':
+            await (delete(notificationsTable)..where((t) => t.id.isIn(ids))).go();
             break;
         }
       }
@@ -754,6 +784,31 @@ class AppDatabase extends _$AppDatabase {
             }).toList();
             await batch(
               (b) => b.insertAllOnConflictUpdate(staffTable, companions),
+            );
+            break;
+
+          case 'notifications':
+            final companions = rawList.map((item) {
+              final m = item as Map<String, dynamic>;
+              final rawParams = m['params'];
+              final paramsStr = rawParams is Map
+                  ? jsonEncode(rawParams)
+                  : (rawParams?.toString() ?? '{}');
+              return NotificationsTableCompanion(
+                id: Value(_parseInt(m['id'])),
+                recipientId: Value(_parseInt(m['recipient'] ?? m['recipient_id'])),
+                type: Value(m['type']?.toString() ?? ''),
+                params: Value(paramsStr),
+                eventId: Value(m['event'] != null ? _parseInt(m['event']) : null),
+                isRead: Value(_parseBool(m['is_read'], false)),
+                readAt: Value(_parseDateTime(m['read_at'])),
+                createdAt: Value(_parseDateTime(m['created_at']) ?? DateTime.now()),
+                version: Value(_parseInt(m['version'], 1)),
+                updatedAt: Value(_parseDateTime(m['updated_at'])),
+              );
+            }).toList();
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(notificationsTable, companions),
             );
             break;
         }
@@ -1315,6 +1370,52 @@ class AppDatabase extends _$AppDatabase {
       PendingScansCompanion(
         syncStatus: Value(status),
         errorMessage: Value(error),
+      ),
+    );
+  }
+
+  // ---------- NOTIFICATIONS QUERIES ----------
+
+  /// Watch reactive notifications from Drift SQLite
+  Stream<List<LocalNotification>> watchNotifications({bool? unreadOnly}) {
+    debugPrint('[LOCAL_READ] Table: notifications');
+    final query = select(notificationsTable);
+    if (unreadOnly == true) {
+      query.where((t) => t.isRead.equals(false));
+    }
+    query.orderBy([
+      (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+    ]);
+    return query.watch();
+  }
+
+  /// Watch count of unread notifications for badge rendering
+  Stream<int> watchUnreadNotificationCount() {
+    final countExpr = notificationsTable.id.count();
+    final query = selectOnly(notificationsTable)
+      ..addColumns([countExpr])
+      ..where(notificationsTable.isRead.equals(false));
+    return query.map((row) => row.read(countExpr) ?? 0).watchSingle();
+  }
+
+  /// Optimistic mark notifications read locally
+  Future<void> markNotificationsReadLocal(List<int> ids) {
+    final now = DateTime.now();
+    return (update(notificationsTable)..where((t) => t.id.isIn(ids))).write(
+      NotificationsTableCompanion(
+        isRead: const Value(true),
+        readAt: Value(now),
+      ),
+    );
+  }
+
+  /// Optimistic mark all notifications read locally
+  Future<void> markAllNotificationsReadLocal() {
+    final now = DateTime.now();
+    return (update(notificationsTable)..where((t) => t.isRead.equals(false))).write(
+      NotificationsTableCompanion(
+        isRead: const Value(true),
+        readAt: Value(now),
       ),
     );
   }

@@ -8,6 +8,8 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/widgets/more_tab_scaffold.dart';
+import '../../notifications/data/repositories/notifications_repository.dart';
+import '../../notifications/presentation/widgets/notification_preferences_section.dart';
 import 'widgets/sync_offline_status_sheet.dart';
 
 /// Settings screen for configuring app language, theme, and workspace preferences.
@@ -283,7 +285,14 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: 22),
 
-          // 4. System & Security Information
+          // 4. Notification Preferences
+          NotificationPreferencesSection(
+            repository: context.read<NotificationsRepository>(),
+          ),
+
+          const SizedBox(height: 22),
+
+          // 5. System & Security Information
           _buildSectionHeader(
             icon: Icons.shield_outlined,
             title: l10n?.workspaceSection ?? 'Workspace & Security',

@@ -30,6 +30,8 @@ import '../features/staff/presentation/screens/change_password_screen.dart';
 import '../features/help/presentation/screens/help_support_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../features/analytics/presentation/screens/analytics_screen.dart';
+import '../core/notifications/notification_service.dart';
+import '../features/notifications/presentation/screens/notifications_screen.dart';
 
 import 'app_page_transition.dart';
 
@@ -41,6 +43,7 @@ class RouteNames {
   static const String authGate = '/auth';
   static const String signup = '/signup';
   static const String settings = '/settings';
+  static const String notifications = '/notifications';
   static const String venues = '/venues';
   static const String events = '/events';
   static const String newEvent = '/events/new';
@@ -58,6 +61,7 @@ class RouteNames {
 
 extension AppNavigationExtensions on BuildContext {
   void pushSettings() => push(RouteNames.settings);
+  void pushNotifications() => push(RouteNames.notifications);
   void goEvents() {
     try {
       read<NavigationProvider>().setIndex(1);
@@ -116,7 +120,7 @@ class AppRouter {
   }
 
   static GoRouter createRouter(AuthProvider authProvider) {
-    return GoRouter(
+    final router = GoRouter(
       initialLocation: RouteNames.decider,
       refreshListenable: _RouterRefreshListenable(authProvider),
       routes: [
@@ -177,6 +181,14 @@ class AppRouter {
           pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
             child: const SettingsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.notifications,
+          name: 'notifications',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const NotificationsScreen(),
           ),
         ),
         GoRoute(
@@ -327,6 +339,8 @@ class AppRouter {
         ),
       ),
     );
+    NotificationService.instance.attachRouter(router);
+    return router;
   }
 }
 

@@ -294,3 +294,74 @@ export interface PlatformSettingsData {
   support_email: string;
   updated_at: string;
 }
+
+export interface FCMRecipientDevice {
+  id: number;
+  platform: 'android' | 'ios' | 'web';
+  locale: string;
+  token_preview: string;
+  last_seen_at: string | null;
+  app_version: string;
+}
+
+export interface FCMRecipient {
+  id: number;
+  username: string;
+  email: string;
+  phone: string;
+  role: 'organizer' | 'owner' | 'staff' | 'admin';
+  tenant_name: string;
+  tenant_slug: string | null;
+  schema_name: string;
+  devices_count: number;
+  devices: FCMRecipientDevice[];
+  created_at: string | null;
+}
+
+export interface FCMRecipientsResponse {
+  count: number;
+  total_active_devices: number;
+  provider_name: string;
+  results: FCMRecipient[];
+}
+
+export interface FCMSendRequest {
+  user_directory_id: number;
+  type: 'staff_assigned' | 'event_updated' | 'event_cancelled' | 'rsvp_digest' | 'system_alert';
+  title?: string;
+  body?: string;
+  event_title?: string;
+  event_id?: number | string;
+  locale?: 'ar' | 'en';
+  confirmed_count?: number;
+  declined_count?: number;
+  reason?: string;
+}
+
+export interface FCMSendResponse {
+  success: boolean;
+  message: string;
+  target_user: {
+    id: number;
+    username: string;
+    role: string;
+    tenant_name?: string;
+    tenant_slug?: string;
+    schema_name?: string;
+  };
+  registered_devices_count: number;
+  fcm_provider: string;
+  fcm_delivery: {
+    success_count?: number;
+    failure_count?: number;
+    unregistered_tokens_pruned?: number;
+    transient_error_tokens?: number;
+    tokens_targeted?: number;
+    notice?: string;
+  };
+  inbox_notification_id?: number | null;
+  type: string;
+  params: Record<string, any>;
+  dispatched_at: string;
+}
+

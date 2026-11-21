@@ -3119,7 +3119,7 @@ abstract class AppLocalizations {
   /// No description provided for @deselectAll.
   ///
   /// In ar, this message translates to:
-  /// **'إلغاء تحديد الكل'**
+  /// **'إلغاء التحديد'**
   String get deselectAll;
 
   /// No description provided for @selectedOfTotal.
@@ -4861,6 +4861,220 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =0{لا توجد قاعات} =1{قاعة واحدة} =2{قاعتان} few{{count} قاعات} many{{count} قاعة} other{{count} قاعة}}'**
   String monthStatusVenues(int count);
+
+  /// No description provided for @filterUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير المقروءة'**
+  String get filterUnread;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notificationsTitle;
+
+  /// No description provided for @unreadNotificationsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعاراً غير مقروء} other{{count} إشعار غير مقروء}}'**
+  String unreadNotificationsCount(int count);
+
+  /// No description provided for @markAllReadAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get markAllReadAction;
+
+  /// No description provided for @noUnreadNotificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاطلاع على كل شيء!'**
+  String get noUnreadNotificationsTitle;
+
+  /// No description provided for @noNotificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إشعارات حتى الآن'**
+  String get noNotificationsTitle;
+
+  /// No description provided for @noUnreadNotificationsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقد قرأت جميع إشعاراتك.'**
+  String get noUnreadNotificationsDesc;
+
+  /// No description provided for @noNotificationsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند حدوث فعاليات أو تعيين موظفين أو تأكيدات حضور، ستظهر هنا.'**
+  String get noNotificationsDesc;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get dayYesterday;
+
+  /// No description provided for @dayOlder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدم'**
+  String get dayOlder;
+
+  /// No description provided for @notificationStaffAssignedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكليف بفعالية جديدة'**
+  String get notificationStaffAssignedTitle;
+
+  /// No description provided for @notificationEventUpdatedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث تفاصيل الفعالية'**
+  String get notificationEventUpdatedTitle;
+
+  /// No description provided for @notificationEventCancelledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الفعالية'**
+  String get notificationEventCancelledTitle;
+
+  /// No description provided for @notificationRsvpDigestTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص تأكيدات الحضور'**
+  String get notificationRsvpDigestTitle;
+
+  /// No description provided for @notificationStaffAssignedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعيينك في الفعالية: {eventTitle}'**
+  String notificationStaffAssignedBody(String eventTitle);
+
+  /// No description provided for @notificationEventUpdatedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الموعد أو القاعة لفعالية: {eventTitle}'**
+  String notificationEventUpdatedBody(String eventTitle);
+
+  /// No description provided for @notificationEventCancelledWithReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء فعالية {eventTitle}: {reason}'**
+  String notificationEventCancelledWithReason(String eventTitle, String reason);
+
+  /// No description provided for @notificationEventCancelledBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء فعالية {eventTitle}'**
+  String notificationEventCancelledBody(String eventTitle);
+
+  /// No description provided for @notificationRsvpDigestBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد {confirmed}، اعتذار {declined} لفعالية {eventTitle}'**
+  String notificationRsvpDigestBody(
+    String eventTitle,
+    int confirmed,
+    int declined,
+  );
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ {minutes} د'**
+  String timeMinutesAgo(int minutes);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ {hours} س'**
+  String timeHoursAgo(int hours);
+
+  /// No description provided for @timeYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get timeYesterday;
+
+  /// No description provided for @notificationPreferencesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفضيلات الإشعارات'**
+  String get notificationPreferencesTitle;
+
+  /// No description provided for @notificationPreferencesDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد أنواع الإشعارات التي ترغب في استلامها'**
+  String get notificationPreferencesDesc;
+
+  /// No description provided for @prefEventsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعاليات والمواعيد'**
+  String get prefEventsTitle;
+
+  /// No description provided for @prefEventsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكليفات وتحديثات المواعيد والإلغاء (حرجة)'**
+  String get prefEventsDesc;
+
+  /// No description provided for @prefGateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الحضور في البوابة'**
+  String get prefGateTitle;
+
+  /// No description provided for @prefGateDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات السعة وتحذيرات العمليات'**
+  String get prefGateDesc;
+
+  /// No description provided for @prefGuestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيدات حضور الضيوف'**
+  String get prefGuestsTitle;
+
+  /// No description provided for @prefGuestsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص دوري لتأكيدات واعتذارات الضيوف'**
+  String get prefGuestsDesc;
+
+  /// No description provided for @prefSystemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات النظام'**
+  String get prefSystemTitle;
+
+  /// No description provided for @prefSystemDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيانة المنصة وتحديثات مساحة العمل'**
+  String get prefSystemDesc;
+
+  /// No description provided for @prefCannotMute.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن كتم الإشعارات الحرجة'**
+  String get prefCannotMute;
 }
 
 class _AppLocalizationsDelegate

@@ -2622,4 +2622,143 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get filterUnread => 'Unread';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String unreadNotificationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread',
+      one: '1 unread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markAllReadAction => 'Mark all read';
+
+  @override
+  String get noUnreadNotificationsTitle => 'All caught up!';
+
+  @override
+  String get noNotificationsTitle => 'No notifications yet';
+
+  @override
+  String get noUnreadNotificationsDesc =>
+      'You have read all your notifications.';
+
+  @override
+  String get noNotificationsDesc =>
+      'When events, staff assignments, or RSVPs occur, you will see them here.';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get dayOlder => 'Older';
+
+  @override
+  String get notificationStaffAssignedTitle => 'New Event Assignment';
+
+  @override
+  String get notificationEventUpdatedTitle => 'Event Details Updated';
+
+  @override
+  String get notificationEventCancelledTitle => 'Event Cancelled';
+
+  @override
+  String get notificationRsvpDigestTitle => 'RSVP Activity Digest';
+
+  @override
+  String notificationStaffAssignedBody(String eventTitle) {
+    return 'You have been assigned to event: $eventTitle';
+  }
+
+  @override
+  String notificationEventUpdatedBody(String eventTitle) {
+    return 'Date, time, or venue updated for: $eventTitle';
+  }
+
+  @override
+  String notificationEventCancelledWithReason(
+    String eventTitle,
+    String reason,
+  ) {
+    return 'Event $eventTitle was cancelled: $reason';
+  }
+
+  @override
+  String notificationEventCancelledBody(String eventTitle) {
+    return 'Event $eventTitle has been cancelled';
+  }
+
+  @override
+  String notificationRsvpDigestBody(
+    String eventTitle,
+    int confirmed,
+    int declined,
+  ) {
+    return '$confirmed confirmed, $declined declined for $eventTitle';
+  }
+
+  @override
+  String get timeJustNow => 'Just now';
+
+  @override
+  String timeMinutesAgo(int minutes) {
+    return '${minutes}m ago';
+  }
+
+  @override
+  String timeHoursAgo(int hours) {
+    return '${hours}h ago';
+  }
+
+  @override
+  String get timeYesterday => 'Yesterday';
+
+  @override
+  String get notificationPreferencesTitle => 'Notification Preferences';
+
+  @override
+  String get notificationPreferencesDesc =>
+      'Choose which notifications you want to receive';
+
+  @override
+  String get prefEventsTitle => 'Events & Schedules';
+
+  @override
+  String get prefEventsDesc =>
+      'Assignments, date updates, and cancellations (Critical)';
+
+  @override
+  String get prefGateTitle => 'Gate Check-in';
+
+  @override
+  String get prefGateDesc => 'Capacity warnings and operational alerts';
+
+  @override
+  String get prefGuestsTitle => 'Guest RSVPs';
+
+  @override
+  String get prefGuestsDesc =>
+      'Periodic digest of guest confirmations and declines';
+
+  @override
+  String get prefSystemTitle => 'System Alerts';
+
+  @override
+  String get prefSystemDesc => 'Platform maintenance and workspace updates';
+
+  @override
+  String get prefCannotMute => 'Critical notifications cannot be muted';
 }

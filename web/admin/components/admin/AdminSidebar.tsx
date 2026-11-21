@@ -13,6 +13,7 @@ import {
   CreditCard,
   Receipt,
   MessageSquare,
+  Bell,
   Layers,
   Cpu,
   ShieldCheck,
@@ -62,6 +63,7 @@ const navSections: NavSection[] = [
     title: 'Communication',
     items: [
       { name: 'WhatsApp Monitor', href: '/communication/whatsapp', icon: MessageSquare },
+      { name: 'Push Notifications (FCM)', href: '/communication/notifications', icon: Bell },
     ],
   },
   {

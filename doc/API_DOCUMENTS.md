@@ -2473,6 +2473,248 @@ All endpoints in this section require `role: "admin"` on the public platform dom
 - **Toggle Seat Lock:** `POST /api/events/guests/{id}/toggle-lock/`
   - **Response (200 OK):** `{ "id": 12, "seat_locked": true }`
 
+---
+
+## 9. Notifications & Push Wake-Up API (`/api/notifications/`)
+
+Hexagonal provider-agnostic notification engine. Push notifications are sent via FCM HTTP v1 as wake-up signals. Payloads contain IDs and type only (no PII). The in-app inbox is synchronized via the sync engine (`SyncRegistry`, `ChangeLog`, Drift SQLite).
+
+### 9.1 Device Registration
+- **Endpoint:** `POST /api/notifications/devices/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
+- **Description:** Registers or refreshes the FCM device token. If an existing token is registered by a different user, it is cleanly reassigned to the current user.
+- **Request Body:**
+  ```json
+  {
+    "token": "eX_ample_fcm_token...",
+    "platform": "android",
+    "locale": "ar",
+    "app_version": "1.0.0"
+  }
+  ```
+- **Response (200 OK):** Mutation envelope containing registered device.
+
+### 9.2 Device Unregister
+- **Endpoint:** `POST /api/notifications/devices/unregister/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`
+- **Request Body:**
+  ```json
+  {
+    "token": "eX_ample_fcm_token..."
+  }
+  ```
+- **Response (200 OK):** `{ "data": { "unregistered": true, "deleted_count": 1 } }`
+
+### 9.3 Bulk Mark Notifications Read
+- **Endpoint:** `POST /api/notifications/mark-read/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
+- **Description:** Bulk marks notifications read in a single HTTP request. Strictly scoped to `request.user`.
+- **Request Body:**
+  ```json
+  {
+    "ids": [101, 102, 103]
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "updated_count": 3,
+      "updated_ids": [101, 102, 103]
+    },
+    "changes": {
+      "notifications": [...]
+    },
+    "deleted": {},
+    "cursor": 42
+  }
+  ```
+
+### 9.4 Mark All Notifications Read
+- **Endpoint:** `POST /api/notifications/mark-all-read/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
+- **Response (200 OK):** Mutation envelope with updated count and notification changes.
+
+### 9.5 Notification Category Preferences
+- **Endpoint:** `GET /api/notifications/preferences/`
+  - **Response (200 OK):** List of categories (`events`, `guests`, `gate`, `system`) with `enabled` status and `is_mutable` flag (critical categories are locked).
+- **Endpoint:** `PATCH /api/notifications/preferences/`
+  - **Body:**
+    ```json
+    {
+      "category": "guests",
+      "enabled": false,
+      "quiet_hours_enabled": false
+    }
+    ```
+  - **Response (200 OK):** Updated preferences list. Returns `400 Bad Request` with `code: "category_immutable"` if attempting to disable critical categories (`events`, `gate`).
+
+### 9.6 Test Push Notification (Postman Testing Endpoint)
+- **Endpoint:** `POST /api/notifications/test-send/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`
+- **Description:** Testing endpoint for Postman to send a live FCM push notification immediately to an organizer or staff member within the active workspace.
+- **Request Body (all fields optional):**
+  ```json
+  {
+    "recipient_id": 2,
+    "type": "staff_assigned",
+    "event_id": 1,
+    "event_title": "Grand Gala 2026",
+    "confirmed_count": 5,
+    "declined_count": 1
+  }
+  ```
+  *(Note: If `recipient_id` is omitted, it defaults to the authenticated user from the Bearer token).*
+- **Available Types:**
+  - `staff_assigned`: Critical alert notifying gate staff of event assignment.
+  - `event_updated`: Critical silent wake-up push triggering delta sync.
+  - `event_cancelled`: Critical alert notifying staff that an event is cancelled.
+  - `rsvp_digest`: Normal digest for organizers summarizing RSVPs.
+- **Response (200 OK):**
+  ```json
+  {
+    "success": true,
+    "message": "Notification processed successfully.",
+    "target_user": {
+      "id": 2,
+      "username": "staff_gate1",
+      "role": "staff"
+    },
+    "registered_devices_count": 1,
+    "fcm_provider": "FCMNotificationProvider",
+    "fcm_delivery": {
+      "success_count": 1,
+      "failure_count": 0,
+      "unregistered_tokens_pruned": 0,
+      "transient_error_tokens": 0
+    },
+    "inbox_notification_id": 55,
+    "type": "staff_assigned",
+    "params": { ... }
+  }
+  ```
+
+### 9.7 Admin Platform FCM Recipient Discovery
+- **Endpoint:** `GET /api/public/admin/communication/fcm/recipients/`
+- **Auth:** Authenticated Platform Super Admin (`IsAdmin`)
+- **Query Parameters:**
+  - `search`: Filter by username, email, phone number, or workspace tenant name.
+  - `role`: Filter by role (`organizer`, `staff`, `admin`).
+  - `has_devices`: If `true` / `1`, returns only accounts with at least 1 registered FCM token.
+- **Description:** Discovers users across all tenant schemas and queries their registered device tokens in their respective schema.
+- **Response (200 OK):**
+  ```json
+  {
+    "count": 12,
+    "total_active_devices": 5,
+    "provider_name": "FCMNotificationProvider",
+    "results": [
+      {
+        "id": 4,
+        "username": "organizer_demo",
+        "email": "demo@guestflow.io",
+        "phone": "+966512345678",
+        "role": "organizer",
+        "tenant_name": "Demo Events Co",
+        "tenant_slug": "045c2a9c-2464-44b2-a40d-c07a01ca0bdc",
+        "schema_name": "t__045c2a9c",
+        "devices_count": 1,
+        "devices": [
+          {
+            "id": 1,
+            "platform": "android",
+            "locale": "ar",
+            "token_preview": "fXg2L_9a...b7Qx1",
+            "last_seen_at": "2026-11-21T17:41:35Z",
+            "app_version": "1.0.0"
+          }
+        ],
+        "created_at": "2026-11-20T10:00:00Z"
+      }
+    ]
+  }
+  ```
+
+### 9.9 FCM Payload Structure & LiveUpdate Scopes
+All FCM multicast pushes dispatched by GuestFlow carry a structured `data` payload with string values and targeted LiveUpdate refresh scopes:
+- **`data` payload keys:**
+  - `type` (`string`): Notification type specification name (`staff_assigned`, `event_updated`, `event_cancelled`, `rsvp_digest`, `system_alert`).
+  - `priority` (`string`): Priority level (`critical`, `normal`, `low`).
+  - `refresh` (`string`): Comma-separated list of targeted client scopes to refresh (e.g. `"notifications,events,event:4,dashboard"`).
+  - `title` (`string`): Localized or custom notification title.
+  - `body` (`string`): Localized or custom notification body text.
+  - `notification_id` (`string`, optional): In-app `Notification` database row ID.
+  - `event_id` (`string`, optional): Associated event ID.
+- **Refresh Scope Vocabulary:**
+  - `notifications`: Reactive inbox list & unread badge counters.
+  - `events`: Active events list and month/day calendar views.
+  - `event:<id>`: Specific event details screen, live timers, and KPI metrics.
+  - `event_guests:<id>`: Guests tab and attendees list for the specified event.
+  - `tables:<id>`: Seating board and tables layout for the specified event.
+  - `tasks`: Tasks list and shifts.
+  - `staff`: Staff members directory and assignments.
+  - `venues`: Venues hub and availability.
+  - `dashboard`: High-level metrics and auto-scroll summary cards.
+
+### 9.10 One-Device-Per-User Topology & Lifecycle Protocol
+- **Strict 1:1 Active Device**: When calling `POST /api/notifications/devices/`, any existing device tokens for the authenticated user are pruned from the tenant DB (`Device.objects.filter(user=user).exclude(token=token).delete()`).
+- **Device Token Reassignment**: If User B logs in on User A's phone, the token is automatically reassigned to User B and unregistered from User A.
+- **Clean Unregister on Logout**: `POST /api/notifications/devices/unregister/` deletes the device token row upon user logout, followed by local FCM token deletion via `FirebaseMessaging.instance.deleteToken()`.
+- **Single-Flight Mutex**: Mobile client enforces an async `Completer` lock so startup, login, and reconnect calls coalesce into exactly 1 HTTP request.
+- **Endpoint:** `POST /api/public/admin/communication/fcm/send/`
+- **Auth:** Authenticated Platform Super Admin (`IsAdmin`)
+- **Description:** Dispatches a test FCM push notification from Super Admin to any recipient in their respective tenant schema. Creates an in-app inbox row and executes multicast FCM push delivery.
+- **Request Body:**
+  ```json
+  {
+    "user_directory_id": 4,
+    "type": "staff_assigned",
+    "event_title": "Annual Technology Summit 2026",
+    "event_id": 1,
+    "locale": "ar",
+    "title": "تم تعيينك لفعالية جديدة",
+    "body": "تم تعيينك كعضو فريق في الفعالية: Annual Technology Summit 2026",
+    "confirmed_count": 14,
+    "declined_count": 2,
+    "reason": "Administrative test dispatch"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "success": true,
+    "message": "Notification 'staff_assigned' successfully sent to organizer_demo.",
+    "target_user": {
+      "id": 4,
+      "username": "organizer_demo",
+      "role": "organizer",
+      "tenant_name": "Demo Events Co",
+      "tenant_slug": "045c2a9c-2464-44b2-a40d-c07a01ca0bdc",
+      "schema_name": "t__045c2a9c"
+    },
+    "registered_devices_count": 1,
+    "fcm_provider": "FCMNotificationProvider",
+    "fcm_delivery": {
+      "success_count": 1,
+      "failure_count": 0,
+      "tokens_targeted": 1,
+      "unregistered_tokens_pruned": 0,
+      "transient_error_tokens": 0
+    },
+    "inbox_notification_id": 62,
+    "type": "staff_assigned",
+    "params": { ... },
+    "dispatched_at": "2026-11-21T18:00:00Z"
+  }
+  ```
+
+
+
 
 
 

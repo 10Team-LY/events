@@ -1525,6 +1525,86 @@ GuestFlow/
         - 12/12 automated unit and widget tests passing across `guest_import_and_selection_test`, `contact_import_sheet_test`, `select_guests_sheet_test`, `add_guests_sheet_test`, and `add_guests_sheet_keyboard_test`.
         - Static analysis clean: 0 errors across `lib/` and `test/` (resolved `IconButton.styleFrom` constraints parameter in `calendar_header.dart`, exposed `eventId` in `ContactImportProvider`, and pruned unused `guest_repository.dart` import).
 
+    - **FCM Push Notification & In-App Inbox Module (Completed):**
+      - **Core Architecture:** Push notifications serve strictly as a wake-up signal; PostgreSQL and Drift SQLite remain the single source of truth; in-app inbox delivered via existing sync engine (`SyncRegistry`, `ChangeLog`, Drift SQLite). Zero PII in push payloads (IDs and type only).
+      - **Backend Hexagonal Provider (`backend/app/notifications`):**
+        - Registered `notifications` in `TENANT_APPS`.
+        - Models: `Device` (idempotent `register_or_reassign` supporting user token switching), `Notification` (inbox with type + params), `NotificationPreference` (category preferences).
+        - Registry (`types.py`): Defined categories (`events`, `guests`, `gate`, `system`), priority (`critical`, `normal`, `low`), and specs (`staff_assigned`, `event_updated` [silent data-only], `event_cancelled`, `rsvp_digest`).
+        - Providers: `NotificationProvider` interface, `FCMNotificationProvider` (lazy HTTP v1 via `firebase-admin` service account, chunked multicast up to 500 tokens, auto-prunes invalid tokens), and `NoopNotificationProvider` (offline/test mode).
+        - Single entry point: `services.notify(type, recipients, params, event)` with 5-minute dedupe and tenant validation.
+        - Celery tasks on dedicated queue `'notifications'`: `deliver_notifications_task`, `rsvp_digest_periodic_task`, and `cleanup_old_notifications_task`.
+        - Endpoints: `POST /api/notifications/devices/`, `POST /api/notifications/devices/unregister/`, `POST /api/notifications/mark-read/`, `POST /api/notifications/mark-all-read/`, `GET|PATCH /api/notifications/preferences/`, and `POST /api/notifications/test-send/` (for Postman testing).
+      - **Sync Integration:** Registered `Notification` in `SyncRegistry.ENTITIES`, strictly scoped to `recipient = request.user` in both `BootstrapSyncView` and `ChangesSyncView`.
+      - **Mobile Core & Drift SQLite Schema v5:**
+        - Added `NotificationsTable` to Drift SQLite with schema migration to v5.
+        - Implemented reactive SQLite query streams (`watchNotifications`, `watchUnreadNotificationCount`, `markNotificationsReadLocal`, `markAllNotificationsReadLocal`).
+        - `NotificationService`: Implemented lazy safe startup (never blocks offline startup), Android notification channel, local foreground notification presentation, and GoRouter deep-linking on tap.
+        - Lifecycle Wiring: Fixed token registration/unregistration. Resolved `_secureStorage.getAccessToken()` by adding `readAccessToken()` compatibility; wired `registerDeviceToken()` on `AuthProvider.setAuthenticated` and `checkAuthStatus()`; wired `unregisterDeviceToken()` in `AuthProvider.logout` hook before credentials clearance; added in-flight mutex guard (`_isRegistering`) and `_lastRegisteredToken` idempotency deduplication to ensure exactly 1 single device registration request is sent on launch/login.
+        - Gradle & Android Config: Enabled `isCoreLibraryDesugaringEnabled = true` with `desugar_jdk_libs:2.1.4`, `multiDexEnabled = true`, and bumped Google Services plugin to `4.4.2` to ensure full AGP 8.11+ compatibility.
+        - UI Components: Added `NotificationsScreen` (`/notifications`) with YouTube filter chips and day grouping; unread notifications bell icon with badge in `DashboardView` AppBar; embedded `NotificationPreferencesSection` in `SettingsScreen`.
+        - Bilingual Localization: Added full English and Arabic ARB entries for notification titles, templates, and preference categories.
+      - **Super Admin FCM Push Testbench & Console UI (`web/admin` & Backend API - Completed):**
+        - **Backend Administrative FCM Endpoints (`backend/app/tenants/`):**
+          - `GET /api/public/admin/communication/fcm/recipients/`: `AdminFCMRecipientsView` queries `UserDirectory` in the public schema, safely enters `schema_context(u.tenant.schema_name)` for each user, and queries `Device` rows to retrieve registered platform (`android`/`ios`/`web`), locale, token previews, and last active timestamps. Supports search and role filters.
+          - `POST /api/public/admin/communication/fcm/send/`: `AdminFCMSendTestView` validates `user_directory_id`, enters target tenant schema, writes an in-app `Notification` inbox record via `notifications.services.notify(...)`, and immediately executes multicast delivery via `get_notification_provider()`. Returns detailed execution metrics (latency, tokens reached, pruned invalid tokens, in-app ID) and logs immutable admin audit log `fcm.test_send`.
+          - Added `system_alert` notification specification in `backend/app/notifications/types.py` for platform broadcast notifications.
+        - **Admin Console Frontend (`web/admin/app/(dashboard)/communication/notifications/page.tsx`):**
+          - Built comprehensive, intuitive testbench UI following Facebook dark mode design tokens (`bg-charcoal-850`, `border-charcoal-700`, `text-charcoal-100`).
+          - Real-time telemetry KPI bar: Active provider status (`FCM HTTP v1`), reachable mobile users, total registered devices, and current session dispatches.
+          - Interactive Recipient Selector: Live search by username, email, phone, or workspace, role filter chips (`All`, `Organizers`, `Staff`, `Devices Only`), user cards with role badges, and live connectivity indicators (`🟢 1 Android` or `⚪ In-App Only`).
+          - Scenario / Template Selector: Quick-select cards for `staff_assigned`, `event_updated` (silent data-only sync wake-up), `event_cancelled`, `rsvp_digest`, and `system_alert`, with auto-populated parameters and bilingual toggle (`العربية` / `English`).
+          - Live Smartphone Mockup: High-fidelity mobile screen preview with dynamic text interpolation, notch, status bar, and Heads-up notification card with RTL/LTR directional rendering.
+          - 1-Click Action & Real-Time Feedback Card: Gradient action button with loading state, latency indicator, targeted/success counts, in-app notification row ID, and expandable raw JSON inspector.
+          - Session Dispatches History: Real-time table logging all test pushes sent during the session.
+          - Navigation & Types: Added "Push Notifications (FCM)" to `AdminSidebar.tsx` with `Bell` icon and defined TypeScript interfaces in `web/admin/lib/types.ts`.
+      - **FCM Delivery & In-App Synchronization Hardening (Completed):**
+        - **Deduplication Bypass (`backend/app/notifications/services.py`):** Added `skip_dedupe: bool = False` and `enqueue_delivery: bool = True` to `notify()`. In `AdminFCMSendTestView` and `TestSendNotificationView`, passed `skip_dedupe=True` and `enqueue_delivery=False` so consecutive test dispatches bypass deduplication and Celery duplicate delivery race conditions.
+        - **FCM Multicast & Android Channel Explicit Routing (`backend/app/notifications/providers/fcm.py`):**
+          - Standardized `messaging.AndroidNotification` parameters with `channel_id='guestflow_high_importance'`, `priority='max'`, `default_sound=True`, `default_vibrate_timings=True`, and `visibility='public'`.
+          - Removed `INVALID_ARGUMENT` from token deletion criteria in `fcm.py` so valid device tokens are never purged erroneously from the database.
+          - Ensured test dispatches (`is_test=True`) and custom titles/bodies always generate top-level `messaging.Notification` alerts even for data-only templates (`event_updated`), guaranteeing visible alerts.
+          - Disabled `collapse_key` for test dispatches so FCM servers do not collapse consecutive test messages.
+          - Updated `SyncNotificationSerializer` to serialize `recipient` so `recipientId` is preserved in Drift SQLite.
+        - **Mobile Foreground Delivery & Universal Push Wake-up Sync (`mobile/events`):**
+          - In `NotificationService.initialize()`: Registered `_initFCMListeners()` and `setForegroundNotificationPresentationOptions()` immediately before running `unawaited(_requestNotificationPermissions())`, preventing permission prompts or delays from blocking FCM listener attachment.
+          - In `_showLocalNotification`: Masked local notification ID with `(id.abs()) & 0x7FFFFFFF` to strictly enforce a 31-bit positive integer, preventing Android Kotlin/Java 64-bit `Long` to `Integer` `ClassCastException`. Added comprehensive try/catch and diagnostic logging.
+          - Added `playSound: true` to `guestflow_high_importance` Android notification channel.
+          - In `NotificationService._dispatchMessage`: Dispatches push wake-ups exclusively through `LiveUpdateService.instance.dispatch(liveUpdateEvent)`, which executes a single coalesced delta sync (`syncDelta(force: true)`) before broadcasting targeted scopes to active screens, eliminating duplicate/staggered sync queries.
+          - In `NotificationService._requestNotificationPermissions`: Added `AndroidFlutterLocalNotificationsPlugin.requestNotificationsPermission()` for explicit Android 13+ runtime permissions.
+          - Converted `NotificationsScreen` to `StatefulWidget` and added `refresh()` on mount so opening the screen pulls any pending notifications.
+          - Updated `NotificationTile` to support `system_alert`, `custom_title`, and `custom_body`.
+        - **Device Token Registration Single-Flight Mutex (`mobile/events`):** Eliminated duplicate 2x registration calls to `POST /api/notifications/devices/` by removing redundant trigger in `NotificationService.initialize()`, locking `_activeRegistrationFlight` synchronously via `Completer` before any async call, and coalescing concurrent callers into a single flight.
+      - **One-Device-Per-User Mobile Topology & Celery Transaction Hardening (Completed):**
+        - **Strict 1-Device Topology (`backend/app/notifications/models.py`):** `Device.register_or_reassign` enforces strictly one active device per user within the tenant. When a user logs in on a shared physical phone, any existing device row matching the token is reassigned to the new user and deactivated for prior users; simultaneously, any other tokens previously held by the logging-in user are pruned.
+        - **Zero-Trace Mobile Logout Hook (`mobile/events`):** On logout in `AuthProvider.logout()`, `NotificationService.unregisterDeviceToken()` calls `POST /api/notifications/devices/unregister/` to deactivate the device row on PostgreSQL before wiping auth credentials; followed immediately by `AppDatabase.clearUserData()` which wipes all Drift tables (`notifications`, `events`, `event_guests`, etc.).
+        - **PostgreSQL Transaction Race Condition Fix (`backend/app/notifications/services.py`):** Wrapped `deliver_notifications_task.delay(notification.id)` inside `transaction.on_commit(...)` ensuring Celery workers never execute prior to PostgreSQL committing the `Notification` row.
+        - **Provider Hardening (`backend/app/notifications/providers/`):**
+          - `NoopNotificationProvider`: Logs a prominent `WARNING` at startup to prevent silent fallback in development/production.
+          - `FCMNotificationProvider`: Added `firebase_admin.get_app('guestflow')` reuse check, logs each token delivery outcome at `INFO`, retains tokens on transient errors (only pruning on `UNREGISTERED` or invalid token).
+          - Injects `refresh` scopes in push `data` payload with all string values (zero PII).
+        - **Backend Diagnostics Management Command (`notifications_doctor.py`):**
+          - Command: `python manage.py notifications_doctor [--tenant <schema>] [--user <id>] [--skip-send]`
+          - Validates 5 critical pipeline hops: (1) Active notification provider, (2) Firebase service account credentials & matching project ID (`guestflow-d72b5`), (3) RabbitMQ broker reachability & Celery notification worker presence, (4) User device count (verifying 1:1 topology) and token presence, (5) Live test push delivery. Exits non-zero on any failed check.
+        - **Mobile Live Update Service (`mobile/events/lib/src/core/live_update/`):**
+          - Built `LiveUpdateService` and `LiveUpdateEvent` mapping push payloads to granular UI refresh scopes (`notifications`, `events`, `event:<id>`, `event_guests:<id>`, `tables:<id>`, `tasks`, `staff`, `venues`, `dashboard`).
+          - Enforces single-flight delta sync (`syncDelta(force: true)`) with a 300ms deduplication window, eliminating redundant HTTP calls.
+          - Multi-tenant guard: Rejects push wake-ups if tenant slug does not match active authenticated session.
+          - Offline Scope Buffering: Buffers incoming scopes while offline and automatically flushes them upon reconnect via `ConnectivityMonitor`.
+          - `LiveUpdateListener`: Declarative Flutter widget subscribing to matching scopes with automatic stream cleanup. Wired into `EventDetailsScreen` with subtle `AppToast.info` on live data update.
+        - **Debug Notification Diagnostics UI (`SyncOfflineStatusSheet`):**
+          - Added debug-only "Notification Diagnostics" section to `SyncOfflineStatusSheet` in `mobile/events/lib/src/features/settings/presentation/widgets/sync_offline_status_sheet.dart`.
+          - Displays 1-device active status, masked FCM token preview, last HTTP registration status code & timestamp, last push notification type & timestamp, last LiveUpdate scopes dispatched, and live Drift unread notification count.
+        - **Automated Verification & Zero Errors:**
+          - Unit test suite: `test/core/live_update/live_update_service_test.dart` (5/5 tests passing).
+          - Backend test suite: `OneDeviceTopologyTestCase` and `LiveUpdateScopesAndDoctorTestCase` in `backend/app/notifications/tests.py`.
+          - Dart static analysis: 0 errors across the workspace via `dart-mcp-server:analyze_files`.
+
+
+
+
+
+
 
 
 

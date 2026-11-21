@@ -32,6 +32,7 @@ import '../providers/dashboard_provider.dart';
 import '../providers/navigation_provider.dart';
 import '../widgets/dashboard_calendar_card.dart';
 import '../widgets/hub_tiles_grid.dart';
+import '../../../notifications/presentation/providers/notifications_provider.dart';
 import 'qr_scanner_view.dart';
 
 class DashboardView extends StatefulWidget {
@@ -226,6 +227,48 @@ class _DashboardViewState extends State<DashboardView> {
           ],
         ),
         actions: [
+          // Notification bell with unread badge
+          Consumer<NotificationsProvider>(
+            builder: (context, notifProvider, _) {
+              final unread = notifProvider.unreadCount;
+              return IconButton(
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.notifications_outlined, size: 22),
+                    if (unread > 0)
+                      Positioned(
+                        top: -3,
+                        right: -3,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE74C3C),
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 15,
+                            minHeight: 15,
+                          ),
+                          child: Text(
+                            unread > 99 ? '99+' : '$unread',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                tooltip: 'Notifications',
+                onPressed: () => context.push('/notifications'),
+              );
+            },
+          ),
+
           // Connectivity pill: padded dot with expandable status, tap opens Settings
           StreamBuilder<int>(
             stream: syncService.watchPendingScansCount(),

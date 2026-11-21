@@ -898,8 +898,6 @@
   "newPasswordRequired": "كلمة المرور الجديدة مطلوبة",
   "confirmPasswordInputHint": "أعد إدخال كلمة المرور الجديدة",
   "setPasswordAndAccessGate": "تعيين كلمة المرور وبدء العمل",
-  "noStaffAssignedToEvent": "لم يتم تعيين أي منظم لهذه الفعالية",
-  "staffAssignedUpdatedSuccess": "تم تحديث طاقم الفعالية بنجاح",
   "contactSupport": "تواصل مع الدعم الفني",
   "contactSupportDesc": "هل تحتاج إلى مساعدة؟ فريق الدعم متاح للإجابة على استفساراتك مباشرة.",
   "contactViaWhatsApp": "واتساب",
@@ -1088,7 +1086,6 @@
   "selectPhoneTitle": "اختر رقم الهاتف",
   "selectPhoneDesc": "تحتوي جهة الاتصال هذه على أرقام هواتف متعددة. اختر الرقم المراد استيراده:",
   "selectAll": "تحديد الكل",
-  "deselectAll": "إلغاء تحديد الكل",
   "validFilter": "صالحة",
   "duplicatesFilter": "مكررة",
   "invalidFilter": "غير صالحة",
@@ -1201,5 +1198,105 @@
         "type": "int"
       }
     }
-  }
+  },
+  "filterUnread": "غير المقروءة",
+  "notificationsTitle": "الإشعارات",
+  "unreadNotificationsCount": "{count, plural, =1{إشعار واحد غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} many{{count} إشعاراً غير مقروء} other{{count} إشعار غير مقروء}}",
+  "@unreadNotificationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllReadAction": "تحديد الكل كمقروء",
+  "noUnreadNotificationsTitle": "تم الاطلاع على كل شيء!",
+  "noNotificationsTitle": "لا توجد إشعارات حتى الآن",
+  "noUnreadNotificationsDesc": "لقد قرأت جميع إشعاراتك.",
+  "noNotificationsDesc": "عند حدوث فعاليات أو تعيين موظفين أو تأكيدات حضور، ستظهر هنا.",
+  "dayToday": "اليوم",
+  "dayYesterday": "أمس",
+  "dayOlder": "أقدم",
+  "notificationStaffAssignedTitle": "تكليف بفعالية جديدة",
+  "notificationEventUpdatedTitle": "تحديث تفاصيل الفعالية",
+  "notificationEventCancelledTitle": "إلغاء الفعالية",
+  "notificationRsvpDigestTitle": "ملخص تأكيدات الحضور",
+  "notificationStaffAssignedBody": "تم تعيينك في الفعالية: {eventTitle}",
+  "@notificationStaffAssignedBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEventUpdatedBody": "تم تحديث الموعد أو القاعة لفعالية: {eventTitle}",
+  "@notificationEventUpdatedBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEventCancelledWithReason": "تم إلغاء فعالية {eventTitle}: {reason}",
+  "@notificationEventCancelledWithReason": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationEventCancelledBody": "تم إلغاء فعالية {eventTitle}",
+  "@notificationEventCancelledBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRsvpDigestBody": "تأكيد {confirmed}، اعتذار {declined} لفعالية {eventTitle}",
+  "@notificationRsvpDigestBody": {
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      },
+      "confirmed": {
+        "type": "int"
+      },
+      "declined": {
+        "type": "int"
+      }
+    }
+  },
+  "timeJustNow": "الآن",
+  "timeMinutesAgo": "منذ {minutes} د",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "منذ {hours} س",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYesterday": "أمس",
+  "notificationPreferencesTitle": "تفضيلات الإشعارات",
+  "notificationPreferencesDesc": "حدد أنواع الإشعارات التي ترغب في استلامها",
+  "prefEventsTitle": "الفعاليات والمواعيد",
+  "prefEventsDesc": "التكليفات وتحديثات المواعيد والإلغاء (حرجة)",
+  "prefGateTitle": "تسجيل الحضور في البوابة",
+  "prefGateDesc": "تنبيهات السعة وتحذيرات العمليات",
+  "prefGuestsTitle": "تأكيدات حضور الضيوف",
+  "prefGuestsDesc": "ملخص دوري لتأكيدات واعتذارات الضيوف",
+  "prefSystemTitle": "تنبيهات النظام",
+  "prefSystemDesc": "صيانة المنصة وتحديثات مساحة العمل",
+  "prefCannotMute": "لا يمكن كتم الإشعارات الحرجة"
 }
