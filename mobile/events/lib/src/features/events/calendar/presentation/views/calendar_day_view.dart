@@ -11,11 +11,13 @@ import 'package:events/src/features/events/calendar/presentation/widgets/day_vie
 class CalendarDayView extends StatelessWidget {
   final bool isOwner;
   final ValueChanged<CalendarSlotSelection>? onOpenWizardWithSlot;
+  final VoidCallback? onOpenCreateEvent;
 
   const CalendarDayView({
     super.key,
     required this.isOwner,
     this.onOpenWizardWithSlot,
+    this.onOpenCreateEvent,
   });
 
   @override
@@ -28,7 +30,7 @@ class CalendarDayView extends StatelessWidget {
         Column(
           children: [
             // Calendar Header
-            const CalendarHeader(),
+            CalendarHeader(onOpenCreateEvent: onOpenCreateEvent),
 
             // Horizontal Weekday Strip for Quick Day Switching
             _buildDayStrip(context, provider),

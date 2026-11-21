@@ -3,8 +3,8 @@ class ApiConstants {
   static String get apiBaseUrl {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    // return 'http://192.168.43.54:8000/api/'; // Default local network IP
-    return 'http://192.168.0.111:8000/api/'; // Default local network IP
+    return 'http://192.168.43.54:8000/api/'; // Default local network IP
+    // return 'http://192.168.0.111:8000/api/'; // Default local network IP
   }
 
   static const String tenantHeaderKey = 'X-Tenant-ID';
@@ -22,8 +22,15 @@ class ApiConstants {
   static const String publicAdminLogin = 'public/accounts/login/';
   static const String publicAdminRefresh = 'public/accounts/login/refresh/';
   static const String publicTenantsRegister = 'public/tenants/register/';
+  static const String publicGoogleLogin = 'public/accounts/google-login/';
   static String publicTenantStatus(String slug) =>
       'public/tenants/status/$slug/';
+
+  // Google OAuth 2.0 Credentials (Organizers)
+  static const String googleWebClientId =
+      '1095246344379-q8i80hdfo2v5eiafnod0q4o9oqnb9guh.apps.googleusercontent.com';
+  static const String googleIosClientId =
+      '1095246344379-4scrsev9kd4afjo3dfhd6poeeopmskq9.apps.googleusercontent.com';
 
   // TENANT-SCOPED ENDPOINTS (Must ALWAYS send X-Tenant-ID)
   static const String tenantLogin = 'public/accounts/login/';
@@ -53,14 +60,16 @@ class ApiConstants {
   static const String venuesMap = 'events/venues/map/';
   static const String geoSearch = 'geo/search/';
   static const String tasks = 'events/tasks/';
-  static const String tasksBulkUpdateStatus = 'events/tasks/bulk-update-status/';
+  static const String tasksBulkUpdateStatus =
+      'events/tasks/bulk-update-status/';
   static const String tasksBulkDelete = 'events/tasks/bulk-delete/';
   static String taskDetail(int id) => 'events/tasks/$id/';
   static const String staffMyShift = 'events/shifts/my-shift/';
 
   // Event Publishing, Staff & Seating
   static String eventPublish(int id) => 'events/events/$id/publish/';
-  static String eventStaffSuggestions(int id) => 'events/events/$id/staff-suggestions/';
+  static String eventStaffSuggestions(int id) =>
+      'events/events/$id/staff-suggestions/';
   static String eventStaff(int id) => 'events/events/$id/staff/';
   static String eventCopyTables(int id) => 'events/events/$id/copy-tables/';
   static String eventAutoSeat(int id) => 'events/events/$id/auto-seat/';

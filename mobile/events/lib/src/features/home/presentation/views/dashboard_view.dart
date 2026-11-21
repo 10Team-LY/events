@@ -21,7 +21,6 @@ import '../../data/models/dashboard_model.dart';
 import '../../data/models/event_summary_model.dart';
 import '../../data/services/check_in_sync_service.dart';
 import '../../../events/presentation/screens/event_details_screen.dart';
-import '../dialogs/create_event_dialog.dart';
 import '../dialogs/create_venue_dialog.dart';
 import '../dialogs/event_selector_dialog.dart';
 import '../dialogs/event_summary_dialog.dart';
@@ -187,9 +186,10 @@ class _DashboardViewState extends State<DashboardView> {
                     events: dashProvider.events,
                     selectedEvent: selectedEvent,
                     onSelect: (ev) => dashProvider.selectEvent(ev),
+                    onCreateEvent: () => context.pushNewEvent(),
                   );
                 } else if (authProvider.isOwner) {
-                  CreateEventDialog.show(context);
+                  context.pushNewEvent();
                 }
               },
               child: Row(
@@ -544,7 +544,7 @@ class _DashboardViewState extends State<DashboardView> {
                 ),
                 icon: const Icon(Icons.add_rounded, size: 20),
                 tooltip: l10n.step2CreateFirstEvent,
-                onPressed: () => CreateEventDialog.show(context),
+                onPressed: () => context.pushNewEvent(),
               ),
             ],
           ],
@@ -842,7 +842,7 @@ class _DashboardViewState extends State<DashboardView> {
                   if (event != null) {
                     EventVenueDialog.show(context, event);
                   } else if (isOwner) {
-                    CreateEventDialog.show(context);
+                    context.pushNewEvent();
                   } else {
                     AppToast.info(context, l10n.noAssignedEventsStaff);
                   }
@@ -1176,7 +1176,7 @@ class _DashboardViewState extends State<DashboardView> {
                     icon: Icons.add_rounded,
                     label: l10n.createEvent,
                     isDark: isDark,
-                    onTap: () => CreateEventDialog.show(context),
+                    onTap: () => context.pushNewEvent(),
                   ),
                 ),
               ),

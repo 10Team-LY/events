@@ -1176,5 +1176,30 @@
       }
     }
   },
-  "noUpcomingEventsScheduled": "No upcoming events scheduled"
+  "noUpcomingEventsScheduled": "No upcoming events scheduled",
+  "tapFabToCreateEventOnDay": "Use the action button below to create an event on this date",
+  "monthStatusEvents": "{count, plural, =0{No events} =1{1 event} other{{count} events}}",
+  "@monthStatusEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthStatusUpcoming": "{count} upcoming",
+  "@monthStatusUpcoming": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthStatusVenues": "{count, plural, =0{No venues} =1{1 venue} other{{count} venues}}",
+  "@monthStatusVenues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

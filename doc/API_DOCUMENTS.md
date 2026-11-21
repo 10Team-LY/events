@@ -76,7 +76,56 @@ This document serves as the single source of truth for all REST API endpoints pr
 
 ---
 
+### 1.1b Google OAuth 2.0 Sign-In (Organizers Only)
+- **Endpoint:** `POST /api/public/accounts/google-login/`
+- **Auth:** Public (`AllowAny`)
+- **Description:** Authenticates an Organizer using a Google OAuth 2.0 ID Token. If the user does not exist, an Organizer workspace/tenant is automatically provisioned and activated. Strictly restricted to Organizers/Owners (Staff accounts are rejected with 403 Forbidden).
+- **Request Body:**
+  ```json
+  {
+    "id_token": "<google_oauth2_id_token>"
+  }
+  ```
+- **Response (200 OK) — Existing or Newly Provisioned Organizer:**
+  ```json
+  {
+    "access": "<jwt_access_token>",
+    "refresh": "<jwt_refresh_token>",
+    "role": "owner",
+    "permissions": [
+      "dashboard.read",
+      "events.read",
+      "events.write",
+      "guests.read",
+      "guests.write",
+      "guests.export",
+      "tasks.read",
+      "tasks.write",
+      "staff.read",
+      "staff.manage",
+      "analytics.read",
+      "settings.read",
+      "settings.write"
+    ],
+    "user_id": 1,
+    "username": "organizer@gmail.com",
+    "full_name": "Mahmoud Abu Qamar",
+    "schema_name": "mahmoud_abu_qamar_12345678",
+    "tenant_slug": "123e4567-e89b-12d3-a456-426614174000",
+    "tenant_name": "مساحة عمل Mahmoud Abu Qamar",
+    "must_change_password": false,
+    "is_new_user": false
+  }
+  ```
+- **Error Responses:**
+  - `400 Bad Request`: Missing or invalid `id_token`.
+  - `401 Unauthorized`: Google token verification failed or expired.
+  - `403 Forbidden`: User account exists but has `staff` role (`{"detail": "تسجيل الدخول عبر Google متاح للمنظمين فقط. يرجى تسجيل الدخول برقم الهاتف وكلمة المرور.", "code": "organizer_only"}`).
+
+---
+
 ### 1.2 Token Refresh
+
 - **Endpoints:**
   - `POST /api/public/accounts/login/refresh/` (Platform Admin Only)
   - `POST /api/accounts/login/refresh/` (Organizer/Staff - requires `X-Tenant-ID` header or tenant domain)

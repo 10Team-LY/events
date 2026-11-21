@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "603501113722",
+    "project_id": "events-802b5",
+    "storage_bucket": "events-802b5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:603501113722:android:13f37132899874a76f26c3",
+        "android_client_info": {
+          "package_name": "com.tenteam.events"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1fhfQA_3e45uenSlHvPnBac5_9XdLHlw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

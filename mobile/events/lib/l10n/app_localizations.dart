@@ -4837,6 +4837,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد فعاليات مجدولة قريباً'**
   String get noUpcomingEventsScheduled;
+
+  /// No description provided for @tapFabToCreateEventOnDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم زر الإضافة أدناه لإنشاء فعالية في هذا التاريخ'**
+  String get tapFabToCreateEventOnDay;
+
+  /// No description provided for @monthStatusEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد فعاليات} =1{فعالية واحدة} =2{فعاليتان} few{{count} فعاليات} many{{count} فعالية} other{{count} فعالية}}'**
+  String monthStatusEvents(int count);
+
+  /// No description provided for @monthStatusUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قادمة'**
+  String monthStatusUpcoming(int count);
+
+  /// No description provided for @monthStatusVenues.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد قاعات} =1{قاعة واحدة} =2{قاعتان} few{{count} قاعات} many{{count} قاعة} other{{count} قاعة}}'**
+  String monthStatusVenues(int count);
 }
 
 class _AppLocalizationsDelegate

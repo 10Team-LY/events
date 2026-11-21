@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../../../core/network/api_constants.dart';
 import '../../../core/network/auth_repository.dart';
 import '../../../core/utils/secure_storage_service.dart';
 import '../data/dto/signup_models.dart';
@@ -45,43 +47,7 @@ class LoginProvider extends ChangeNotifier {
         password: password,
       );
       final response = await _authRepository.login(request);
-
-      final previousTenant = await _secureStorage.readTenantSlug();
-      final isTenantChanged = previousTenant != null &&
-          previousTenant.isNotEmpty &&
-          response.tenantSlug.isNotEmpty &&
-          previousTenant != response.tenantSlug;
-      if (isTenantChanged) {
-        await _secureStorage.clearAll();
-      }
-
-      await _secureStorage.writeAccessToken(response.access);
-      await _secureStorage.writeRefreshToken(response.refresh);
-      if (response.tenantSlug.isNotEmpty) {
-        await _secureStorage.writeTenantSlug(response.tenantSlug);
-      }
-      if (response.role.isNotEmpty) {
-        await _secureStorage.writeUserRole(response.role);
-      }
-      if (response.fullName != null && response.fullName!.isNotEmpty) {
-        await _secureStorage.writeFullName(response.fullName!);
-      }
-      if (response.username != null && response.username!.isNotEmpty) {
-        await _secureStorage.writeUsername(response.username!);
-      }
-      if (response.organizationName != null && response.organizationName!.isNotEmpty) {
-        await _secureStorage.writeOrganizationName(response.organizationName!);
-      }
-      await _secureStorage.writePermissions(response.permissions.toSet());
-      await _secureStorage.writeMustChangePassword(response.mustChangePassword);
-
-      _role = response.role;
-      _tenantSlug = response.tenantSlug;
-      _fullName = response.fullName;
-      _username = response.username;
-      _organizationName = response.organizationName;
-      _state = LoginState.success;
-      notifyListeners();
+      await _processSuccessfulLogin(response);
     } on AuthException catch (e) {
       _state = LoginState.failure;
       _errorMessage = e.message;
@@ -92,4 +58,98 @@ class LoginProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> signInWithGoogle() async {
+    if (_state == LoginState.loading) return;
+
+    _state = LoginState.loading;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final googleSignIn = GoogleSignIn(
+        serverClientId: ApiConstants.googleWebClientId,
+        clientId: kIsWeb
+            ? null
+            : (defaultTargetPlatform == TargetPlatform.iOS
+                ? ApiConstants.googleIosClientId
+                : null),
+        scopes: const ['email', 'profile', 'openid'],
+      );
+
+      // Clear any cached Google account session so the account chooser list is always presented
+      try {
+        await googleSignIn.signOut();
+      } catch (_) {}
+
+      final account = await googleSignIn.signIn();
+      if (account == null) {
+        // User cancelled the Google sign in dialog
+        _state = LoginState.initial;
+        notifyListeners();
+        return;
+      }
+
+      final auth = await account.authentication;
+      final idToken = auth.idToken;
+
+      if (idToken == null || idToken.isEmpty) {
+        _state = LoginState.failure;
+        _errorMessage = "تعذر الحصول على رمز التحقق من Google.";
+        notifyListeners();
+        return;
+      }
+
+      final response = await _authRepository.googleLogin(idToken);
+      await _processSuccessfulLogin(response);
+    } on AuthException catch (e) {
+      _state = LoginState.failure;
+      _errorMessage = e.message;
+      notifyListeners();
+    } catch (e) {
+      _state = LoginState.failure;
+      _errorMessage = "حدث خطأ أثناء تسجيل الدخول عبر Google. يرجى المحاولة لاحقاً.";
+      notifyListeners();
+    }
+  }
+
+  Future<void> _processSuccessfulLogin(UnifiedLoginResponse response) async {
+    final previousTenant = await _secureStorage.readTenantSlug();
+    final isTenantChanged = previousTenant != null &&
+        previousTenant.isNotEmpty &&
+        response.tenantSlug.isNotEmpty &&
+        previousTenant != response.tenantSlug;
+    if (isTenantChanged) {
+      await _secureStorage.clearAll();
+    }
+
+    await _secureStorage.writeAccessToken(response.access);
+    await _secureStorage.writeRefreshToken(response.refresh);
+    if (response.tenantSlug.isNotEmpty) {
+      await _secureStorage.writeTenantSlug(response.tenantSlug);
+    }
+    if (response.role.isNotEmpty) {
+      await _secureStorage.writeUserRole(response.role);
+    }
+    if (response.fullName != null && response.fullName!.isNotEmpty) {
+      await _secureStorage.writeFullName(response.fullName!);
+    }
+    if (response.username != null && response.username!.isNotEmpty) {
+      await _secureStorage.writeUsername(response.username!);
+    }
+    if (response.organizationName != null && response.organizationName!.isNotEmpty) {
+      await _secureStorage.writeOrganizationName(response.organizationName!);
+    }
+    await _secureStorage.writePermissions(response.permissions.toSet());
+    await _secureStorage.writeMustChangePassword(response.mustChangePassword);
+
+    _role = response.role;
+    _tenantSlug = response.tenantSlug;
+    _fullName = response.fullName;
+    _username = response.username;
+    _organizationName = response.organizationName;
+    _state = LoginState.success;
+    notifyListeners();
+  }
 }
+

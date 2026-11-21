@@ -2574,4 +2574,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noUpcomingEventsScheduled => 'لا توجد فعاليات مجدولة قريباً';
+
+  @override
+  String get tapFabToCreateEventOnDay =>
+      'استخدم زر الإضافة أدناه لإنشاء فعالية في هذا التاريخ';
+
+  @override
+  String monthStatusEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فعالية',
+      many: '$count فعالية',
+      few: '$count فعاليات',
+      two: 'فعاليتان',
+      one: 'فعالية واحدة',
+      zero: 'لا توجد فعاليات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthStatusUpcoming(int count) {
+    return '$count قادمة';
+  }
+
+  @override
+  String monthStatusVenues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قاعة',
+      many: '$count قاعة',
+      few: '$count قاعات',
+      two: 'قاعتان',
+      one: 'قاعة واحدة',
+      zero: 'لا توجد قاعات',
+    );
+    return '$_temp0';
+  }
 }

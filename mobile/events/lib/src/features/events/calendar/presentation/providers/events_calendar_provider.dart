@@ -43,11 +43,16 @@ class EventsCalendarProvider extends ChangeNotifier {
   List<LocalVenue> get venues => _venues;
   Map<int, VenueModel> _venuesMap = {};
 
+  List<LocalEvent> _rawFocusedEvents = [];
+  List<LocalEvent> _rawCurrentMonthEvents = [];
+
   List<EventSummaryModel> _allEvents = [];
+  List<EventSummaryModel> _currentMonthEvents = [];
   Map<String, List<EventSummaryModel>> _eventsByDay = {};
 
   StreamSubscription? _venuesSub;
   StreamSubscription? _eventsSub;
+  StreamSubscription? _currentMonthEventsSub;
   Timer? _debounceFetchTimer;
 
   static const int syncPastDays = 90;
@@ -73,10 +78,38 @@ class EventsCalendarProvider extends ChangeNotifier {
             capacity: v.capacity,
           ),
       };
+      if (_rawCurrentMonthEvents.isNotEmpty) {
+        _currentMonthEvents = _rawCurrentMonthEvents.map((e) {
+          final venue = _venuesMap[e.venueId];
+          return EventSummaryModel.fromLocal(e, venue);
+        }).toList();
+      }
+      if (_rawFocusedEvents.isNotEmpty) {
+        _allEvents = _rawFocusedEvents.map((e) {
+          final venue = _venuesMap[e.venueId];
+          return EventSummaryModel.fromLocal(e, venue);
+        }).toList();
+      }
       _rebuildEventBuckets();
     });
 
-    // 2. Watch events
+    // 2. Watch current month events (Dashboard & widgets decoupled from calendar focus)
+    final now = DateTime.now();
+    final startOfCurrentMonth = DateTime(now.year, now.month, 1);
+    final endOfCurrentMonth = DateTime(now.year, now.month + 1, 0);
+    final curFrom = startOfCurrentMonth.subtract(const Duration(days: 7));
+    final curTo = endOfCurrentMonth.add(const Duration(days: 7));
+
+    _currentMonthEventsSub = _db.watchEventsInRange(from: curFrom, to: curTo).listen((localEvents) {
+      _rawCurrentMonthEvents = localEvents;
+      _currentMonthEvents = localEvents.map((e) {
+        final venue = _venuesMap[e.venueId];
+        return EventSummaryModel.fromLocal(e, venue);
+      }).toList();
+      notifyListeners();
+    });
+
+    // 3. Watch focused month events for calendar view
     _updateEventsSubscription();
   }
 
@@ -91,6 +124,7 @@ class EventsCalendarProvider extends ChangeNotifier {
     final to = endOfMonth.add(const Duration(days: 7));
 
     _eventsSub = _db.watchEventsInRange(from: from, to: to).listen((localEvents) {
+      _rawFocusedEvents = localEvents;
       _allEvents = localEvents.map((e) {
         final venue = _venuesMap[e.venueId];
         return EventSummaryModel.fromLocal(e, venue);
@@ -175,12 +209,54 @@ class EventsCalendarProvider extends ChangeNotifier {
     return _allEvents.where((e) => e.date.year == year && e.date.month == month).toList();
   }
 
+  /// Events for the real-time present month (DateTime.now()), decoupled from calendar navigation.
+  List<EventSummaryModel> get eventsInCurrentMonth {
+    final now = DateTime.now();
+    final source = (_db != null || _currentMonthEvents.isNotEmpty)
+        ? _currentMonthEvents
+        : _allEvents;
+    return source.where((e) => e.date.year == now.year && e.date.month == now.month).toList();
+  }
+
+  /// Upcoming events scheduled in the current month (from today onward).
+  List<EventSummaryModel> get upcomingEventsInCurrentMonth {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final list = eventsInCurrentMonth.where((e) => !e.date.isBefore(today)).toList();
+    list.sort((a, b) => a.date.compareTo(b.date));
+    return list;
+  }
+
+  /// Number of distinct venues booked in the currently focused month.
+  int get activeVenuesCountInFocusedMonth {
+    final venues = <int>{};
+    for (final e in eventsInFocusedMonth) {
+      final vid = e.effectiveVenueId ?? e.venueId;
+      if (vid != null) venues.add(vid);
+    }
+    return venues.length;
+  }
+
+  /// Count of upcoming events in the currently focused month.
+  int get upcomingEventsCountInFocusedMonth {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return eventsInFocusedMonth.where((e) => !e.date.isBefore(today)).length;
+  }
+
   List<EventSummaryModel> get upcomingEvents {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final list = _allEvents.where((e) => !e.date.isBefore(today)).toList();
     list.sort((a, b) => a.date.compareTo(b.date));
     return list;
+  }
+
+  @visibleForTesting
+  void setEventsForTesting(List<EventSummaryModel> events, {List<EventSummaryModel>? currentMonthEvents}) {
+    _allEvents = events;
+    _currentMonthEvents = currentMonthEvents ?? events;
+    _rebuildEventBuckets();
   }
 
   // ---------- VIEW ACTIONS ----------
@@ -298,6 +374,7 @@ class EventsCalendarProvider extends ChangeNotifier {
     _debounceFetchTimer?.cancel();
     _venuesSub?.cancel();
     _eventsSub?.cancel();
+    _currentMonthEventsSub?.cancel();
     super.dispose();
   }
 }

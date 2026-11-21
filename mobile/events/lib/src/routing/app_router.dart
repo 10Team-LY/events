@@ -64,7 +64,20 @@ extension AppNavigationExtensions on BuildContext {
     } catch (_) {}
     go(RouteNames.authGate);
   }
-  void pushNewEvent() => push(RouteNames.newEvent);
+  void pushNewEvent({
+    DateTime? initialDate,
+    int? initialVenueId,
+    TimeOfDay? initialStartTime,
+    Duration? initialDuration,
+    bool fromCalendar = false,
+  }) {
+    final extra = <String, dynamic>{'fromCalendar': fromCalendar};
+    if (initialDate != null) extra['initialDate'] = initialDate;
+    if (initialVenueId != null) extra['initialVenueId'] = initialVenueId;
+    if (initialStartTime != null) extra['initialStartTime'] = initialStartTime;
+    if (initialDuration != null) extra['initialDuration'] = initialDuration;
+    push(RouteNames.newEvent, extra: extra);
+  }
   void pushEventSetup(int id) => push('/events/$id/setup');
   void pushEventDetails(int id) => push('/events/$id');
   void pushEditEvent(int id) => push('/events/$id/edit');
@@ -82,8 +95,20 @@ class AppRouter {
     context.push(RouteNames.settings);
   }
 
-  static void pushNewEvent(BuildContext context) {
-    context.push(RouteNames.newEvent);
+  static void pushNewEvent(
+    BuildContext context, {
+    DateTime? initialDate,
+    int? initialVenueId,
+    TimeOfDay? initialStartTime,
+    Duration? initialDuration,
+    bool fromCalendar = false,
+  }) {
+    final extra = <String, dynamic>{'fromCalendar': fromCalendar};
+    if (initialDate != null) extra['initialDate'] = initialDate;
+    if (initialVenueId != null) extra['initialVenueId'] = initialVenueId;
+    if (initialStartTime != null) extra['initialStartTime'] = initialStartTime;
+    if (initialDuration != null) extra['initialDuration'] = initialDuration;
+    context.push(RouteNames.newEvent, extra: extra);
   }
 
   static void pushEventDetails(BuildContext context, int id) {
@@ -180,10 +205,19 @@ class AppRouter {
         GoRoute(
           path: RouteNames.newEvent,
           name: 'newEvent',
-          pageBuilder: (context, state) => AppPageTransition.fade(
-            key: state.pageKey,
-            child: const EventWizardScreen(),
-          ),
+          pageBuilder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>?;
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: EventWizardScreen(
+                initialDate: extra?['initialDate'] as DateTime?,
+                initialVenueId: extra?['initialVenueId'] as int?,
+                initialStartTime: extra?['initialStartTime'] as TimeOfDay?,
+                initialDuration: extra?['initialDuration'] as Duration?,
+                fromCalendar: extra?['fromCalendar'] as bool? ?? false,
+              ),
+            );
+          },
         ),
         GoRoute(
           path: RouteNames.eventSetup,

@@ -2589,4 +2589,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noUpcomingEventsScheduled => 'No upcoming events scheduled';
+
+  @override
+  String get tapFabToCreateEventOnDay =>
+      'Use the action button below to create an event on this date';
+
+  @override
+  String monthStatusEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+      zero: 'No events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthStatusUpcoming(int count) {
+    return '$count upcoming';
+  }
+
+  @override
+  String monthStatusVenues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count venues',
+      one: '1 venue',
+      zero: 'No venues',
+    );
+    return '$_temp0';
+  }
 }

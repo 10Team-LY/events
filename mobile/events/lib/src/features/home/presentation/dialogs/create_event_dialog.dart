@@ -8,6 +8,7 @@ import '../../../../core/network/connectivity/connectivity_gate.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../routing/app_router.dart';
 import '../../data/models/venue_model.dart';
 import '../../../venues/presentation/providers/venues_provider.dart';
 import '../providers/dashboard_provider.dart';
@@ -24,11 +25,8 @@ class CreateEventDialog extends StatefulWidget {
   const CreateEventDialog({super.key, this.initialVenue});
 
   static Future<void> show(BuildContext context, {VenueModel? initialVenue}) {
-    return showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => CreateEventDialog(initialVenue: initialVenue),
-    );
+    context.pushNewEvent(initialVenueId: initialVenue?.id);
+    return Future.value();
   }
 
   @override

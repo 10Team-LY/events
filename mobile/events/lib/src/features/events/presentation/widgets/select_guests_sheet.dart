@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/arabic_text_utils.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../guests/data/models/directory_guest_model.dart';
@@ -186,10 +187,10 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
                     onPressed: () {
                       AddGuestsSheet.show(
                         context,
-                        eventId: widget.eventId,
+                        eventId: null,
                         onGuestsAdded: () {
                           dirProv.refresh();
-                          widget.onGuestsAdded?.call();
+                          _loadLocalGuestsDirectly();
                         },
                       );
                     },
@@ -328,14 +329,35 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         // Contacts List
         Expanded(
           child: filteredGuests.isEmpty
-              ? Center(
-                  child: dirProv.isLoading && sourceGuests.isEmpty
-                      ? const CircularProgressIndicator()
-                      : Text(
-                          l10n?.clearFilter ?? 'لا توجد جهات اتصال مطابقة',
-                          style: AppTypography.bodySm.copyWith(color: mutedColor),
-                        ),
-                )
+              ? (sourceGuests.isEmpty && !dirProv.isLoading
+                  ? AppEmptyState(
+                      icon: Icons.contacts_outlined,
+                      title: l10n?.noContactsFound ?? 'لا توجد جهات اتصال بعد',
+                      description: l10n?.localeName.startsWith('ar') == true
+                          ? 'أضف جهات اتصال إلى دليلك أو استوردها من هاتفك لاختيار المدعوين للفعالية'
+                          : 'Add contacts to your directory or import from phone to select event guests',
+                      actionLabel: l10n?.localeName.startsWith('ar') == true
+                          ? '+ إضافة أو استيراد جهات اتصال'
+                          : '+ Add or Import Contacts',
+                      onAction: () {
+                        AddGuestsSheet.show(
+                          context,
+                          eventId: null,
+                          onGuestsAdded: () {
+                            dirProv.refresh();
+                            _loadLocalGuestsDirectly();
+                          },
+                        );
+                      },
+                    )
+                  : Center(
+                      child: dirProv.isLoading && sourceGuests.isEmpty
+                          ? const CircularProgressIndicator()
+                          : Text(
+                              l10n?.clearFilter ?? 'لا توجد جهات اتصال مطابقة',
+                              style: AppTypography.bodySm.copyWith(color: mutedColor),
+                            ),
+                    ))
               : ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   itemCount: filteredGuests.length,

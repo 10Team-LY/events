@@ -102,6 +102,18 @@ class AuthRepository {
     }
   }
 
+  Future<UnifiedLoginResponse> googleLogin(String idToken) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.publicGoogleLogin,
+        data: {'id_token': idToken},
+      );
+      return UnifiedLoginResponse.fromJson(response.data);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   AuthException _handleError(dynamic error) {
     if (error is DioException) {
       switch (error.type) {
@@ -115,15 +127,19 @@ class AuthRepository {
           final statusCode = error.response?.statusCode;
           final responseData = error.response?.data;
           
-          if (statusCode == 400) {
+          if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
             // Attempt to extract specific error message from the backend if available
             if (responseData is Map<String, dynamic>) {
-               // Adjust these keys based on your specific backend error format
-               if (responseData.containsKey('message')) {
+               if (responseData.containsKey('detail')) {
+                 return AuthException(responseData['detail'].toString());
+               } else if (responseData.containsKey('message')) {
                  return AuthException(responseData['message'].toString());
                } else if (responseData.containsKey('error')) {
                  return AuthException(responseData['error'].toString());
                }
+            }
+            if (statusCode == 403) {
+              return AuthException("تسجيل الدخول متاح للمنظمين فقط.");
             }
             return AuthException("Invalid request. Please check your inputs.");
           } else if (statusCode == 500) {
