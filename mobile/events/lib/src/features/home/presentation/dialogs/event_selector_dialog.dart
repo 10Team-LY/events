@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/role_gate.dart';
+import '../../../../routing/app_router.dart';
 import '../../data/models/event_summary_model.dart';
-import 'create_event_dialog.dart';
 
 class EventSelectorDialog extends StatelessWidget {
   final List<EventSummaryModel> events;
@@ -230,7 +230,7 @@ class EventSelectorDialog extends StatelessWidget {
                     if (onCreateEvent != null) {
                       onCreateEvent!();
                     } else {
-                      CreateEventDialog.show(context);
+                      context.pushNewEvent();
                     }
                   },
                 ),

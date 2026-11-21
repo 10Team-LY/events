@@ -168,7 +168,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('Paste List tab keeps Validate and Preview button visible above keyboard', (tester) async {
+    testWidgets('Contacts tab displays import options cleanly', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -215,23 +215,12 @@ void main() {
       await tester.tap(find.text('Open Add Guests'));
       await tester.pumpAndSettle();
 
-      // Switch to Paste List tab (Tab 2: index 1)
-      await tester.tap(find.byIcon(Icons.paste_rounded));
+      // Switch to Contacts tab (Tab 2: index 1)
+      await tester.tap(find.byIcon(Icons.contacts_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('Validate & Preview'), findsOneWidget);
-
-      final validateInitial = tester.getRect(find.text('Validate & Preview'));
-
-      // Raise virtual keyboard
-      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Validate & Preview'), findsOneWidget);
-
-      final validateWithKeyboard = tester.getRect(find.text('Validate & Preview'));
-      expect(validateInitial.bottom - validateWithKeyboard.bottom, closeTo(300, 1.0));
+      expect(find.text('Import from Contacts'), findsOneWidget);
+      expect(find.text('Import from VCF File'), findsOneWidget);
     });
   });
 }

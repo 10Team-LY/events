@@ -2,6 +2,7 @@ import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
 import 'l10n/app_localizations.dart';
@@ -146,6 +147,9 @@ class _AppState extends State<App> {
       _staffProvider.clear();
       _dashboardProvider.clear();
       _directoryGuestsProvider.clear();
+      try {
+        await GoogleSignIn().signOut();
+      } catch (_) {}
     });
   }
 

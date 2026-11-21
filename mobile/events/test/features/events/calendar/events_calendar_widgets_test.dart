@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:events/l10n/app_localizations.dart';
-import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_models.dart';
 import 'package:events/src/features/events/calendar/presentation/widgets/day_view/ghost_slot_block.dart';
 import 'package:events/src/features/events/calendar/presentation/widgets/day_view/slot_action_bar.dart';

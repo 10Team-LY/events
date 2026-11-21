@@ -1449,21 +1449,83 @@ GuestFlow/
         - Added 8 WCAG 2.1 AA compliant venue color pairs across Light and Dark themes (`venueColorsLight` and `venueColorsDark`).
         - Deterministic mapping: `context.venueColor(venueId)` maps `(venueId.abs() % 8)` to consistent, distinct palette colors.
       - **UI & Presentation (`features/events/calendar/presentation/`):**
-        - `DashboardCalendarCard` & Auto-Scroll Status Carousel: Replaced static 2-column grid in `DashboardView` with a horizontal `PageView` carousel (Page 0: 2-column metrics grid, Page 1: `DashboardCalendarCard`). Added auto-scroll timer (every 5 seconds) with smart pause on user touch/drag, plus sleek capsule page indicator dots. Tapping "View Calendar" switches to the Events tab and activates Calendar mode.
+        - `DashboardCalendarCard` & Auto-Scroll Status Carousel: Replaced static 2-column grid in `DashboardView` with a horizontal `PageView` carousel (Page 0: 2-column metrics grid, Page 1: `DashboardCalendarCard`). Added auto-scroll timer (every 5 seconds) with smart pause on user touch/drag, plus sleek capsule page indicator dots. Tapping "View Calendar" switches to the Events tab and activates Calendar mode. Decoupled from calendar navigation via `EventsCalendarProvider.eventsInCurrentMonth` and `upcomingEventsInCurrentMonth`: navigating or selecting different months in the Events Calendar never alters the dashboard card, which always reflects the real-time present month (`DateTime.now()`).
+        - `CalendarHeader` Selected Month Status Bar: Added a compact, horizontal scrollable status chip strip below the venue filter dropdown when in Month view (`_buildMonthStatusBar`). Displays live metrics for the month actively viewed/selected by the user: total events badge (`monthStatusEvents`), upcoming count (`monthStatusUpcoming`), and active booked venues count (`monthStatusVenues`), fully responsive in both Light and Dark themes.
         - `EventsView` Stacked Mode Toggle FAB: Moved mode switch out of the AppBar to a mini circular floating action button (`_buildModeToggleFab`) stacked directly above the "Create New Event" FAB (`AlwaysRightFloatFabLocation`). Cleaned AppBar title to show simple header and search. Mode toggle FAB dynamically flips between `Icons.calendar_month_rounded` (in List mode) and `Icons.view_list_rounded` (in Calendar mode), synced with `EventsCalendarProvider.isCalendarModeActive`. Wrapped in `IntrinsicWidth` with `Alignment.centerRight` on both buttons ensuring they stay strictly flush at the physical right end in both Arabic (RTL) and English (LTR). Implemented `operator ==` and `hashCode` on `AlwaysRightFloatFabLocation` and used `context.select` for `isCalendarModeActive`, completely eliminating any FAB disappearing/reappearing effect during month dragging.
         - `CalendarMonthGrid` Horizontal Swipe Navigation: Replaced static month grid with `PageView.builder` (indexed relative to base date), allowing smooth physical finger swiping left and right between months with full RTL support in addition to the header arrow buttons. Debounced Drift fetcher ensures zero redundant requests during rapid swiping.
-        - `CalendarMonthView`: Header with month/year selector, `<` `>` arrows, "Today" jump button, 7-column weekday matrix, micro-dots for events (with `+N` overflow indicator), and `CalendarDayAgenda` below the grid displaying selected day's events with "Open Day Timeline" shortcut.
+        - `CalendarMonthView`: Header with month/year selector, `<` `>` arrows, "Today" jump button, 7-column weekday matrix, micro-dots for events (with `+N` overflow indicator), and `CalendarDayAgenda` below the grid displaying selected day's events. Removed redundant "Create new event" button inside the agenda box; it now cleanly lists existing events or shows a modern empty state directing the user to the floating action button (`tapFabToCreateEventOnDay`).
+        - Prefilled Selected Date in Event Creation Wizard: Tapping the "Create New Event" FAB on the Calendar page reads `EventsCalendarProvider.selectedDate` (and `selectedVenueId` filter) and passes them via router parameters (`context.pushNewEvent(initialDate: ..., fromCalendar: true)`), prefilling Step 1 of the wizard with the exact calendar date selected.
         - `CalendarDayView`: Swipeable horizontal week strip, sticky 48px venue headers, sticky 52px vertical 24-hour time axis (`TimeAxis`), synchronized 2D scrolling, and red current-time indicator line.
         - Ghost Slot Creation: Tapping an empty lane slot creates a `GhostSlotBlock` snapped to 15-min intervals with instant conflict detection. Slides up `SlotActionBar` above `ShellInsets` with quick duration chips (`30m`, `1h`, `2h`, `3h`, `4h`) and "Create Event" CTA.
         - Prefilled Wizard Integration: Tapping "Create Event" launches `EventWizardScreen` with prefilled `initialVenueId`, `initialDate`, `initialStartTime`, `initialDuration`, and `fromCalendar: true`.
         - Single Venue Mode & Reuse: Reused `CalendarDayTimeline` in `VenueScheduleDialog.show(context, venue)`, accessible from `VenueDetailsSheet` with a "Timeline" button.
       - **Full Bilingual Localization (Arabic & English):**
-        - Added 18 localization keys in `app_en.arb`, `app_ar.arb`, `app_localizations.dart`, `app_localizations_en.dart`, and `app_localizations_ar.dart` (including `calendarOverviewTitle`, `viewFullCalendar`, `eventsCountThisMonth`, `noUpcomingEventsScheduled`).
+        - Added 21 localization keys in `app_en.arb`, `app_ar.arb`, `app_localizations.dart`, `app_localizations_en.dart`, and `app_localizations_ar.dart` (including `calendarOverviewTitle`, `viewFullCalendar`, `eventsCountThisMonth`, `noUpcomingEventsScheduled`, `monthStatusEvents`, `monthStatusUpcoming`, `monthStatusVenues` with full ICU plural rules).
       - **Verification:**
-        - Unit & widget test suite in `test/features/events/calendar/` (14/14 tests pass, including `dashboard_and_swipe_test.dart`).
+        - Unit & widget test suite in `test/features/events/calendar/` (19/19 tests pass, including `dashboard_and_swipe_test.dart` verifying dashboard month decoupling and calendar header selected month status).
         - Dashboard tests in `test/features/home/` (11/11 tests pass).
         - Regression tests in `test/src/features/events/` (9/9 tests pass).
         - `flutter analyze lib/` clean with 0 warnings and 0 errors.
+
+    - **Google OAuth 2.0 Sign-In Architecture (Organizers Only - Completed):**
+      - **Backend Architecture (`backend/app/accounts`):**
+        - Added `google-auth==2.38.0` to `backend/requirements.txt`.
+        - Configured `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` via `python-decouple` in `backend/.env` and `settings.py`.
+        - Created `GoogleAuthService` (`accounts/google_auth_service.py`): verifies Google ID token signature, audience, and expiry using Python's built-in `urllib` (zero third-party dependency runtime, works immediately without Docker container rebuild) with fallback support for `google-auth`.
+
+        - Implemented `GoogleLoginView` (`accounts/google_views.py`) mounted at `POST /api/public/accounts/google-login/`.
+        - Role Restriction: strictly restricted to Organizers/Owners. Staff accounts attempting Google Sign-In receive `403 Forbidden` (`code: 'organizer_only'`).
+        - Instant Provisioning: If an Organizer does not exist, atomically provisions `Client`, tenant schema, `User` (`role='organizer'`), and `UserDirectory` entry in public schema. Returns standard Unified JWT with `is_new_user: true`.
+        - Automated Test Suite: `accounts/tests_google_auth.py` covering token verification, staff rejection, existing organizer login, and auto-provisioning.
+      - **Mobile Architecture (`mobile/events`):**
+        - Added `google_sign_in: ^6.2.2` to `pubspec.yaml`.
+        - Configured iOS URL scheme in `ios/Runner/Info.plist` with `REVERSED_CLIENT_ID` (`com.googleusercontent.apps.1095246344379-4scrsev9kd4afjo3dfhd6poeeopmskq9`).
+        - Registered `publicGoogleLogin`, `googleWebClientId`, and `googleIosClientId` in `ApiConstants` (`api_constants.dart`).
+        - Added `googleLogin(String idToken)` to `AuthRepository` with error handling for organizer-only 403 response.
+        - Extended `LoginProvider` with `signInWithGoogle()`: initializes `GoogleSignIn` with `serverClientId` and `clientId` (iOS), invokes native dialog, exchanges token, wipes prior tenant cache upon tenant switch, and saves tokens in `SecureStorageService`.
+        - Upgraded `GoogleSignInButton` (`google_sign_in_button.dart`): wires up tap handler, shows inline loading indicator while authenticating, and surfaces error toasts via `AppToast.error`.
+        - Added test suite: `mobile/events/test/features/auth/google_sign_in_test.dart`.
+        - Verification: `analyze_files` clean across `lib/` and `test/` (0 errors, 0 warnings).
+
+    - **Unified Event Creation Stepper Pages Routing Across All App Shortcuts & Entry Points (Completed):**
+      - **Complete Unification to 5-Step Wizard (`EventWizardScreen`):** Systematically ensured 100% of event creation entry points, shortcuts, empty state buttons, headers, and quick-actions throughout the app strictly route to the unified 5-step `EventWizardScreen` stepper flow (`/events/new` via `context.pushNewEvent(...)`).
+      - **Dashboard View (`dashboard_view.dart`):**
+        - Top Bar / Event selector trigger: Replaced `CreateEventDialog.show(context)` with `context.pushNewEvent()`, and wired `onCreateEvent: () => context.pushNewEvent()` into `EventSelectorDialog.show`.
+        - Hero Banner `+` action button: Replaced `CreateEventDialog.show(context)` with `context.pushNewEvent()`.
+        - Tile 1 empty state ("Active Event & Venue" when 0 events exist): Replaced `CreateEventDialog.show(context)` with `context.pushNewEvent()`.
+        - Quick Actions chip (`l10n.createEvent` / "إنشاء فعالية"): Replaced `CreateEventDialog.show(context)` with `context.pushNewEvent()`.
+        - Removed legacy `create_event_dialog.dart` imports.
+      - **Event Selector Dialog (`event_selector_dialog.dart`):**
+        - Replaced `CreateEventDialog.show(context)` with `context.pushNewEvent()`.
+      - **Venue Details Sheet (`venue_details_sheet.dart`):**
+        - In "Create Event Here" shortcut button: Replaced `CreateEventDialog.show(context, initialVenue: widget.venue)` with `context.pushNewEvent(initialVenueId: widget.venue.id)`, pre-populating Step 1 with the venue.
+      - **Legacy Modal Forwarding Fallback (`create_event_dialog.dart`):**
+        - Refactored `CreateEventDialog.show(context, {VenueModel? initialVenue})` to directly forward to `context.pushNewEvent(initialVenueId: initialVenue?.id)` as an infallible fallback.
+      - **Events Calendar Mode & Views Integration:**
+        - `calendar_day_agenda.dart`: In the empty day state (`events.isEmpty`), added an action button for `isOwner` calling `onScheduleEvent ?? context.pushNewEvent(initialDate: provider.selectedDate, fromCalendar: true)`.
+        - `calendar_header.dart`: Wired `onOpenCreateEvent` button (`+` icon next to "Today" button) to calendar header.
+        - `calendar_day_view.dart` & `calendar_month_view.dart`: Passed down `onOpenCreateEvent`.
+        - `events_calendar_view.dart`: Wired `onOpenCreateEvent: isOwner ? () => _openCreateEvent(context) : null` to both `CalendarDayView` and `CalendarMonthView`.
+      - **Static Analysis & Health:** 0 analyzer errors across the entire codebase (`lib/`).
+
+    - **Guest Import Directory Scoping & Event Selection Isolation (Completed):**
+      - **Problem Resolved:** Resolved critical bug where importing contacts from phone contacts or VCF during event creation (Step 3 `Step3GuestsView`) automatically bound all imported contacts as invited `EventGuest` records to the active event, ignoring the user's explicit selection of only 3 contacts.
+      - **Directory Scoping for Contact Imports (`ContactImportSheet`):**
+        - Refactored `_confirmImport()` in `lib/src/features/contacts_import/presentation/widgets/contact_import_sheet.dart`: when `target == ImportTarget.guests`, the imported batch is **always** saved strictly to the tenant's permanent directory via `DirectoryGuestRepository.bulkCreate(guests: payload)`.
+        - Completely eliminated calling `GuestRepository.bulkCreateGuests(eventId: ...)` during contact imports, guaranteeing phone address book imports never auto-invite contacts to an active event.
+        - Updated `ContactImportProvider.initLocalRecords()` to evaluate duplicates strictly against directory contacts (`getDirectoryGuests()`).
+      - **Add Guests Sheet Scoping (`AddGuestsSheet`):**
+        - In `lib/src/features/guests/presentation/widgets/add_guests_sheet.dart`, configured `ContactImportSheet.showPhoneContacts` and `ContactImportSheet.showVcf` to strictly pass `eventId: null`.
+      - **Event Selection Sheet Alignment & Empty State (`SelectGuestsSheet`):**
+        - In `lib/src/features/events/presentation/widgets/select_guests_sheet.dart`, updated "New Contact" (`جهة جديدة`) to call `AddGuestsSheet.show(context, eventId: null)`. On completion, it refreshes `DirectoryGuestsProvider` and local directory records without prematurely dispatching `onGuestsAdded` to the event.
+        - When `sourceGuests.isEmpty` in the Directory tab, renders `AppEmptyState` with "+ إضافة أو استيراد جهات اتصال" ("+ Add or Import Contacts") CTA, providing seamless onboarding for organizers with 0 contacts.
+        - Guarantees that only contacts explicitly checked by the user (`_selectedGuestIds`) are submitted via `GuestRepository.addGuestsToEvent(eventId: widget.eventId, guestIds: ...)`.
+      - **Automated Verification:**
+        - Created dedicated regression widget test suite `test/features/events/guest_import_and_selection_test.dart` verifying 0-contact empty state with CTA, and verifying selecting 3 out of 5 contacts submits only the 3 selected IDs.
+        - 12/12 automated unit and widget tests passing across `guest_import_and_selection_test`, `contact_import_sheet_test`, `select_guests_sheet_test`, `add_guests_sheet_test`, and `add_guests_sheet_keyboard_test`.
+        - Static analysis clean: 0 errors across `lib/` and `test/` (resolved `IconButton.styleFrom` constraints parameter in `calendar_header.dart`, exposed `eventId` in `ContactImportProvider`, and pruned unused `guest_repository.dart` import).
+
+
 
 
 

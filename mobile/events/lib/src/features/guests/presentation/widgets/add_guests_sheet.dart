@@ -431,7 +431,7 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
               ContactImportSheet.showPhoneContacts(
                 context,
                 target: ImportTarget.guests,
-                eventId: widget.eventId,
+                eventId: null,
                 existingPhones: widget.existingPhones,
                 onImportCompleted: () {
                   widget.onGuestsAdded?.call();
@@ -486,7 +486,7 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
               ContactImportSheet.showVcf(
                 context,
                 target: ImportTarget.guests,
-                eventId: widget.eventId,
+                eventId: null,
                 existingPhones: widget.existingPhones,
                 onImportCompleted: () {
                   widget.onGuestsAdded?.call();

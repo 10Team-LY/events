@@ -13,7 +13,6 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../guests/data/repositories/directory_guest_repository.dart';
-import '../../../guests/data/repositories/guest_repository.dart';
 import '../../../guests/presentation/providers/directory_guests_provider.dart';
 import '../../../staff/data/repositories/staff_repository.dart';
 import '../../../staff/presentation/providers/staff_provider.dart';
@@ -218,7 +217,8 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
 
     try {
       if (widget.target == ImportTarget.guests) {
-        // Import Guests
+        // Import Guests: Always import into the permanent Tenant Directory.
+        // Event attendee selection is handled explicitly by the user in SelectGuestsSheet.
         final payload = selected.map((c) => {
           'name': c.name,
           'phone': c.selectedPhone,
@@ -227,27 +227,15 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           'allowed_companions': 0,
         }).toList();
 
-        if (widget.eventId != null && widget.eventId! > 0) {
-          final repo = context.read<GuestRepository>();
-          final result = await repo.bulkCreateGuests(
-            eventId: widget.eventId!,
-            guests: payload,
-          );
+        final dirRepo = context.read<DirectoryGuestRepository>();
+        final result = await dirRepo.bulkCreate(guests: payload);
 
-          if (!mounted) return;
-          final created = result.createdCount;
-          AppToast.success(context, l10n.guestsImportSuccess(created));
-        } else {
-          final dirRepo = context.read<DirectoryGuestRepository>();
-          final result = await dirRepo.bulkCreate(guests: payload);
-
-          if (!mounted) return;
-          final created = result['created_count'] as int? ?? 0;
-          final updated = result['updated_count'] as int? ?? 0;
-          final total = created + updated;
-          AppToast.success(context, l10n.guestsImportSuccess(total));
-          context.read<DirectoryGuestsProvider>().refresh();
-        }
+        if (!mounted) return;
+        final created = result['created_count'] as int? ?? 0;
+        final updated = result['updated_count'] as int? ?? 0;
+        final total = created + updated;
+        AppToast.success(context, l10n.guestsImportSuccess(total));
+        context.read<DirectoryGuestsProvider>().refresh();
 
         // Trigger single background delta sync after batch persistence
         try {

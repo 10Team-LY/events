@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../routing/app_router.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../home/data/models/venue_model.dart';
-import '../../../home/presentation/dialogs/create_event_dialog.dart';
 import '../dialogs/venue_schedule_dialog.dart';
 import '../providers/venues_provider.dart';
 import 'venue_share_sheet.dart';
@@ -808,7 +808,7 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
               ),
               onPressed: () {
                 Navigator.pop(context);
-                CreateEventDialog.show(context, initialVenue: widget.venue);
+                context.pushNewEvent(initialVenueId: widget.venue.id);
               },
               icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(l10n?.createEventHere ?? 'Create Event Here', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),

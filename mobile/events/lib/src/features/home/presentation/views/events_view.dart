@@ -88,7 +88,17 @@ class _EventsViewState extends State<EventsView> {
     }
 
     if (!context.mounted) return;
-    context.pushNewEvent();
+
+    final calendarProv = context.read<EventsCalendarProvider>();
+    if (calendarProv.isCalendarModeActive) {
+      context.pushNewEvent(
+        initialDate: calendarProv.selectedDate,
+        initialVenueId: calendarProv.selectedVenueId,
+        fromCalendar: true,
+      );
+    } else {
+      context.pushNewEvent();
+    }
   }
 
   Future<void> _handleEventCardAction(

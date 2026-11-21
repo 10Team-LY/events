@@ -93,30 +93,67 @@ class CalendarDayAgenda extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
                 color: cardBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: cardBorder),
               ),
               child: Column(
                 children: [
-                  Icon(Icons.event_busy_rounded, size: 36, color: textSecondary.withValues(alpha: 0.6)),
-                  const SizedBox(height: 8),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF18191A)
+                          : const Color(0xFFF0F2F5),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.event_available_rounded,
+                      size: 22,
+                      color: textSecondary.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Text(
                     l10n.noEventsOnDay,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: textPrimary,
+                    ),
                   ),
-                  if (isOwner && onScheduleEvent != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    isOwner
+                        ? l10n.tapFabToCreateEventOnDay
+                        : l10n.noEventsOnDay,
+                    style: TextStyle(fontSize: 12, color: textSecondary),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (isOwner) ...[
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: Text(l10n.scheduleEventHere),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryAccent,
+                        backgroundColor: const Color(0xFF8B6BF7),
                         foregroundColor: Colors.white,
-                        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      onPressed: onScheduleEvent,
+                      onPressed: () {
+                        if (onScheduleEvent != null) {
+                          onScheduleEvent!();
+                        } else {
+                          context.pushNewEvent(
+                            initialDate: provider.selectedDate,
+                            fromCalendar: true,
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(
+                        l10n.actionCreateEvent,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      ),
                     ),
                   ],
                 ],

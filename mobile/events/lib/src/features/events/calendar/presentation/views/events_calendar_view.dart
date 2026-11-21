@@ -49,6 +49,7 @@ class EventsCalendarView extends StatelessWidget {
       return CalendarDayView(
         isOwner: isOwner,
         onOpenWizardWithSlot: (slot) => _openWizardWithSlot(context, slot),
+        onOpenCreateEvent: isOwner ? () => _openCreateEvent(context) : null,
       );
     }
 

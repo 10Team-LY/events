@@ -43,6 +43,7 @@ class ContactImportProvider extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   ContactFilter get currentFilter => _currentFilter;
   ImportTarget get target => _target;
+  int? get eventId => _eventId;
 
   int get totalCount => _contacts.length;
   int get selectedCount => _contacts.where((c) => c.isSelected && c.isValid).length;
@@ -82,14 +83,6 @@ class ContactImportProvider extends ChangeNotifier {
         final localGuests = await _database.getDirectoryGuests();
         for (final g in localGuests) {
           if (g.phone.isNotEmpty) _knownPhones.add(normalizePhone(g.phone));
-        }
-
-        if (_eventId != null && _eventId > 0) {
-          final eventGuests = await _database.getEventGuests(_eventId);
-          for (final eg in eventGuests) {
-            if (eg.phone.isNotEmpty) _knownPhones.add(normalizePhone(eg.phone));
-            if (eg.snapshotPhone.isNotEmpty) _knownPhones.add(normalizePhone(eg.snapshotPhone));
-          }
         }
       } else {
         // Staff target

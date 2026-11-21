@@ -112,6 +112,23 @@ class CalendarHeader extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onOpenCreateEvent != null) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                    foregroundColor: const Color(0xFF8B6BF7),
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(32, 32),
+                    fixedSize: const Size(32, 32),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  tooltip: l10n.actionCreateEvent,
+                  onPressed: onOpenCreateEvent,
+                ),
+              ],
             ],
           ),
 
@@ -222,6 +239,11 @@ class CalendarHeader extends StatelessWidget {
             ],
           ),
 
+          if (provider.viewMode == CalendarViewMode.month) ...[
+            const SizedBox(height: 8),
+            _buildMonthStatusBar(context, provider, isDark, l10n),
+          ],
+
           if (provider.isRangeNotDownloaded) ...[
             const SizedBox(height: 6),
             Container(
@@ -275,6 +297,122 @@ class CalendarHeader extends StatelessWidget {
                 ? Colors.white
                 : (isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B)),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMonthStatusBar(
+    BuildContext context,
+    EventsCalendarProvider provider,
+    bool isDark,
+    AppLocalizations l10n,
+  ) {
+    final totalEvents = provider.eventsInFocusedMonth.length;
+    final upcomingCount = provider.upcomingEventsCountInFocusedMonth;
+    final venuesCount = provider.activeVenuesCountInFocusedMonth;
+
+    final bgColor = isDark ? const Color(0xFF18191A) : const Color(0xFFF7F8FA);
+    final borderColor = isDark ? const Color(0xFF3A3B3C) : const Color(0xFFE4E6EB);
+    final textMuted = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFF8B6BF7).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.event_available_rounded,
+                    size: 13,
+                    color: Color(0xFF8B6BF7),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    l10n.monthStatusEvents(totalEvents),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF8B6BF7),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (upcomingCount > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00B894).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 13,
+                      color: Color(0xFF00B894),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.monthStatusUpcoming(upcomingCount),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF00B894),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (venuesCount > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF242526) : const Color(0xFFEDE9FE),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 13,
+                      color: textMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.monthStatusVenues(venuesCount),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

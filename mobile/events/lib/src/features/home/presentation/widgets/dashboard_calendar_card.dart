@@ -34,9 +34,10 @@ class DashboardCalendarCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final calendarProv = context.watch<EventsCalendarProvider>();
 
-    final eventsThisMonth = calendarProv.eventsInFocusedMonth;
-    final upcoming = calendarProv.upcomingEvents;
-    final currentMonthLabel = DateFormat.yMMMM(locale).format(calendarProv.focusedDate);
+    final now = DateTime.now();
+    final eventsThisMonth = calendarProv.eventsInCurrentMonth;
+    final upcoming = calendarProv.upcomingEventsInCurrentMonth;
+    final currentMonthLabel = DateFormat.yMMMM(locale).format(now);
 
     return InkWell(
       onTap: () => _navigateToCalendar(context),
@@ -156,7 +157,7 @@ class DashboardCalendarCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      '${upcoming.length} upcoming',
+                      l10n.monthStatusUpcoming(upcoming.length),
                       style: const TextStyle(
                         color: Color(0xFF00B894),
                         fontSize: 11,
