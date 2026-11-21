@@ -288,3 +288,120 @@ class NotificationPreferenceView(APIView):
         )
         record_idempotency(request, status.HTTP_200_OK, envelope)
         return Response(envelope, status=status.HTTP_200_OK)
+
+
+class TestSendNotificationView(APIView):
+    """
+    POST /api/notifications/test-send/
+    Testing endpoint for Postman. Sends a test FCM push notification immediately
+    to an organizer or staff member within the active tenant schema.
+
+    Payload options (all optional):
+    {
+        "recipient_id": 12,                  // Optional: defaults to request.user.id
+        "type": "staff_assigned",             // Optional: staff_assigned | event_updated | event_cancelled | rsvp_digest
+        "event_id": 1,                        // Optional: links to existing event
+        "event_title": "My Gala Event",       // Optional
+        "confirmed_count": 5,                 // Optional (for rsvp_digest)
+        "declined_count": 1                   // Optional (for rsvp_digest)
+    }
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        from django.contrib.auth import get_user_model
+        from notifications.types import get_notification_spec
+        from notifications.providers import get_notification_provider
+
+        User = get_user_model()
+        recipient_id = request.data.get('recipient_id')
+        if recipient_id:
+            try:
+                target_user = User.objects.get(id=int(recipient_id))
+            except (User.DoesNotExist, ValueError):
+                return Response(
+                    {"detail": f"User with id {recipient_id} not found in this workspace."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+        else:
+            target_user = request.user
+
+        notif_type = request.data.get('type', 'staff_assigned')
+        spec = get_notification_spec(notif_type)
+        if not spec:
+            return Response(
+                {"detail": f"Unknown notification type '{notif_type}'. Options: staff_assigned, event_updated, event_cancelled, rsvp_digest"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Collect params
+        event_id = request.data.get('event_id')
+        event_title = request.data.get('event_title', 'Test Event')
+        params = {
+            'event_id': event_id,
+            'event_title': event_title,
+            'confirmed_count': request.data.get('confirmed_count', 3),
+            'declined_count': request.data.get('declined_count', 1),
+            'reason': request.data.get('reason', 'Test cancellation reason'),
+            'custom_title': request.data.get('title'),
+            'custom_body': request.data.get('body'),
+            'title': request.data.get('title'),
+            'body': request.data.get('body'),
+            'is_test': True,
+        }
+
+        # Check registered devices
+        devices = list(Device.objects.filter(user=target_user))
+        tokens = [d.token for d in devices]
+
+        # 1. Write the Notification inbox record & sync ChangeLog
+        from notifications.services import notify
+        created_notifs = notify(
+            notification_type=notif_type,
+            recipients=target_user,
+            params=params,
+            skip_dedupe=True,
+        )
+
+        notif_id = created_notifs[0].id if created_notifs else None
+
+        # 2. Invoke FCM provider directly to provide instant delivery feedback in Postman
+        provider = get_notification_provider()
+        locale = devices[0].locale if devices else (request.data.get('locale') or 'ar')
+        if notif_id:
+            params['notification_id'] = notif_id
+
+        fcm_result = None
+        if tokens:
+            result = provider.send_multicast(
+                tokens=tokens,
+                spec=spec,
+                params=params,
+                locale=locale,
+            )
+            fcm_result = {
+                'success_count': result.success_count,
+                'failure_count': result.failure_count,
+                'unregistered_tokens_pruned': len(result.unregistered_tokens),
+                'transient_error_tokens': len(result.transient_error_tokens),
+            }
+            if result.unregistered_tokens:
+                Device.objects.filter(token__in=result.unregistered_tokens).delete()
+
+        return Response({
+            'success': True,
+            'message': 'Notification processed successfully.',
+            'target_user': {
+                'id': target_user.id,
+                'username': target_user.username,
+                'role': getattr(target_user, 'role', ''),
+            },
+            'registered_devices_count': len(tokens),
+            'fcm_provider': provider.__class__.__name__,
+            'fcm_delivery': fcm_result or {
+                'notice': 'No registered devices found for this user. Register a device token first via POST /api/notifications/devices/'
+            },
+            'inbox_notification_id': notif_id,
+            'type': notif_type,
+            'params': params,
+        }, status=status.HTTP_200_OK)

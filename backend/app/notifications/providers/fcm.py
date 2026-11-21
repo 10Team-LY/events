@@ -39,6 +39,12 @@ def _get_firebase_app():
             logger.warning("[FCM_INIT] Credentials file not found at %s. FCM will not initialize.", cred_path)
             return None
 
+        try:
+            _firebase_app = firebase_admin.get_app('guestflow')
+            return _firebase_app
+        except ValueError:
+            pass
+
         cred = credentials.Certificate(cred_path)
         _firebase_app = firebase_admin.initialize_app(cred, name='guestflow')
         logger.info("[FCM_INIT] Firebase app initialized successfully using %s", cred_path)
@@ -76,41 +82,66 @@ class FCMNotificationProvider(NotificationProvider):
             logger.error("[FCM_IMPORT_ERROR] firebase-admin package is not installed.")
             return MulticastResult(failure_count=len(tokens), transient_error_tokens=tokens)
 
-        # Build sanitized push payload: IDs and type ONLY. Never include names, phones or PII.
+        is_test = bool(params.get('is_test'))
+        title = None
+        body = None
+
+        # Display visible banner if not data-only OR if custom title / test dispatch is provided
+        if is_test or params.get('custom_title') or not spec.is_data_only:
+            title = params.get('custom_title') or params.get('title') or spec.render_title(locale, params=params)
+            body = params.get('custom_body') or params.get('body') or spec.render_body(params, locale)
+
+        # Build sanitized push payload: IDs, type, and targeted LiveUpdate refresh scopes
+        refresh_scopes = spec.get_refresh_scopes(params)
         data_payload = {
             'type': str(spec.name),
             'priority': str(spec.priority),
+            'refresh': ','.join(refresh_scopes),
         }
-        if 'notification_id' in params:
+        if title:
+            data_payload['title'] = str(title)
+        if body:
+            data_payload['body'] = str(body)
+        if 'notification_id' in params and params['notification_id']:
             data_payload['notification_id'] = str(params['notification_id'])
         if 'event_id' in params and params['event_id']:
             data_payload['event_id'] = str(params['event_id'])
 
-        collapse_key = spec.get_collapse_key(params)
+        # Never collapse test dispatches so consecutive tests arrive reliably
+        collapse_key = None if is_test else spec.get_collapse_key(params)
+
+        notification_content = None
+        android_notification = None
+
+        if title:
+            notification_content = messaging.Notification(
+                title=title,
+                body=body,
+            )
+            android_notification = messaging.AndroidNotification(
+                channel_id='guestflow_high_importance',
+                default_sound=True,
+                default_vibrate_timings=True,
+                priority='max',
+                visibility='public',
+            )
 
         # Android & APNs configurations
         android_config = messaging.AndroidConfig(
             priority='high',
             collapse_key=collapse_key,
+            notification=android_notification,
         )
         apns_config = messaging.APNSConfig(
             headers={'apns-collapse-id': collapse_key} if collapse_key else None,
             payload=messaging.APNSPayload(
                 aps=messaging.Aps(
-                    content_available=True if spec.is_data_only else None,
-                    sound='default' if not spec.is_data_only else None,
+                    alert=messaging.ApsAlert(title=title, body=body) if title else None,
+                    content_available=True,
+                    sound='default' if title else None,
                 ),
             ),
         )
-
-        notification_content = None
-        if not spec.is_data_only:
-            title = spec.render_title(locale)
-            body = spec.render_body(params, locale)
-            notification_content = messaging.Notification(
-                title=title,
-                body=body,
-            )
 
         batch_size = getattr(settings, 'FCM_BATCH_SIZE', 500)
         overall_result = MulticastResult()
@@ -131,17 +162,21 @@ class FCMNotificationProvider(NotificationProvider):
                 overall_result.failure_count += batch_response.failure_count
 
                 for idx, resp in enumerate(batch_response.responses):
-                    if not resp.success:
-                        token = token_chunk[idx]
+                    token = token_chunk[idx]
+                    token_prefix = f"{token[:12]}...{token[-6:]}" if len(token) > 18 else token
+                    if resp.success:
+                        logger.info("[FCM_TOKEN_DELIVERY] Token: %s Status: SUCCESS MessageId: %s", token_prefix, resp.message_id)
+                    else:
                         err = resp.exception
                         err_code = getattr(err, 'code', '') or str(err)
+                        logger.info("[FCM_TOKEN_DELIVERY] Token: %s Status: FAILED Error: %s Code: %s", token_prefix, err, err_code)
 
-                        # Detect unregistered/invalid tokens for database purging
-                        if isinstance(err, messaging.UnregisteredError) or 'UNREGISTERED' in str(err_code).upper() or 'INVALID_ARGUMENT' in str(err_code).upper():
-                            logger.info("[FCM_TOKEN_UNREGISTERED] Token %s... marked for deletion: %s", token[:15], err)
+                        # Detect unregistered tokens for database purging
+                        if isinstance(err, messaging.UnregisteredError) or 'UNREGISTERED' in str(err_code).upper() or 'REGISTRATION_TOKEN_NOT_REGISTERED' in str(err_code).upper():
+                            logger.info("[FCM_TOKEN_UNREGISTERED] Token %s marked for deletion: %s", token_prefix, err)
                             overall_result.unregistered_tokens.append(token)
                         else:
-                            logger.warning("[FCM_DELIVERY_ERROR] Token %s... error: %s", token[:15], err)
+                            logger.warning("[FCM_DELIVERY_TRANSIENT] Token %s transient error: %s", token_prefix, err)
                             overall_result.transient_error_tokens.append(token)
 
             except Exception as e:

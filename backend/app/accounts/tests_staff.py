@@ -460,4 +460,43 @@ class StaffManagementTestCase(TenantTestCase):
         self.assertIn('deleted', data)
         self.assertEqual(set(data['deleted']['staff']), {s1.id, s2.id})
 
+    def test_single_active_session_invalidates_previous_device_on_login(self):
+        # 1. User logs in on Device A
+        login_resp_a = self.client.post(
+            '/api/public/accounts/login/',
+            data=json.dumps({
+                'username': self.organizer.username,
+                'password': 'Password123!',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(login_resp_a.status_code, status.HTTP_200_OK)
+        token_device_a = login_resp_a.json()['access']
+
+        # Device A makes a successful API request
+        req_a = self.client.get('/api/accounts/me/', **self.auth_headers(token_device_a))
+        self.assertEqual(req_a.status_code, status.HTTP_200_OK)
+
+        # 2. User logs in on Device B
+        login_resp_b = self.client.post(
+            '/api/public/accounts/login/',
+            data=json.dumps({
+                'username': self.organizer.username,
+                'password': 'Password123!',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(login_resp_b.status_code, status.HTTP_200_OK)
+        token_device_b = login_resp_b.json()['access']
+
+        # Device B is authenticated and valid
+        req_b = self.client.get('/api/accounts/me/', **self.auth_headers(token_device_b))
+        self.assertEqual(req_b.status_code, status.HTTP_200_OK)
+
+        # 3. Device A's session is now revoked (token_version was bumped on login)
+        req_a_revoked = self.client.get('/api/accounts/me/', **self.auth_headers(token_device_a))
+        self.assertEqual(req_a_revoked.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(req_a_revoked.json().get('code'), 'token_revoked')
+
+
 

@@ -250,6 +250,11 @@ class UnifiedLoginSerializer(TokenObtainPairSerializer):
                 if timezone.now() > self.user.temp_password_expires_at:
                     raise exceptions.AuthenticationFailed("Temporary password has expired. Please ask your organizer to reset your password.")
 
+            # Enforce single active session per user:
+            # Incrementing token_version revokes all prior JWT sessions on other devices.
+            self.user.token_version = (getattr(self.user, 'token_version', 1) or 1) + 1
+            self.user.save(update_fields=['token_version'])
+
             data = {}
             refresh = self.get_token(self.user)
 

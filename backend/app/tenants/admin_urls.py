@@ -11,6 +11,8 @@ from .admin_views import (
     AdminWhatsAppMonitoringView,
     AdminAuditLogsView,
     AdminPlatformSettingsView,
+    AdminFCMRecipientsView,
+    AdminFCMSendTestView,
 )
 
 urlpatterns = [
@@ -23,6 +25,8 @@ urlpatterns = [
     re_path(r'^subscriptions/?$', AdminSubscriptionsView.as_view(), name='admin-subscriptions'),
     re_path(r'^payments/?$', AdminPaymentsView.as_view(), name='admin-payments'),
     re_path(r'^communication/whatsapp/?$', AdminWhatsAppMonitoringView.as_view(), name='admin-whatsapp-monitoring'),
+    re_path(r'^communication/fcm/recipients/?$', AdminFCMRecipientsView.as_view(), name='admin-fcm-recipients'),
+    re_path(r'^communication/fcm/send/?$', AdminFCMSendTestView.as_view(), name='admin-fcm-send'),
     re_path(r'^audit-logs/?$', AdminAuditLogsView.as_view(), name='admin-audit-logs'),
     re_path(r'^settings/?$', AdminPlatformSettingsView.as_view(), name='admin-platform-settings'),
 ]

@@ -85,10 +85,16 @@ class GoogleLoginView(APIView):
                         status=status.HTTP_401_UNAUTHORIZED
                     )
 
+                # Single active session: bump token_version to revoke previous sessions
+                user.token_version = (getattr(user, 'token_version', 1) or 1) + 1
+                update_fields = ['token_version']
+
                 # Update name if empty
                 if not getattr(user, 'full_name', '').strip() and google_info.get('full_name'):
                     user.full_name = google_info['full_name']
-                    user.save(update_fields=['full_name'])
+                    update_fields.append('full_name')
+
+                user.save(update_fields=update_fields)
 
                 return self._generate_auth_response(user, user_dir, connection.schema_name, is_new_user=False)
 

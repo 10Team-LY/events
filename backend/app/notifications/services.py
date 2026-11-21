@@ -17,6 +17,8 @@ def notify(
     recipients: Union[Any, List[Any]],
     params: Optional[Dict[str, Any]] = None,
     event: Optional[Any] = None,
+    skip_dedupe: bool = False,
+    enqueue_delivery: bool = True,
 ) -> List[Notification]:
     """
     Authoritative public entry point for dispatching notifications.
@@ -90,20 +92,23 @@ def notify(
         return []
 
     # Deduplication check: check identical notification in recent window (e.g. 5 minutes)
-    dedupe_window = timezone.now() - timedelta(minutes=5)
-    existing_recent = set(
-        Notification.objects.filter(
-            recipient__in=filtered_users,
-            type=spec.name,
-            event=event,
-            created_at__gte=dedupe_window,
-        ).values_list('recipient_id', flat=True)
-    )
+    if not skip_dedupe:
+        dedupe_window = timezone.now() - timedelta(minutes=5)
+        existing_recent = set(
+            Notification.objects.filter(
+                recipient__in=filtered_users,
+                type=spec.name,
+                event=event,
+                created_at__gte=dedupe_window,
+            ).values_list('recipient_id', flat=True)
+        )
 
-    recipients_to_notify = [u for u in filtered_users if u.id not in existing_recent]
-    if not recipients_to_notify:
-        logger.debug("[NOTIFY_DEDUPED] Suppressed duplicate notification '%s' within window", spec.name)
-        return []
+        recipients_to_notify = [u for u in filtered_users if u.id not in existing_recent]
+        if not recipients_to_notify:
+            logger.debug("[NOTIFY_DEDUPED] Suppressed duplicate notification '%s' within window", spec.name)
+            return []
+    else:
+        recipients_to_notify = filtered_users
 
     created_notifications = []
     with transaction.atomic():
@@ -132,21 +137,24 @@ def notify(
         except Exception as e:
             logger.error("[NOTIFY_SYNC_ERROR] Failed recording ChangeLog for notifications: %s", e)
 
-    # Enqueue Celery delivery task on 'notifications' queue
+    # Enqueue Celery delivery task on 'notifications' queue (strictly on_commit to guarantee DB rows exist)
     schema_name = connection.schema_name
     notification_ids = [n.id for n in created_notifications]
 
-    try:
-        from notifications.tasks import deliver_notifications_task
-        deliver_notifications_task.delay(
-            notification_ids=notification_ids,
-            schema_name=schema_name,
-        )
-    except Exception as e:
-        logger.warning(
-            "[NOTIFY_CELERY_WARN] Could not enqueue deliver_notifications_task directly (%s). Running sync fallback.",
-            e,
-        )
+    if enqueue_delivery and notification_ids:
+        try:
+            from notifications.tasks import deliver_notifications_task
+            transaction.on_commit(
+                lambda: deliver_notifications_task.delay(
+                    notification_ids=notification_ids,
+                    schema_name=schema_name,
+                )
+            )
+        except Exception as e:
+            logger.warning(
+                "[NOTIFY_CELERY_WARN] Could not enqueue deliver_notifications_task directly (%s). Running sync fallback.",
+                e,
+            )
 
     logger.info(
         "[NOTIFY_ENQUEUED] Type=%s Count=%d Schema=%s",

@@ -59,6 +59,7 @@ class SyncNotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = [
             'id',
+            'recipient',
             'type',
             'params',
             'event',

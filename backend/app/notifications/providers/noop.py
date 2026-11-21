@@ -12,6 +12,12 @@ class NoopNotificationProvider(NotificationProvider):
     Allows local development, CI pipelines, and unit tests to execute cleanly without Firebase.
     """
 
+    def __init__(self):
+        logger.warning(
+            "[NOOP_PROVIDER_ACTIVE] Notification provider is running in NOOP mode. "
+            "Pushes will NOT reach real devices. Set FCM_ENABLED=true and mount service account credentials to enable FCM."
+        )
+
     def send_multicast(
         self,
         tokens: List[str],
@@ -19,8 +25,8 @@ class NoopNotificationProvider(NotificationProvider):
         params: Dict[str, Any],
         locale: str = 'ar',
     ) -> MulticastResult:
-        logger.debug(
-            "[NOOP_NOTIFY] Type: %s, Data-only: %s, Tokens: %d, Params: %s",
+        logger.warning(
+            "[NOOP_NOTIFY] Type: %s, Data-only: %s, Tokens: %d, Params: %s (No real push sent)",
             spec.name,
             spec.is_data_only,
             len(tokens),

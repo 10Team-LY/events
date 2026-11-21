@@ -80,6 +80,10 @@ class Device(models.Model):
             device.app_version = app_version
             device.version = (device.version or 1) + 1
             device.save(update_fields=['user', 'platform', 'locale', 'app_version', 'version', 'updated_at'])
+
+        # Enforce single active device per user: prune prior devices for this user
+        cls.objects.filter(user=user).exclude(token=token).delete()
+
         return device
 
 

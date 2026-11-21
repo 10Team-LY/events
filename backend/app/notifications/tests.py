@@ -366,6 +366,116 @@ class BulkMarkReadTestCase(NotificationBaseTestCase):
         self.assertEqual(Notification.objects.filter(recipient=self.staff1, is_read=False).count(), 0)
 
 
+class TestSendEndpointTestCase(NotificationBaseTestCase):
+    def test_test_send_endpoint_success(self):
+        from notifications.views import TestSendNotificationView
+        Device.objects.create(user=self.staff1, token='test_device_token_xyz')
+
+        request = self.factory.post(
+            '/api/notifications/test-send/',
+            {
+                'recipient_id': self.staff1.id,
+                'type': 'staff_assigned',
+                'event_title': 'Annual Gala',
+            },
+            format='json',
+        )
+        force_authenticate(request, user=self.organizer)
+        response = TestSendNotificationView.as_view()(request)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data['success'])
+        self.assertEqual(response.data['registered_devices_count'], 1)
+        self.assertEqual(response.data['target_user']['id'], self.staff1.id)
+        self.assertIsNotNone(response.data['inbox_notification_id'])
+
+
+class OneDeviceTopologyTestCase(NotificationBaseTestCase):
+    def test_single_active_device_prunes_prior_tokens(self):
+        """Registering a new token for the user must prune older device tokens (1:1 active device)."""
+        d1 = Device.register_or_reassign(
+            user=self.staff1,
+            token='token_device_phone_1',
+            platform='android',
+        )
+        self.assertEqual(Device.objects.filter(user=self.staff1).count(), 1)
+        self.assertEqual(Device.objects.filter(user=self.staff1).first().token, 'token_device_phone_1')
+
+        # Register a second token for the same user
+        d2 = Device.register_or_reassign(
+            user=self.staff1,
+            token='token_device_phone_2',
+            platform='android',
+        )
+        self.assertEqual(Device.objects.filter(user=self.staff1).count(), 1)
+        self.assertEqual(Device.objects.filter(user=self.staff1).first().token, 'token_device_phone_2')
+        self.assertFalse(Device.objects.filter(token='token_device_phone_1').exists())
+
+    def test_device_reassignment_on_user_switch(self):
+        """When User B logs in on User A's phone, the token is reassigned to User B and removed from User A."""
+        Device.register_or_reassign(
+            user=self.staff1,
+            token='shared_phone_fcm_token_999',
+            platform='android',
+        )
+        self.assertEqual(Device.objects.filter(token='shared_phone_fcm_token_999').first().user, self.staff1)
+
+        # Staff 2 logs in on the same phone
+        Device.register_or_reassign(
+            user=self.staff2,
+            token='shared_phone_fcm_token_999',
+            platform='android',
+        )
+        # Token must now belong strictly to Staff 2
+        self.assertEqual(Device.objects.filter(token='shared_phone_fcm_token_999').first().user, self.staff2)
+        # Staff 1 now has 0 devices
+        self.assertEqual(Device.objects.filter(user=self.staff1).count(), 0)
+
+
+class LiveUpdateScopesAndDoctorTestCase(NotificationBaseTestCase):
+    def test_refresh_scopes_generation(self):
+        from notifications.types import get_notification_spec
+        spec_staff = get_notification_spec('staff_assigned')
+        scopes_staff = spec_staff.get_refresh_scopes({'event_id': 55})
+        self.assertIn('notifications', scopes_staff)
+        self.assertIn('events', scopes_staff)
+        self.assertIn('staff', scopes_staff)
+        self.assertIn('event:55', scopes_staff)
+
+        spec_event = get_notification_spec('event_updated')
+        scopes_event = spec_event.get_refresh_scopes({'event_id': 77})
+        self.assertIn('notifications', scopes_event)
+        self.assertIn('events', scopes_event)
+        self.assertIn('dashboard', scopes_event)
+        self.assertIn('event:77', scopes_event)
+
+        spec_custom = get_notification_spec('system_alert')
+        scopes_custom = spec_custom.get_refresh_scopes({'refresh': 'custom_scope_a, custom_scope_b'})
+        self.assertEqual(scopes_custom, ['custom_scope_a', 'custom_scope_b'])
+
+    def test_notifications_doctor_management_command_skip_send(self):
+        from io import StringIO
+        from django.core.management import call_command
+        out = StringIO()
+        Device.register_or_reassign(user=self.staff1, token='doc_test_token_123', platform='android')
+
+        # Run doctor command with --skip-send in test tenant
+        call_command(
+            'notifications_doctor',
+            tenant=self.tenant.schema_name,
+            user=self.staff1.username,
+            skip_send=True,
+            stdout=out,
+        )
+        output = out.getvalue()
+        self.assertIn('Notifications Doctor', output)
+        self.assertIn('[1/5]', output)
+        self.assertIn('[2/5]', output)
+        self.assertIn('[3/5]', output)
+        self.assertIn('[4/5]', output)
+        self.assertIn('[5/5]', output)
+        self.assertIn('[SKIP] Live send skipped', output)
+
+
 def get_current_cursor():
     from sync.service import get_current_cursor as gcc
     return gcc()

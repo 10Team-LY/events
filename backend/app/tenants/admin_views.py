@@ -667,3 +667,242 @@ class AdminPlatformSettingsView(APIView):
         log_audit_action(request, 'settings.update', 'platform_settings', '1', request.data)
         return Response({"message": "Settings updated successfully."}, status=status.HTTP_200_OK)
 
+
+class AdminFCMRecipientsView(APIView):
+    """
+    GET /api/public/admin/communication/fcm/recipients/
+    Platform-wide recipient discovery across all tenant schemas for FCM testing.
+    Returns users with their tenant workspace, role, and registered FCM device status.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def get(self, request):
+        search = request.query_params.get('search', '').lower().strip()
+        role_filter = request.query_params.get('role', '').strip()
+        has_devices_only = request.query_params.get('has_devices', '').lower() in ('1', 'true')
+
+        qs = UserDirectory.objects.all().select_related('tenant').order_by('-created_at')
+        if role_filter:
+            qs = qs.filter(role=role_filter)
+
+        from notifications.providers import get_notification_provider
+        provider = get_notification_provider()
+
+        recipients = []
+        for u in qs[:150]:
+            if search:
+                user_matches = (
+                    search in u.username.lower() or
+                    (u.email and search in u.email.lower()) or
+                    (u.phone_number and search in u.phone_number.lower()) or
+                    (u.tenant and u.tenant.name and search in u.tenant.name.lower())
+                )
+                if not user_matches:
+                    continue
+
+            devices_list = []
+            if u.tenant and u.tenant.schema_name and u.tenant.schema_name != 'public':
+                try:
+                    with schema_context(u.tenant.schema_name):
+                        from django.contrib.auth import get_user_model
+                        from notifications.models import Device
+                        User = get_user_model()
+                        target_user = User.objects.filter(username=u.username).first()
+                        if target_user:
+                            for d in Device.objects.filter(user=target_user):
+                                devices_list.append({
+                                    "id": d.id,
+                                    "platform": d.platform,
+                                    "locale": d.locale,
+                                    "token_preview": f"{d.token[:12]}...{d.token[-8:]}" if len(d.token) > 20 else d.token,
+                                    "last_seen_at": d.last_seen_at.isoformat() if d.last_seen_at else None,
+                                    "app_version": d.app_version or '—',
+                                })
+                except Exception:
+                    pass
+
+            if has_devices_only and not devices_list:
+                continue
+
+            recipients.append({
+                "id": u.id,
+                "username": u.username,
+                "email": u.email or '—',
+                "phone": u.phone_number or '—',
+                "role": u.role,
+                "tenant_name": u.tenant.name if u.tenant else 'Platform Owner (Public)',
+                "tenant_slug": str(u.tenant.slug) if u.tenant else None,
+                "schema_name": u.tenant.schema_name if u.tenant else 'public',
+                "devices_count": len(devices_list),
+                "devices": devices_list,
+                "created_at": u.created_at.isoformat() if u.created_at else None,
+            })
+
+        total_active_devices = sum(r['devices_count'] for r in recipients)
+
+        return Response({
+            "count": len(recipients),
+            "total_active_devices": total_active_devices,
+            "provider_name": provider.__class__.__name__,
+            "results": recipients
+        }, status=status.HTTP_200_OK)
+
+
+class AdminFCMSendTestView(APIView):
+    """
+    POST /api/public/admin/communication/fcm/send/
+    Dispatches a test FCM push notification from Super Admin to any recipient
+    in their respective tenant schema.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def post(self, request):
+        user_directory_id = request.data.get('user_directory_id')
+        if not user_directory_id:
+            return Response(
+                {"error": "user_directory_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user_dir = UserDirectory.objects.select_related('tenant').get(id=int(user_directory_id))
+        except (UserDirectory.DoesNotExist, ValueError):
+            return Response(
+                {"error": f"Recipient with directory ID {user_directory_id} does not exist."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not user_dir.tenant or user_dir.tenant.schema_name == 'public':
+            return Response(
+                {"error": "Selected user does not belong to a tenant schema."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        notif_type = request.data.get('type', 'staff_assigned')
+        from notifications.types import get_notification_spec
+        from notifications.providers import get_notification_provider
+        from notifications.services import notify
+
+        spec = get_notification_spec(notif_type)
+        if not spec:
+            return Response(
+                {"error": f"Invalid notification type '{notif_type}'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        event_title = request.data.get('event_title', 'Grand Opening Gala')
+        custom_title = request.data.get('title')
+        custom_body = request.data.get('body')
+        params = {
+            'event_id': request.data.get('event_id') or 1,
+            'event_title': event_title,
+            'confirmed_count': int(request.data.get('confirmed_count', 12)),
+            'declined_count': int(request.data.get('declined_count', 2)),
+            'reason': request.data.get('reason', 'Administrative test dispatch'),
+            'message': custom_body or f'Platform broadcast regarding {event_title}',
+            'custom_title': custom_title,
+            'custom_body': custom_body,
+            'title': custom_title,
+            'body': custom_body,
+            'is_test': True,
+        }
+
+        with schema_context(user_dir.tenant.schema_name):
+            from django.contrib.auth import get_user_model
+            from notifications.models import Device
+            from events.models import Event
+            User = get_user_model()
+            target_user = User.objects.filter(username=user_dir.username).first()
+
+            if not target_user:
+                return Response(
+                    {"error": f"User account '{user_dir.username}' not found in schema '{user_dir.tenant.schema_name}'."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            event_obj = None
+            if params.get('event_id'):
+                try:
+                    event_obj = Event.objects.filter(id=int(params['event_id'])).first()
+                except Exception:
+                    pass
+
+            devices = list(Device.objects.filter(user=target_user))
+            tokens = [d.token for d in devices]
+
+            # 1. Record in-app notification row and sync ChangeLog (skip dedupe & bypass Celery for immediate single-flight dispatch)
+            created_notifs = notify(
+                notification_type=notif_type,
+                recipients=target_user,
+                params=params,
+                event=event_obj,
+                skip_dedupe=True,
+                enqueue_delivery=False,
+            )
+            notif_id = created_notifs[0].id if created_notifs else None
+
+            # 2. Multicast FCM dispatch
+            provider = get_notification_provider()
+            target_locale = request.data.get('locale') or (devices[0].locale if devices else 'ar')
+            if notif_id:
+                params['notification_id'] = notif_id
+
+            fcm_result = None
+            if tokens:
+                result = provider.send_multicast(
+                    tokens=tokens,
+                    spec=spec,
+                    params=params,
+                    locale=target_locale,
+                )
+                fcm_result = {
+                    'success_count': result.success_count,
+                    'failure_count': result.failure_count,
+                    'tokens_targeted': len(tokens),
+                    'unregistered_tokens_pruned': len(result.unregistered_tokens),
+                    'transient_error_tokens': len(result.transient_error_tokens),
+                }
+                if result.unregistered_tokens:
+                    Device.objects.filter(token__in=result.unregistered_tokens).delete()
+            else:
+                fcm_result = {
+                    'success_count': 0,
+                    'failure_count': 0,
+                    'tokens_targeted': 0,
+                    'notice': f'User {target_user.username} currently has 0 registered devices in {user_dir.tenant.name}. The notification was persisted to their in-app inbox (ID #{notif_id}) and will sync upon next login.',
+                }
+
+        log_audit_action(
+            request,
+            action='fcm.test_send',
+            target_type='user',
+            target_id=str(user_dir.id),
+            details={
+                'username': user_dir.username,
+                'tenant': user_dir.tenant.schema_name,
+                'type': notif_type,
+                'tokens_count': len(tokens),
+            }
+        )
+
+        return Response({
+            'success': True,
+            'message': f"Notification '{notif_type}' successfully sent to {user_dir.username}.",
+            'target_user': {
+                'id': user_dir.id,
+                'username': user_dir.username,
+                'role': user_dir.role,
+                'tenant_name': user_dir.tenant.name or user_dir.tenant.schema_name,
+                'tenant_slug': str(user_dir.tenant.slug),
+                'schema_name': user_dir.tenant.schema_name,
+            },
+            'registered_devices_count': len(tokens),
+            'fcm_provider': provider.__class__.__name__,
+            'fcm_delivery': fcm_result,
+            'inbox_notification_id': notif_id,
+            'type': notif_type,
+            'params': params,
+            'dispatched_at': timezone.now().isoformat(),
+        }, status=status.HTTP_200_OK)
+
+
