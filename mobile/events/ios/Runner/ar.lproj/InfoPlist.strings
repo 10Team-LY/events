@@ -1,0 +1,3 @@
+CFBundleDisplayName = "مراسم";
+CFBundleName = "مراسم";
+NSContactsUsageDescription = "يحتاج تطبيق مراسم إلى إذن الوصول إلى جهات الاتصال لاستيراد المدعوين وفريق العمل مباشرة إلى فعالياتك.";

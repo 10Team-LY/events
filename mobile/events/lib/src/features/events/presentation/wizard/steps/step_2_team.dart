@@ -6,6 +6,7 @@ import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';
+import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
 import 'package:events/src/features/events/data/repositories/events_repository.dart';
 import '../widgets/staff_suggestion_card.dart';
@@ -119,6 +120,10 @@ class _Step2TeamViewState extends State<Step2TeamView> {
           .toList();
 
       await repo.updateEventStaff(widget.currentEvent.id, activeItems);
+
+      if (mounted) {
+        context.read<StaffProvider>().refreshStaff();
+      }
 
       // Update event wizard step
       final updated = await repo.updateEvent(widget.currentEvent.id, {

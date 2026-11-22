@@ -46,6 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
         context.read<AuthProvider>().setAuthenticated(
           role: provider.role ?? 'user',
           tenantSlug: provider.tenantSlug ?? '',
+          defaultRole: provider.defaultRole,
           fullName: provider.fullName,
           username: provider.username,
           organizationName: provider.organizationName,

@@ -1,0 +1,3 @@
+CFBundleDisplayName = "MARASEM";
+CFBundleName = "MARASEM";
+NSContactsUsageDescription = "MARASEM needs access to contacts to allow importing guests and staff directly into your events.";

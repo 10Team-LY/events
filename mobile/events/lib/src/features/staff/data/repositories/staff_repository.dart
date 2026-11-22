@@ -112,6 +112,7 @@ class StaffRepository {
     required String fullName,
     required String phoneNumber,
     String? email,
+    String? defaultRole,
     List<int>? eventIds,
   }) async {
     try {
@@ -119,6 +120,7 @@ class StaffRepository {
         'full_name': fullName.trim(),
         'phone_number': phoneNumber.trim(),
         if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+        if (defaultRole != null && defaultRole.trim().isNotEmpty) 'default_role': defaultRole.trim(),
         if (eventIds != null && eventIds.isNotEmpty) 'event_ids': eventIds,
       };
 
@@ -192,11 +194,13 @@ class StaffRepository {
     String? fullName,
     String? phoneNumber,
     String? email,
+    String? defaultRole,
   }) async {
     final payload = <String, dynamic>{};
     if (fullName != null) payload['full_name'] = fullName.trim();
     if (phoneNumber != null) payload['phone_number'] = phoneNumber.trim();
     if (email != null) payload['email'] = email.trim();
+    if (defaultRole != null) payload['default_role'] = defaultRole.trim();
 
     final response = await _dio.patch(
       ApiConstants.staffDetail(staffId),

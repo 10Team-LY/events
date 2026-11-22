@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_navigation_constants.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../routing/app_router.dart';
+import '../views/tasks_view.dart';
 
 class MoreMenuBottomSheet extends StatelessWidget {
   const MoreMenuBottomSheet({super.key});
@@ -23,6 +26,8 @@ class MoreMenuBottomSheet extends StatelessWidget {
 
   Color _getItemColor(String id) {
     switch (id) {
+      case 'tasks':
+        return const Color(0xFF10B981); // Emerald
       case 'venues':
         return const Color(0xFF7C3AED); // Purple
       case 'staff':
@@ -31,6 +36,8 @@ class MoreMenuBottomSheet extends StatelessWidget {
         return const Color(0xFF10B981); // Emerald
       case 'help':
         return const Color(0xFFF59E0B); // Amber
+      case 'notifications':
+        return const Color(0xFFEF4444); // Red / Coral
       case 'analytics':
         return const Color(0xFF06B6D4); // Cyan
       case 'settings':
@@ -42,12 +49,20 @@ class MoreMenuBottomSheet extends StatelessWidget {
   String _getItemSubtitle(BuildContext context, String id) {
     final l10n = AppLocalizations.of(context)!;
     switch (id) {
+      case 'tasks':
+        return Directionality.of(context) == TextDirection.rtl
+            ? 'سجل المهام والتكليفات المسندة'
+            : 'Assigned tasks and action items';
       case 'venues':
         return l10n.moreMenuVenuesSubtitle;
       case 'staff':
         return l10n.moreMenuStaffSubtitle;
       case 'profile':
         return l10n.moreMenuProfileSubtitle;
+      case 'notifications':
+        return Directionality.of(context) == TextDirection.rtl
+            ? 'سجل التنبيهات والإشعارات الواردة'
+            : 'Alerts and incoming notifications';
       case 'help':
         return l10n.moreMenuHelpSubtitle;
       case 'analytics':
@@ -66,6 +81,7 @@ class MoreMenuBottomSheet extends StatelessWidget {
     final items = AppNavigationConstants.getPermittedSecondaryItems(
       permissions: authProvider.permissions,
       isOwner: authProvider.isOwner,
+      isStaff: authProvider.isStaff,
     );
     final colors = context.colors;
 
@@ -183,7 +199,11 @@ class MoreMenuBottomSheet extends StatelessWidget {
                   onTap: () {
                     HapticFeedback.lightImpact();
                     Navigator.of(context).pop();
-                    if (item.id == 'settings') {
+                    if (item.id == 'tasks') {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const TasksView()),
+                      );
+                    } else if (item.id == 'settings') {
                       AppRouter.pushSettings(context);
                     } else if (item.id == 'venues') {
                       context.push('/venues');
@@ -195,6 +215,8 @@ class MoreMenuBottomSheet extends StatelessWidget {
                       context.push('/help');
                     } else if (item.id == 'analytics') {
                       context.push('/analytics');
+                    } else if (item.id == 'notifications') {
+                      context.push('/notifications');
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -273,10 +295,28 @@ class MoreMenuBottomSheet extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () {
+              onTap: () async {
                 HapticFeedback.lightImpact();
-                Navigator.of(context).pop();
-                authProvider.logout();
+                final db = context.read<AppDatabase>();
+                final pendingScans = await db.getPendingScans();
+                if (context.mounted && pendingScans.isNotEmpty) {
+                  final isRtl = Directionality.of(context) == TextDirection.rtl;
+                  final confirm = await AppConfirmationDialog.show(
+                    context,
+                    title: isRtl ? 'تنبيه: عمليات مسح معلقة' : 'Warning: Pending Scans',
+                    message: isRtl
+                        ? 'يوجد ${pendingScans.length} عمليات مسح لم تُرفع بعد. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'
+                        : 'You have ${pendingScans.length} scans waiting to upload. Logging out now may cause data loss.',
+                    confirmLabel: isRtl ? 'تسجيل الخروج على أي حال' : 'Logout Anyway',
+                    cancelLabel: isRtl ? 'إلغاء' : 'Cancel',
+                    isDestructive: true,
+                  );
+                  if (confirm != true) return;
+                }
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  authProvider.logout();
+                }
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(

@@ -130,32 +130,6 @@ class CalendarDayAgenda extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: textSecondary),
                     textAlign: TextAlign.center,
                   ),
-                  if (isOwner) ...[
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B6BF7),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: () {
-                        if (onScheduleEvent != null) {
-                          onScheduleEvent!();
-                        } else {
-                          context.pushNewEvent(
-                            initialDate: provider.selectedDate,
-                            fromCalendar: true,
-                          );
-                        }
-                      },
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(
-                        l10n.actionCreateEvent,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             )

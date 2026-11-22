@@ -36,6 +36,7 @@ import 'src/core/live_update/live_update_service.dart';
 import 'src/core/notifications/notification_service.dart';
 import 'src/features/notifications/data/repositories/notifications_repository.dart';
 import 'src/features/notifications/presentation/providers/notifications_provider.dart';
+import 'src/features/staff_shell/presentation/providers/staff_capabilities_provider.dart';
 import 'src/routing/app_router.dart';
 
 class App extends StatefulWidget {
@@ -71,6 +72,7 @@ class _AppState extends State<App> {
   late final NotificationsRepository _notificationsRepository;
   late final NotificationsProvider _notificationsProvider;
   late final NavigationProvider _navigationProvider;
+  late final StaffCapabilitiesProvider _staffCapabilitiesProvider;
 
   @override
   void initState() {
@@ -151,6 +153,10 @@ class _AppState extends State<App> {
       repository: _notificationsRepository,
       syncService: _syncService,
     );
+    _staffCapabilitiesProvider = StaffCapabilitiesProvider(
+      db: _database,
+      authProvider: _authProvider,
+    );
 
     // Initialize notification and live update services and wire dependencies
     final notifService = NotificationService.instance;
@@ -193,6 +199,7 @@ class _AppState extends State<App> {
     _venuesProvider.dispose();
     _notificationsProvider.dispose();
     _navigationProvider.dispose();
+    _staffCapabilitiesProvider.dispose();
     super.dispose();
   }
 
@@ -223,6 +230,7 @@ class _AppState extends State<App> {
         ChangeNotifierProvider<VenuesProvider>.value(value: _venuesProvider),
         Provider<NotificationsRepository>.value(value: _notificationsRepository),
         ChangeNotifierProvider<NotificationsProvider>.value(value: _notificationsProvider),
+        ChangeNotifierProvider<StaffCapabilitiesProvider>.value(value: _staffCapabilitiesProvider),
         Provider<ILiveUpdateService>.value(value: LiveUpdateService.instance),
       ],
       child: AdaptiveTheme(
@@ -242,7 +250,7 @@ class _AppState extends State<App> {
               builder: (context) {
                 return MaterialApp.router(
                   onGenerateTitle: (context) {
-                    return AppLocalizations.of(context)?.appTitle ?? 'GuestFlow';
+                    return AppLocalizations.of(context)?.appTitle ?? 'MARASEM';
                   },
                   debugShowCheckedModeBanner: false,
                   locale: context.watch<LocaleProvider>().locale,

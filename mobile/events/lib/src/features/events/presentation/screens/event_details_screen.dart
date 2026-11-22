@@ -74,6 +74,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     _event = widget.initialEvent;
     _loadEvent();
     _startCountdownTimer();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<StaffProvider>().refreshStaff();
+      }
+    });
   }
 
   @override
@@ -708,6 +713,25 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
   ) {
     final staffProv = context.watch<StaffProvider>();
     final assignedStaff = staffProv.allStaff.where((s) => s.assignedEventIds.contains(ev.id)).toList();
+    final seenIds = assignedStaff.map((s) => s.id).toSet();
+    for (final asm in ev.assignedStaffMembers) {
+      if (!seenIds.contains(asm.staffId)) {
+        final existingInAll = staffProv.allStaff.where((s) => s.id == asm.staffId).firstOrNull;
+        if (existingInAll != null) {
+          assignedStaff.add(existingInAll);
+        } else {
+          assignedStaff.add(StaffMemberModel(
+            id: asm.staffId,
+            fullName: asm.displayName,
+            username: asm.username,
+            phoneNumber: asm.phone,
+            defaultRole: asm.role,
+            assignedEvents: [StaffAssignedEventModel(id: ev.id, title: ev.title)],
+          ));
+        }
+        seenIds.add(asm.staffId);
+      }
+    }
 
     return ElevatedFieldCard(
       backgroundColor: cardBg,

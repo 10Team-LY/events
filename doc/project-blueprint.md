@@ -1599,6 +1599,89 @@ GuestFlow/
           - Unit test suite: `test/core/live_update/live_update_service_test.dart` (5/5 tests passing).
           - Backend test suite: `OneDeviceTopologyTestCase` and `LiveUpdateScopesAndDoctorTestCase` in `backend/app/notifications/tests.py`.
           - Dart static analysis: 0 errors across the workspace via `dart-mcp-server:analyze_files`.
+      - **Staff Experience & Field Supervisor Role Architecture (Completed):**
+        - **Single App, Unified Auth & Dynamic Shell Routing:**
+          - Unified login (`POST /api/public/accounts/login/`) returns normalized `role` (`staff` or `owner`) and `default_role` (`supervisor`, `gate_scanner`, `reception`, `usher`).
+          - `AuthGate` dynamically routes `role == 'staff'` directly to `StaffHomeScreen` (never to Organizer onboarding or setup). First-time logins with `must_change_password == true` continue to route through `ChangePasswordScreen`.
+          - Session and Role Restoration: `SecureStorageService` updated with `readDefaultRole()`, `writeDefaultRole()`, and `deleteDefaultRole()`. `AuthProvider` exposes `defaultRole` and `isSupervisor`.
+        - **Role & Capability System:**
+          - Capabilities Catalog (`backend/app/events/capabilities.py`): Added `CAP_CREATE_EVENTS`, `CAP_EDIT_OWN_EVENTS`, `CAP_MANAGE_EVENT_GUESTS`, `CAP_MANAGE_EVENT_STAFF`, `CAP_MANAGE_EVENT_TABLES`, `CAP_MANAGE_EVENT_TASKS`, `CAP_VIEW_EVENT_REPORTS` alongside existing capabilities (`scan_tickets`, `manual_checkin`, `view_guests`, `view_phone_numbers`, `edit_rsvp`, `seat_guests`, `complete_tasks`).
+          - Role Presets: Configured `ROLE_PRESETS['supervisor']` granting complete operational capabilities over supervised events.
+          - Permissions Service (`backend/app/accounts/permissions_service.py`): Extended `RolePermissionsService` to grant `SUPERVISOR_STAFF_PERMISSIONS` (`dashboard.read`, `events.read`, `events.write`, `guests.read`, `guests.write`, `tasks.read`, `tasks.write`) to supervisors.
+        - **Event Ownership & Scoping Boundaries:**
+          - Model Additions (`backend/app/events/models.py`): Added `created_by` (ForeignKey to User, null=True, on_delete=SET_NULL), `supervisors` (ManyToManyField to User), and `Event.is_supervised_by(user)` helper. Safe migration `0017_add_event_supervisor_and_checkinlog_gate.py` backfills `created_by` to the organizer user. Added `gate_name` (CharField) to `CheckInLog`.
+          - Boundary Enforcement: Supervisors CANNOT create, edit, or delete venues (venues are read-only for event assignment); CANNOT create, delete, or manage staff user accounts; CANNOT access global analytics or tenant billing. Anti-escalation in `EventViewSet.update_staff`: supervisors cannot grant the supervisor role or assign capabilities beyond their own.
+          - Queryset Scoping: `EventViewSet`, `TaskViewSet`, `BootstrapSyncView`, and `ChangesSyncView` automatically scope queries so supervisors only receive events they created or supervise. Phone numbers of attendees are masked in sync and views unless staff possesses `view_phone_numbers`.
+        - **Drift SQLite Schema v6 (`mobile/events/lib/src/core/database/app_database.dart`):**
+          - `MyEventAssignmentsTable` (`LocalEventAssignment`): Caches the user's per-event shift assignment, role, capabilities (JSON list), gate name, shift times, and instructions.
+          - `CheckInLogsTable` (`LocalCheckInLog`): Caches historical check-ins per event with attendee ID, staff ID, staff name, gate name, companions count, and scan timestamp.
+          - Schema Migration: Bumped `schemaVersion => 6`. Upgrades from v5 add tables and columns (`createdById`, `isSupervised` on `eventsTable`) and create composite indexes `idx_assignments_event_staff` and `idx_checkin_logs_guest`.
+          - Added reactive DAOs: `watchMyAssignments()`, `getAssignmentForEvent()`, `upsertMyAssignment()`, `watchCheckInLogsForEvent()`, `getCheckInLogForGuest()`, `upsertCheckInLog()`, `deleteCheckInLogForGuest()`, `getGateCheckInCounts()`, `markGuestNotCheckedIn()`.
+        - **Offline-First Check-In, Conflict Resolution & 60-Second Undo:**
+          - Conflict Resolution (`backend/app/events/views.py`): `CheckInSyncView` parses `gate_name` and `scanned_at`. Earliest `scanned_at` wins. Duplicates return original scan metadata (`original_staff_name`, `original_gate_name`, `original_scanned_at`) without 500 errors.
+          - Check-In Undo (`POST /api/events/check-in/undo/`): `CheckInUndoView` reverts check-ins and archives logs. Gate staff has a 60-second undo window; supervisors/organizers have unrestricted undo.
+          - Mobile Scanner Duplicate History Sheet: When a duplicate scan occurs, `QRScannerView` presents a frosted bottom sheet displaying who scanned the ticket, at which gate, and at what exact time.
+          - Instant Check-in & Undo: 1-tap undo option in QR confirmation sheet, `StaffGuestsView`, and `ManualLookupSheet`.
+        - **Mobile Staff Experience UI (`mobile/events/lib/src/features/staff_shell/`):**
+          - `StaffHomeScreen`: Unified 5-tab ergonomic navigation shell using frosted glass bottom bar across all staff roles: `Today` (Index 0), `Events` (Index 1), `Scan` (Index 2, center-emphasized), `Guests` (Index 3, or `Tasks`), and `More` (Index 4). Features double-tap back-to-exit.
+          - `StaffEventsView`: Dedicated, offline-first events list page for staff reading strictly from Drift (`db.watchEvents()`). Includes status-bar insets AppBar, notification bell with live unread badge, text search, filter chips (`All`, `Today & Live`, `Upcoming`, `Past`), status badges (`Live`, `Upcoming`, `Finished`), active event indicator, role labels, attendance progress bar, and 1-tap action buttons ("Set Active", "Guests", "Scan", and "Details" for supervisors). For supervisors with `canCreateEvents`, includes `+` action button routing to `EventWizardScreen`.
+          - `TodayView`: Zero-HTTP dashboard reading strictly from Drift. Standard `AppBar` with native status-bar insets (preventing status center overlap), containing workspace badge, role badge, active event subtitle with `SyncFreshnessSubtitle`, connectivity pill (using `AppColors`), and live Notification Bell with unread counter badge routing to `NotificationsScreen` (`context.pushNotifications()`). Auto-picks active event (live > nearest today > nearest upcoming), displays event switcher synchronized with `StaffCapabilitiesProvider.setActiveEventId()`, active event card with 1-tap directions (`ExternalLauncher`), My Shift card with countdowns (`EventCountdownFormatter`), live attendance KPIs, quick action chips (Scan QR, All Events, Guest List, Manual Lookup), Supervisor Gates Overview card with per-gate check-in breakdowns, and pending unsynced scans chip.
+          - `StaffGuestsView`: Event-scoped attendee list with live Drift stream, dynamic active event resolution (`capProvider.getEffectiveActiveEventId()`), top Event Switcher dropdown allowing staff to seamlessly switch between multiple assigned events or select "All My Assigned Events" (`value: -1`) for cross-event search, filter chips (`All`, `Checked In`, `Remaining`), text search (name, phone, table number), phone masking with 1-tap call launcher (`view_phone_numbers`), manual check-in button, 1-tap undo, pull-to-refresh (`AppPullToRefresh`), and friendly empty states.
+          - `MoreMenuBottomSheet` & `AppNavigationConstants`: Added `notifications` and `tasks` navigation items to permitted secondary items for staff and owner with live routing to `NotificationsScreen` and `TasksView`.
+          - `ManualLookupSheet`: Keyboard-aware bottom sheet for searching attendees by name, phone, or ticket code directly from Drift with manual check-in and undo.
+          - `StaffCapabilitiesProvider`: Exposes reactive `activeEventId`, `setActiveEventId()`, `getEffectiveActiveEventId()`, `can(capability, [eventId])`, `isSupervisor([eventId])`, `canCreateEvents`, and `getRoleLabel()`.
+          - `Sync Scoping & Deserialization`: `backend/app/sync/views.py` (`BootstrapSyncView` & `ChangesSyncView`) updated to remove arbitrary date clipping for assigned staff and include events/guests assigned via `StaffShift` (`shifts__staff=user`). `SyncEventGuestSerializer` adds `table_number` field and fallbacks for guest names and phone numbers. Drift `_parseInt` and `_parseNullableInt` updated to safely unpack nested map IDs.
+          - Logout Guard: Before logging out (in `ProfileScreen` and `MoreMenuBottomSheet`), checks `CheckInSyncService.pendingCount`. If unsynced scans exist, displays `AppConfirmationDialog` warning the user that logging out will cause data loss, blocking accidental loss.
+          - Staff Management Role Picker: Updated `StaffFormSheet` and `StaffFormScreen` with Supervisor option featuring an emerald badge and capability description.
+          - Localization: Full Arabic (RTL default) and English parity across all screens and sheets.
+          - Static Analysis & Health Hardening: Cleaned all analyzer issues across the staff experience suite:
+            - Resolved `TextDirection.rtl` conflict by hiding `TextDirection` on `import 'package:intl/intl.dart' hide TextDirection;`.
+            - Resolved button variants to standard `AppButtonVariant.secondary`.
+            - Corrected `EventDetailsScreen.push(context, eventId: event.id)` signature.
+            - Cleaned up non-nullable string checks and unused lambda parameters (`(_, _)`).
+            - Verified 100% clean static analysis with **0 errors and 0 warnings** across `lib/` via `analyze_files`.
+
+    - **Application Icon & Logo Modernization (Completed):**
+      - Updated master application logo asset from `mobile/events/assets/icons/app_icon.png`.
+      - Replaced all legacy icon assets and generated high-quality bicubic assets across all target platforms:
+        - **Android:** Generated adaptive foreground icons (`ic_launcher_foreground.png`) across all densities (`mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi`) with transparent background preserving safe-zone margins on `#070814` adaptive background, plus legacy solid-background `ic_launcher.png` icons.
+        - **iOS:** Generated complete icon suite in `AppIcon.appiconset` (`Icon-App-20x20` to `Icon-App-1024x1024`) with solid `#070814` background in strict compliance with Apple App Store opaque guidelines.
+        - **Web:** Generated `favicon.png` (32x32) and PWA icons (`Icon-192.png`, `Icon-512.png`, `Icon-maskable-192.png`, `Icon-maskable-512.png`).
+        - **Desktop:** Generated multi-resolution `app_icon.ico` for Windows and complete `app_icon_*` set (16x16 to 1024x1024) in macOS `AppIcon.appiconset`.
+      - Cleaned intermediate build caches so debug and release builds immediately reflect the new logo.
+      - 0 static analysis errors (`analyze_files`).
+
+    - **Phone Login Normalization, Wizard Staff Assignment & Empty-State FAB Fix (Completed):**
+      - **Global & Libyan Phone Number Login Normalization:**
+        - Backend `text_utils.py`: Implemented `get_phone_lookup_variants()` generating bidirectional variants across domestic with leading 0 (e.g. `0927633595`), 9-digit national without 0 (e.g. `927633595`), full E.164 (e.g. `+218927633595`), international without `+` (e.g. `218927633595`), and leading `00` across Libya (`218`), Saudi Arabia (`966`), Egypt (`20`), and 18+ regional/global dial codes.
+        - `accounts/serializers.py`: Updated `UnifiedLoginSerializer.validate` to resolve candidates across tenant schemas by querying all phone number variants in `UserDirectory` and authenticating with all generated variants.
+        - Mobile `phone_normalizer.dart` & `phone_utils.dart`: Enhanced client-side phone normalizer and exported helper.
+      - **Event Creation Wizard Staff Assignment & Sync Envelope:**
+        - Backend `events/staff_service.py`: Updated `replace_event_staff_atomically()` to remove brittle `created_by=organizer` check (allowing staff created across workspace owner/admin in the tenant schema), track previous staff IDs, and return all `affected_staff`.
+        - Backend `events/views.py`: `EventViewSet.update_staff` passes `upserted_instances=[event] + affected_staff` into `create_mutation_envelope_for_instances()`, ensuring the mutation envelope includes `changes.staff` so local Drift SQLite on client devices immediately receives updated `assignedEventIds`.
+        - Mobile `event_summary_model.dart`: Added `EventStaffAssignmentModel` and `assignedStaffMembers` parsing in `EventSummaryModel`.
+        - Mobile `step_2_team.dart`: After saving staff assignments in the wizard, triggers `StaffProvider.refreshStaff()`.
+        - Mobile `event_details_screen.dart`: Calls `StaffProvider.refreshStaff()` on init, and resolves assigned staff chips combining both `staffProv.allStaff` and `ev.assignedStaffMembers`.
+      - **Empty State FAB Duplication Fix:**
+        - Mobile `events_view.dart`: Set `floatingActionButton` to `null` and `hasFab: false` when `eventsProv.events.isEmpty && !isCalendarMode`, completely removing the duplicate floating button and leaving only the centered "+ فعالية جديدة" empty-state action button.
+        - 343/343 mobile Flutter tests passing; 0 static analysis errors (`analyze_files`).
+
+    - **Application Rebranding to MARASEM / مراسم & Transparent Icon (Completed):**
+      - **App Name Rebranding:**
+        - Kept package and directory name `events` intact in `pubspec.yaml` without breaking Dart imports.
+        - Android: Updated `res/values/strings.xml` to `MARASEM` and `res/values-ar/strings.xml` to `مراسم`.
+        - iOS: Updated `Info.plist` with `CFBundleDisplayName = MARASEM`, `CFBundleName = MARASEM`, and updated `NSContactsUsageDescription`. Created localized `ar.lproj/InfoPlist.strings` (`مراسم`) and `en.lproj/InfoPlist.strings` (`MARASEM`).
+        - Web: Updated `web/index.html` (title, meta description, and apple title to `MARASEM`) and `web/manifest.json` (`name: "MARASEM"`, `short_name: "MARASEM"`).
+        - Localizations: Updated `lib/l10n/app_en.arb` (`appTitle: "MARASEM"`, `signupSubtitle`, `appearanceSubtitle`, `faqOfflineCheckinDesc`, `appVersionLabel`, `logoutConfirmMessage`, `contactsPermissionRequiredDesc`) and `lib/l10n/app_ar.arb` (`appTitle: "مراسم"`, and localized descriptions). Updated generated `app_localizations_*.dart` classes.
+        - In-App Headers: Updated hardcoded title strings in `DashboardView` (`l10n.appTitle`) and `TodayView` (`AppLocalizations.of(context)?.appTitle ?? 'MARASEM'`) and `app.dart` title fallback.
+      - **Icon Background Transparency:**
+        - Diagnosed why the app icon showed a black background: Android adaptive icons require a background drawable, which was set to `#070814` in `android/app/src/main/res/values/colors.xml`, and legacy `ic_launcher.png` assets were rendered with that solid background.
+        - Changed `ic_launcher_background` in `res/values/colors.xml` to `#00000000` (transparent).
+        - Resized `mobile/events/assets/icons/app_icon.png` (transparent RGBA) into transparent `ic_launcher.png` assets across all mipmap densities (`mdpi` 48x48, `hdpi` 72x72, `xhdpi` 96x96, `xxhdpi` 144x144, `xxxhdpi` 192x192).
+      - **Verification:**
+        - Updated unit test `test/features/venues/venues_provider_test.dart` to assert `MARASEM` and `مراسم`.
+        - 343/343 mobile Flutter tests passing; 0 static analysis errors (`analyze_files`).
+
 
 
 

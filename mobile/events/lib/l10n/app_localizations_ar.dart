@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'GuestFlow';
+  String get appTitle => 'مراسم';
 
   @override
   String get welcomeBack => 'مرحباً بعودتك';
@@ -66,7 +66,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createYourAccount => 'إنشاء حسابك';
 
   @override
-  String get signupSubtitle => 'ابدأ إدارة فعالياتك مع جيست فلو.';
+  String get signupSubtitle => 'ابدأ إدارة فعالياتك مع مراسم.';
 
   @override
   String get workspaceSlug => 'رابط مساحة العمل';
@@ -2031,7 +2031,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqOfflineCheckinDesc =>
-      'يستخدم GuestFlow قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.';
+      'يستخدم تطبيق مراسم قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.';
 
   @override
   String get faqStaffManagementTitle => 'كيف أدعو وأدير موظفي البوابات؟';
@@ -2067,7 +2067,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openExternalLinkError => 'تعذر فتح الرابط الخارجي';
 
   @override
-  String get appVersionLabel => 'منصة GuestFlow';
+  String get appVersionLabel => 'منصة مراسم';
 
   @override
   String get appVersionBuild => 'الإصدار 1.0.0 (البناء 1)';
@@ -2107,7 +2107,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logoutConfirmMessage =>
-      'هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق GuestFlow؟';
+      'هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق مراسم؟';
 
   @override
   String get analyticsTitle => 'التحليلات والتقارير';
@@ -2438,7 +2438,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactsPermissionRequiredDesc =>
-      'يحتاج GuestFlow إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.';
+      'يحتاج تطبيق مراسم إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.';
 
   @override
   String get openSettings => 'فتح الإعدادات';
@@ -2752,4 +2752,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prefCannotMute => 'لا يمكن كتم الإشعارات الحرجة';
+
+  @override
+  String get roleSupervisor => 'مشرف ميداني';
+
+  @override
+  String get roleGateScanner => 'ماسح البوابة';
+
+  @override
+  String get roleReception => 'استقبال';
+
+  @override
+  String get roleUsher => 'مرشد';
+
+  @override
+  String get supervisorDescription =>
+      'يمكن للمشرف إنشاء فعاليات خاصة به وإدارتها ومتابعة بوابات الدخول والمهام';
+
+  @override
+  String get pendingScansWarningTitle => 'تنبيه: عمليات مسح معلقة';
+
+  @override
+  String pendingScansWarningDesc(int count) {
+    return 'يوجد $count عمليات مسح لم تُرفع بعد. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.';
+  }
+
+  @override
+  String get undoCheckIn => 'تراجع عن الحضور';
+
+  @override
+  String get ticketAlreadyScannedTitle => 'التذكرة مستخدمة مسبقاً!';
+
+  @override
+  String scanGateInfo(String gate) {
+    return 'البوابة: $gate';
+  }
+
+  @override
+  String scanStaffInfo(String staff) {
+    return 'الموظف: $staff';
+  }
 }

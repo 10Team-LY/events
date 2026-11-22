@@ -5075,6 +5075,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يمكن كتم الإشعارات الحرجة'**
   String get prefCannotMute;
+
+  /// No description provided for @roleSupervisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشرف ميداني'**
+  String get roleSupervisor;
+
+  /// No description provided for @roleGateScanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماسح البوابة'**
+  String get roleGateScanner;
+
+  /// No description provided for @roleReception.
+  ///
+  /// In ar, this message translates to:
+  /// **'استقبال'**
+  String get roleReception;
+
+  /// No description provided for @roleUsher.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرشد'**
+  String get roleUsher;
+
+  /// No description provided for @supervisorDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن للمشرف إنشاء فعاليات خاصة به وإدارتها ومتابعة بوابات الدخول والمهام'**
+  String get supervisorDescription;
+
+  /// No description provided for @pendingScansWarningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: عمليات مسح معلقة'**
+  String get pendingScansWarningTitle;
+
+  /// No description provided for @pendingScansWarningDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد {count} عمليات مسح لم تُرفع بعد. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'**
+  String pendingScansWarningDesc(int count);
+
+  /// No description provided for @undoCheckIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع عن الحضور'**
+  String get undoCheckIn;
+
+  /// No description provided for @ticketAlreadyScannedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكرة مستخدمة مسبقاً!'**
+  String get ticketAlreadyScannedTitle;
+
+  /// No description provided for @scanGateInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'البوابة: {gate}'**
+  String scanGateInfo(String gate);
+
+  /// No description provided for @scanStaffInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظف: {staff}'**
+  String scanStaffInfo(String staff);
 }
 
 class _AppLocalizationsDelegate

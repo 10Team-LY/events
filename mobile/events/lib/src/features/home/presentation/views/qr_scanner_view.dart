@@ -64,6 +64,9 @@ class _QRScannerViewState extends State<QRScannerView> {
     if (outcome.isValid) {
       HapticFeedback.heavyImpact();
       await _showConfirmationSheet(context, outcome);
+    } else if (outcome.isDuplicate) {
+      HapticFeedback.vibrate();
+      await _showDuplicateSheet(context, outcome);
     } else {
       HapticFeedback.vibrate();
       AppToast.error(context, outcome.message ?? l10n.invalidTicketMsg);
@@ -189,17 +192,137 @@ class _QRScannerViewState extends State<QRScannerView> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  AppButton(
-                    label: l10n.confirmCheckInBtn,
-                    icon: Icons.qr_code_scanner_rounded,
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                    },
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.confirmCheckInBtn,
+                          icon: Icons.qr_code_scanner_rounded,
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                          },
+                        ),
+                      ),
+                      if (outcome.guestId != null) ...[
+                        const SizedBox(width: 8),
+                        IconButton(
+                          tooltip: 'تراجع عن تسجيل الحضور',
+                          icon: const Icon(Icons.undo_rounded, color: Colors.orangeAccent),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFF3A3B3C),
+                            padding: const EdgeInsets.all(12),
+                          ),
+                          onPressed: () async {
+                            Navigator.pop(ctx);
+                            final syncService = context.read<CheckInSyncService>();
+                            await syncService.undoCheckIn(guestId: outcome.guestId!);
+                            if (context.mounted) {
+                              AppToast.info(context, 'تم التراجع عن تسجيل الحضور');
+                            }
+                          },
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  Future<void> _showDuplicateSheet(
+    BuildContext context,
+    CheckInScanOutcome outcome,
+  ) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF242526),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.cancel_rounded,
+                      color: Colors.redAccent,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isRtl ? 'التذكرة مستخدمة مسبقاً!' : 'Ticket Already Scanned!',
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (outcome.guestName != null)
+                          Text(
+                            outcome.guestName!,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (outcome.originalGateName != null || outcome.originalStaffName != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF18191A),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (outcome.originalGateName != null && outcome.originalGateName!.isNotEmpty)
+                        Text(
+                          isRtl ? 'البوابة: ${outcome.originalGateName}' : 'Gate: ${outcome.originalGateName}',
+                          style: const TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      if (outcome.originalStaffName != null && outcome.originalStaffName!.isNotEmpty)
+                        Text(
+                          isRtl ? 'الموظف: ${outcome.originalStaffName}' : 'Staff: ${outcome.originalStaffName}',
+                          style: const TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              AppButton(
+                label: isRtl ? 'إغلاق' : 'Dismiss',
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ],
+          ),
         );
       },
     );

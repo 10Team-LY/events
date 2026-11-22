@@ -10,6 +10,7 @@ class SecureStorageService {
   static const String _storageKeyFullName = 'full_name';
   static const String _storageKeyOrganizationName = 'organization_name';
   static const String _storageKeyUserRole = 'user_role';
+  static const String _storageKeyDefaultRole = 'default_role';
   static const String _storageKeyPermissions = 'user_permissions';
   static const String _storageKeyMustChangePassword = 'must_change_password';
   static const String _storageKeyLastServerVerifiedAt = 'last_server_verified_at';
@@ -119,6 +120,17 @@ class SecureStorageService {
 
   Future<void> deleteUserRole() =>
       _storage.delete(key: _storageKeyUserRole);
+
+  Future<String?> readDefaultRole() =>
+      _storage.read(key: _storageKeyDefaultRole);
+
+  Future<void> writeDefaultRole(String role) => _storage.write(
+        key: _storageKeyDefaultRole,
+        value: role,
+      );
+
+  Future<void> deleteDefaultRole() =>
+      _storage.delete(key: _storageKeyDefaultRole);
 
   Future<Set<String>> readPermissions() async {
     final raw = await _storage.read(key: _storageKeyPermissions);

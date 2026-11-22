@@ -237,12 +237,14 @@ class StaffProvider extends ChangeNotifier {
     required String fullName,
     required String phoneNumber,
     String? email,
+    String? defaultRole,
     List<int>? eventIds,
   }) async {
     final response = await _repository.createStaff(
       fullName: fullName,
       phoneNumber: phoneNumber,
       email: email,
+      defaultRole: defaultRole,
       eventIds: eventIds,
     );
 
@@ -273,12 +275,14 @@ class StaffProvider extends ChangeNotifier {
     String? fullName,
     String? phoneNumber,
     String? email,
+    String? defaultRole,
   }) async {
     final updated = await _repository.updateStaff(
       staffId,
       fullName: fullName,
       phoneNumber: phoneNumber,
       email: email,
+      defaultRole: defaultRole,
     );
 
     final idx = _staffList.indexWhere((s) => s.id == staffId);

@@ -14,22 +14,31 @@ enum ScanValidationResult {
 
 class CheckInScanOutcome {
   final ScanValidationResult result;
+  final int? guestId;
   final String? guestName;
   final String? tableNumber;
   final int allowedCompanions;
   final String? message;
   final String? idempotencyKey;
+  final String? originalStaffName;
+  final String? originalGateName;
+  final DateTime? originalScannedAt;
 
   const CheckInScanOutcome({
     required this.result,
+    this.guestId,
     this.guestName,
     this.tableNumber,
     this.allowedCompanions = 0,
     this.message,
     this.idempotencyKey,
+    this.originalStaffName,
+    this.originalGateName,
+    this.originalScannedAt,
   });
 
   bool get isValid => result == ScanValidationResult.valid;
+  bool get isDuplicate => result == ScanValidationResult.alreadyCheckedIn;
 }
 
 class CheckInSyncService extends ChangeNotifier {
@@ -89,11 +98,16 @@ class CheckInSyncService extends ChangeNotifier {
 
     if (guest != null) {
       if (guest.isCheckedIn) {
+        final existingLog = await _db.getCheckInLogForGuest(guest.id);
         return CheckInScanOutcome(
           result: ScanValidationResult.alreadyCheckedIn,
+          guestId: guest.id,
           guestName: guest.name,
           tableNumber: guest.tableNumber,
           allowedCompanions: guest.allowedCompanions,
+          originalStaffName: existingLog?.staffName,
+          originalGateName: existingLog?.gateName,
+          originalScannedAt: existingLog?.scannedAt ?? existingLog?.timestamp,
           message: 'Ticket already scanned for ${guest.name}.',
         );
       }
@@ -114,6 +128,21 @@ class CheckInSyncService extends ChangeNotifier {
         ),
       );
 
+      // Record check-in log locally
+      await _db.upsertCheckInLog(
+        CheckInLogsTableCompanion(
+          id: Value(now.millisecondsSinceEpoch ~/ 1000),
+          guestId: Value(guest.id),
+          guestName: Value(guest.name),
+          staffName: Value(deviceInfo),
+          companionsCount: Value(companionsCount),
+          idempotencyKey: Value(idempotencyKey),
+          scannedAt: Value(now),
+          gateName: Value(deviceInfo),
+          timestamp: Value(now),
+        ),
+      );
+
       // Mark locally checked in
       await _db.markGuestCheckedIn(qrToken);
 
@@ -124,6 +153,7 @@ class CheckInSyncService extends ChangeNotifier {
 
       return CheckInScanOutcome(
         result: ScanValidationResult.valid,
+        guestId: guest.id,
         guestName: guest.name,
         tableNumber: guest.tableNumber,
         allowedCompanions: guest.allowedCompanions,
@@ -156,6 +186,24 @@ class CheckInSyncService extends ChangeNotifier {
       result: ScanValidationResult.notFoundOffline,
       message: 'Ticket not found in local offline roster.',
     );
+  }
+
+  /// Undo ticket check-in (marks locally un-checked-in and transmits online if connected)
+  Future<bool> undoCheckIn({
+    required int guestId,
+    String? qrToken,
+  }) async {
+    await _db.markGuestNotCheckedIn(guestId);
+    await _db.deleteCheckInLogForGuest(guestId);
+
+    if (_isOnline) {
+      try {
+        await _repository.undoCheckIn(guestId: guestId, qrToken: qrToken);
+      } catch (e) {
+        debugPrint('Failed to undo check-in online: $e');
+      }
+    }
+    return true;
   }
 
   /// Transmit all pending scans to the backend in batches

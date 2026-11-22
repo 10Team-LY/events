@@ -17,6 +17,7 @@ import '../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../onboarding/presentation/organizer_onboarding_wizard_screen.dart';
 import '../../onboarding/presentation/providers/organizer_onboarding_provider.dart';
 import '../../staff/presentation/screens/change_password_screen.dart';
+import '../../staff_shell/presentation/screens/staff_home_screen.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -42,9 +43,9 @@ class AuthGate extends StatelessWidget {
         return const ChangePasswordScreen();
       }
 
-      // Gate staff never see onboarding: straight to Home / Scanner
+      // Gate staff never see onboarding: straight to Staff Shell
       if (authProvider.isStaff) {
-        return const _DataReadyGate(child: HomeScreen());
+        return const _DataReadyGate(child: StaffHomeScreen());
       }
 
       // Organizers / Owners: check onboarding status

@@ -27,6 +27,7 @@ class MockStaffRepository extends Fake implements StaffRepository {
     required String phoneNumber,
     String? email,
     List<int>? eventIds,
+    String? defaultRole,
   }) async {
     final newStaff = StaffMemberModel(
       id: 99,
@@ -34,6 +35,7 @@ class MockStaffRepository extends Fake implements StaffRepository {
       phoneNumber: phoneNumber,
       email: email ?? '',
       role: 'staff',
+      defaultRole: defaultRole ?? 'gate_scanner',
       isActive: true,
       status: 'invited',
       assignedEventsCount: eventIds?.length ?? 0,
@@ -49,13 +51,14 @@ class MockStaffRepository extends Fake implements StaffRepository {
   }
 
   @override
-  Future<StaffMemberModel> updateStaff(int staffId, {String? fullName, String? phoneNumber, String? email}) async {
+  Future<StaffMemberModel> updateStaff(int staffId, {String? fullName, String? phoneNumber, String? email, String? defaultRole}) async {
     final idx = staffToReturn.indexWhere((s) => s.id == staffId);
     if (idx != -1) {
       final updated = staffToReturn[idx].copyWith(
         fullName: fullName ?? staffToReturn[idx].fullName,
         phoneNumber: phoneNumber ?? staffToReturn[idx].phoneNumber,
         email: email ?? staffToReturn[idx].email,
+        defaultRole: defaultRole ?? staffToReturn[idx].defaultRole,
       );
       staffToReturn[idx] = updated;
       return updated;

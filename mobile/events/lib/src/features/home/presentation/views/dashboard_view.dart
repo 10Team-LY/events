@@ -131,7 +131,7 @@ class _DashboardViewState extends State<DashboardView> {
             Row(
               children: [
                 Text(
-                  'GuestFlow',
+                  l10n.appTitle,
                   style: TextStyle(
                     color: textPrimary,
                     fontSize: 18,
@@ -228,9 +228,10 @@ class _DashboardViewState extends State<DashboardView> {
         ),
         actions: [
           // Notification bell with unread badge
-          Consumer<NotificationsProvider>(
-            builder: (context, notifProvider, _) {
-              final unread = notifProvider.unreadCount;
+          Builder(
+            builder: (context) {
+              final notifProvider = Provider.of<NotificationsProvider?>(context, listen: true);
+              final unread = notifProvider?.unreadCount ?? 0;
               return IconButton(
                 icon: Stack(
                   clipBehavior: Clip.none,

@@ -60,13 +60,16 @@ class PhoneNormalizer {
       cleaned = cleaned.substring(2);
     }
 
-    // Handle domestic numbers starting with '0'
-    if (cleaned.startsWith('0')) {
+    // Handle domestic numbers starting with specific country prefixes
+    if (cleaned.startsWith('09') && cleaned.length == 10) {
+      // Libyan domestic e.g. 0927633595 -> 218927633595
+      cleaned = '218${cleaned.substring(1)}';
+    } else if (cleaned.startsWith('0')) {
       final withoutZero = cleaned.substring(1);
       final cleanCountry = fallbackCountryCode.replaceAll('+', '');
       cleaned = '$cleanCountry$withoutZero';
     } else if (cleaned.length == 9 && (cleaned.startsWith('9') || cleaned.startsWith('5'))) {
-      // Domestic number without leading 0 (e.g. Libya 927633595 or Gulf 501234567)
+      // 9-digit domestic number without leading 0
       final cleanCountry = fallbackCountryCode.replaceAll('+', '');
       cleaned = '$cleanCountry$cleaned';
     }

@@ -86,6 +86,14 @@ class AppNavigationConstants {
     requiredPermission: 'tasks.read',
   );
 
+  static const NavigationItem scan = NavigationItem(
+    id: 'scan',
+    label: 'Scan',
+    icon: Icons.qr_code_scanner_outlined,
+    activeIcon: Icons.qr_code_scanner_rounded,
+    requiredPermission: 'events.scan',
+  );
+
   static const NavigationItem more = NavigationItem(
     id: 'more',
     label: 'More',
@@ -150,10 +158,18 @@ class AppNavigationConstants {
     requiredPermission: 'settings.read',
   );
 
+  static const NavigationItem notifications = NavigationItem(
+    id: 'notifications',
+    label: 'Notifications',
+    icon: Icons.notifications_outlined,
+    activeIcon: Icons.notifications_rounded,
+  );
+
   static const List<NavigationItem> secondaryItems = [
     venues,
     staff,
     profile,
+    notifications,
     help,
     analytics,
     settings,
@@ -163,7 +179,15 @@ class AppNavigationConstants {
   static List<NavigationItem> getPermittedSecondaryItems({
     required Set<String> permissions,
     bool isOwner = false,
+    bool isStaff = false,
   }) {
+    if (isStaff) {
+      final list = <NavigationItem>[tasks, profile, notifications, settings, help];
+      if (permissions.contains('venues.read') || permissions.contains('venues.manage')) {
+        list.insert(1, venues);
+      }
+      return list;
+    }
     if (isOwner) return secondaryItems;
     return secondaryItems.where((item) {
       if (item.requiredPermission == null) return true;
@@ -174,6 +198,8 @@ class AppNavigationConstants {
   static String getLocalizedLabel(BuildContext context, String id) {
     final l10n = AppLocalizations.of(context)!;
     switch (id) {
+      case 'notifications':
+        return l10n.notificationsTitle;
       case 'home':
         return l10n.navHome;
       case 'events':
@@ -198,6 +224,10 @@ class AppNavigationConstants {
         return Directionality.of(context) == TextDirection.rtl
             ? 'القاعات والمواقع'
             : 'Venues & Halls';
+      case 'scan':
+        return Directionality.of(context) == TextDirection.rtl
+            ? 'مسح التذاكر'
+            : 'Scan';
       default:
         return id;
     }

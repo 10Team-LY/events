@@ -263,6 +263,20 @@ class DashboardRepository {
     return response.data as Map<String, dynamic>;
   }
 
+  /// Undo a check-in
+  Future<Map<String, dynamic>> undoCheckIn({int? guestId, String? qrToken}) async {
+    final response = await _dio.post(
+      ApiConstants.checkInUndo,
+      data: {
+        'guest_id': ?guestId,
+        'qr_token': ?qrToken,
+      },
+      options: _idempotentOptions(),
+    );
+    await _applyEnvelope(response.data);
+    return response.data as Map<String, dynamic>;
+  }
+
   /// Batch sync offline check-ins
   Future<List<SyncResultItem>> syncOfflineScans(List<SyncItemPayload> scans) async {
     if (scans.isEmpty) return [];

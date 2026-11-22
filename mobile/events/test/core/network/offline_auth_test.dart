@@ -130,6 +130,15 @@ class _FakeStorage implements SecureStorageService {
   @override
   Future<void> writeLastServerVerifiedAt(DateTime dt) async =>
       _store['last_server_verified_at'] = dt.toIso8601String();
+
+  @override
+  Future<void> deleteDefaultRole() async => _store.remove('default_role');
+
+  @override
+  Future<String?> readDefaultRole() async => _store['default_role'];
+
+  @override
+  Future<void> writeDefaultRole(String role) async => _store['default_role'] = role;
 }
 
 class _MockRequestHandler extends RequestInterceptorHandler {

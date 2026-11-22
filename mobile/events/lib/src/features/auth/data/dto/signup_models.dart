@@ -184,6 +184,7 @@ class UnifiedLoginResponse {
   final String refresh;
   final String tenantSlug;
   final String role;
+  final String? defaultRole;
   final List<String> permissions;
   final bool mustChangePassword;
   final String? fullName;
@@ -195,6 +196,7 @@ class UnifiedLoginResponse {
     required this.refresh,
     required this.tenantSlug,
     required this.role,
+    this.defaultRole,
     this.permissions = const [],
     this.mustChangePassword = false,
     this.fullName,
@@ -214,11 +216,15 @@ class UnifiedLoginResponse {
           .toList();
     }
 
+    final defRole = (json['default_role'] ??
+        (json['user'] is Map ? json['user']['default_role'] : null)) as String?;
+
     return UnifiedLoginResponse(
       access: json['access'] ?? '',
       refresh: json['refresh'] ?? '',
       tenantSlug: json['tenant_slug'] ?? '',
       role: json['role'] ?? '',
+      defaultRole: defRole,
       permissions: parsedPermissions,
       mustChangePassword: json['must_change_password'] as bool? ?? false,
       fullName: json['full_name'] as String?,

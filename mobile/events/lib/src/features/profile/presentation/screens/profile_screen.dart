@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/database/app_database.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/more_tab_scaffold.dart';
 import '../../../home/presentation/providers/dashboard_provider.dart';
@@ -128,71 +130,46 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context, AuthProvider authProvider) {
+  Future<void> _showLogoutDialog(BuildContext context, AuthProvider authProvider) async {
     HapticFeedback.lightImpact();
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.colors;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final db = context.read<AppDatabase>();
+    final pendingScans = await db.getPendingScans();
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          l10n.logoutConfirmTitle,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: colors.textPrimary,
-          ),
-        ),
-        content: Text(
-          l10n.logoutConfirmMessage,
-          style: TextStyle(
-            fontSize: 14,
-            color: colors.textSecondary,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              l10n.cancelBtn,
-              style: TextStyle(
-                color: colors.textSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.danger,
-              foregroundColor: colors.textOnAccent,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: () async {
-              final staffProv = context.read<StaffProvider>();
-              final dashProv = context.read<DashboardProvider>();
-              final syncSvc = context.read<SyncService>();
-              Navigator.of(ctx).pop();
-              try {
-                await syncSvc.wipeAllAndReset();
-                staffProv.clear();
-                dashProv.clear();
-              } catch (_) {}
-              await authProvider.logout();
-            },
-            child: Text(
-              l10n.logOut,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
+    if (!context.mounted) return;
+
+    final title = pendingScans.isNotEmpty
+        ? (isRtl ? 'تنبيه: عمليات مسح معلقة' : 'Warning: Pending Scans')
+        : l10n.logoutConfirmTitle;
+    final message = pendingScans.isNotEmpty
+        ? (isRtl
+            ? 'يوجد ${pendingScans.length} عمليات مسح بانتظار الرفع. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'
+            : 'You have ${pendingScans.length} scans waiting to upload. Logging out now may cause data loss.')
+        : l10n.logoutConfirmMessage;
+
+    final confirmed = await AppConfirmationDialog.show(
+      context,
+      title: title,
+      message: message,
+      confirmLabel: pendingScans.isNotEmpty
+          ? (isRtl ? 'تسجيل الخروج على أي حال' : 'Logout Anyway')
+          : l10n.logOut,
+      cancelLabel: l10n.cancelBtn,
+      isDestructive: true,
     );
+
+    if (confirmed == true && context.mounted) {
+      final staffProv = context.read<StaffProvider>();
+      final dashProv = context.read<DashboardProvider>();
+      final syncSvc = context.read<SyncService>();
+      try {
+        await syncSvc.wipeAllAndReset();
+        staffProv.clear();
+        dashProv.clear();
+      } catch (_) {}
+      await authProvider.logout();
+    }
   }
 
   @override

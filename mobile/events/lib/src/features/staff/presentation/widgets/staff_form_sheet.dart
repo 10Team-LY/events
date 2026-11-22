@@ -59,6 +59,7 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
   final _phoneCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   String _fullPhoneNumber = '';
+  String _selectedRole = 'gate_scanner';
 
   final Set<int> _selectedEventIds = {};
   List<EventSummaryModel> _availableEvents = [];
@@ -76,6 +77,9 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
       _phoneCtrl.text = staff.phoneNumber;
       _fullPhoneNumber = staff.phoneNumber;
       _emailCtrl.text = staff.email;
+      if (staff.defaultRole.isNotEmpty) {
+        _selectedRole = staff.defaultRole;
+      }
       _selectedEventIds.addAll(staff.assignedEvents.map((e) => e.id));
     }
 
@@ -132,6 +136,7 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
           fullName: fullName,
           phoneNumber: phone,
           email: email.isNotEmpty ? email : null,
+          defaultRole: _selectedRole,
           eventIds: _selectedEventIds.toList(),
         );
 
@@ -159,6 +164,7 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
           fullName: fullName,
           phoneNumber: phone,
           email: email.isNotEmpty ? email : null,
+          defaultRole: _selectedRole,
         );
 
         // Update assigned events
@@ -301,6 +307,76 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                         return null;
                       },
                     ),
+                    const SizedBox(height: 16),
+
+                    // Role Selection
+                    Text(
+                      l10n?.localeName == 'ar' ? 'الدور الافتراضي والصلاحيات' : 'Default Role & Capabilities',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: textSecondary,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _buildRoleChip(
+                          roleKey: 'gate_scanner',
+                          label: l10n?.localeName == 'ar' ? 'ماسح البوابة' : 'Gate Scanner',
+                          icon: Icons.qr_code_scanner_rounded,
+                        ),
+                        _buildRoleChip(
+                          roleKey: 'reception',
+                          label: l10n?.localeName == 'ar' ? 'استقبال' : 'Reception',
+                          icon: Icons.how_to_reg_rounded,
+                        ),
+                        _buildRoleChip(
+                          roleKey: 'usher',
+                          label: l10n?.localeName == 'ar' ? 'مرشد' : 'Usher',
+                          icon: Icons.person_pin_circle_rounded,
+                        ),
+                        _buildRoleChip(
+                          roleKey: 'supervisor',
+                          label: l10n?.localeName == 'ar' ? 'مشرف ميداني' : 'Supervisor',
+                          icon: Icons.shield_rounded,
+                          isSupervisor: true,
+                        ),
+                      ],
+                    ),
+                    if (_selectedRole == 'supervisor') ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colors.success.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: colors.success.withValues(alpha: 0.2)),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.stars_rounded, size: 18, color: colors.success),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n?.localeName == 'ar'
+                                    ? 'المشرف يمكنه إنشاء فعاليات خاصة به وإدارتها، وتوجيه ومتابعة بوابات الدخول والمهام.'
+                                    : 'Supervisors can create and manage their own events, supervise gate staff, seating and tasks.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.success,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -407,6 +483,66 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
               ),
             ),
             const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleChip({
+    required String roleKey,
+    required String label,
+    required IconData icon,
+    bool isSupervisor = false,
+  }) {
+    final colors = context.colors;
+    final isSelected = _selectedRole == roleKey;
+
+    final selectedBg = isSupervisor
+        ? colors.success.withValues(alpha: 0.15)
+        : colors.accent.withValues(alpha: 0.15);
+    final selectedBorder = isSupervisor ? colors.success : colors.accent;
+    final selectedText = isSupervisor ? colors.success : colors.accent;
+
+    return InkWell(
+      onTap: () => setState(() => _selectedRole = roleKey),
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? selectedBg : colors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? selectedBorder : colors.border,
+            width: isSelected ? 1.5 : 1.0,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? selectedText : colors.textSecondary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                color: isSelected ? selectedText : colors.textPrimary,
+              ),
+            ),
+            if (isSupervisor) ...[
+              const SizedBox(width: 4),
+              Icon(
+                Icons.star_rounded,
+                size: 14,
+                color: colors.success,
+              ),
+            ],
           ],
         ),
       ),

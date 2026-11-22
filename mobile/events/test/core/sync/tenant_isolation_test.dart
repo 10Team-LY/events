@@ -92,6 +92,12 @@ class _FakeSecureStorage implements SecureStorageService {
   Future<void> writeMustChangePassword(bool mustChange) async {}
   @override
   Future<void> writeLastServerVerifiedAt(DateTime dt) async {}
+  @override
+  Future<void> deleteDefaultRole() async => _store.remove('default_role');
+  @override
+  Future<String?> readDefaultRole() async => _store['default_role'];
+  @override
+  Future<void> writeDefaultRole(String role) async => _store['default_role'] = role;
 }
 
 class MockSyncHttpAdapter implements HttpClientAdapter {

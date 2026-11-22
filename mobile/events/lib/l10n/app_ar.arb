@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "GuestFlow",
+  "appTitle": "مراسم",
   "welcomeBack": "مرحباً بعودتك",
   "loginSubtitle": "قم بتسجيل الدخول لمتابعة إدارة فعالياتك.",
   "emailLabel": "البريد الإلكتروني",
@@ -28,7 +28,7 @@
     }
   },
   "createYourAccount": "إنشاء حسابك",
-  "signupSubtitle": "ابدأ إدارة فعالياتك مع جيست فلو.",
+  "signupSubtitle": "ابدأ إدارة فعالياتك مع مراسم.",
   "workspaceSlug": "رابط مساحة العمل",
   "workspaceSlugHint": "مثال: شركتي",
   "subdomainLabel": "نطاق فرعي",
@@ -905,7 +905,7 @@
   "contactViaEmail": "البريد الإلكتروني",
   "faqSectionTitle": "الأسئلة الشائعة",
   "faqOfflineCheckinTitle": "كيف يعمل تسجيل الدخول بدون إنترنت؟",
-  "faqOfflineCheckinDesc": "يستخدم GuestFlow قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.",
+  "faqOfflineCheckinDesc": "يستخدم تطبيق مراسم قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.",
   "faqStaffManagementTitle": "كيف أدعو وأدير موظفي البوابات؟",
   "faqStaffManagementDesc": "من قائمة المزيد، افتح إدارة الموظفين، اضغط على '+ دعوة موظف'، أدخل بياناتهم وعينهم للفعاليات، ثم شارك معهم بيانات الدخول المؤقتة. سيُطلب منهم تعيين كلمة مرور دائمة عند أول تسجيل دخول.",
   "faqVenueMapTitle": "كيف أضيف القاعات وأحدد مواقع الخريطة؟",
@@ -916,7 +916,7 @@
   "privacyPolicy": "سياسة الخصوصية",
   "termsOfService": "شروط الخدمة",
   "openExternalLinkError": "تعذر فتح الرابط الخارجي",
-  "appVersionLabel": "منصة GuestFlow",
+  "appVersionLabel": "منصة مراسم",
   "appVersionBuild": "الإصدار 1.0.0 (البناء 1)",
   "profileTitle": "الملف الشخصي",
   "personalInfo": "المعلومات الشخصية",
@@ -929,7 +929,7 @@
   "activeSessionDesc": "تم تسجيل الدخول بأمان برمز JWT",
   "sqliteLocalFirstReady": "قاعدة البيانات المحلية جاهزة",
   "logoutConfirmTitle": "تأكيد تسجيل الخروج",
-  "logoutConfirmMessage": "هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق GuestFlow؟",
+  "logoutConfirmMessage": "هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق مراسم؟",
   "analyticsTitle": "التحليلات والتقارير",
   "analyticsOverview": "نظرة عامة",
   "activeVenuesLabel": "القاعات النشطة",
@@ -1081,7 +1081,7 @@
   "phoneContactsDesc": "اختر جهات اتصال مباشرة من سجل الهاتف",
   "vcfFileDesc": "استيراد جهات اتصال من ملف vCard (.vcf)",
   "contactsPermissionRequired": "إذن جهات الاتصال مطلوب",
-  "contactsPermissionRequiredDesc": "يحتاج GuestFlow إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.",
+  "contactsPermissionRequiredDesc": "يحتاج تطبيق مراسم إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.",
   "openSettings": "فتح الإعدادات",
   "selectPhoneTitle": "اختر رقم الهاتف",
   "selectPhoneDesc": "تحتوي جهة الاتصال هذه على أرقام هواتف متعددة. اختر الرقم المراد استيراده:",
@@ -1298,5 +1298,37 @@
   "prefGuestsDesc": "ملخص دوري لتأكيدات واعتذارات الضيوف",
   "prefSystemTitle": "تنبيهات النظام",
   "prefSystemDesc": "صيانة المنصة وتحديثات مساحة العمل",
-  "prefCannotMute": "لا يمكن كتم الإشعارات الحرجة"
+  "prefCannotMute": "لا يمكن كتم الإشعارات الحرجة",
+  "roleSupervisor": "مشرف ميداني",
+  "roleGateScanner": "ماسح البوابة",
+  "roleReception": "استقبال",
+  "roleUsher": "مرشد",
+  "supervisorDescription": "يمكن للمشرف إنشاء فعاليات خاصة به وإدارتها ومتابعة بوابات الدخول والمهام",
+  "pendingScansWarningTitle": "تنبيه: عمليات مسح معلقة",
+  "pendingScansWarningDesc": "يوجد {count} عمليات مسح لم تُرفع بعد. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.",
+  "@pendingScansWarningDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undoCheckIn": "تراجع عن الحضور",
+  "ticketAlreadyScannedTitle": "التذكرة مستخدمة مسبقاً!",
+  "scanGateInfo": "البوابة: {gate}",
+  "@scanGateInfo": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "scanStaffInfo": "الموظف: {staff}",
+  "@scanStaffInfo": {
+    "placeholders": {
+      "staff": {
+        "type": "String"
+      }
+    }
+  }
 }

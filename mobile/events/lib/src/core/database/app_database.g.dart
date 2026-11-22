@@ -987,6 +987,32 @@ class $EventsTableTable extends EventsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _createdByIdMeta = const VerificationMeta(
+    'createdById',
+  );
+  @override
+  late final GeneratedColumn<int> createdById = GeneratedColumn<int>(
+    'created_by_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isSupervisedMeta = const VerificationMeta(
+    'isSupervised',
+  );
+  @override
+  late final GeneratedColumn<bool> isSupervised = GeneratedColumn<bool>(
+    'is_supervised',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_supervised" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _versionMeta = const VerificationMeta(
     'version',
   );
@@ -1033,6 +1059,8 @@ class $EventsTableTable extends EventsTable
     pendingGuests,
     checkedInGuests,
     confirmedPeople,
+    createdById,
+    isSupervised,
     version,
     updatedAt,
   ];
@@ -1214,6 +1242,24 @@ class $EventsTableTable extends EventsTable
         ),
       );
     }
+    if (data.containsKey('created_by_id')) {
+      context.handle(
+        _createdByIdMeta,
+        createdById.isAcceptableOrUnknown(
+          data['created_by_id']!,
+          _createdByIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_supervised')) {
+      context.handle(
+        _isSupervisedMeta,
+        isSupervised.isAcceptableOrUnknown(
+          data['is_supervised']!,
+          _isSupervisedMeta,
+        ),
+      );
+    }
     if (data.containsKey('version')) {
       context.handle(
         _versionMeta,
@@ -1319,6 +1365,14 @@ class $EventsTableTable extends EventsTable
         DriftSqlType.int,
         data['${effectivePrefix}confirmed_people'],
       )!,
+      createdById: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_by_id'],
+      ),
+      isSupervised: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_supervised'],
+      )!,
       version: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}version'],
@@ -1358,6 +1412,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
   final int pendingGuests;
   final int checkedInGuests;
   final int confirmedPeople;
+  final int? createdById;
+  final bool isSupervised;
   final int version;
   final DateTime? updatedAt;
   const LocalEvent({
@@ -1382,6 +1438,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     required this.pendingGuests,
     required this.checkedInGuests,
     required this.confirmedPeople,
+    this.createdById,
+    required this.isSupervised,
     required this.version,
     this.updatedAt,
   });
@@ -1419,6 +1477,10 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     map['pending_guests'] = Variable<int>(pendingGuests);
     map['checked_in_guests'] = Variable<int>(checkedInGuests);
     map['confirmed_people'] = Variable<int>(confirmedPeople);
+    if (!nullToAbsent || createdById != null) {
+      map['created_by_id'] = Variable<int>(createdById);
+    }
+    map['is_supervised'] = Variable<bool>(isSupervised);
     map['version'] = Variable<int>(version);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -1457,6 +1519,10 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       pendingGuests: Value(pendingGuests),
       checkedInGuests: Value(checkedInGuests),
       confirmedPeople: Value(confirmedPeople),
+      createdById: createdById == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdById),
+      isSupervised: Value(isSupervised),
       version: Value(version),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
@@ -1493,6 +1559,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       pendingGuests: serializer.fromJson<int>(json['pendingGuests']),
       checkedInGuests: serializer.fromJson<int>(json['checkedInGuests']),
       confirmedPeople: serializer.fromJson<int>(json['confirmedPeople']),
+      createdById: serializer.fromJson<int?>(json['createdById']),
+      isSupervised: serializer.fromJson<bool>(json['isSupervised']),
       version: serializer.fromJson<int>(json['version']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
     );
@@ -1524,6 +1592,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       'pendingGuests': serializer.toJson<int>(pendingGuests),
       'checkedInGuests': serializer.toJson<int>(checkedInGuests),
       'confirmedPeople': serializer.toJson<int>(confirmedPeople),
+      'createdById': serializer.toJson<int?>(createdById),
+      'isSupervised': serializer.toJson<bool>(isSupervised),
       'version': serializer.toJson<int>(version),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
     };
@@ -1551,6 +1621,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     int? pendingGuests,
     int? checkedInGuests,
     int? confirmedPeople,
+    Value<int?> createdById = const Value.absent(),
+    bool? isSupervised,
     int? version,
     Value<DateTime?> updatedAt = const Value.absent(),
   }) => LocalEvent(
@@ -1576,6 +1648,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     pendingGuests: pendingGuests ?? this.pendingGuests,
     checkedInGuests: checkedInGuests ?? this.checkedInGuests,
     confirmedPeople: confirmedPeople ?? this.confirmedPeople,
+    createdById: createdById.present ? createdById.value : this.createdById,
+    isSupervised: isSupervised ?? this.isSupervised,
     version: version ?? this.version,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
@@ -1628,6 +1702,12 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       confirmedPeople: data.confirmedPeople.present
           ? data.confirmedPeople.value
           : this.confirmedPeople,
+      createdById: data.createdById.present
+          ? data.createdById.value
+          : this.createdById,
+      isSupervised: data.isSupervised.present
+          ? data.isSupervised.value
+          : this.isSupervised,
       version: data.version.present ? data.version.value : this.version,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -1657,6 +1737,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
           ..write('pendingGuests: $pendingGuests, ')
           ..write('checkedInGuests: $checkedInGuests, ')
           ..write('confirmedPeople: $confirmedPeople, ')
+          ..write('createdById: $createdById, ')
+          ..write('isSupervised: $isSupervised, ')
           ..write('version: $version, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1686,6 +1768,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     pendingGuests,
     checkedInGuests,
     confirmedPeople,
+    createdById,
+    isSupervised,
     version,
     updatedAt,
   ]);
@@ -1714,6 +1798,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
           other.pendingGuests == this.pendingGuests &&
           other.checkedInGuests == this.checkedInGuests &&
           other.confirmedPeople == this.confirmedPeople &&
+          other.createdById == this.createdById &&
+          other.isSupervised == this.isSupervised &&
           other.version == this.version &&
           other.updatedAt == this.updatedAt);
 }
@@ -1740,6 +1826,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
   final Value<int> pendingGuests;
   final Value<int> checkedInGuests;
   final Value<int> confirmedPeople;
+  final Value<int?> createdById;
+  final Value<bool> isSupervised;
   final Value<int> version;
   final Value<DateTime?> updatedAt;
   const EventsTableCompanion({
@@ -1764,6 +1852,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     this.pendingGuests = const Value.absent(),
     this.checkedInGuests = const Value.absent(),
     this.confirmedPeople = const Value.absent(),
+    this.createdById = const Value.absent(),
+    this.isSupervised = const Value.absent(),
     this.version = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -1789,6 +1879,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     this.pendingGuests = const Value.absent(),
     this.checkedInGuests = const Value.absent(),
     this.confirmedPeople = const Value.absent(),
+    this.createdById = const Value.absent(),
+    this.isSupervised = const Value.absent(),
     this.version = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title),
@@ -1815,6 +1907,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     Expression<int>? pendingGuests,
     Expression<int>? checkedInGuests,
     Expression<int>? confirmedPeople,
+    Expression<int>? createdById,
+    Expression<bool>? isSupervised,
     Expression<int>? version,
     Expression<DateTime>? updatedAt,
   }) {
@@ -1841,6 +1935,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
       if (pendingGuests != null) 'pending_guests': pendingGuests,
       if (checkedInGuests != null) 'checked_in_guests': checkedInGuests,
       if (confirmedPeople != null) 'confirmed_people': confirmedPeople,
+      if (createdById != null) 'created_by_id': createdById,
+      if (isSupervised != null) 'is_supervised': isSupervised,
       if (version != null) 'version': version,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -1868,6 +1964,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     Value<int>? pendingGuests,
     Value<int>? checkedInGuests,
     Value<int>? confirmedPeople,
+    Value<int?>? createdById,
+    Value<bool>? isSupervised,
     Value<int>? version,
     Value<DateTime?>? updatedAt,
   }) {
@@ -1894,6 +1992,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
       pendingGuests: pendingGuests ?? this.pendingGuests,
       checkedInGuests: checkedInGuests ?? this.checkedInGuests,
       confirmedPeople: confirmedPeople ?? this.confirmedPeople,
+      createdById: createdById ?? this.createdById,
+      isSupervised: isSupervised ?? this.isSupervised,
       version: version ?? this.version,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -1967,6 +2067,12 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     if (confirmedPeople.present) {
       map['confirmed_people'] = Variable<int>(confirmedPeople.value);
     }
+    if (createdById.present) {
+      map['created_by_id'] = Variable<int>(createdById.value);
+    }
+    if (isSupervised.present) {
+      map['is_supervised'] = Variable<bool>(isSupervised.value);
+    }
     if (version.present) {
       map['version'] = Variable<int>(version.value);
     }
@@ -2000,6 +2106,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
           ..write('pendingGuests: $pendingGuests, ')
           ..write('checkedInGuests: $checkedInGuests, ')
           ..write('confirmedPeople: $confirmedPeople, ')
+          ..write('createdById: $createdById, ')
+          ..write('isSupervised: $isSupervised, ')
           ..write('version: $version, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -7110,6 +7218,1253 @@ class StaffTableCompanion extends UpdateCompanion<LocalStaff> {
   }
 }
 
+class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
+    with TableInfo<$MyEventAssignmentsTableTable, LocalEventAssignment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MyEventAssignmentsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<int> eventId = GeneratedColumn<int>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<int> staffId = GeneratedColumn<int>(
+    'staff_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _capabilitiesMeta = const VerificationMeta(
+    'capabilities',
+  );
+  @override
+  late final GeneratedColumn<String> capabilities = GeneratedColumn<String>(
+    'capabilities',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _gateNameMeta = const VerificationMeta(
+    'gateName',
+  );
+  @override
+  late final GeneratedColumn<String> gateName = GeneratedColumn<String>(
+    'gate_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _shiftStartMeta = const VerificationMeta(
+    'shiftStart',
+  );
+  @override
+  late final GeneratedColumn<DateTime> shiftStart = GeneratedColumn<DateTime>(
+    'shift_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shiftEndMeta = const VerificationMeta(
+    'shiftEnd',
+  );
+  @override
+  late final GeneratedColumn<DateTime> shiftEnd = GeneratedColumn<DateTime>(
+    'shift_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _instructionsMeta = const VerificationMeta(
+    'instructions',
+  );
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+    'instructions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    eventId,
+    staffId,
+    role,
+    capabilities,
+    gateName,
+    shiftStart,
+    shiftEnd,
+    instructions,
+    version,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'my_event_assignments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalEventAssignment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_staffIdMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('capabilities')) {
+      context.handle(
+        _capabilitiesMeta,
+        capabilities.isAcceptableOrUnknown(
+          data['capabilities']!,
+          _capabilitiesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gate_name')) {
+      context.handle(
+        _gateNameMeta,
+        gateName.isAcceptableOrUnknown(data['gate_name']!, _gateNameMeta),
+      );
+    }
+    if (data.containsKey('shift_start')) {
+      context.handle(
+        _shiftStartMeta,
+        shiftStart.isAcceptableOrUnknown(data['shift_start']!, _shiftStartMeta),
+      );
+    }
+    if (data.containsKey('shift_end')) {
+      context.handle(
+        _shiftEndMeta,
+        shiftEnd.isAcceptableOrUnknown(data['shift_end']!, _shiftEndMeta),
+      );
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(
+        _instructionsMeta,
+        instructions.isAcceptableOrUnknown(
+          data['instructions']!,
+          _instructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalEventAssignment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalEventAssignment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_id'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_id'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      capabilities: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}capabilities'],
+      )!,
+      gateName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gate_name'],
+      )!,
+      shiftStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shift_start'],
+      ),
+      shiftEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shift_end'],
+      ),
+      instructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}instructions'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $MyEventAssignmentsTableTable createAlias(String alias) {
+    return $MyEventAssignmentsTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalEventAssignment extends DataClass
+    implements Insertable<LocalEventAssignment> {
+  final int id;
+  final int eventId;
+  final int staffId;
+  final String role;
+  final String capabilities;
+  final String gateName;
+  final DateTime? shiftStart;
+  final DateTime? shiftEnd;
+  final String instructions;
+  final int version;
+  final DateTime? updatedAt;
+  const LocalEventAssignment({
+    required this.id,
+    required this.eventId,
+    required this.staffId,
+    required this.role,
+    required this.capabilities,
+    required this.gateName,
+    this.shiftStart,
+    this.shiftEnd,
+    required this.instructions,
+    required this.version,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['event_id'] = Variable<int>(eventId);
+    map['staff_id'] = Variable<int>(staffId);
+    map['role'] = Variable<String>(role);
+    map['capabilities'] = Variable<String>(capabilities);
+    map['gate_name'] = Variable<String>(gateName);
+    if (!nullToAbsent || shiftStart != null) {
+      map['shift_start'] = Variable<DateTime>(shiftStart);
+    }
+    if (!nullToAbsent || shiftEnd != null) {
+      map['shift_end'] = Variable<DateTime>(shiftEnd);
+    }
+    map['instructions'] = Variable<String>(instructions);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  MyEventAssignmentsTableCompanion toCompanion(bool nullToAbsent) {
+    return MyEventAssignmentsTableCompanion(
+      id: Value(id),
+      eventId: Value(eventId),
+      staffId: Value(staffId),
+      role: Value(role),
+      capabilities: Value(capabilities),
+      gateName: Value(gateName),
+      shiftStart: shiftStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shiftStart),
+      shiftEnd: shiftEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shiftEnd),
+      instructions: Value(instructions),
+      version: Value(version),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory LocalEventAssignment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalEventAssignment(
+      id: serializer.fromJson<int>(json['id']),
+      eventId: serializer.fromJson<int>(json['eventId']),
+      staffId: serializer.fromJson<int>(json['staffId']),
+      role: serializer.fromJson<String>(json['role']),
+      capabilities: serializer.fromJson<String>(json['capabilities']),
+      gateName: serializer.fromJson<String>(json['gateName']),
+      shiftStart: serializer.fromJson<DateTime?>(json['shiftStart']),
+      shiftEnd: serializer.fromJson<DateTime?>(json['shiftEnd']),
+      instructions: serializer.fromJson<String>(json['instructions']),
+      version: serializer.fromJson<int>(json['version']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'eventId': serializer.toJson<int>(eventId),
+      'staffId': serializer.toJson<int>(staffId),
+      'role': serializer.toJson<String>(role),
+      'capabilities': serializer.toJson<String>(capabilities),
+      'gateName': serializer.toJson<String>(gateName),
+      'shiftStart': serializer.toJson<DateTime?>(shiftStart),
+      'shiftEnd': serializer.toJson<DateTime?>(shiftEnd),
+      'instructions': serializer.toJson<String>(instructions),
+      'version': serializer.toJson<int>(version),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  LocalEventAssignment copyWith({
+    int? id,
+    int? eventId,
+    int? staffId,
+    String? role,
+    String? capabilities,
+    String? gateName,
+    Value<DateTime?> shiftStart = const Value.absent(),
+    Value<DateTime?> shiftEnd = const Value.absent(),
+    String? instructions,
+    int? version,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => LocalEventAssignment(
+    id: id ?? this.id,
+    eventId: eventId ?? this.eventId,
+    staffId: staffId ?? this.staffId,
+    role: role ?? this.role,
+    capabilities: capabilities ?? this.capabilities,
+    gateName: gateName ?? this.gateName,
+    shiftStart: shiftStart.present ? shiftStart.value : this.shiftStart,
+    shiftEnd: shiftEnd.present ? shiftEnd.value : this.shiftEnd,
+    instructions: instructions ?? this.instructions,
+    version: version ?? this.version,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  LocalEventAssignment copyWithCompanion(
+    MyEventAssignmentsTableCompanion data,
+  ) {
+    return LocalEventAssignment(
+      id: data.id.present ? data.id.value : this.id,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      role: data.role.present ? data.role.value : this.role,
+      capabilities: data.capabilities.present
+          ? data.capabilities.value
+          : this.capabilities,
+      gateName: data.gateName.present ? data.gateName.value : this.gateName,
+      shiftStart: data.shiftStart.present
+          ? data.shiftStart.value
+          : this.shiftStart,
+      shiftEnd: data.shiftEnd.present ? data.shiftEnd.value : this.shiftEnd,
+      instructions: data.instructions.present
+          ? data.instructions.value
+          : this.instructions,
+      version: data.version.present ? data.version.value : this.version,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEventAssignment(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('staffId: $staffId, ')
+          ..write('role: $role, ')
+          ..write('capabilities: $capabilities, ')
+          ..write('gateName: $gateName, ')
+          ..write('shiftStart: $shiftStart, ')
+          ..write('shiftEnd: $shiftEnd, ')
+          ..write('instructions: $instructions, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    eventId,
+    staffId,
+    role,
+    capabilities,
+    gateName,
+    shiftStart,
+    shiftEnd,
+    instructions,
+    version,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalEventAssignment &&
+          other.id == this.id &&
+          other.eventId == this.eventId &&
+          other.staffId == this.staffId &&
+          other.role == this.role &&
+          other.capabilities == this.capabilities &&
+          other.gateName == this.gateName &&
+          other.shiftStart == this.shiftStart &&
+          other.shiftEnd == this.shiftEnd &&
+          other.instructions == this.instructions &&
+          other.version == this.version &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MyEventAssignmentsTableCompanion
+    extends UpdateCompanion<LocalEventAssignment> {
+  final Value<int> id;
+  final Value<int> eventId;
+  final Value<int> staffId;
+  final Value<String> role;
+  final Value<String> capabilities;
+  final Value<String> gateName;
+  final Value<DateTime?> shiftStart;
+  final Value<DateTime?> shiftEnd;
+  final Value<String> instructions;
+  final Value<int> version;
+  final Value<DateTime?> updatedAt;
+  const MyEventAssignmentsTableCompanion({
+    this.id = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.role = const Value.absent(),
+    this.capabilities = const Value.absent(),
+    this.gateName = const Value.absent(),
+    this.shiftStart = const Value.absent(),
+    this.shiftEnd = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  MyEventAssignmentsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int eventId,
+    required int staffId,
+    required String role,
+    this.capabilities = const Value.absent(),
+    this.gateName = const Value.absent(),
+    this.shiftStart = const Value.absent(),
+    this.shiftEnd = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : eventId = Value(eventId),
+       staffId = Value(staffId),
+       role = Value(role);
+  static Insertable<LocalEventAssignment> custom({
+    Expression<int>? id,
+    Expression<int>? eventId,
+    Expression<int>? staffId,
+    Expression<String>? role,
+    Expression<String>? capabilities,
+    Expression<String>? gateName,
+    Expression<DateTime>? shiftStart,
+    Expression<DateTime>? shiftEnd,
+    Expression<String>? instructions,
+    Expression<int>? version,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (eventId != null) 'event_id': eventId,
+      if (staffId != null) 'staff_id': staffId,
+      if (role != null) 'role': role,
+      if (capabilities != null) 'capabilities': capabilities,
+      if (gateName != null) 'gate_name': gateName,
+      if (shiftStart != null) 'shift_start': shiftStart,
+      if (shiftEnd != null) 'shift_end': shiftEnd,
+      if (instructions != null) 'instructions': instructions,
+      if (version != null) 'version': version,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  MyEventAssignmentsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? eventId,
+    Value<int>? staffId,
+    Value<String>? role,
+    Value<String>? capabilities,
+    Value<String>? gateName,
+    Value<DateTime?>? shiftStart,
+    Value<DateTime?>? shiftEnd,
+    Value<String>? instructions,
+    Value<int>? version,
+    Value<DateTime?>? updatedAt,
+  }) {
+    return MyEventAssignmentsTableCompanion(
+      id: id ?? this.id,
+      eventId: eventId ?? this.eventId,
+      staffId: staffId ?? this.staffId,
+      role: role ?? this.role,
+      capabilities: capabilities ?? this.capabilities,
+      gateName: gateName ?? this.gateName,
+      shiftStart: shiftStart ?? this.shiftStart,
+      shiftEnd: shiftEnd ?? this.shiftEnd,
+      instructions: instructions ?? this.instructions,
+      version: version ?? this.version,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<int>(eventId.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<int>(staffId.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (capabilities.present) {
+      map['capabilities'] = Variable<String>(capabilities.value);
+    }
+    if (gateName.present) {
+      map['gate_name'] = Variable<String>(gateName.value);
+    }
+    if (shiftStart.present) {
+      map['shift_start'] = Variable<DateTime>(shiftStart.value);
+    }
+    if (shiftEnd.present) {
+      map['shift_end'] = Variable<DateTime>(shiftEnd.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MyEventAssignmentsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('staffId: $staffId, ')
+          ..write('role: $role, ')
+          ..write('capabilities: $capabilities, ')
+          ..write('gateName: $gateName, ')
+          ..write('shiftStart: $shiftStart, ')
+          ..write('shiftEnd: $shiftEnd, ')
+          ..write('instructions: $instructions, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CheckInLogsTableTable extends CheckInLogsTable
+    with TableInfo<$CheckInLogsTableTable, LocalCheckInLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CheckInLogsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _guestIdMeta = const VerificationMeta(
+    'guestId',
+  );
+  @override
+  late final GeneratedColumn<int> guestId = GeneratedColumn<int>(
+    'guest_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _guestNameMeta = const VerificationMeta(
+    'guestName',
+  );
+  @override
+  late final GeneratedColumn<String> guestName = GeneratedColumn<String>(
+    'guest_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<int> staffId = GeneratedColumn<int>(
+    'staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _staffNameMeta = const VerificationMeta(
+    'staffName',
+  );
+  @override
+  late final GeneratedColumn<String> staffName = GeneratedColumn<String>(
+    'staff_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _companionsCountMeta = const VerificationMeta(
+    'companionsCount',
+  );
+  @override
+  late final GeneratedColumn<int> companionsCount = GeneratedColumn<int>(
+    'companions_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
+    'idempotencyKey',
+  );
+  @override
+  late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
+    'idempotency_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _scannedAtMeta = const VerificationMeta(
+    'scannedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scannedAt = GeneratedColumn<DateTime>(
+    'scanned_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gateNameMeta = const VerificationMeta(
+    'gateName',
+  );
+  @override
+  late final GeneratedColumn<String> gateName = GeneratedColumn<String>(
+    'gate_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    guestId,
+    guestName,
+    staffId,
+    staffName,
+    companionsCount,
+    idempotencyKey,
+    scannedAt,
+    gateName,
+    timestamp,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'checkin_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalCheckInLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('guest_id')) {
+      context.handle(
+        _guestIdMeta,
+        guestId.isAcceptableOrUnknown(data['guest_id']!, _guestIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guestIdMeta);
+    }
+    if (data.containsKey('guest_name')) {
+      context.handle(
+        _guestNameMeta,
+        guestName.isAcceptableOrUnknown(data['guest_name']!, _guestNameMeta),
+      );
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    }
+    if (data.containsKey('staff_name')) {
+      context.handle(
+        _staffNameMeta,
+        staffName.isAcceptableOrUnknown(data['staff_name']!, _staffNameMeta),
+      );
+    }
+    if (data.containsKey('companions_count')) {
+      context.handle(
+        _companionsCountMeta,
+        companionsCount.isAcceptableOrUnknown(
+          data['companions_count']!,
+          _companionsCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('idempotency_key')) {
+      context.handle(
+        _idempotencyKeyMeta,
+        idempotencyKey.isAcceptableOrUnknown(
+          data['idempotency_key']!,
+          _idempotencyKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scanned_at')) {
+      context.handle(
+        _scannedAtMeta,
+        scannedAt.isAcceptableOrUnknown(data['scanned_at']!, _scannedAtMeta),
+      );
+    }
+    if (data.containsKey('gate_name')) {
+      context.handle(
+        _gateNameMeta,
+        gateName.isAcceptableOrUnknown(data['gate_name']!, _gateNameMeta),
+      );
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalCheckInLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalCheckInLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      guestId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}guest_id'],
+      )!,
+      guestName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}guest_name'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_id'],
+      ),
+      staffName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_name'],
+      )!,
+      companionsCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}companions_count'],
+      )!,
+      idempotencyKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idempotency_key'],
+      )!,
+      scannedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scanned_at'],
+      ),
+      gateName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gate_name'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+    );
+  }
+
+  @override
+  $CheckInLogsTableTable createAlias(String alias) {
+    return $CheckInLogsTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
+  final int id;
+  final int guestId;
+  final String guestName;
+  final int? staffId;
+  final String staffName;
+  final int companionsCount;
+  final String idempotencyKey;
+  final DateTime? scannedAt;
+  final String gateName;
+  final DateTime timestamp;
+  const LocalCheckInLog({
+    required this.id,
+    required this.guestId,
+    required this.guestName,
+    this.staffId,
+    required this.staffName,
+    required this.companionsCount,
+    required this.idempotencyKey,
+    this.scannedAt,
+    required this.gateName,
+    required this.timestamp,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['guest_id'] = Variable<int>(guestId);
+    map['guest_name'] = Variable<String>(guestName);
+    if (!nullToAbsent || staffId != null) {
+      map['staff_id'] = Variable<int>(staffId);
+    }
+    map['staff_name'] = Variable<String>(staffName);
+    map['companions_count'] = Variable<int>(companionsCount);
+    map['idempotency_key'] = Variable<String>(idempotencyKey);
+    if (!nullToAbsent || scannedAt != null) {
+      map['scanned_at'] = Variable<DateTime>(scannedAt);
+    }
+    map['gate_name'] = Variable<String>(gateName);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    return map;
+  }
+
+  CheckInLogsTableCompanion toCompanion(bool nullToAbsent) {
+    return CheckInLogsTableCompanion(
+      id: Value(id),
+      guestId: Value(guestId),
+      guestName: Value(guestName),
+      staffId: staffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffId),
+      staffName: Value(staffName),
+      companionsCount: Value(companionsCount),
+      idempotencyKey: Value(idempotencyKey),
+      scannedAt: scannedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scannedAt),
+      gateName: Value(gateName),
+      timestamp: Value(timestamp),
+    );
+  }
+
+  factory LocalCheckInLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalCheckInLog(
+      id: serializer.fromJson<int>(json['id']),
+      guestId: serializer.fromJson<int>(json['guestId']),
+      guestName: serializer.fromJson<String>(json['guestName']),
+      staffId: serializer.fromJson<int?>(json['staffId']),
+      staffName: serializer.fromJson<String>(json['staffName']),
+      companionsCount: serializer.fromJson<int>(json['companionsCount']),
+      idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
+      scannedAt: serializer.fromJson<DateTime?>(json['scannedAt']),
+      gateName: serializer.fromJson<String>(json['gateName']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'guestId': serializer.toJson<int>(guestId),
+      'guestName': serializer.toJson<String>(guestName),
+      'staffId': serializer.toJson<int?>(staffId),
+      'staffName': serializer.toJson<String>(staffName),
+      'companionsCount': serializer.toJson<int>(companionsCount),
+      'idempotencyKey': serializer.toJson<String>(idempotencyKey),
+      'scannedAt': serializer.toJson<DateTime?>(scannedAt),
+      'gateName': serializer.toJson<String>(gateName),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+    };
+  }
+
+  LocalCheckInLog copyWith({
+    int? id,
+    int? guestId,
+    String? guestName,
+    Value<int?> staffId = const Value.absent(),
+    String? staffName,
+    int? companionsCount,
+    String? idempotencyKey,
+    Value<DateTime?> scannedAt = const Value.absent(),
+    String? gateName,
+    DateTime? timestamp,
+  }) => LocalCheckInLog(
+    id: id ?? this.id,
+    guestId: guestId ?? this.guestId,
+    guestName: guestName ?? this.guestName,
+    staffId: staffId.present ? staffId.value : this.staffId,
+    staffName: staffName ?? this.staffName,
+    companionsCount: companionsCount ?? this.companionsCount,
+    idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+    scannedAt: scannedAt.present ? scannedAt.value : this.scannedAt,
+    gateName: gateName ?? this.gateName,
+    timestamp: timestamp ?? this.timestamp,
+  );
+  LocalCheckInLog copyWithCompanion(CheckInLogsTableCompanion data) {
+    return LocalCheckInLog(
+      id: data.id.present ? data.id.value : this.id,
+      guestId: data.guestId.present ? data.guestId.value : this.guestId,
+      guestName: data.guestName.present ? data.guestName.value : this.guestName,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      staffName: data.staffName.present ? data.staffName.value : this.staffName,
+      companionsCount: data.companionsCount.present
+          ? data.companionsCount.value
+          : this.companionsCount,
+      idempotencyKey: data.idempotencyKey.present
+          ? data.idempotencyKey.value
+          : this.idempotencyKey,
+      scannedAt: data.scannedAt.present ? data.scannedAt.value : this.scannedAt,
+      gateName: data.gateName.present ? data.gateName.value : this.gateName,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCheckInLog(')
+          ..write('id: $id, ')
+          ..write('guestId: $guestId, ')
+          ..write('guestName: $guestName, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffName: $staffName, ')
+          ..write('companionsCount: $companionsCount, ')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('gateName: $gateName, ')
+          ..write('timestamp: $timestamp')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    guestId,
+    guestName,
+    staffId,
+    staffName,
+    companionsCount,
+    idempotencyKey,
+    scannedAt,
+    gateName,
+    timestamp,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalCheckInLog &&
+          other.id == this.id &&
+          other.guestId == this.guestId &&
+          other.guestName == this.guestName &&
+          other.staffId == this.staffId &&
+          other.staffName == this.staffName &&
+          other.companionsCount == this.companionsCount &&
+          other.idempotencyKey == this.idempotencyKey &&
+          other.scannedAt == this.scannedAt &&
+          other.gateName == this.gateName &&
+          other.timestamp == this.timestamp);
+}
+
+class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
+  final Value<int> id;
+  final Value<int> guestId;
+  final Value<String> guestName;
+  final Value<int?> staffId;
+  final Value<String> staffName;
+  final Value<int> companionsCount;
+  final Value<String> idempotencyKey;
+  final Value<DateTime?> scannedAt;
+  final Value<String> gateName;
+  final Value<DateTime> timestamp;
+  const CheckInLogsTableCompanion({
+    this.id = const Value.absent(),
+    this.guestId = const Value.absent(),
+    this.guestName = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffName = const Value.absent(),
+    this.companionsCount = const Value.absent(),
+    this.idempotencyKey = const Value.absent(),
+    this.scannedAt = const Value.absent(),
+    this.gateName = const Value.absent(),
+    this.timestamp = const Value.absent(),
+  });
+  CheckInLogsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int guestId,
+    this.guestName = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffName = const Value.absent(),
+    this.companionsCount = const Value.absent(),
+    this.idempotencyKey = const Value.absent(),
+    this.scannedAt = const Value.absent(),
+    this.gateName = const Value.absent(),
+    required DateTime timestamp,
+  }) : guestId = Value(guestId),
+       timestamp = Value(timestamp);
+  static Insertable<LocalCheckInLog> custom({
+    Expression<int>? id,
+    Expression<int>? guestId,
+    Expression<String>? guestName,
+    Expression<int>? staffId,
+    Expression<String>? staffName,
+    Expression<int>? companionsCount,
+    Expression<String>? idempotencyKey,
+    Expression<DateTime>? scannedAt,
+    Expression<String>? gateName,
+    Expression<DateTime>? timestamp,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (guestId != null) 'guest_id': guestId,
+      if (guestName != null) 'guest_name': guestName,
+      if (staffId != null) 'staff_id': staffId,
+      if (staffName != null) 'staff_name': staffName,
+      if (companionsCount != null) 'companions_count': companionsCount,
+      if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (scannedAt != null) 'scanned_at': scannedAt,
+      if (gateName != null) 'gate_name': gateName,
+      if (timestamp != null) 'timestamp': timestamp,
+    });
+  }
+
+  CheckInLogsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? guestId,
+    Value<String>? guestName,
+    Value<int?>? staffId,
+    Value<String>? staffName,
+    Value<int>? companionsCount,
+    Value<String>? idempotencyKey,
+    Value<DateTime?>? scannedAt,
+    Value<String>? gateName,
+    Value<DateTime>? timestamp,
+  }) {
+    return CheckInLogsTableCompanion(
+      id: id ?? this.id,
+      guestId: guestId ?? this.guestId,
+      guestName: guestName ?? this.guestName,
+      staffId: staffId ?? this.staffId,
+      staffName: staffName ?? this.staffName,
+      companionsCount: companionsCount ?? this.companionsCount,
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      scannedAt: scannedAt ?? this.scannedAt,
+      gateName: gateName ?? this.gateName,
+      timestamp: timestamp ?? this.timestamp,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (guestId.present) {
+      map['guest_id'] = Variable<int>(guestId.value);
+    }
+    if (guestName.present) {
+      map['guest_name'] = Variable<String>(guestName.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<int>(staffId.value);
+    }
+    if (staffName.present) {
+      map['staff_name'] = Variable<String>(staffName.value);
+    }
+    if (companionsCount.present) {
+      map['companions_count'] = Variable<int>(companionsCount.value);
+    }
+    if (idempotencyKey.present) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (scannedAt.present) {
+      map['scanned_at'] = Variable<DateTime>(scannedAt.value);
+    }
+    if (gateName.present) {
+      map['gate_name'] = Variable<String>(gateName.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckInLogsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('guestId: $guestId, ')
+          ..write('guestName: $guestName, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffName: $staffName, ')
+          ..write('companionsCount: $companionsCount, ')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('gateName: $gateName, ')
+          ..write('timestamp: $timestamp')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PendingScansTable extends PendingScans
     with TableInfo<$PendingScansTable, PendingScan> {
   @override
@@ -9612,6 +10967,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $StaffTableTable staffTable = $StaffTableTable(this);
+  late final $MyEventAssignmentsTableTable myEventAssignmentsTable =
+      $MyEventAssignmentsTableTable(this);
+  late final $CheckInLogsTableTable checkInLogsTable = $CheckInLogsTableTable(
+    this,
+  );
   late final $PendingScansTable pendingScans = $PendingScansTable(this);
   late final $SyncMetadataTableTable syncMetadataTable =
       $SyncMetadataTableTable(this);
@@ -9636,6 +10996,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tasksTable,
     staffShiftsTable,
     staffTable,
+    myEventAssignmentsTable,
+    checkInLogsTable,
     pendingScans,
     syncMetadataTable,
     outboxMutationsTable,
@@ -10017,6 +11379,8 @@ typedef $$EventsTableTableCreateCompanionBuilder =
       Value<int> pendingGuests,
       Value<int> checkedInGuests,
       Value<int> confirmedPeople,
+      Value<int?> createdById,
+      Value<bool> isSupervised,
       Value<int> version,
       Value<DateTime?> updatedAt,
     });
@@ -10043,6 +11407,8 @@ typedef $$EventsTableTableUpdateCompanionBuilder =
       Value<int> pendingGuests,
       Value<int> checkedInGuests,
       Value<int> confirmedPeople,
+      Value<int?> createdById,
+      Value<bool> isSupervised,
       Value<int> version,
       Value<DateTime?> updatedAt,
     });
@@ -10158,6 +11524,16 @@ class $$EventsTableTableFilterComposer
 
   ColumnFilters<int> get confirmedPeople => $composableBuilder(
     column: $table.confirmedPeople,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdById => $composableBuilder(
+    column: $table.createdById,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSupervised => $composableBuilder(
+    column: $table.isSupervised,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10286,6 +11662,16 @@ class $$EventsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get createdById => $composableBuilder(
+    column: $table.createdById,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSupervised => $composableBuilder(
+    column: $table.isSupervised,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get version => $composableBuilder(
     column: $table.version,
     builder: (column) => ColumnOrderings(column),
@@ -10395,6 +11781,16 @@ class $$EventsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get createdById => $composableBuilder(
+    column: $table.createdById,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isSupervised => $composableBuilder(
+    column: $table.isSupervised,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
 
@@ -10454,6 +11850,8 @@ class $$EventsTableTableTableManager
                 Value<int> pendingGuests = const Value.absent(),
                 Value<int> checkedInGuests = const Value.absent(),
                 Value<int> confirmedPeople = const Value.absent(),
+                Value<int?> createdById = const Value.absent(),
+                Value<bool> isSupervised = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
               }) => EventsTableCompanion(
@@ -10478,6 +11876,8 @@ class $$EventsTableTableTableManager
                 pendingGuests: pendingGuests,
                 checkedInGuests: checkedInGuests,
                 confirmedPeople: confirmedPeople,
+                createdById: createdById,
+                isSupervised: isSupervised,
                 version: version,
                 updatedAt: updatedAt,
               ),
@@ -10504,6 +11904,8 @@ class $$EventsTableTableTableManager
                 Value<int> pendingGuests = const Value.absent(),
                 Value<int> checkedInGuests = const Value.absent(),
                 Value<int> confirmedPeople = const Value.absent(),
+                Value<int?> createdById = const Value.absent(),
+                Value<bool> isSupervised = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
               }) => EventsTableCompanion.insert(
@@ -10528,6 +11930,8 @@ class $$EventsTableTableTableManager
                 pendingGuests: pendingGuests,
                 checkedInGuests: checkedInGuests,
                 confirmedPeople: confirmedPeople,
+                createdById: createdById,
+                isSupervised: isSupervised,
                 version: version,
                 updatedAt: updatedAt,
               ),
@@ -13079,6 +14483,638 @@ typedef $$StaffTableTableProcessedTableManager =
       LocalStaff,
       PrefetchHooks Function()
     >;
+typedef $$MyEventAssignmentsTableTableCreateCompanionBuilder =
+    MyEventAssignmentsTableCompanion Function({
+      Value<int> id,
+      required int eventId,
+      required int staffId,
+      required String role,
+      Value<String> capabilities,
+      Value<String> gateName,
+      Value<DateTime?> shiftStart,
+      Value<DateTime?> shiftEnd,
+      Value<String> instructions,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+typedef $$MyEventAssignmentsTableTableUpdateCompanionBuilder =
+    MyEventAssignmentsTableCompanion Function({
+      Value<int> id,
+      Value<int> eventId,
+      Value<int> staffId,
+      Value<String> role,
+      Value<String> capabilities,
+      Value<String> gateName,
+      Value<DateTime?> shiftStart,
+      Value<DateTime?> shiftEnd,
+      Value<String> instructions,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+
+class $$MyEventAssignmentsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $MyEventAssignmentsTableTable> {
+  $$MyEventAssignmentsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get capabilities => $composableBuilder(
+    column: $table.capabilities,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gateName => $composableBuilder(
+    column: $table.gateName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get shiftStart => $composableBuilder(
+    column: $table.shiftStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get shiftEnd => $composableBuilder(
+    column: $table.shiftEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MyEventAssignmentsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $MyEventAssignmentsTableTable> {
+  $$MyEventAssignmentsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get capabilities => $composableBuilder(
+    column: $table.capabilities,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gateName => $composableBuilder(
+    column: $table.gateName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get shiftStart => $composableBuilder(
+    column: $table.shiftStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get shiftEnd => $composableBuilder(
+    column: $table.shiftEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MyEventAssignmentsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MyEventAssignmentsTableTable> {
+  $$MyEventAssignmentsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<int> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get capabilities => $composableBuilder(
+    column: $table.capabilities,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get gateName =>
+      $composableBuilder(column: $table.gateName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get shiftStart => $composableBuilder(
+    column: $table.shiftStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get shiftEnd =>
+      $composableBuilder(column: $table.shiftEnd, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MyEventAssignmentsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MyEventAssignmentsTableTable,
+          LocalEventAssignment,
+          $$MyEventAssignmentsTableTableFilterComposer,
+          $$MyEventAssignmentsTableTableOrderingComposer,
+          $$MyEventAssignmentsTableTableAnnotationComposer,
+          $$MyEventAssignmentsTableTableCreateCompanionBuilder,
+          $$MyEventAssignmentsTableTableUpdateCompanionBuilder,
+          (
+            LocalEventAssignment,
+            BaseReferences<
+              _$AppDatabase,
+              $MyEventAssignmentsTableTable,
+              LocalEventAssignment
+            >,
+          ),
+          LocalEventAssignment,
+          PrefetchHooks Function()
+        > {
+  $$MyEventAssignmentsTableTableTableManager(
+    _$AppDatabase db,
+    $MyEventAssignmentsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MyEventAssignmentsTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$MyEventAssignmentsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MyEventAssignmentsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> eventId = const Value.absent(),
+                Value<int> staffId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> capabilities = const Value.absent(),
+                Value<String> gateName = const Value.absent(),
+                Value<DateTime?> shiftStart = const Value.absent(),
+                Value<DateTime?> shiftEnd = const Value.absent(),
+                Value<String> instructions = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => MyEventAssignmentsTableCompanion(
+                id: id,
+                eventId: eventId,
+                staffId: staffId,
+                role: role,
+                capabilities: capabilities,
+                gateName: gateName,
+                shiftStart: shiftStart,
+                shiftEnd: shiftEnd,
+                instructions: instructions,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int eventId,
+                required int staffId,
+                required String role,
+                Value<String> capabilities = const Value.absent(),
+                Value<String> gateName = const Value.absent(),
+                Value<DateTime?> shiftStart = const Value.absent(),
+                Value<DateTime?> shiftEnd = const Value.absent(),
+                Value<String> instructions = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => MyEventAssignmentsTableCompanion.insert(
+                id: id,
+                eventId: eventId,
+                staffId: staffId,
+                role: role,
+                capabilities: capabilities,
+                gateName: gateName,
+                shiftStart: shiftStart,
+                shiftEnd: shiftEnd,
+                instructions: instructions,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MyEventAssignmentsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MyEventAssignmentsTableTable,
+      LocalEventAssignment,
+      $$MyEventAssignmentsTableTableFilterComposer,
+      $$MyEventAssignmentsTableTableOrderingComposer,
+      $$MyEventAssignmentsTableTableAnnotationComposer,
+      $$MyEventAssignmentsTableTableCreateCompanionBuilder,
+      $$MyEventAssignmentsTableTableUpdateCompanionBuilder,
+      (
+        LocalEventAssignment,
+        BaseReferences<
+          _$AppDatabase,
+          $MyEventAssignmentsTableTable,
+          LocalEventAssignment
+        >,
+      ),
+      LocalEventAssignment,
+      PrefetchHooks Function()
+    >;
+typedef $$CheckInLogsTableTableCreateCompanionBuilder =
+    CheckInLogsTableCompanion Function({
+      Value<int> id,
+      required int guestId,
+      Value<String> guestName,
+      Value<int?> staffId,
+      Value<String> staffName,
+      Value<int> companionsCount,
+      Value<String> idempotencyKey,
+      Value<DateTime?> scannedAt,
+      Value<String> gateName,
+      required DateTime timestamp,
+    });
+typedef $$CheckInLogsTableTableUpdateCompanionBuilder =
+    CheckInLogsTableCompanion Function({
+      Value<int> id,
+      Value<int> guestId,
+      Value<String> guestName,
+      Value<int?> staffId,
+      Value<String> staffName,
+      Value<int> companionsCount,
+      Value<String> idempotencyKey,
+      Value<DateTime?> scannedAt,
+      Value<String> gateName,
+      Value<DateTime> timestamp,
+    });
+
+class $$CheckInLogsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $CheckInLogsTableTable> {
+  $$CheckInLogsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get guestId => $composableBuilder(
+    column: $table.guestId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get guestName => $composableBuilder(
+    column: $table.guestName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffName => $composableBuilder(
+    column: $table.staffName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get companionsCount => $composableBuilder(
+    column: $table.companionsCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gateName => $composableBuilder(
+    column: $table.gateName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CheckInLogsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $CheckInLogsTableTable> {
+  $$CheckInLogsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get guestId => $composableBuilder(
+    column: $table.guestId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get guestName => $composableBuilder(
+    column: $table.guestName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffName => $composableBuilder(
+    column: $table.staffName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get companionsCount => $composableBuilder(
+    column: $table.companionsCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gateName => $composableBuilder(
+    column: $table.gateName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CheckInLogsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CheckInLogsTableTable> {
+  $$CheckInLogsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get guestId =>
+      $composableBuilder(column: $table.guestId, builder: (column) => column);
+
+  GeneratedColumn<String> get guestName =>
+      $composableBuilder(column: $table.guestName, builder: (column) => column);
+
+  GeneratedColumn<int> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<String> get staffName =>
+      $composableBuilder(column: $table.staffName, builder: (column) => column);
+
+  GeneratedColumn<int> get companionsCount => $composableBuilder(
+    column: $table.companionsCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get scannedAt =>
+      $composableBuilder(column: $table.scannedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get gateName =>
+      $composableBuilder(column: $table.gateName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+}
+
+class $$CheckInLogsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CheckInLogsTableTable,
+          LocalCheckInLog,
+          $$CheckInLogsTableTableFilterComposer,
+          $$CheckInLogsTableTableOrderingComposer,
+          $$CheckInLogsTableTableAnnotationComposer,
+          $$CheckInLogsTableTableCreateCompanionBuilder,
+          $$CheckInLogsTableTableUpdateCompanionBuilder,
+          (
+            LocalCheckInLog,
+            BaseReferences<
+              _$AppDatabase,
+              $CheckInLogsTableTable,
+              LocalCheckInLog
+            >,
+          ),
+          LocalCheckInLog,
+          PrefetchHooks Function()
+        > {
+  $$CheckInLogsTableTableTableManager(
+    _$AppDatabase db,
+    $CheckInLogsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CheckInLogsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CheckInLogsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CheckInLogsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> guestId = const Value.absent(),
+                Value<String> guestName = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
+                Value<String> staffName = const Value.absent(),
+                Value<int> companionsCount = const Value.absent(),
+                Value<String> idempotencyKey = const Value.absent(),
+                Value<DateTime?> scannedAt = const Value.absent(),
+                Value<String> gateName = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+              }) => CheckInLogsTableCompanion(
+                id: id,
+                guestId: guestId,
+                guestName: guestName,
+                staffId: staffId,
+                staffName: staffName,
+                companionsCount: companionsCount,
+                idempotencyKey: idempotencyKey,
+                scannedAt: scannedAt,
+                gateName: gateName,
+                timestamp: timestamp,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int guestId,
+                Value<String> guestName = const Value.absent(),
+                Value<int?> staffId = const Value.absent(),
+                Value<String> staffName = const Value.absent(),
+                Value<int> companionsCount = const Value.absent(),
+                Value<String> idempotencyKey = const Value.absent(),
+                Value<DateTime?> scannedAt = const Value.absent(),
+                Value<String> gateName = const Value.absent(),
+                required DateTime timestamp,
+              }) => CheckInLogsTableCompanion.insert(
+                id: id,
+                guestId: guestId,
+                guestName: guestName,
+                staffId: staffId,
+                staffName: staffName,
+                companionsCount: companionsCount,
+                idempotencyKey: idempotencyKey,
+                scannedAt: scannedAt,
+                gateName: gateName,
+                timestamp: timestamp,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CheckInLogsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CheckInLogsTableTable,
+      LocalCheckInLog,
+      $$CheckInLogsTableTableFilterComposer,
+      $$CheckInLogsTableTableOrderingComposer,
+      $$CheckInLogsTableTableAnnotationComposer,
+      $$CheckInLogsTableTableCreateCompanionBuilder,
+      $$CheckInLogsTableTableUpdateCompanionBuilder,
+      (
+        LocalCheckInLog,
+        BaseReferences<_$AppDatabase, $CheckInLogsTableTable, LocalCheckInLog>,
+      ),
+      LocalCheckInLog,
+      PrefetchHooks Function()
+    >;
 typedef $$PendingScansTableCreateCompanionBuilder =
     PendingScansCompanion Function({
       required String idempotencyKey,
@@ -14421,6 +16457,13 @@ class $AppDatabaseManager {
       $$StaffShiftsTableTableTableManager(_db, _db.staffShiftsTable);
   $$StaffTableTableTableManager get staffTable =>
       $$StaffTableTableTableManager(_db, _db.staffTable);
+  $$MyEventAssignmentsTableTableTableManager get myEventAssignmentsTable =>
+      $$MyEventAssignmentsTableTableTableManager(
+        _db,
+        _db.myEventAssignmentsTable,
+      );
+  $$CheckInLogsTableTableTableManager get checkInLogsTable =>
+      $$CheckInLogsTableTableTableManager(_db, _db.checkInLogsTable);
   $$PendingScansTableTableManager get pendingScans =>
       $$PendingScansTableTableManager(_db, _db.pendingScans);
   $$SyncMetadataTableTableTableManager get syncMetadataTable =>

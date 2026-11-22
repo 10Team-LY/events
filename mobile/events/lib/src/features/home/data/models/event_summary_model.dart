@@ -45,6 +45,73 @@ class GuestSummaryModel {
   }
 }
 
+class EventStaffAssignmentModel {
+  final int id;
+  final int staffId;
+  final String username;
+  final String fullName;
+  final String phone;
+  final String role;
+  final List<String> capabilities;
+  final String gateName;
+  final String instructions;
+
+  const EventStaffAssignmentModel({
+    required this.id,
+    required this.staffId,
+    this.username = '',
+    this.fullName = '',
+    this.phone = '',
+    this.role = 'gate_scanner',
+    this.capabilities = const [],
+    this.gateName = '',
+    this.instructions = '',
+  });
+
+  String get displayName => fullName.isNotEmpty ? fullName : username;
+
+  String get initials {
+    final name = displayName.trim();
+    if (name.isEmpty) return 'S';
+    final parts = name.split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase();
+  }
+
+  factory EventStaffAssignmentModel.fromJson(Map<String, dynamic> json) {
+    return EventStaffAssignmentModel(
+      id: json['id'] as int? ?? 0,
+      staffId: json['staff'] as int? ?? (json['staff_id'] as int? ?? 0),
+      username: json['staff_username'] as String? ?? (json['username'] as String? ?? ''),
+      fullName: json['staff_full_name'] as String? ?? (json['full_name'] as String? ?? ''),
+      phone: json['staff_phone'] as String? ?? (json['phone'] as String? ?? ''),
+      role: json['role'] as String? ?? 'gate_scanner',
+      capabilities: (json['capabilities'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
+      gateName: json['gate_name'] as String? ?? '',
+      instructions: json['instructions'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'staff': staffId,
+      'staff_username': username,
+      'staff_full_name': fullName,
+      'staff_phone': phone,
+      'role': role,
+      'capabilities': capabilities,
+      'gate_name': gateName,
+      'instructions': instructions,
+    };
+  }
+}
+
 class EventSummaryModel {
   final int id;
   final String title;
@@ -66,6 +133,7 @@ class EventSummaryModel {
   final int confirmedCount;
   final int checkedInCount;
   final GuestSummaryModel guestSummary;
+  final List<EventStaffAssignmentModel> assignedStaffMembers;
 
   const EventSummaryModel({
     required this.id,
@@ -88,6 +156,7 @@ class EventSummaryModel {
     this.confirmedCount = 0,
     this.checkedInCount = 0,
     this.guestSummary = const GuestSummaryModel(),
+    this.assignedStaffMembers = const [],
   });
 
   bool get isDraft => status.toLowerCase() == 'draft';
@@ -165,6 +234,10 @@ class EventSummaryModel {
       guestSummary: json['guest_summary'] != null && json['guest_summary'] is Map<String, dynamic>
           ? GuestSummaryModel.fromJson(json['guest_summary'] as Map<String, dynamic>)
           : const GuestSummaryModel(),
+      assignedStaffMembers: (json['assigned_staff_members'] as List<dynamic>?)
+              ?.map((e) => EventStaffAssignmentModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
   }
 
@@ -224,6 +297,7 @@ class EventSummaryModel {
       'confirmed_count': confirmedCount,
       'checked_in_count': checkedInCount,
       'guest_summary': guestSummary.toJson(),
+      'assigned_staff_members': assignedStaffMembers.map((e) => e.toJson()).toList(),
     };
   }
 }

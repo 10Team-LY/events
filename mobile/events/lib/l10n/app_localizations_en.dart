@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'GuestFlow';
+  String get appTitle => 'MARASEM';
 
   @override
   String get welcomeBack => 'Welcome back';
@@ -65,7 +65,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createYourAccount => 'Create your account';
 
   @override
-  String get signupSubtitle => 'Start managing your events with GuestFlow.';
+  String get signupSubtitle => 'Start managing your events with MARASEM.';
 
   @override
   String get workspaceSlug => 'Workspace Slug';
@@ -284,7 +284,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceSubtitle =>
-      'Customize how GuestFlow looks on your device';
+      'Customize how MARASEM looks on your device';
 
   @override
   String get themeModeLabel => 'Theme Mode';
@@ -2045,7 +2045,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqOfflineCheckinDesc =>
-      'GuestFlow uses a local-first SQLite database. You can continue scanning tickets seamlessly even if the internet drops. Scans are queued securely and automatically synchronize when connectivity is restored.';
+      'MARASEM uses a local-first SQLite database. You can continue scanning tickets seamlessly even if the internet drops. Scans are queued securely and automatically synchronize when connectivity is restored.';
 
   @override
   String get faqStaffManagementTitle =>
@@ -2082,7 +2082,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openExternalLinkError => 'Could not open external link';
 
   @override
-  String get appVersionLabel => 'GuestFlow Platform';
+  String get appVersionLabel => 'MARASEM Platform';
 
   @override
   String get appVersionBuild => 'Version 1.0.0 (Build 1)';
@@ -2122,7 +2122,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutConfirmMessage =>
-      'Are you sure you want to sign out from GuestFlow?';
+      'Are you sure you want to sign out from MARASEM?';
 
   @override
   String get analyticsTitle => 'Analytics & Reports';
@@ -2455,7 +2455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsPermissionRequiredDesc =>
-      'GuestFlow needs permission to access your contacts to import them. Please enable contacts permission in your device settings.';
+      'MARASEM needs permission to access your contacts to import them. Please enable contacts permission in your device settings.';
 
   @override
   String get openSettings => 'Open Settings';
@@ -2761,4 +2761,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefCannotMute => 'Critical notifications cannot be muted';
+
+  @override
+  String get roleSupervisor => 'Supervisor';
+
+  @override
+  String get roleGateScanner => 'Gate Scanner';
+
+  @override
+  String get roleReception => 'Reception';
+
+  @override
+  String get roleUsher => 'Usher';
+
+  @override
+  String get supervisorDescription =>
+      'Supervisors can create their own events, manage attendees, gates, and operational tasks';
+
+  @override
+  String get pendingScansWarningTitle => 'Pending Scans Alert';
+
+  @override
+  String pendingScansWarningDesc(int count) {
+    return 'There are $count pending scans waiting to upload. Logging out now may cause data loss.';
+  }
+
+  @override
+  String get undoCheckIn => 'Undo Check-In';
+
+  @override
+  String get ticketAlreadyScannedTitle => 'Ticket Already Scanned!';
+
+  @override
+  String scanGateInfo(String gate) {
+    return 'Gate: $gate';
+  }
+
+  @override
+  String scanStaffInfo(String staff) {
+    return 'Staff: $staff';
+  }
 }

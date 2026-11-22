@@ -32,6 +32,7 @@ class _FakeStaffRepository extends Fake implements StaffRepository {
     required String phoneNumber,
     String? email,
     List<int>? eventIds,
+    String? defaultRole,
   }) async {
     final staff = StaffMemberModel(
       id: 99,
@@ -39,6 +40,7 @@ class _FakeStaffRepository extends Fake implements StaffRepository {
       phoneNumber: phoneNumber,
       email: email ?? '',
       role: 'staff',
+      defaultRole: defaultRole ?? 'gate_scanner',
       isActive: true,
       status: 'active',
       assignedEventsCount: eventIds?.length ?? 0,

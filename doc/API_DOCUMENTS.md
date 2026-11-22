@@ -159,17 +159,48 @@ This document serves as the single source of truth for all REST API endpoints pr
     "username": "sarah_staff",
     "email": "sarah@acme.com",
     "role": "staff",
+    "default_role": "supervisor",
     "tenant_slug": "123e4567-e89b-12d3-a456-426614174000",
     "permissions": [
       "dashboard.read",
       "events.read",
+      "events.write",
       "guests.read",
       "guests.write",
-      "tasks.read"
+      "tasks.read",
+      "tasks.write"
     ],
     "first_name": "Sarah",
     "last_name": "Connor",
-    "phone_number": "+1234567890"
+    "phone_number": "+1234567890",
+    "assignments": [
+      {
+        "id": 10,
+        "event_id": 5,
+        "event_title": "Grand Gala 2026",
+        "role": "supervisor",
+        "capabilities": [
+          "create_events",
+          "edit_own_events",
+          "manage_event_guests",
+          "manage_event_staff",
+          "manage_event_tables",
+          "manage_event_tasks",
+          "view_event_reports",
+          "scan_tickets",
+          "manual_checkin",
+          "view_guests",
+          "view_phone_numbers",
+          "edit_rsvp",
+          "seat_guests",
+          "complete_tasks"
+        ],
+        "gate_name": "Gate A",
+        "shift_start": "2026-10-25T18:00:00Z",
+        "shift_end": "2026-10-25T23:00:00Z",
+        "instructions": "Lead gate operations and coordinate ushering"
+      }
+    ]
   }
   ```
 
@@ -1289,16 +1320,20 @@ This document serves as the single source of truth for all REST API endpoints pr
 - **Endpoint:** `POST /api/events/check-in/sync/`
 - **Auth:** Authenticated (Gate Staff or Organizer)
 - **Description:** Idempotent bulk sync endpoint for offline scanner check-ins. Accepts an array of scans performed while disconnected. Uses `idempotency_key` and database locking to prevent duplicate check-in entries across devices.
+  - **Conflict Resolution (Earliest Scan Wins):** If an offline scan arrives for a guest already marked as checked-in, the server compares timestamps. If the offline `scanned_at` is earlier than the existing record, the log and attendance timestamps are updated to the earlier offline scan.
+  - **Duplicate Handling:** If an incoming scan is a duplicate with an equal or later timestamp, it gracefully returns `status: "duplicate"` alongside original scan metadata (`original_staff_name`, `original_gate_name`, `original_scanned_at`) without throwing 500 errors.
 - **Request Body:**
   ```json
   {
     "device_id": "pixel-7-gate-a",
+    "gate_name": "Gate A",
     "sync_timestamp": "2026-10-25T19:30:00Z",
     "checkins": [
       {
         "idempotency_key": "c3e981f2-1b12-4f32-8495-234293481023",
         "qr_token": "aBcD1234EfGh5678",
         "companions_count": 1,
+        "gate_name": "Gate A",
         "scanned_at": "2026-10-25T19:28:10Z"
       }
     ]
@@ -1314,12 +1349,53 @@ This document serves as the single source of truth for all REST API endpoints pr
       {
         "idempotency_key": "c3e981f2-1b12-4f32-8495-234293481023",
         "status": "success",
+        "guest_id": 42,
         "guest_name": "Sarah Connor",
         "message": "Checked in successfully."
+      },
+      {
+        "idempotency_key": "d4f092g3-2c23-5g43-9506-345304592134",
+        "status": "duplicate",
+        "guest_id": 43,
+        "guest_name": "John Connor",
+        "message": "Already checked in at Gate B by Michael Scott.",
+        "original_staff_name": "Michael Scott",
+        "original_gate_name": "Gate B",
+        "original_scanned_at": "2026-10-25T19:20:00Z"
       }
     ]
   }
   ```
+
+---
+
+### 2.11 Check-In Undo (`/api/events/check-in/undo/`)
+- **Endpoint:** `POST /api/events/check-in/undo/`
+- **Auth:** Authenticated (Staff with capability or Organizer/Supervisor)
+- **Description:** Reverts a guest's check-in status back to `is_checked_in = false`, resets companions count, and soft-deletes/archives the associated `CheckInLog`. Emits a `ChangeLog` entry for cross-device delta synchronization.
+- **Rules & Gating:**
+  - Regular Staff accounts (`role='staff'` without supervisor privileges) have a strict **60-second undo window** from the moment of check-in to prevent accidental or fraudulent post-entry revocations.
+  - Supervisors and Organizers have unrestricted undo privileges on their supervised events.
+- **Request Body:**
+  ```json
+  {
+    "guest_id": 42,
+    "qr_token": "aBcD1234EfGh5678",
+    "reason": "Accidental scan at Gate A"
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "status": "undone",
+    "guest_id": 42,
+    "message": "Check-in reverted successfully."
+  }
+  ```
+- **Error Responses:**
+  - `400 Bad Request`: When neither `guest_id` nor `qr_token` is provided.
+  - `403 Forbidden`: When staff exceeds the 60-second undo window (`"Undo window expired (allowed within 60s for staff). Contact a supervisor."`) or lacks permission.
+  - `404 Not Found`: When guest is not found or was not checked in.
 
 ---
 

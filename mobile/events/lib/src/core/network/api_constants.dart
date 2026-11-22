@@ -42,6 +42,7 @@ class ApiConstants {
   // Events & Venues
   static const String checkIn = 'events/check-in/';
   static const String checkInSync = 'events/check-in/sync/';
+  static const String checkInUndo = 'events/check-in/undo/';
   static const String eventsDashboard = 'events/dashboard/';
   static const String events = 'events/events/';
   static const String eventsBulkDelete = 'events/events/bulk-delete/';

@@ -61,6 +61,8 @@ class EventsTable extends Table {
   IntColumn get pendingGuests => integer().withDefault(const Constant(0))();
   IntColumn get checkedInGuests => integer().withDefault(const Constant(0))();
   IntColumn get confirmedPeople => integer().withDefault(const Constant(0))();
+  IntColumn get createdById => integer().nullable()();
+  BoolColumn get isSupervised => boolean().withDefault(const Constant(false))();
 
   IntColumn get version => integer().withDefault(const Constant(1))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
@@ -248,6 +250,47 @@ class StaffTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('LocalEventAssignment')
+class MyEventAssignmentsTable extends Table {
+  @override
+  String? get tableName => 'my_event_assignments';
+
+  IntColumn get id => integer()();
+  IntColumn get eventId => integer()();
+  IntColumn get staffId => integer()();
+  TextColumn get role => text()();
+  TextColumn get capabilities => text().withDefault(const Constant('[]'))();
+  TextColumn get gateName => text().withDefault(const Constant(''))();
+  DateTimeColumn get shiftStart => dateTime().nullable()();
+  DateTimeColumn get shiftEnd => dateTime().nullable()();
+  TextColumn get instructions => text().withDefault(const Constant(''))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalCheckInLog')
+class CheckInLogsTable extends Table {
+  @override
+  String? get tableName => 'checkin_logs';
+
+  IntColumn get id => integer()();
+  IntColumn get guestId => integer()();
+  TextColumn get guestName => text().withDefault(const Constant(''))();
+  IntColumn get staffId => integer().nullable()();
+  TextColumn get staffName => text().withDefault(const Constant(''))();
+  IntColumn get companionsCount => integer().withDefault(const Constant(0))();
+  TextColumn get idempotencyKey => text().withDefault(const Constant(''))();
+  DateTimeColumn get scannedAt => dateTime().nullable()();
+  TextColumn get gateName => text().withDefault(const Constant(''))();
+  DateTimeColumn get timestamp => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 class PendingScans extends Table {
   TextColumn get idempotencyKey => text()();
   IntColumn get eventId => integer()();
@@ -351,6 +394,8 @@ class NotificationsTable extends Table {
     TasksTable,
     StaffShiftsTable,
     StaffTable,
+    MyEventAssignmentsTable,
+    CheckInLogsTable,
     PendingScans,
     SyncMetadataTable,
     OutboxMutationsTable,
@@ -362,7 +407,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -374,6 +419,12 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_events_calendar_range ON events (date, ends_at, venue_id, status);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_assignments_event_staff ON my_event_assignments (event_id, staff_id);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_checkin_logs_guest ON checkin_logs (guest_id);',
       );
     },
     onUpgrade: (m, from, to) async {
@@ -396,6 +447,18 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(notificationsTable);
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_notifications_recipient_read ON notifications (recipient_id, is_read, created_at DESC);',
+          );
+        }
+        if (from < 6) {
+          await m.createTable(myEventAssignmentsTable);
+          await m.createTable(checkInLogsTable);
+          await m.addColumn(eventsTable, eventsTable.createdById);
+          await m.addColumn(eventsTable, eventsTable.isSupervised);
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_assignments_event_staff ON my_event_assignments (event_id, staff_id);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_checkin_logs_guest ON checkin_logs (guest_id);',
           );
         }
       }
@@ -460,6 +523,12 @@ class AppDatabase extends _$AppDatabase {
             break;
           case 'staff':
             await (delete(staffTable)..where((t) => t.id.isIn(ids))).go();
+            break;
+          case 'event_staff':
+            await (delete(myEventAssignmentsTable)..where((t) => t.id.isIn(ids))).go();
+            break;
+          case 'checkin_logs':
+            await (delete(checkInLogsTable)..where((t) => t.id.isIn(ids))).go();
             break;
           case 'notifications':
             await (delete(notificationsTable)..where((t) => t.id.isIn(ids))).go();
@@ -548,6 +617,12 @@ class AppDatabase extends _$AppDatabase {
                     0,
                   ),
                 ),
+                createdById: Value(
+                  m['created_by'] is Map
+                      ? _parseNullableInt(m['created_by']['id'])
+                      : _parseNullableInt(m['created_by_id'] ?? m['created_by']),
+                ),
+                isSupervised: Value(_parseBool(m['is_supervised'], false)),
                 version: Value(_parseInt(m['version'], 1)),
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
@@ -663,9 +738,19 @@ class AppDatabase extends _$AppDatabase {
                   m['phone']?.toString() ??
                   m['snapshot_phone']?.toString() ??
                   '';
+              final parsedEventId = _parseInt(
+                m['event'] is Map ? m['event']['id'] : (m['event'] ?? m['event_id']),
+              );
+              final parsedTableId = _parseNullableInt(
+                m['table'] is Map ? m['table']['id'] : (m['table'] ?? m['table_id']),
+              );
+              final tableNum = m['table_number']?.toString() ??
+                  m['table_name']?.toString() ??
+                  (m['table'] is Map ? m['table']['table_number']?.toString() : null);
+
               return EventGuestsTableCompanion(
                 id: Value(_parseInt(m['id'])),
-                eventId: Value(_parseInt(m['event'])),
+                eventId: Value(parsedEventId),
                 guestId: Value(_parseNullableInt(m['guest'])),
                 name: Value(name),
                 phone: Value(phone),
@@ -683,8 +768,8 @@ class AppDatabase extends _$AppDatabase {
                 whatsappStatus: Value(
                   m['whatsapp_status']?.toString() ?? 'not_sent',
                 ),
-                tableId: Value(_parseNullableInt(m['table'])),
-                tableNumber: Value(m['table_number']?.toString()),
+                tableId: Value(parsedTableId),
+                tableNumber: Value(tableNum),
                 isCheckedIn: Value(_parseBool(m['is_checked_in'], false)),
                 source: Value(m['source']?.toString() ?? 'manual'),
                 version: Value(_parseInt(m['version'], 1)),
@@ -809,6 +894,55 @@ class AppDatabase extends _$AppDatabase {
             }).toList();
             await batch(
               (b) => b.insertAllOnConflictUpdate(notificationsTable, companions),
+            );
+            break;
+
+          case 'event_staff':
+            final companions = rawList.map((item) {
+              final m = item as Map<String, dynamic>;
+              final rawCaps = m['capabilities'];
+              final capsStr = rawCaps is List
+                  ? jsonEncode(rawCaps)
+                  : (rawCaps?.toString() ?? '[]');
+              return MyEventAssignmentsTableCompanion(
+                id: Value(_parseInt(m['id'])),
+                eventId: Value(_parseInt(m['event_id'] ?? (m['event'] is Map ? m['event']['id'] : m['event']))),
+                staffId: Value(_parseInt(m['staff_id'] ?? (m['staff'] is Map ? m['staff']['id'] : m['staff']))),
+                role: Value(m['role']?.toString() ?? 'staff'),
+                capabilities: Value(capsStr),
+                gateName: Value(m['gate_name']?.toString() ?? ''),
+                shiftStart: Value(_parseDateTime(m['shift_start'])),
+                shiftEnd: Value(_parseDateTime(m['shift_end'])),
+                instructions: Value(m['instructions']?.toString() ?? ''),
+                version: Value(_parseInt(m['version'], 1)),
+                updatedAt: Value(_parseDateTime(m['updated_at'])),
+              );
+            }).toList();
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(myEventAssignmentsTable, companions),
+            );
+            break;
+
+          case 'checkin_logs':
+            final companions = rawList.map((item) {
+              final m = item as Map<String, dynamic>;
+              final scannedAt = _parseDateTime(m['scanned_at']);
+              final timestamp = _parseDateTime(m['timestamp']) ?? DateTime.now();
+              return CheckInLogsTableCompanion(
+                id: Value(_parseInt(m['id'])),
+                guestId: Value(_parseInt(m['guest_id'] ?? (m['guest'] is Map ? m['guest']['id'] : m['guest']))),
+                guestName: Value(m['guest_name']?.toString() ?? ''),
+                staffId: Value(_parseNullableInt(m['staff_id'] ?? (m['staff'] is Map ? m['staff']['id'] : m['staff']))),
+                staffName: Value(m['staff_name']?.toString() ?? ''),
+                companionsCount: Value(_parseInt(m['companions_count'], 0)),
+                idempotencyKey: Value(m['idempotency_key']?.toString() ?? ''),
+                scannedAt: Value(scannedAt),
+                gateName: Value(m['gate_name']?.toString() ?? ''),
+                timestamp: Value(timestamp),
+              );
+            }).toList();
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(checkInLogsTable, companions),
             );
             break;
         }
@@ -1326,6 +1460,17 @@ class AppDatabase extends _$AppDatabase {
         .write(const EventGuestsTableCompanion(isCheckedIn: Value(true)));
   }
 
+  /// Mark guest as not checked in locally (undo check-in)
+  Future<int> markGuestNotCheckedIn(int guestId) {
+    return (update(eventGuestsTable)..where((t) => t.id.equals(guestId)))
+        .write(const EventGuestsTableCompanion(isCheckedIn: Value(false)));
+  }
+
+  Future<int> markGuestNotCheckedInByQr(String qrToken) {
+    return (update(eventGuestsTable)..where((t) => t.qrToken.equals(qrToken)))
+        .write(const EventGuestsTableCompanion(isCheckedIn: Value(false)));
+  }
+
   /// Update guest allowed companions locally
   Future<int> updateEventGuestCompanions(int guestId, int allowedCompanions) {
     return (update(eventGuestsTable)..where((t) => t.id.equals(guestId))).write(
@@ -1419,6 +1564,93 @@ class AppDatabase extends _$AppDatabase {
       ),
     );
   }
+
+  // ---------- MY EVENT ASSIGNMENTS ----------
+
+  Stream<List<LocalEventAssignment>> watchMyAssignments() {
+    debugPrint('[LOCAL_READ] Table: my_event_assignments');
+    return (select(myEventAssignmentsTable)
+          ..orderBy([(t) => OrderingTerm.desc(t.id)]))
+        .watch();
+  }
+
+  Future<List<LocalEventAssignment>> getMyAssignments() {
+    return select(myEventAssignmentsTable).get();
+  }
+
+  Future<LocalEventAssignment?> getAssignmentForEvent(int eventId) {
+    return (select(myEventAssignmentsTable)
+          ..where((t) => t.eventId.equals(eventId)))
+        .getSingleOrNull();
+  }
+
+  Stream<LocalEventAssignment?> watchAssignmentForEvent(int eventId) {
+    return (select(myEventAssignmentsTable)
+          ..where((t) => t.eventId.equals(eventId)))
+        .watchSingleOrNull();
+  }
+
+  Future<void> upsertMyAssignment(MyEventAssignmentsTableCompanion assignment) {
+    return into(myEventAssignmentsTable).insertOnConflictUpdate(assignment);
+  }
+
+  Future<void> upsertMyAssignments(
+    List<MyEventAssignmentsTableCompanion> list,
+  ) async {
+    await batch(
+      (b) => b.insertAllOnConflictUpdate(myEventAssignmentsTable, list),
+    );
+  }
+
+  // ---------- CHECK-IN LOGS ----------
+
+  Stream<List<LocalCheckInLog>> watchCheckInLogsForEvent(int eventId) {
+    debugPrint('[LOCAL_READ] Table: checkin_logs for event: $eventId');
+    final query = select(checkInLogsTable).join([
+      innerJoin(
+        eventGuestsTable,
+        eventGuestsTable.id.equalsExp(checkInLogsTable.guestId),
+      ),
+    ])
+      ..where(eventGuestsTable.eventId.equals(eventId))
+      ..orderBy([OrderingTerm.desc(checkInLogsTable.timestamp)]);
+    return query.map((row) => row.readTable(checkInLogsTable)).watch();
+  }
+
+  Future<LocalCheckInLog?> getCheckInLogForGuest(int guestId) {
+    return (select(checkInLogsTable)
+          ..where((t) => t.guestId.equals(guestId))
+          ..orderBy([(t) => OrderingTerm.desc(t.timestamp)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  Future<void> upsertCheckInLog(CheckInLogsTableCompanion log) {
+    return into(checkInLogsTable).insertOnConflictUpdate(log);
+  }
+
+  Future<void> deleteCheckInLogForGuest(int guestId) {
+    return (delete(
+      checkInLogsTable,
+    )..where((t) => t.guestId.equals(guestId))).go();
+  }
+
+  Future<Map<String, int>> getGateCheckInCounts(int eventId) async {
+    final query = select(checkInLogsTable).join([
+      innerJoin(
+        eventGuestsTable,
+        eventGuestsTable.id.equalsExp(checkInLogsTable.guestId),
+      ),
+    ])..where(eventGuestsTable.eventId.equals(eventId));
+    final rows = await query.get();
+    final counts = <String, int>{};
+    for (final row in rows) {
+      final log = row.readTable(checkInLogsTable);
+      final gate = log.gateName.isEmpty ? 'Main Gate' : log.gateName;
+      counts[gate] = (counts[gate] ?? 0) + 1 + log.companionsCount;
+    }
+    return counts;
+  }
 }
 
 // ==========================================
@@ -1449,6 +1681,7 @@ int _parseInt(dynamic val, [int fallback = 0]) {
   if (val == null) return fallback;
   if (val is int) return val;
   if (val is num) return val.toInt();
+  if (val is Map && val['id'] != null) return _parseInt(val['id'], fallback);
   if (val is String && val.isNotEmpty) {
     return int.tryParse(val) ?? fallback;
   }
@@ -1459,6 +1692,7 @@ int? _parseNullableInt(dynamic val) {
   if (val == null) return null;
   if (val is int) return val;
   if (val is num) return val.toInt();
+  if (val is Map && val['id'] != null) return _parseNullableInt(val['id']);
   if (val is String && val.isNotEmpty) {
     return int.tryParse(val);
   }

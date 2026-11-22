@@ -274,11 +274,11 @@ class _EventsViewState extends State<EventsView> {
 
     final authProvider = context.watch<AuthProvider>();
     final isOwner = authProvider.isOwner;
+    final canCreateEvents = isOwner || authProvider.isSupervisor;
     final eventsProv = context.watch<EventsProvider>();
-    final isCalendarMode = context.select<EventsCalendarProvider, bool>(
-      (p) => p.isCalendarModeActive,
-    );
-    final hasFab = true;
+    final calendarProv = Provider.of<EventsCalendarProvider?>(context);
+    final isCalendarMode = calendarProv?.isCalendarModeActive ?? false;
+    final hasFab = canCreateEvents && (isCalendarMode || eventsProv.events.isNotEmpty);
     final baseInsets = ShellInsets.of(context);
     final insets = baseInsets.copyWith(fabVisible: hasFab);
 
@@ -475,39 +475,41 @@ class _EventsViewState extends State<EventsView> {
                   ),
                 ],
               ),
-        floatingActionButton: IntrinsicWidth(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: _buildModeToggleFab(
-                  context: context,
-                  isCalendarMode: isCalendarMode,
-                  isDark: isDark,
-                  l10n: l10n,
-                  onToggle: () => context
-                      .read<EventsCalendarProvider>()
-                      .setCalendarModeActive(!isCalendarMode),
+        floatingActionButton: (!canCreateEvents && !isCalendarMode) || (eventsProv.events.isEmpty && !isCalendarMode)
+            ? null
+            : IntrinsicWidth(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _buildModeToggleFab(
+                        context: context,
+                        isCalendarMode: isCalendarMode,
+                        isDark: isDark,
+                        l10n: l10n,
+                        onToggle: () => context
+                            .read<EventsCalendarProvider>()
+                            .setCalendarModeActive(!isCalendarMode),
+                      ),
+                    ),
+                    if (canCreateEvents && (isCalendarMode || eventsProv.events.isNotEmpty)) ...[
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: AppFloatingActionButton.extended(
+                          heroTag: 'events_view_fab',
+                          label: l10n.newEventBtn,
+                          icon: const Icon(Icons.add_rounded),
+                          isExtended: _isFabExpanded,
+                          onPressed: () => _openCreateEvent(context),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (isOwner && (isCalendarMode || eventsProv.events.isNotEmpty)) ...[
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: AppFloatingActionButton.extended(
-                    heroTag: 'events_view_fab',
-                    label: l10n.newEventBtn,
-                    icon: const Icon(Icons.add_rounded),
-                    isExtended: _isFabExpanded,
-                    onPressed: () => _openCreateEvent(context),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
         floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
       ),
     );

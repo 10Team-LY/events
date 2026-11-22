@@ -118,7 +118,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(GoogleSignInButton), findsOneWidget);
-      expect(find.text('تسجيل الدخول باستخدام Google'), findsOneWidget);
+      expect(find.text('المتابعة باستخدام جوجل'), findsOneWidget);
     });
   });
 }

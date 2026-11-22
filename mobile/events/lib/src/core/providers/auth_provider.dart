@@ -23,6 +23,7 @@ class AuthProvider extends ChangeNotifier {
   int? _customGraceDays;
 
   String? _role;
+  String? _defaultRole;
   String? _tenantSlug;
   String? _fullName;
   String? _username;
@@ -52,6 +53,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   String? get role => _role;
+  String? get defaultRole => _defaultRole;
   String? get tenantSlug => _tenantSlug;
   String? get fullName => _fullName;
   String? get username => _username;
@@ -66,6 +68,7 @@ class AuthProvider extends ChangeNotifier {
     return r == 'owner' || r == 'organizer';
   }
   bool get isStaff => _role?.toLowerCase() == 'staff';
+  bool get isSupervisor => isStaff && _defaultRole?.toLowerCase() == 'supervisor';
 
   static final RegExp _uuidPattern = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -161,7 +164,20 @@ class AuthProvider extends ChangeNotifier {
       return isArabic ? 'المنظم' : 'OWNER';
     }
     if (r == 'staff') {
-      return isArabic ? 'موظف بوابة' : 'STAFF';
+      final def = (_defaultRole ?? '').toLowerCase();
+      if (def == 'supervisor') {
+        return isArabic ? 'مشرف ميداني' : 'SUPERVISOR';
+      }
+      if (def == 'reception') {
+        return isArabic ? 'استقبال' : 'RECEPTION';
+      }
+      if (def == 'usher') {
+        return isArabic ? 'مرشد' : 'USHER';
+      }
+      if (def == 'gate_scanner') {
+        return isArabic ? 'ماسح البوابة' : 'GATE SCANNER';
+      }
+      return isArabic ? 'موظف' : 'STAFF';
     }
     if (r == 'admin') {
       return isArabic ? 'مسؤول النظام' : 'ADMIN';
@@ -240,6 +256,7 @@ class AuthProvider extends ChangeNotifier {
 
       // Restore user details from local secure storage
       _role = await _secureStorage.readUserRole();
+      _defaultRole = await _secureStorage.readDefaultRole();
       _tenantSlug = await _secureStorage.readTenantSlug();
       _fullName = await _secureStorage.readFullName();
       _username = await _secureStorage.readUsername();
@@ -277,6 +294,7 @@ class AuthProvider extends ChangeNotifier {
   void setAuthenticated({
     required String role,
     required String tenantSlug,
+    String? defaultRole,
     String? fullName,
     String? username,
     String? organizationName,
@@ -289,6 +307,10 @@ class AuthProvider extends ChangeNotifier {
     _secureStorage.writeLastServerVerifiedAt(_lastServerVerifiedAt!);
 
     _role = role;
+    _defaultRole = defaultRole;
+    if (defaultRole != null && defaultRole.isNotEmpty) {
+      _secureStorage.writeDefaultRole(defaultRole);
+    }
     _tenantSlug = tenantSlug;
     if (fullName != null && fullName.isNotEmpty) {
       _fullName = fullName;
@@ -339,6 +361,13 @@ class AuthProvider extends ChangeNotifier {
         if (newFullName != null && newFullName.isNotEmpty && newFullName != _fullName) {
           _fullName = newFullName;
           await _secureStorage.writeFullName(newFullName);
+          changed = true;
+        }
+
+        final newDefaultRole = data['default_role'] as String?;
+        if (newDefaultRole != null && newDefaultRole != _defaultRole) {
+          _defaultRole = newDefaultRole;
+          await _secureStorage.writeDefaultRole(newDefaultRole);
           changed = true;
         }
 
@@ -423,6 +452,7 @@ class AuthProvider extends ChangeNotifier {
   void _resetState() {
     _status = AuthStatus.unauthenticated;
     _role = null;
+    _defaultRole = null;
     _tenantSlug = null;
     _fullName = null;
     _username = null;

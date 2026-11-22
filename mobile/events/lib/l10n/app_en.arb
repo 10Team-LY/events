@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "GuestFlow",
+  "appTitle": "MARASEM",
   "welcomeBack": "Welcome back",
   "loginSubtitle": "Sign in to continue managing your events.",
   "emailLabel": "Email Address",
@@ -28,7 +28,7 @@
     }
   },
   "createYourAccount": "Create your account",
-  "signupSubtitle": "Start managing your events with GuestFlow.",
+  "signupSubtitle": "Start managing your events with MARASEM.",
   "workspaceSlug": "Workspace Slug",
   "workspaceSlugHint": "e.g., my-company",
   "subdomainLabel": "Subdomain",
@@ -111,7 +111,7 @@
   "settingsTitle": "Settings",
   "settingsSubtitle": "App preferences and workspace configuration",
   "appearanceSection": "Appearance",
-  "appearanceSubtitle": "Customize how GuestFlow looks on your device",
+  "appearanceSubtitle": "Customize how MARASEM looks on your device",
   "themeModeLabel": "Theme Mode",
   "lightTheme": "Light",
   "darkTheme": "Dark",
@@ -905,7 +905,7 @@
   "contactViaEmail": "Email Support",
   "faqSectionTitle": "Frequently Asked Questions",
   "faqOfflineCheckinTitle": "How does offline gate check-in work?",
-  "faqOfflineCheckinDesc": "GuestFlow uses a local-first SQLite database. You can continue scanning tickets seamlessly even if the internet drops. Scans are queued securely and automatically synchronize when connectivity is restored.",
+  "faqOfflineCheckinDesc": "MARASEM uses a local-first SQLite database. You can continue scanning tickets seamlessly even if the internet drops. Scans are queued securely and automatically synchronize when connectivity is restored.",
   "faqStaffManagementTitle": "How do I invite and manage gate staff?",
   "faqStaffManagementDesc": "From the More menu, open Staff Management. Tap '+ Invite Staff', fill in their details, assign them to events, and share the generated temporary credentials. On their first login, they will be prompted to set a permanent password.",
   "faqVenueMapTitle": "How do I set up venues and map locations?",
@@ -916,7 +916,7 @@
   "privacyPolicy": "Privacy Policy",
   "termsOfService": "Terms of Service",
   "openExternalLinkError": "Could not open external link",
-  "appVersionLabel": "GuestFlow Platform",
+  "appVersionLabel": "MARASEM Platform",
   "appVersionBuild": "Version 1.0.0 (Build 1)",
   "profileTitle": "My Profile",
   "personalInfo": "Personal Information",
@@ -929,7 +929,7 @@
   "activeSessionDesc": "Signed in securely with JWT token",
   "sqliteLocalFirstReady": "SQLite Local-First Ready",
   "logoutConfirmTitle": "Confirm Logout",
-  "logoutConfirmMessage": "Are you sure you want to sign out from GuestFlow?",
+  "logoutConfirmMessage": "Are you sure you want to sign out from MARASEM?",
   "analyticsTitle": "Analytics & Reports",
   "analyticsOverview": "Overview",
   "activeVenuesLabel": "Active Venues",
@@ -1081,7 +1081,7 @@
   "phoneContactsDesc": "Select contacts directly from your phone address book",
   "vcfFileDesc": "Import contacts from a vCard (.vcf) file",
   "contactsPermissionRequired": "Contacts Permission Required",
-  "contactsPermissionRequiredDesc": "GuestFlow needs permission to access your contacts to import them. Please enable contacts permission in your device settings.",
+  "contactsPermissionRequiredDesc": "MARASEM needs permission to access your contacts to import them. Please enable contacts permission in your device settings.",
   "openSettings": "Open Settings",
   "selectPhoneTitle": "Select Phone Number",
   "selectPhoneDesc": "This contact has multiple phone numbers. Choose the number to import:",
@@ -1298,5 +1298,37 @@
   "prefGuestsDesc": "Periodic digest of guest confirmations and declines",
   "prefSystemTitle": "System Alerts",
   "prefSystemDesc": "Platform maintenance and workspace updates",
-  "prefCannotMute": "Critical notifications cannot be muted"
+  "prefCannotMute": "Critical notifications cannot be muted",
+  "roleSupervisor": "Supervisor",
+  "roleGateScanner": "Gate Scanner",
+  "roleReception": "Reception",
+  "roleUsher": "Usher",
+  "supervisorDescription": "Supervisors can create their own events, manage attendees, gates, and operational tasks",
+  "pendingScansWarningTitle": "Pending Scans Alert",
+  "pendingScansWarningDesc": "There are {count} pending scans waiting to upload. Logging out now may cause data loss.",
+  "@pendingScansWarningDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undoCheckIn": "Undo Check-In",
+  "ticketAlreadyScannedTitle": "Ticket Already Scanned!",
+  "scanGateInfo": "Gate: {gate}",
+  "@scanGateInfo": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "scanStaffInfo": "Staff: {staff}",
+  "@scanStaffInfo": {
+    "placeholders": {
+      "staff": {
+        "type": "String"
+      }
+    }
+  }
 }

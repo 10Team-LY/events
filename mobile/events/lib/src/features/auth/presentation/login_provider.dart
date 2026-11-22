@@ -14,6 +14,7 @@ class LoginProvider extends ChangeNotifier {
   LoginState _state = LoginState.initial;
   String? _errorMessage;
   String? _role;
+  String? _defaultRole;
   String? _tenantSlug;
   String? _fullName;
   String? _username;
@@ -22,6 +23,7 @@ class LoginProvider extends ChangeNotifier {
   LoginState get state => _state;
   String? get errorMessage => _errorMessage;
   String? get role => _role;
+  String? get defaultRole => _defaultRole;
   String? get tenantSlug => _tenantSlug;
   String? get fullName => _fullName;
   String? get username => _username;
@@ -131,6 +133,9 @@ class LoginProvider extends ChangeNotifier {
     if (response.role.isNotEmpty) {
       await _secureStorage.writeUserRole(response.role);
     }
+    if (response.defaultRole != null && response.defaultRole!.isNotEmpty) {
+      await _secureStorage.writeDefaultRole(response.defaultRole!);
+    }
     if (response.fullName != null && response.fullName!.isNotEmpty) {
       await _secureStorage.writeFullName(response.fullName!);
     }
@@ -144,6 +149,7 @@ class LoginProvider extends ChangeNotifier {
     await _secureStorage.writeMustChangePassword(response.mustChangePassword);
 
     _role = response.role;
+    _defaultRole = response.defaultRole;
     _tenantSlug = response.tenantSlug;
     _fullName = response.fullName;
     _username = response.username;

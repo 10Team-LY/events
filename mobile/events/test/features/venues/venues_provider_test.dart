@@ -304,12 +304,12 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    test('App title in English and Arabic resolves to GuestFlow', () {
+    test('App title in English and Arabic resolves to MARASEM and مراسم', () {
       final l10nEn = AppLocalizationsEn();
       final l10nAr = AppLocalizationsAr();
 
-      expect(l10nEn.appTitle, equals('GuestFlow'));
-      expect(l10nAr.appTitle, equals('GuestFlow'));
+      expect(l10nEn.appTitle, equals('MARASEM'));
+      expect(l10nAr.appTitle, equals('مراسم'));
     });
 
     test('VenuesProvider supports multi-select and deleteSelected', () async {
