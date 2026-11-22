@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'GuestFlow'**
+  /// **'مراسم'**
   String get appTitle;
 
   /// No description provided for @welcomeBack.
@@ -209,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @signupSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ إدارة فعالياتك مع جيست فلو.'**
+  /// **'ابدأ إدارة فعالياتك مع مراسم.'**
   String get signupSubtitle;
 
   /// No description provided for @workspaceSlug.
@@ -3869,7 +3869,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqOfflineCheckinDesc.
   ///
   /// In ar, this message translates to:
-  /// **'يستخدم GuestFlow قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.'**
+  /// **'يستخدم تطبيق مراسم قاعدة بيانات محلية SQLite. يمكنك الاستمرار في مسح التذاكر بسلاسة حتى لو انقطع الاتصال بالإنترنت، حيث يتم حفظ السجلات محلياً ومزامنتها تلقائياً عند عودة الاتصال.'**
   String get faqOfflineCheckinDesc;
 
   /// No description provided for @faqStaffManagementTitle.
@@ -3935,7 +3935,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionLabel.
   ///
   /// In ar, this message translates to:
-  /// **'منصة GuestFlow'**
+  /// **'منصة مراسم'**
   String get appVersionLabel;
 
   /// No description provided for @appVersionBuild.
@@ -4013,7 +4013,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmMessage.
   ///
   /// In ar, this message translates to:
-  /// **'هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق GuestFlow؟'**
+  /// **'هل أنت متأكد من رغبتك في تسجيل الخروج من تطبيق مراسم؟'**
   String get logoutConfirmMessage;
 
   /// No description provided for @analyticsTitle.
@@ -4613,7 +4613,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsPermissionRequiredDesc.
   ///
   /// In ar, this message translates to:
-  /// **'يحتاج GuestFlow إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.'**
+  /// **'يحتاج تطبيق مراسم إلى إذن الوصول إلى جهات الاتصال لاستيرادها. يرجى تفعيل الإذن في إعدادات جهازك.'**
   String get contactsPermissionRequiredDesc;
 
   /// No description provided for @openSettings.

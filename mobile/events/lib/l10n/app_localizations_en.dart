@@ -283,8 +283,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceSection => 'Appearance';
 
   @override
-  String get appearanceSubtitle =>
-      'Customize how MARASEM looks on your device';
+  String get appearanceSubtitle => 'Customize how MARASEM looks on your device';
 
   @override
   String get themeModeLabel => 'Theme Mode';
