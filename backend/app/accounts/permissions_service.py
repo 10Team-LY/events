@@ -63,6 +63,17 @@ STAFF_PERMISSIONS: List[str] = [
     PermissionCode.TASKS_READ,
 ]
 
+# Supervisor Staff permissions (event creation, management, tasks, checkin; excludes staff.manage, venues, analytics, settings)
+SUPERVISOR_STAFF_PERMISSIONS: List[str] = [
+    PermissionCode.DASHBOARD_READ,
+    PermissionCode.EVENTS_READ,
+    PermissionCode.EVENTS_WRITE,
+    PermissionCode.GUESTS_READ,
+    PermissionCode.GUESTS_WRITE,
+    PermissionCode.TASKS_READ,
+    PermissionCode.TASKS_WRITE,
+]
+
 
 class RolePermissionsService:
     """
@@ -108,6 +119,8 @@ class RolePermissionsService:
 
         user_role = getattr(user, 'role', None)
         normalized = cls.normalize_role(user_role)
+        if normalized == 'staff' and getattr(user, 'default_role', '') == 'supervisor':
+            return list(SUPERVISOR_STAFF_PERMISSIONS)
         permissions = cls.ROLE_PERMISSIONS_MAP.get(normalized, STAFF_PERMISSIONS)
         return list(permissions)
 

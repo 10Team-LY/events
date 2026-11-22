@@ -107,16 +107,19 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
     """
     Replaces all staff assignments for an event atomically.
     Validates tenant ownership, active status, and capability names.
-    Returns (created_instances, conflict_warnings).
+    Returns (new_instances, affected_staff, conflict_warnings).
     """
-    organizer = event.organizer
     warnings = []
     new_instances = []
+    new_staff_users = []
 
     event_start = event.date
     event_end = event.ends_at or (event.date + timedelta(hours=4))
 
     with transaction.atomic():
+        # Track previously assigned staff IDs so their local cache can be updated
+        old_staff_ids = set(EventStaff.objects.filter(event=event).values_list('staff_id', flat=True))
+
         # Clear existing assignments
         EventStaff.objects.filter(event=event).delete()
 
@@ -128,12 +131,13 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
             staff = UserModel.objects.filter(
                 id=staff_id,
                 role=UserModel.Role.STAFF,
-                created_by=organizer,
                 is_active=True,
             ).first()
             if not staff:
                 logger.warning("Skipping invalid or inactive staff ID %s for event %s", staff_id, event.id)
                 continue
+
+            new_staff_users.append(staff)
 
             role = item.get('role', 'gate_scanner')
             raw_caps = item.get('capabilities')
@@ -182,4 +186,8 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
         event.version = (event.version or 1) + 1
         event.save(update_fields=['version', 'updated_at'])
 
-    return new_instances, warnings
+        # Collect all affected staff (both previously assigned and newly assigned)
+        affected_staff_ids = old_staff_ids.union(s.id for s in new_staff_users)
+        affected_staff = list(UserModel.objects.filter(id__in=affected_staff_ids, role=UserModel.Role.STAFF))
+
+    return new_instances, affected_staff, warnings

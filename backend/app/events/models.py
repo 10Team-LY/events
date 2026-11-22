@@ -138,6 +138,18 @@ class Event(models.Model):
         related_name='events',
         limit_choices_to={'role': 'organizer'},
     )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_events',
+    )
+    supervisors = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name='supervised_events',
+        blank=True,
+    )
     assigned_staff = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         through='EventStaff',
@@ -189,6 +201,13 @@ class Event(models.Model):
     @property
     def is_draft(self):
         return self.status == EventStatus.DRAFT
+
+    def is_supervised_by(self, user):
+        if not user or not user.is_authenticated:
+            return False
+        if getattr(user, 'is_organizer_role', False) or getattr(user, 'is_owner_role', False) or getattr(user, 'is_admin_role', False):
+            return True
+        return self.created_by_id == user.id or self.supervisors.filter(id=user.id).exists()
 
     @property
     def is_live(self):
@@ -626,6 +645,7 @@ class CheckInLog(models.Model):
     )
     scanned_at = models.DateTimeField(null=True, blank=True)
     device_info = models.CharField(max_length=255, blank=True)
+    gate_name = models.CharField(max_length=100, blank=True, default='')
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:

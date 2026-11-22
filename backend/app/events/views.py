@@ -2,6 +2,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import viewsets, generics, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -14,11 +15,13 @@ from sync.mixins import MutationEnvelopeMixin
 from sync.envelope import build_mutation_envelope, create_mutation_envelope_for_instances
 from sync.idempotency import check_idempotency, record_idempotency
 from sync.bulk import validate_bulk_ids
+from sync.models import IdempotencyRecord, ChangeLog
 
-from .models import Venue, Event, Table, Guest, EventGuest, CheckInLog, EventStatus, RSVPStatus, Task, StaffShift
+from .models import Venue, Event, Table, Guest, EventGuest, CheckInLog, EventStatus, RSVPStatus, Task, StaffShift, EventStaff
 from .availability_service import check_venue_conflicts, find_next_available_slots, get_venues_availability
 from .permissions import (
     IsOrganizerOrStaffReadOnly,
+    IsSupervisorOrOrganizer,
     IsOrganizerOrStaffVenuePermission,
     _owning_organizer_id,
 )
@@ -517,13 +520,18 @@ class VenueViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
 
 class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
     serializer_class = EventSerializer
-    permission_classes = [permissions.IsAuthenticated, IsOrganizerOrStaffReadOnly]
+    permission_classes = [permissions.IsAuthenticated, IsSupervisorOrOrganizer]
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         user = self.request.user
         if user.is_staff_role:
-            qs = user.assigned_events.exclude(status=EventStatus.DRAFT)
+            if getattr(user, 'default_role', '') == 'supervisor':
+                qs = Event.objects.filter(
+                    Q(created_by=user) | Q(supervisors=user) | Q(assigned_staff=user)
+                ).distinct()
+            else:
+                qs = user.assigned_events.exclude(status=EventStatus.DRAFT)
         elif user.is_organizer_role or user.is_admin_role or user.is_owner_role:
             owning_id = _owning_organizer_id(user)
             qs = Event.objects.filter(organizer_id=owning_id)
@@ -601,7 +609,22 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         )
 
     def perform_create(self, serializer):
-        serializer.save(organizer=self.request.user)
+        user = self.request.user
+        owning_id = _owning_organizer_id(user)
+        instance = serializer.save(organizer_id=owning_id, created_by=user)
+        if getattr(user, 'default_role', '') == 'supervisor':
+            instance.supervisors.add(user)
+            from .models import EventStaff
+            from .capabilities import ROLE_PRESETS
+            EventStaff.objects.get_or_create(
+                event=instance,
+                staff=user,
+                defaults={
+                    'role': 'supervisor',
+                    'capabilities': ROLE_PRESETS['supervisor'],
+                    'instructions': 'Event creator and supervisor',
+                }
+            )
 
     def perform_update(self, serializer):
         instance = serializer.instance
@@ -776,12 +799,12 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
     def cancel(self, request, pk=None):
         """Cancel an event with an optional reason."""
         user = request.user
-        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role):
+        event = self.get_object()
+        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role or (user.is_staff_role and event.is_supervised_by(user))):
             return Response(
-                {"detail": "Only organizers or owners can cancel events."},
+                {"detail": "Only organizers, owners, or event supervisors can cancel events."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        event = self.get_object()
         reason = (request.data.get('reason') or '').strip()
         event.status = EventStatus.CANCELLED
         event.cancelled_at = timezone.now()
@@ -808,14 +831,16 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
     def duplicate(self, request, pk=None):
         """Duplicate an event without its guests."""
         user = request.user
-        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role):
+        event = self.get_object()
+        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role or (user.is_staff_role and event.is_supervised_by(user))):
             return Response(
-                {"detail": "Only organizers or owners can duplicate events."},
+                {"detail": "Only organizers, owners, or event supervisors can duplicate events."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        event = self.get_object()
+        owning_id = _owning_organizer_id(request.user)
         new_event = Event.objects.create(
-            organizer=request.user,
+            organizer_id=owning_id,
+            created_by=request.user,
             title=f"{event.title} (copy)",
             description=event.description,
             date=event.date + timezone.timedelta(days=7),
@@ -826,6 +851,19 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             status=EventStatus.UPCOMING,
             expected_guests=event.expected_guests,
         )
+        if getattr(request.user, 'default_role', '') == 'supervisor':
+            new_event.supervisors.add(request.user)
+            from .models import EventStaff
+            from .capabilities import ROLE_PRESETS
+            EventStaff.objects.get_or_create(
+                event=new_event,
+                staff=request.user,
+                defaults={
+                    'role': 'supervisor',
+                    'capabilities': ROLE_PRESETS['supervisor'],
+                    'instructions': 'Event supervisor',
+                }
+            )
         envelope = create_mutation_envelope_for_instances(
             data=EventSerializer(new_event).data,
             upserted_instances=[new_event],
@@ -842,12 +880,12 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         detects double-booking conflicts, and supplies reasons.
         """
         user = request.user
-        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role):
+        event = self.get_object()
+        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role or (user.is_staff_role and event.is_supervised_by(user))):
             return Response(
-                {"detail": "Only organizers or owners can view staff suggestions."},
+                {"detail": "Only organizers, owners, or event supervisors can view staff suggestions."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        event = self.get_object()
         from .staff_service import get_staff_suggestions_for_event
         suggestions = get_staff_suggestions_for_event(event)
         return Response(suggestions, status=status.HTTP_200_OK)
@@ -861,12 +899,12 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         Returns the standard mutation envelope plus conflict warnings.
         """
         user = request.user
-        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role):
+        event = self.get_object()
+        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role or (user.is_staff_role and event.is_supervised_by(user))):
             return Response(
-                {"detail": "Only organizers or owners can manage staff assignments."},
+                {"detail": "Only organizers, owners, or event supervisors can manage staff assignments."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        event = self.get_object()
         raw_items = request.data
         if isinstance(raw_items, dict):
             raw_items = raw_items.get('staff_items', raw_items.get('staff', []))
@@ -876,8 +914,25 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Anti-escalation check: supervisors cannot assign the supervisor role or grant admin capabilities
+        if user.is_staff_role and getattr(user, 'default_role', '') == 'supervisor':
+            for item in raw_items:
+                if isinstance(item, dict):
+                    assigned_role = item.get('role', '')
+                    caps = item.get('capabilities', [])
+                    if assigned_role == 'supervisor':
+                        return Response(
+                            {"detail": "Supervisors cannot assign the supervisor role to other staff.", "code": "cannot_assign_supervisor"},
+                            status=status.HTTP_403_FORBIDDEN,
+                        )
+                    if 'create_events' in caps or 'manage_event_staff' in caps:
+                        return Response(
+                            {"detail": "Supervisors cannot escalate administrative permissions.", "code": "escalation_blocked"},
+                            status=status.HTTP_403_FORBIDDEN,
+                        )
+
         from .staff_service import replace_event_staff_atomically
-        new_assignments, warnings = replace_event_staff_atomically(event, raw_items, request.user)
+        new_assignments, affected_staff, warnings = replace_event_staff_atomically(event, raw_items, request.user)
 
         try:
             from notifications.services import notify
@@ -890,7 +945,7 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         event_data = EventSerializer(event).data
         envelope = create_mutation_envelope_for_instances(
             data=event_data,
-            upserted_instances=[event],
+            upserted_instances=[event] + (affected_staff or []),
             user=request.user,
         )
         envelope['warnings'] = warnings
@@ -900,9 +955,10 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
     def assign_staff(self, request, pk=None):
         """Assign staff user(s) to this event."""
         user = request.user
-        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role):
+        event = self.get_object()
+        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role or (user.is_staff_role and event.is_supervised_by(user))):
             return Response(
-                {"detail": "Only organizers or owners can assign staff to events."},
+                {"detail": "Only organizers, owners, or event supervisors can assign staff to events."},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -1954,6 +2010,12 @@ class CheckInView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+            gate_name = request.data.get('gate_name', '')
+            scanned_at_raw = request.data.get('scanned_at')
+            scanned_at = parse_datetime(scanned_at_raw) if scanned_at_raw else timezone.now()
+            if not scanned_at:
+                scanned_at = timezone.now()
+
             guest.is_checked_in = True
             guest.version = (guest.version or 1) + 1
             guest.save(update_fields=['is_checked_in', 'version', 'updated_at'])
@@ -1962,6 +2024,8 @@ class CheckInView(APIView):
                 guest=guest,
                 staff=request.user,
                 companions_count=companions_count,
+                gate_name=gate_name,
+                scanned_at=scanned_at,
             )
 
         res_data = {
@@ -1971,7 +2035,7 @@ class CheckInView(APIView):
         }
         envelope = create_mutation_envelope_for_instances(
             data=res_data,
-            upserted_instances=[guest],
+            upserted_instances=[guest, log],
             user=request.user,
             parent_event_id=guest.event_id,
         )
@@ -1983,6 +2047,8 @@ class CheckInSyncView(APIView):
     """
     POST /api/events/check-in/sync/
     Batch offline scans synchronization.
+    Conflict resolution: Earliest scanned_at wins. Duplicate scans return original scan metadata.
+    Never returns 500 on per-item unexpected errors.
     """
     permission_classes = [permissions.IsAuthenticated]
 
@@ -1990,7 +2056,7 @@ class CheckInSyncView(APIView):
         owning_id = _owning_organizer_id(request.user)
         if owning_id is None:
             return Response(
-                {"detail": "Only gate staff or the organizer can sync check-ins."},
+                {"detail": "Only gate staff, supervisors, or the organizer can sync check-ins."},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -2000,26 +2066,54 @@ class CheckInSyncView(APIView):
 
         results = []
         checked_in_guests = []
+        checked_in_logs = []
         parent_event_ids = set()
 
         with transaction.atomic():
             for item in scans:
                 key = item.get('idempotency_key') or ''
                 qr_token = item.get('qr_token') or ''
+                guest_id = item.get('guest_id')
                 comp_count = item.get('companions_count', 0)
+                gate_name = item.get('gate_name', '')
+                scanned_at_raw = item.get('scanned_at')
+                is_manual = bool(item.get('is_manual', False))
 
-                existing_record = IdempotencyRecord.objects.filter(key=key).first() if key else None
-                if existing_record:
-                    results.append(existing_record.response_data)
-                    continue
+                if key:
+                    existing_record = IdempotencyRecord.objects.filter(key=key).first()
+                    if existing_record and existing_record.response_data:
+                        results.append(existing_record.response_data)
+                        continue
 
                 try:
-                    guest = Guest.objects.select_for_update().get(qr_token=qr_token)
+                    if qr_token:
+                        guest = Guest.objects.select_for_update().get(qr_token=qr_token)
+                    elif guest_id:
+                        guest = Guest.objects.select_for_update().get(id=guest_id)
+                    else:
+                        res_item = {
+                            'idempotency_key': key,
+                            'status': 'error',
+                            'code': 'missing_identifier',
+                            'message': 'Either qr_token or guest_id must be provided.',
+                        }
+                        results.append(res_item)
+                        continue
                 except Guest.DoesNotExist:
                     res_item = {
                         'idempotency_key': key,
                         'status': 'error',
-                        'message': 'Invalid QR code.',
+                        'code': 'not_found',
+                        'message': 'Invalid QR code or guest not found.',
+                    }
+                    results.append(res_item)
+                    continue
+                except Exception as ex:
+                    res_item = {
+                        'idempotency_key': key,
+                        'status': 'error',
+                        'code': 'exception',
+                        'message': str(ex),
                     }
                     results.append(res_item)
                     continue
@@ -2028,48 +2122,275 @@ class CheckInSyncView(APIView):
                     res_item = {
                         'idempotency_key': key,
                         'status': 'error',
-                        'message': 'Guest belongs to different event.',
+                        'code': 'forbidden',
+                        'message': 'Guest belongs to a different event or tenant.',
                     }
                     results.append(res_item)
                     continue
 
-                if guest.is_checked_in:
-                    res_item = {
-                        'idempotency_key': key,
-                        'status': 'duplicate',
-                        'guest_id': guest.id,
-                        'message': 'Ticket already checked in.',
-                    }
+                # Capability check
+                if request.user.is_staff_role:
+                    is_supervisor = (
+                        getattr(request.user, 'default_role', '') == 'supervisor'
+                        and guest.event.is_supervised_by(request.user)
+                    )
+                    if not is_supervisor:
+                        if guest.event.status == EventStatus.DRAFT:
+                            res_item = {
+                                'idempotency_key': key,
+                                'status': 'error',
+                                'code': 'draft_event',
+                                'message': 'Cannot check in guests on a draft event.',
+                            }
+                            results.append(res_item)
+                            continue
+
+                        assignment = EventStaff.objects.filter(event=guest.event, staff=request.user).first()
+                        req_cap = 'manual_checkin' if is_manual else 'scan_tickets'
+                        if not assignment or not assignment.has_capability(req_cap):
+                            res_item = {
+                                'idempotency_key': key,
+                                'status': 'error',
+                                'code': 'missing_capability',
+                                'message': f"You do not have the '{req_cap}' capability for this event.",
+                            }
+                            results.append(res_item)
+                            continue
+
+                # Parse scanned_at
+                parsed_scanned_at = parse_datetime(scanned_at_raw) if scanned_at_raw else None
+                if not parsed_scanned_at:
+                    parsed_scanned_at = timezone.now()
+
+                # Duplicate / conflict check
+                existing_log = CheckInLog.objects.filter(guest=guest).order_by('scanned_at', 'timestamp').first()
+                if guest.is_checked_in or existing_log:
+                    existing_time = (existing_log.scanned_at or existing_log.timestamp) if existing_log else None
+                    if existing_log and existing_time and parsed_scanned_at < existing_time:
+                        # Earliest scanned_at wins! Update existing log to reflect the true earlier scan.
+                        existing_log.scanned_at = parsed_scanned_at
+                        existing_log.staff = request.user
+                        if gate_name:
+                            existing_log.gate_name = gate_name
+                        existing_log.companions_count = comp_count
+                        existing_log.save(update_fields=['scanned_at', 'staff', 'gate_name', 'companions_count'])
+                        checked_in_guests.append(guest)
+                        checked_in_logs.append(existing_log)
+                        parent_event_ids.add(guest.event_id)
+                        res_item = {
+                            'idempotency_key': key,
+                            'status': 'success',
+                            'code': 'checkin_updated_earlier_scan',
+                            'guest_id': guest.id,
+                            'message': 'Checked in successfully (earlier scan recorded).',
+                        }
+                    else:
+                        staff_name = ''
+                        if existing_log and existing_log.staff:
+                            staff_name = existing_log.staff.get_full_name() or existing_log.staff.email
+                        orig_gate = existing_log.gate_name if existing_log else ''
+                        orig_time = (
+                            existing_log.scanned_at.isoformat() if (existing_log and existing_log.scanned_at)
+                            else (existing_log.timestamp.isoformat() if existing_log else None)
+                        )
+                        res_item = {
+                            'idempotency_key': key,
+                            'status': 'duplicate',
+                            'code': 'already_checked_in',
+                            'guest_id': guest.id,
+                            'message': 'Ticket already checked in.',
+                            'staff_name': staff_name,
+                            'gate_name': orig_gate,
+                            'scanned_at': orig_time,
+                        }
+                    if key:
+                        IdempotencyRecord.objects.update_or_create(
+                            key=key,
+                            defaults={
+                                'endpoint': request.path,
+                                'response_status': 200,
+                                'response_data': res_item,
+                            }
+                        )
                     results.append(res_item)
                     continue
+
+                if comp_count > guest.allowed_companions:
+                    comp_count = guest.allowed_companions
 
                 guest.is_checked_in = True
                 guest.version = (guest.version or 1) + 1
                 guest.save(update_fields=['is_checked_in', 'version', 'updated_at'])
 
-                CheckInLog.objects.create(
+                log = CheckInLog.objects.create(
                     guest=guest,
                     staff=request.user,
                     companions_count=comp_count,
+                    gate_name=gate_name,
+                    scanned_at=parsed_scanned_at,
                 )
 
                 checked_in_guests.append(guest)
+                checked_in_logs.append(log)
                 parent_event_ids.add(guest.event_id)
 
                 res_item = {
                     'idempotency_key': key,
                     'status': 'success',
+                    'code': 'checked_in',
                     'guest_id': guest.id,
                     'message': 'Checked in successfully.',
                 }
+                if key:
+                    IdempotencyRecord.objects.update_or_create(
+                        key=key,
+                        defaults={
+                            'endpoint': request.path,
+                            'response_status': 200,
+                            'response_data': res_item,
+                        }
+                    )
                 results.append(res_item)
 
         envelope = create_mutation_envelope_for_instances(
             data={'results': results},
-            upserted_instances=checked_in_guests,
+            upserted_instances=checked_in_guests + checked_in_logs,
             user=request.user,
             parent_event_id=list(parent_event_ids)[0] if len(parent_event_ids) == 1 else None,
         )
+        return Response(envelope, status=status.HTTP_200_OK)
+
+
+class CheckInUndoView(APIView):
+    """
+    POST /api/events/check-in/undo/
+    Body: {"guest_id": 123} or {"qr_token": "..."}
+    Undoes a recent check-in.
+    Regular staff window: within 60s of scan.
+    Supervisors / Organizers: window unrestricted.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        cached_resp = check_idempotency(request)
+        if cached_resp:
+            return cached_resp
+
+        owning_id = _owning_organizer_id(request.user)
+        if owning_id is None:
+            return Response(
+                {"detail": "Only gate staff, supervisors, or the organizer can undo check-ins."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        guest_id = request.data.get('guest_id')
+        qr_token = request.data.get('qr_token')
+
+        if qr_token:
+            guest = Guest.objects.filter(qr_token=qr_token).first()
+        elif guest_id:
+            guest = Guest.objects.filter(id=guest_id).first()
+        else:
+            return Response(
+                {"detail": "Either guest_id or qr_token is required.", "code": "missing_parameter"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not guest:
+            return Response({"detail": "Guest not found.", "code": "not_found"}, status=status.HTTP_404_NOT_FOUND)
+
+        if guest.event.organizer_id != owning_id:
+            return Response({"detail": "Forbidden.", "code": "forbidden"}, status=status.HTTP_403_FORBIDDEN)
+
+        user = request.user
+        is_organizer = (user.is_organizer_role or user.is_owner_role or user.is_admin_role)
+        is_supervisor = (
+            user.is_staff_role
+            and getattr(user, 'default_role', '') == 'supervisor'
+            and guest.event.is_supervised_by(user)
+        )
+
+        if not (is_organizer or is_supervisor):
+            if user.is_staff_role:
+                assignment = EventStaff.objects.filter(event=guest.event, staff=user).first()
+                if not assignment or not (
+                    assignment.has_capability('scan_tickets') or assignment.has_capability('manual_checkin')
+                ):
+                    return Response(
+                        {"detail": "You do not have capability to undo check-ins for this event.", "code": "missing_capability"},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+            else:
+                return Response({"detail": "Forbidden.", "code": "forbidden"}, status=status.HTTP_403_FORBIDDEN)
+
+        if not guest.is_checked_in:
+            return Response(
+                {"detail": "Guest is not checked in.", "code": "not_checked_in"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        log = CheckInLog.objects.filter(guest=guest).order_by('-timestamp').first()
+
+        # Check undo window for regular staff (60 seconds + 10s grace for network latency)
+        if not (is_organizer or is_supervisor):
+            if log:
+                reference_time = log.scanned_at or log.timestamp
+                elapsed = (timezone.now() - reference_time).total_seconds()
+                if elapsed > 70:
+                    return Response(
+                        {
+                            "detail": "Undo window has expired (60s limit). Please contact your supervisor.",
+                            "code": "undo_window_expired",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+        with transaction.atomic():
+            guest.is_checked_in = False
+            guest.version = (guest.version or 1) + 1
+            guest.save(update_fields=['is_checked_in', 'version', 'updated_at'])
+
+            log_id = log.id if log else None
+            if log:
+                log.delete()
+
+            from sync.service import record_change
+            record_change(
+                entity='guests',
+                object_id=guest.id,
+                op=ChangeLog.Operation.UPSERT,
+                version=guest.version,
+                parent_event_id=guest.event_id,
+            )
+            if log_id:
+                record_change(
+                    entity='checkin_logs',
+                    object_id=log_id,
+                    op=ChangeLog.Operation.DELETE,
+                    version=1,
+                    parent_event_id=guest.event_id,
+                )
+
+        from sync.serializers import SyncRegistry
+        from sync.service import get_current_cursor
+
+        res_data = {
+            "detail": "Check-in undone successfully.",
+            "guest": GuestSerializer(guest).data,
+        }
+        changes = {
+            'event_guests': SyncRegistry.serialize_instances('event_guests', [guest], user=user),
+        }
+        deleted = {
+            'checkin_logs': [log_id] if log_id else [],
+        }
+        envelope = build_mutation_envelope(
+            data=res_data,
+            changes=changes,
+            deleted=deleted,
+            cursor=get_current_cursor(),
+        )
+        record_idempotency(request, status.HTTP_200_OK, envelope)
         return Response(envelope, status=status.HTTP_200_OK)
 
 
@@ -2082,7 +2403,12 @@ class TaskViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         user = self.request.user
         owning_id = _owning_organizer_id(user)
         if user.is_staff_role:
-            qs = Task.objects.filter(assigned_to=user, event__assigned_staff=user)
+            if getattr(user, 'default_role', '') == 'supervisor':
+                qs = Task.objects.filter(
+                    Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user)
+                ).distinct()
+            else:
+                qs = Task.objects.filter(assigned_to=user, event__assigned_staff=user)
         elif user.is_organizer_role or user.is_owner_role or user.is_admin_role:
             qs = Task.objects.filter(event__organizer_id=owning_id)
         else:
@@ -2192,11 +2518,19 @@ class TaskViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         user = self.request.user
+        event = serializer.validated_data.get('event')
         if user.is_staff_role:
-            from rest_framework import exceptions
-            raise exceptions.PermissionDenied(
-                {"detail": "Staff members cannot create tasks.", "code": "staff_cannot_create_tasks"}
-            )
+            if getattr(user, 'default_role', '') == 'supervisor':
+                if not (event and event.is_supervised_by(user)):
+                    from rest_framework import exceptions
+                    raise exceptions.PermissionDenied(
+                        {"detail": "You can only create tasks for events you supervise.", "code": "supervisor_unauthorized_event"}
+                    )
+            else:
+                from rest_framework import exceptions
+                raise exceptions.PermissionDenied(
+                    {"detail": "Staff members cannot create tasks.", "code": "staff_cannot_create_tasks"}
+                )
         serializer.save(created_by=user, version=1)
 
     def perform_update(self, serializer):
@@ -2212,21 +2546,26 @@ class TaskViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             )
 
         if user.is_staff_role:
-            from .models import EventStaff
-            assignment = EventStaff.objects.filter(event=instance.event, staff=user).first()
-            if not assignment or not assignment.has_capability('complete_tasks'):
-                raise exceptions.PermissionDenied({
-                    "detail": "You do not have the 'complete_tasks' capability for this event.",
-                    "code": "missing_capability",
-                })
+            is_supervisor = (
+                getattr(user, 'default_role', '') == 'supervisor'
+                and instance.event.is_supervised_by(user)
+            )
+            if not is_supervisor:
+                from .models import EventStaff
+                assignment = EventStaff.objects.filter(event=instance.event, staff=user).first()
+                if not assignment or not assignment.has_capability('complete_tasks'):
+                    raise exceptions.PermissionDenied({
+                        "detail": "You do not have the 'complete_tasks' capability for this event.",
+                        "code": "missing_capability",
+                    })
 
-            # Staff may only modify is_completed
-            allowed_keys = {'is_completed', 'expected_version'}
-            for k in self.request.data.keys():
-                if k not in allowed_keys:
-                    raise exceptions.PermissionDenied(
-                        {"detail": "Staff members can only toggle task completion.", "code": "staff_cannot_edit_task_details"}
-                    )
+                # Regular staff may only modify is_completed
+                allowed_keys = {'is_completed', 'expected_version'}
+                for k in self.request.data.keys():
+                    if k not in allowed_keys:
+                        raise exceptions.PermissionDenied(
+                            {"detail": "Staff members can only toggle task completion.", "code": "staff_cannot_edit_task_details"}
+                        )
 
         new_completed = serializer.validated_data.get('is_completed', instance.is_completed)
         if new_completed and not instance.is_completed:
@@ -2239,10 +2578,15 @@ class TaskViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         user = self.request.user
         if user.is_staff_role:
-            from rest_framework import exceptions
-            raise exceptions.PermissionDenied(
-                {"detail": "Staff members cannot delete tasks.", "code": "staff_cannot_delete_tasks"}
+            is_supervisor = (
+                getattr(user, 'default_role', '') == 'supervisor'
+                and instance.event.is_supervised_by(user)
             )
+            if not is_supervisor:
+                from rest_framework import exceptions
+                raise exceptions.PermissionDenied(
+                    {"detail": "Staff members cannot delete tasks.", "code": "staff_cannot_delete_tasks"}
+                )
         super().perform_destroy(instance)
 
     @action(detail=True, methods=['post'])
@@ -2431,7 +2775,8 @@ class TaskViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         """
         user = request.user
         if user.is_staff_role:
-            return Response({"detail": "Staff members cannot delete tasks."}, status=status.HTTP_403_FORBIDDEN)
+            if getattr(user, 'default_role', '') != 'supervisor':
+                return Response({"detail": "Staff members cannot delete tasks."}, status=status.HTTP_403_FORBIDDEN)
 
         cached_resp = check_idempotency(request)
         if cached_resp:

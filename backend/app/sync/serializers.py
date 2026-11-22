@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.utils import timezone
 from django.db.models import Count, Q, Sum
 from events.models import (
-    Venue, Event, Table, EventGuest, Task, StaffShift, RSVPStatus
+    Venue, Event, Table, EventGuest, Task, StaffShift, RSVPStatus, EventStaff, CheckInLog
 )
 from guests.models import Guest, GuestGroup, GuestGroupMembership
 from accounts.models import User
@@ -139,6 +139,7 @@ class SyncGuestGroupMembershipSerializer(serializers.ModelSerializer):
 class SyncEventGuestSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source='snapshot_name', read_only=True)
     phone = serializers.CharField(source='snapshot_phone', read_only=True)
+    table_number = serializers.CharField(source='table.table_number', read_only=True, default=None)
 
     class Meta:
         model = EventGuest
@@ -148,12 +149,20 @@ class SyncEventGuestSerializer(serializers.ModelSerializer):
             'allowed_companions', 'confirmed_companions',
             'qr_token', 'rsvp_token', 'rsvp_status',
             'rsvp_sent_at', 'rsvp_responded_at', 'whatsapp_status',
-            'table', 'seat_locked', 'is_checked_in', 'source',
+            'table', 'table_number', 'seat_locked', 'is_checked_in', 'source',
             'version', 'updated_at',
         ]
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
+        # Fallback to guest record if snapshot fields were not populated
+        if not data.get('name') and getattr(instance, 'guest', None):
+            data['name'] = getattr(instance.guest, 'name', '')
+            data['snapshot_name'] = data['name']
+        if not data.get('phone') and getattr(instance, 'guest', None):
+            data['phone'] = getattr(instance.guest, 'phone', '')
+            data['snapshot_phone'] = data['phone']
+
         request = self.context.get('request')
         user = self.context.get('user') or (request.user if request else None)
         # Gate staff phone masking
@@ -220,6 +229,46 @@ class SyncStaffSerializer(serializers.ModelSerializer):
         return list(obj.assigned_events.values_list('id', flat=True))
 
 
+class SyncEventStaffSerializer(serializers.ModelSerializer):
+    staff_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EventStaff
+        fields = [
+            'id', 'event', 'staff', 'staff_name', 'role', 'capabilities',
+            'gate_name', 'shift_start', 'shift_end', 'instructions',
+            'version', 'updated_at',
+        ]
+
+    def get_staff_name(self, obj):
+        if not obj.staff:
+            return ''
+        return getattr(obj.staff, 'full_name', '').strip() or obj.staff.username
+
+
+class SyncCheckInLogSerializer(serializers.ModelSerializer):
+    staff_name = serializers.SerializerMethodField()
+    guest_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CheckInLog
+        fields = [
+            'id', 'guest', 'guest_name', 'staff', 'staff_name',
+            'companions_count', 'idempotency_key', 'scanned_at',
+            'gate_name', 'device_info', 'timestamp',
+        ]
+
+    def get_staff_name(self, obj):
+        if not obj.staff:
+            return 'Staff'
+        return getattr(obj.staff, 'full_name', '').strip() or obj.staff.username
+
+    def get_guest_name(self, obj):
+        if not obj.guest:
+            return ''
+        return getattr(obj.guest, 'name', '') or getattr(obj.guest, 'snapshot_name', '')
+
+
 class SyncRegistry:
     """Central registry mapping entity names to models and serializers."""
     ENTITIES = {
@@ -263,6 +312,14 @@ class SyncRegistry:
             'model': StaffShift,
             'serializer': SyncStaffShiftSerializer,
         },
+        'event_staff': {
+            'model': EventStaff,
+            'serializer': SyncEventStaffSerializer,
+        },
+        'checkin_logs': {
+            'model': CheckInLog,
+            'serializer': SyncCheckInLogSerializer,
+        },
         'notifications': {
             'model': Notification,
             'serializer': SyncNotificationSerializer,
@@ -280,6 +337,8 @@ class SyncRegistry:
         EventGuest: 'event_guests',
         Task: 'tasks',
         StaffShift: 'staff_shifts',
+        EventStaff: 'event_staff',
+        CheckInLog: 'checkin_logs',
         Notification: 'notifications',
     }
 

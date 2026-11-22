@@ -269,3 +269,199 @@ class StaffCapabilitiesTestCase(TenantTestCase):
 
         response = view(request, pk=task.id)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_supervisor_create_event_auto_assigns_supervision(self):
+        """Supervisor can create an event and automatically becomes creator and supervisor."""
+        view = EventViewSet.as_view({'post': 'create'})
+        payload = {
+            'title': 'Supervisor Event',
+            'date': (self.now + timedelta(days=3)).isoformat(),
+            'venue': self.venue.id,
+            'status': EventStatus.UPCOMING,
+        }
+        request = self.factory.post('/api/events/events/', data=payload, format='json')
+        force_authenticate(request, user=self.staff_supervisor)
+
+        response = view(request)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        created_event = Event.objects.get(id=response.data['data']['id'])
+        self.assertEqual(created_event.created_by, self.staff_supervisor)
+        self.assertTrue(created_event.is_supervised_by(self.staff_supervisor))
+
+    def test_supervisor_cannot_edit_unsupervised_event(self):
+        """Supervisor cannot edit an event they do not supervise."""
+        other_event = Event.objects.create(
+            organizer=self.organizer,
+            title='Other Organizer Event',
+            date=self.now + timedelta(days=4),
+            status=EventStatus.UPCOMING,
+        )
+        view = EventViewSet.as_view({'patch': 'partial_update'})
+        request = self.factory.patch(
+            f'/api/events/events/{other_event.id}/',
+            data={'title': 'Hacked Title'},
+            format='json',
+        )
+        force_authenticate(request, user=self.staff_supervisor)
+
+        response = view(request, pk=other_event.id)
+        self.assertIn(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND])
+
+    def test_supervisor_anti_escalation_cannot_promote_to_supervisor(self):
+        """Supervisor cannot promote another staff member to supervisor."""
+        EventStaff.objects.create(
+            event=self.event,
+            staff=self.staff_supervisor,
+            role='supervisor',
+            capabilities=get_preset_capabilities('supervisor'),
+        )
+        self.event.supervisors.add(self.staff_supervisor)
+
+        view = EventViewSet.as_view({'put': 'update_staff'})
+        payload = [
+            {
+                'staff_id': self.staff_scanner.id,
+                'role': 'supervisor',
+            }
+        ]
+        request = self.factory.put(f'/api/events/events/{self.event.id}/staff/', data=payload, format='json')
+        force_authenticate(request, user=self.staff_supervisor)
+
+        response = view(request, pk=self.event.id)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data.get('code'), 'cannot_assign_supervisor')
+
+    def test_checkin_sync_conflict_resolution_and_duplicates(self):
+        """Batch sync handles offline scans with earliest-scan-wins resolution and safe duplicate responses."""
+        from events.views import CheckInSyncView
+        EventStaff.objects.create(
+            event=self.event,
+            staff=self.staff_scanner,
+            role='gate_scanner',
+            capabilities=[CAP_SCAN_TICKETS, CAP_MANUAL_CHECKIN],
+        )
+
+        view = CheckInSyncView.as_view()
+        scan_time_1 = self.now - timedelta(minutes=10)
+        scan_time_2 = self.now - timedelta(minutes=5)
+
+        # First scan
+        payload = {
+            'scans': [
+                {
+                    'idempotency_key': 'key-scan-1',
+                    'qr_token': str(self.guest.qr_token),
+                    'companions_count': 1,
+                    'gate_name': 'North Gate',
+                    'scanned_at': scan_time_2.isoformat(),
+                }
+            ]
+        }
+        req = self.factory.post('/api/events/check-in/sync/', data=payload, format='json')
+        force_authenticate(req, user=self.staff_scanner)
+        resp = view(req)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        results = resp.data['data']['results']
+        self.assertEqual(results[0]['status'], 'success')
+
+        # Duplicate scan arriving later with later timestamp
+        payload_dup = {
+            'scans': [
+                {
+                    'idempotency_key': 'key-scan-dup',
+                    'qr_token': str(self.guest.qr_token),
+                    'companions_count': 1,
+                    'gate_name': 'South Gate',
+                    'scanned_at': (self.now - timedelta(minutes=2)).isoformat(),
+                }
+            ]
+        }
+        req2 = self.factory.post('/api/events/check-in/sync/', data=payload_dup, format='json')
+        force_authenticate(req2, user=self.staff_scanner)
+        resp2 = view(req2)
+        self.assertEqual(resp2.status_code, status.HTTP_200_OK)
+        dup_results = resp2.data['data']['results']
+        self.assertEqual(dup_results[0]['status'], 'duplicate')
+        self.assertEqual(dup_results[0]['code'], 'already_checked_in')
+        self.assertEqual(dup_results[0]['gate_name'], 'North Gate')
+
+        # Earlier offline scan arrives (scan_time_1 < scan_time_2)
+        payload_earlier = {
+            'scans': [
+                {
+                    'idempotency_key': 'key-scan-earlier',
+                    'qr_token': str(self.guest.qr_token),
+                    'companions_count': 1,
+                    'gate_name': 'VIP Gate',
+                    'scanned_at': scan_time_1.isoformat(),
+                }
+            ]
+        }
+        req3 = self.factory.post('/api/events/check-in/sync/', data=payload_earlier, format='json')
+        force_authenticate(req3, user=self.staff_scanner)
+        resp3 = view(req3)
+        self.assertEqual(resp3.status_code, status.HTTP_200_OK)
+        earlier_results = resp3.data['data']['results']
+        self.assertEqual(earlier_results[0]['status'], 'success')
+        self.assertEqual(earlier_results[0]['code'], 'checkin_updated_earlier_scan')
+
+    def test_checkin_undo_window_enforcement(self):
+        """Staff can undo check-in within 60s; denied after 60s; supervisor can undo anytime."""
+        from events.views import CheckInUndoView
+        EventStaff.objects.create(
+            event=self.event,
+            staff=self.staff_scanner,
+            role='gate_scanner',
+            capabilities=[CAP_SCAN_TICKETS],
+        )
+        self.event.supervisors.add(self.staff_supervisor)
+
+        # Check in guest
+        self.guest.is_checked_in = True
+        self.guest.save()
+        log = CheckInLog.objects.create(
+            guest=self.guest,
+            staff=self.staff_scanner,
+            companions_count=0,
+            gate_name='Gate 1',
+            scanned_at=timezone.now(),
+        )
+
+        view = CheckInUndoView.as_view()
+
+        # Regular staff undo within window
+        req = self.factory.post('/api/events/check-in/undo/', data={'guest_id': self.guest.id}, format='json')
+        force_authenticate(req, user=self.staff_scanner)
+        resp = view(req)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.guest.refresh_from_db()
+        self.assertFalse(self.guest.is_checked_in)
+
+        # Check in again with old timestamp (>70s ago)
+        self.guest.is_checked_in = True
+        self.guest.save()
+        old_log = CheckInLog.objects.create(
+            guest=self.guest,
+            staff=self.staff_scanner,
+            companions_count=0,
+            gate_name='Gate 1',
+            scanned_at=timezone.now() - timedelta(seconds=120),
+        )
+        old_log.timestamp = timezone.now() - timedelta(seconds=120)
+        old_log.save(update_fields=['timestamp'])
+
+        # Regular staff attempted undo -> denied
+        req_expired = self.factory.post('/api/events/check-in/undo/', data={'guest_id': self.guest.id}, format='json')
+        force_authenticate(req_expired, user=self.staff_scanner)
+        resp_expired = view(req_expired)
+        self.assertEqual(resp_expired.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(resp_expired.data.get('code'), 'undo_window_expired')
+
+        # Supervisor attempted undo -> allowed!
+        req_sup = self.factory.post('/api/events/check-in/undo/', data={'guest_id': self.guest.id}, format='json')
+        force_authenticate(req_sup, user=self.staff_supervisor)
+        resp_sup = view(req_sup)
+        self.assertEqual(resp_sup.status_code, status.HTTP_200_OK)
+        self.guest.refresh_from_db()
+        self.assertFalse(self.guest.is_checked_in)
+

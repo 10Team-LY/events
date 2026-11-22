@@ -19,6 +19,15 @@ CAP_EDIT_RSVP = 'edit_rsvp'
 CAP_SEAT_GUESTS = 'seat_guests'
 CAP_COMPLETE_TASKS = 'complete_tasks'
 
+# Supervisor Event Management Capabilities
+CAP_CREATE_EVENTS = 'create_events'
+CAP_EDIT_OWN_EVENTS = 'edit_own_events'
+CAP_MANAGE_EVENT_GUESTS = 'manage_event_guests'
+CAP_MANAGE_EVENT_STAFF = 'manage_event_staff'
+CAP_MANAGE_EVENT_TABLES = 'manage_event_tables'
+CAP_MANAGE_EVENT_TASKS = 'manage_event_tasks'
+CAP_VIEW_EVENT_REPORTS = 'view_event_reports'
+
 ALL_CAPABILITIES = [
     CAP_SCAN_TICKETS,
     CAP_MANUAL_CHECKIN,
@@ -27,6 +36,13 @@ ALL_CAPABILITIES = [
     CAP_EDIT_RSVP,
     CAP_SEAT_GUESTS,
     CAP_COMPLETE_TASKS,
+    CAP_CREATE_EVENTS,
+    CAP_EDIT_OWN_EVENTS,
+    CAP_MANAGE_EVENT_GUESTS,
+    CAP_MANAGE_EVENT_STAFF,
+    CAP_MANAGE_EVENT_TABLES,
+    CAP_MANAGE_EVENT_TASKS,
+    CAP_VIEW_EVENT_REPORTS,
 ]
 
 ROLE_PRESETS = {
@@ -70,8 +86,8 @@ ROLE_METADATA = {
     'supervisor': {
         'name_en': 'Supervisor',
         'name_ar': 'مشرف عام',
-        'description_en': 'Full operations access including tasks, phones, and table management.',
-        'description_ar': 'صلاحيات تشغيلية كاملة تشمل إدارة المهام وأرقام الهواتف والطاولات.',
+        'description_en': 'Can create and supervise events, manage attendees, seating, gate staff, and view reports.',
+        'description_ar': 'يمكنه إنشاء الفعاليات والإشراف عليها، وإدارة الحضور والمقاعد وموظفي البوابة، وعرض التقارير.',
     },
 }
 

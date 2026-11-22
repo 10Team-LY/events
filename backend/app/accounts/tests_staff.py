@@ -498,5 +498,95 @@ class StaffManagementTestCase(TenantTestCase):
         self.assertEqual(req_a_revoked.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(req_a_revoked.json().get('code'), 'token_revoked')
 
+    def test_login_with_phone_number_lookup_variants(self):
+        """User can log in using +218..., 09..., 9..., and other national variants."""
+        staff_user = User.objects.create_user(
+            username='staff_libya',
+            email='staff_libya@example.com',
+            phone_number='+218927633595',
+            password='Password123!',
+            role=User.Role.STAFF,
+            full_name='Libyan Gatekeeper',
+            is_active=True,
+        )
+        with self.tenant_context():
+            UserDirectory.objects.filter(username=staff_user.username).update(
+                phone_number='+218927633595',
+            )
+
+        # Test login using 0927633595 (domestic without +218)
+        resp1 = self.client.post(
+            '/api/public/accounts/login/',
+            data=json.dumps({
+                'username': '0927633595',
+                'password': 'Password123!',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp1.status_code, status.HTTP_200_OK, resp1.content)
+        self.assertIn('access', resp1.json())
+
+        # Test login using 927633595 (without leading 0)
+        resp2 = self.client.post(
+            '/api/public/accounts/login/',
+            data=json.dumps({
+                'username': '927633595',
+                'password': 'Password123!',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp2.status_code, status.HTTP_200_OK, resp2.content)
+
+        # Test login using full international +218927633595
+        resp3 = self.client.post(
+            '/api/public/accounts/login/',
+            data=json.dumps({
+                'username': '+218927633595',
+                'password': 'Password123!',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp3.status_code, status.HTTP_200_OK, resp3.content)
+
+    def test_event_update_staff_includes_affected_staff_in_mutation_envelope(self):
+        """Updating event staff includes affected staff in mutation envelope changes."""
+        s1 = User.objects.create_user(
+            username='staff_env_1',
+            email='staff_env_1@example.com',
+            phone_number='+218911111111',
+            password='Password123!',
+            role=User.Role.STAFF,
+            full_name='Envelope Staff 1',
+            is_active=True,
+        )
+
+        resp = self.client.put(
+            f'/api/events/events/{self.event1.id}/staff/',
+            data=json.dumps([
+                {
+                    'staff_id': s1.id,
+                    'role': 'gate_scanner',
+                    'gate_name': 'North Gate',
+                }
+            ]),
+            content_type='application/json',
+            **self.auth_headers(self.organizer_token),
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK, resp.content)
+        body = resp.json()
+
+        # Check mutation envelope changes contain 'staff'
+        self.assertIn('changes', body)
+        self.assertIn('staff', body['changes'])
+        staff_ids = [s['id'] for s in body['changes']['staff']]
+        self.assertIn(s1.id, staff_ids)
+
+        # Check data contains assigned_staff_members
+        self.assertIn('assigned_staff_members', body['data'])
+        assigned = body['data']['assigned_staff_members']
+        self.assertEqual(len(assigned), 1)
+        self.assertEqual(assigned[0]['staff'], s1.id)
+
+
 
 

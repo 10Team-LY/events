@@ -48,14 +48,16 @@ class CurrentUserProfileSerializer(serializers.ModelSerializer):
     tenant_slug = serializers.SerializerMethodField()
     tenant_name = serializers.SerializerMethodField()
     permissions = serializers.SerializerMethodField()
+    default_role = serializers.CharField(read_only=True)
+    assignments = serializers.SerializerMethodField()
 
     full_name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
-            'id', 'username', 'email', 'role', 'tenant_slug', 'tenant_name', 'permissions',
-            'first_name', 'last_name', 'full_name', 'phone_number', 'must_change_password',
+            'id', 'username', 'email', 'role', 'default_role', 'tenant_slug', 'tenant_name', 'permissions',
+            'first_name', 'last_name', 'full_name', 'phone_number', 'must_change_password', 'assignments',
         ]
         read_only_fields = fields
 
@@ -67,9 +69,30 @@ class CurrentUserProfileSerializer(serializers.ModelSerializer):
             if role == 'owner' or obj.role in ('owner', 'organizer'):
                 return 'المنظم'
             elif role == 'staff' or obj.role == 'staff':
+                if getattr(obj, 'default_role', '') == 'supervisor':
+                    return 'مشرف عام'
                 return 'موظف بوابة'
             return 'المستخدم'
         return name
+
+    def get_assignments(self, obj):
+        if not (getattr(obj, 'is_staff_role', False) or getattr(obj, 'role', '') == 'staff'):
+            return []
+        from events.models import EventStaff
+        assignments = EventStaff.objects.filter(staff=obj).select_related('event')
+        return [
+            {
+                'event_id': a.event_id,
+                'event_title': a.event.title if a.event else '',
+                'role': a.role,
+                'capabilities': a.capabilities or [],
+                'gate_name': a.gate_name or '',
+                'shift_start': a.shift_start.isoformat() if a.shift_start else None,
+                'shift_end': a.shift_end.isoformat() if a.shift_end else None,
+                'instructions': a.instructions or '',
+            }
+            for a in assignments
+        ]
 
     def get_role(self, obj):
         return RolePermissionsService.normalize_role(obj.role)
@@ -196,8 +219,12 @@ class UnifiedLoginSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
-        username_or_email = attrs.get(self.username_field)
+        username_or_email = (attrs.get(self.username_field) or '').strip()
         password = attrs.get('password')
+
+        from events.text_utils import get_phone_lookup_variants
+        phone_variants = get_phone_lookup_variants(username_or_email)
+        lookup_terms = [username_or_email] + [v for v in phone_variants if v != username_or_email]
 
         request = self.context.get("request")
         tenant = getattr(request, 'tenant', None)
@@ -205,11 +232,13 @@ class UnifiedLoginSerializer(TokenObtainPairSerializer):
             user_dir_qs = UserDirectory.objects.all()
             if tenant and getattr(tenant, 'schema_name', 'public') != 'public':
                 user_dir_qs = user_dir_qs.filter(tenant=tenant)
-            candidates = list(user_dir_qs.filter(
-                django_models.Q(email__iexact=username_or_email) | 
-                django_models.Q(phone_number__iexact=username_or_email) | 
-                django_models.Q(username__iexact=username_or_email)
-            ))
+            
+            filter_q = django_models.Q(email__iexact=username_or_email)
+            for term in lookup_terms:
+                filter_q |= django_models.Q(username__iexact=term)
+                filter_q |= django_models.Q(phone_number__iexact=term)
+
+            candidates = list(user_dir_qs.filter(filter_q).distinct())
 
         if not candidates:
             raise exceptions.AuthenticationFailed("No active account found with the given credentials")
@@ -221,17 +250,26 @@ class UnifiedLoginSerializer(TokenObtainPairSerializer):
         for cand in candidates:
             cand_schema = cand.tenant.schema_name if cand.tenant else 'public'
             with schema_context(cand_schema):
-                user = authenticate(
-                    request=self.context.get("request"),
-                    username=username_or_email,
-                    password=password,
-                )
-                if not user and cand.username and cand.username != username_or_email:
+                user = None
+                try_usernames = [cand.username, username_or_email] + [v for v in phone_variants if v != cand.username]
+                if cand.phone_number:
+                    try_usernames.append(cand.phone_number)
+                if cand.email:
+                    try_usernames.append(cand.email)
+
+                seen = set()
+                for uname in try_usernames:
+                    if not uname or uname in seen:
+                        continue
+                    seen.add(uname)
                     user = authenticate(
                         request=self.context.get("request"),
-                        username=cand.username,
+                        username=uname,
                         password=password,
                     )
+                    if user:
+                        break
+
                 if user and user.is_active:
                     authenticated_user = user
                     matched_user_dir = cand

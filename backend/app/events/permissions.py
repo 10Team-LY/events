@@ -53,11 +53,64 @@ class IsOrganizerOrStaffVenuePermission(permissions.BasePermission):
         return True
 
 
+class IsSupervisorOrOrganizer(permissions.BasePermission):
+    """
+    - Organizer / Owner / Admin: Full CRUD on events within the tenant schema.
+    - Staff:
+      - If default_role == 'supervisor' or has 'create_events' capability:
+        - Can create events (POST).
+        - Can update, publish, cancel, delete (if 0 guests) ONLY events they created or supervise (event.is_supervised_by(user)).
+        - Cannot access or modify other supervisors' events.
+      - Regular Staff:
+        - Read-only on assigned active events (excluding drafts). No create, update, or delete.
+    """
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if user.is_organizer_role or user.is_owner_role or user.is_admin_role:
+            return True
+        if not user.is_staff_role:
+            return False
+
+        if request.method in permissions.SAFE_METHODS:
+            return True
+
+        # Write operations (POST, etc.)
+        if getattr(user, 'default_role', '') == 'supervisor':
+            return True
+
+        return False
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+        if user.is_organizer_role or user.is_owner_role or user.is_admin_role:
+            return True
+        if not user.is_staff_role:
+            return False
+
+        event = obj if hasattr(obj, 'status') and hasattr(obj, 'organizer') else getattr(obj, 'event', None)
+        if not event:
+            return False
+
+        if request.method in permissions.SAFE_METHODS:
+            if getattr(user, 'default_role', '') == 'supervisor':
+                return event.is_supervised_by(user) or event.assigned_staff.filter(id=user.id).exists()
+            return event.assigned_staff.filter(id=user.id).exists() and event.status != 'draft'
+
+        # Write operations (PUT, PATCH, DELETE)
+        if getattr(user, 'default_role', '') == 'supervisor':
+            return event.is_supervised_by(user)
+
+        return False
+
+
 class HasEventCapability(permissions.BasePermission):
     """
     Enforces that staff users possess a specific capability on an Event's EventStaff assignment.
     Organizers, owners, and admins always pass.
-    Staff never see or act on draft events.
+    Supervisors can act on drafts they created/supervise. Regular staff never see or act on draft events.
     """
     required_capability = None
 
@@ -89,7 +142,16 @@ class HasEventCapability(permissions.BasePermission):
         if not event_id:
             return True
 
-        from .models import EventStaff, EventStatus
+        from .models import EventStaff, EventStatus, Event
+        if getattr(user, 'default_role', '') == 'supervisor':
+            event = Event.objects.filter(id=event_id, is_active=True).first()
+            if event and event.is_supervised_by(user):
+                assignment = EventStaff.objects.filter(event_id=event_id, staff_id=user.id).first()
+                if assignment:
+                    return assignment.has_capability(cap)
+                return True
+            return False
+
         assignment = EventStaff.objects.filter(
             event_id=event_id,
             staff_id=user.id,
@@ -110,7 +172,21 @@ class HasEventCapability(permissions.BasePermission):
 
         from .models import EventStatus
         event = obj if hasattr(obj, 'status') and hasattr(obj, 'organizer') else getattr(obj, 'event', None)
-        if not event or event.status == EventStatus.DRAFT or not event.is_active:
+        if not event or not event.is_active:
+            return False
+
+        if getattr(user, 'default_role', '') == 'supervisor':
+            if event.is_supervised_by(user):
+                cap = getattr(view, 'required_capability', self.required_capability)
+                if not cap:
+                    return True
+                assignment = event.event_staff_assignments.filter(staff_id=user.id).first()
+                if assignment:
+                    return assignment.has_capability(cap)
+                return True
+            return False
+
+        if event.status == EventStatus.DRAFT:
             return False
 
         cap = getattr(view, 'required_capability', self.required_capability)

@@ -5,7 +5,7 @@ from .views import (
     VenueViewSet, EventViewSet, TableViewSet, GuestViewSet, CheckInLogViewSet,
     GuestRSVPView, GuestConfirmView, CheckInView, GeoSearchView,
     BulkActionGuestsView, ExportEventGuestsView,
-    CheckInSyncView, TaskViewSet, StaffShiftViewSet,
+    CheckInSyncView, CheckInUndoView, TaskViewSet, StaffShiftViewSet,
 )
 from .dashboard_view import DashboardView
 
@@ -37,6 +37,7 @@ urlpatterns = [
     # Gate scanner (Staff/Organizer, authenticated)
     path('check-in/', CheckInView.as_view(), name='check-in'),
     path('check-in/sync/', CheckInSyncView.as_view(), name='check-in-sync'),
+    path('check-in/undo/', CheckInUndoView.as_view(), name='check-in-undo'),
 
     path('', include(router.urls)),
 ]
