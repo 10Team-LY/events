@@ -52,6 +52,8 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
   Completer<void>? _initCompleter;
   Future<void>? _activeRegistrationFlight;
   String? _lastRegisteredToken;
+  String? _lastRegisteredTenantSlug;
+  String? _lastRegisteredUsername;
   StreamSubscription<String>? _tokenRefreshSub;
 
   int? _lastRegistrationStatusCode;
@@ -107,6 +109,10 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
 
   void attachDioClient(DioClient dioClient) {
     _dioClient = dioClient;
+    // As soon as DioClient is attached, trigger device registration if already initialized
+    if (_isInitialized) {
+      unawaited(registerDeviceToken());
+    }
   }
 
   @override
@@ -150,6 +156,9 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
       _isInitialized = true;
       _initCompleter?.complete();
       debugPrint('[NOTIF_SERVICE] Initialized successfully with FCM');
+
+      // 6. Trigger device token registration now that FCM and local notifications are ready
+      unawaited(registerDeviceToken());
     } catch (e) {
       // STARTUP SAFETY: Never crash or block offline startup if Firebase options fail
       _isInitialized = false;
@@ -159,7 +168,7 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
   }
 
   Future<void> _initLocalNotifications() async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings('@drawable/ic_notification');
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -320,7 +329,7 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
         channelDescription: channelDescription,
         importance: Importance.max,
         priority: Priority.high,
-        icon: '@mipmap/ic_launcher',
+        icon: '@drawable/ic_notification',
         playSound: true,
         enableVibration: true,
         channelShowBadge: true,
@@ -423,8 +432,29 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
         return;
       }
 
-      // Skip redundant network call if this token is already registered for this active session
-      if (forceToken == null && _lastRegisteredToken != null && _lastRegisteredToken == token) {
+      // If DioClient is attaching during app cold boot, wait briefly
+      if (_dioClient == null) {
+        for (var i = 0; i < 20; i++) {
+          if (_dioClient != null) break;
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+      }
+
+      final dio = _dioClient?.dio;
+      if (dio == null) {
+        debugPrint('[NOTIF_REGISTER_SKIPPED] DioClient not attached yet after wait.');
+        return;
+      }
+
+      final currentTenant = await _secureStorage.readTenantSlug();
+      final currentUsername = await _secureStorage.readUsername();
+      final isSameSession = forceToken == null &&
+          _lastRegisteredToken != null &&
+          _lastRegisteredToken == token &&
+          _lastRegisteredTenantSlug == currentTenant &&
+          _lastRegisteredUsername == currentUsername;
+
+      if (isSameSession) {
         debugPrint('[NOTIF_REGISTER_SKIPPED] Token already registered for active session.');
         return;
       }
@@ -432,12 +462,6 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
       final isOnline = _connectivityMonitor?.isOnline ?? true;
       if (!isOnline) {
         debugPrint('[NOTIF_REGISTER_SKIPPED] Device currently offline.');
-        return;
-      }
-
-      final dio = _dioClient?.dio;
-      if (dio == null) {
-        debugPrint('[NOTIF_REGISTER_SKIPPED] DioClient not attached yet.');
         return;
       }
 
@@ -457,6 +481,8 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         _lastRegisteredToken = token;
+        _lastRegisteredTenantSlug = currentTenant;
+        _lastRegisteredUsername = currentUsername;
         _lastRegistrationStatusCode = resp.statusCode;
         _lastRegistrationTime = DateTime.now();
         debugPrint('[NOTIF_DEVICE_REGISTERED] Token registered with backend successfully (Status ${resp.statusCode}).');
@@ -476,6 +502,8 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
   Future<void> unregisterDeviceToken() async {
     final token = _lastRegisteredToken ?? await getToken();
     _lastRegisteredToken = null;
+    _lastRegisteredTenantSlug = null;
+    _lastRegisteredUsername = null;
 
     if (token != null && token.isNotEmpty) {
       try {

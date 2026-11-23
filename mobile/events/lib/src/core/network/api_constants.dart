@@ -3,8 +3,9 @@ class ApiConstants {
   static String get apiBaseUrl {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    return 'http://192.168.43.54:8000/api/'; // Default local network IP
+    // return 'http://192.168.43.54:8000/api/'; // Default local network IP
     // return 'http://192.168.0.111:8000/api/'; // Default local network IP
+    return 'http://192.168.0.116:8000/api/'; // Default local network IP
   }
 
   static const String tenantHeaderKey = 'X-Tenant-ID';
@@ -131,7 +132,8 @@ class ApiConstants {
 
   // Notifications Endpoints
   static const String notificationsDevices = 'notifications/devices/';
-  static const String notificationsDevicesUnregister = 'notifications/devices/unregister/';
+  static const String notificationsDevicesUnregister =
+      'notifications/devices/unregister/';
   static const String notificationsMarkRead = 'notifications/mark-read/';
   static const String notificationsMarkAllRead = 'notifications/mark-all-read/';
   static const String notificationsPreferences = 'notifications/preferences/';

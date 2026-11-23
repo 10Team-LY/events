@@ -13,7 +13,7 @@ void main() {
         ),
       );
 
-      expect(find.text('GuestFlow'), findsOneWidget);
+      expect(find.text('MARASEM'), findsOneWidget);
       expect(find.byIcon(Icons.event_available_rounded), findsOneWidget);
     });
 
@@ -26,7 +26,7 @@ void main() {
         ),
       );
 
-      expect(find.text('GuestFlow'), findsOneWidget);
+      expect(find.text('MARASEM'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
       expect(find.byIcon(Icons.event_available_rounded), findsNothing);
     });

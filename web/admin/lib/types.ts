@@ -340,6 +340,8 @@ export interface FCMSendRequest {
 
 export interface FCMSendResponse {
   success: boolean;
+  status?: 'queued' | 'sending' | 'retrying' | 'sent' | 'failed' | 'expired' | 'no_devices';
+  delivery_id?: string | null;
   message: string;
   target_user: {
     id: number;
@@ -350,8 +352,8 @@ export interface FCMSendResponse {
     schema_name?: string;
   };
   registered_devices_count: number;
-  fcm_provider: string;
-  fcm_delivery: {
+  fcm_provider?: string;
+  fcm_delivery?: {
     success_count?: number;
     failure_count?: number;
     unregistered_tokens_pruned?: number;
@@ -361,7 +363,34 @@ export interface FCMSendResponse {
   };
   inbox_notification_id?: number | null;
   type: string;
-  params: Record<string, any>;
-  dispatched_at: string;
+  params?: Record<string, any>;
+  dispatched_at?: string;
+  enqueued_at?: string;
+}
+
+export interface FCMDeliveryRecord {
+  id: string;
+  tenant_slug?: string;
+  schema_name?: string;
+  tenant_name?: string;
+  recipient_username?: string;
+  device_token_preview: string;
+  notification_type: string;
+  title?: string;
+  body?: string;
+  status: 'queued' | 'sending' | 'retrying' | 'sent' | 'failed' | 'expired' | 'no_devices';
+  attempts: number;
+  last_error_code?: string;
+  last_error_message?: string;
+  provider_message_id?: string;
+  created_at: string;
+  sent_at?: string | null;
+  next_retry_at?: string | null;
+  expires_at?: string;
+}
+
+export interface FCMDeliveriesListResponse {
+  count: number;
+  deliveries: FCMDeliveryRecord[];
 }
 

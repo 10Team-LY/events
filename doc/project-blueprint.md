@@ -1599,6 +1599,32 @@ GuestFlow/
           - Unit test suite: `test/core/live_update/live_update_service_test.dart` (5/5 tests passing).
           - Backend test suite: `OneDeviceTopologyTestCase` and `LiveUpdateScopesAndDoctorTestCase` in `backend/app/notifications/tests.py`.
           - Dart static analysis: 0 errors across the workspace via `dart-mcp-server:analyze_files`.
+      - **Asynchronous, Resilient & Offline-Tolerant FCM Push Architecture (Celery + RabbitMQ + Transactional Outbox - Completed):**
+        - **Problem & Root Cause:** Synchronous FCM HTTP calls inside request handlers caused requests to hang or fail with 500 when offline or during FCM outages, resulting in permanent push notification loss.
+        - **Hexagonal Architecture (Port/Adapter):**
+          - Port (`PushProvider` in `backend/app/notifications/providers/push_base.py`): Defined `send(message: PushMessage) -> SendResult` contract with standardized DTOs.
+          - Adapter (`FcmHttpV1Provider` in `backend/app/notifications/providers/fcm_http_v1.py`): Direct Firebase HTTP v1 API (`https://fcm.googleapis.com/v1/projects/{project_id}/messages:send`) using Google OAuth2 Service Account authentication (`google.oauth2.service_account.Credentials`). Caches access tokens, automatically refreshes before expiry and on HTTP 401, sets `android.ttl`, `apns-expiration`, `priority`, and coerces data payloads to strings.
+          - Error Classification: Strictly classifies errors as transient (`Timeout`, `ConnectionError`, HTTP 5xx, 429 rate limits, FCM `UNAVAILABLE`, `INTERNAL`) vs. permanent (`UNREGISTERED`, `NOT_FOUND` with token deactivation, `INVALID_ARGUMENT`, `SENDER_ID_MISMATCH`).
+          - Fallback Adapter: `NoopPushProvider` for offline development and testing.
+        - **Transactional Outbox (`NotificationDelivery` in `backend/app/notifications/models.py`):**
+          - Model: `NotificationDelivery` (UUID PK, tenant scoping, `device_token`, `title`, `body`, `data_payload`, `status` [queued, sending, retrying, sent, failed, expired], `attempts`, `next_retry_at`, `last_error_code`, `last_error_message`, `provider_message_id`, `created_at`, `sent_at`, `expires_at`, `idempotency_key`).
+          - Enforced in the same PostgreSQL transaction as domain actions (`Notification.objects.create` + `NotificationDelivery.objects.create`) and dispatched on commit.
+          - Migration `0002_notificationdelivery.py` applied across tenant schemas.
+        - **Asynchronous Processing & Queue Durability (`backend/app/core/settings.py` & `tasks.py`):**
+          - Configured durable Kombu `notifications` queue with dead-letter exchange `notifications.dlx` routing to `notifications.dlq`.
+          - Set `CELERY_TASK_DEFAULT_DELIVERY_MODE = 'persistent'`, `CELERY_ACKS_LATE = True`, and `CELERY_TASK_REJECT_ON_WORKER_LOST = True`.
+          - Task `send_push_notification(delivery_id, schema_name)`: Idempotent execution using `select_for_update()`, expires check, and exponential backoff with jitter (`5s → 10s → 30s → 60s → 300s`).
+        - **Self-Healing Sweeper (`notifications.tasks.sweep_stuck_deliveries_task`):**
+          - Periodic Celery beat task running every 60 seconds. Re-enqueues deliveries stuck in `QUEUED` / `RETRYING` past `next_retry_at` and `SENDING` past 5 minutes (worker crash recovery). Automatically purges old deliveries older than 30 days.
+        - **Super Admin Endpoints & Real-Time Polling UI:**
+          - `POST /api/public/admin/communication/fcm/send/`: Returns HTTP `202 Accepted` immediately with `delivery_id` and status.
+          - `GET /api/public/admin/communication/fcm/deliveries/<delivery_id>/`: Real-time status polling endpoint.
+          - `GET /api/public/admin/communication/fcm/deliveries/`: Cross-workspace outbox list with status filtering.
+          - `POST /api/public/admin/communication/fcm/deliveries/<delivery_id>/retry/`: Manual retry button resetting failed deliveries.
+          - Admin UI (`web/admin/app/(dashboard)/communication/notifications/page.tsx`): Real-time polling with lifecycle progression indicators (`QUEUED` → `SENDING` → `SENT` / `RETRYING`) and persistent Transactional Outbox table with status filter chips and "Retry Now" action.
+        - **Automated Verification:**
+          - `TransactionalOutboxAndAsyncPushTestCase` in `backend/app/notifications/tests.py`: 7 automated tests passing covering 202 async response, transient retry backoff, permanent error token pruning, expired delivery suppression, task idempotency, sweeper crash recovery, and status/retry endpoints.
+          - TypeScript type-check clean: `npx tsc --noEmit` exited with 0 errors.
       - **Staff Experience & Field Supervisor Role Architecture (Completed):**
         - **Single App, Unified Auth & Dynamic Shell Routing:**
           - Unified login (`POST /api/public/accounts/login/`) returns normalized `role` (`staff` or `owner`) and `default_role` (`supervisor`, `gate_scanner`, `reception`, `usher`).
@@ -1681,6 +1707,61 @@ GuestFlow/
       - **Verification:**
         - Updated unit test `test/features/venues/venues_provider_test.dart` to assert `MARASEM` and `مراسم`.
         - 343/343 mobile Flutter tests passing; 0 static analysis errors (`analyze_files`).
+
+    - **FCM Push Delivery & Device Token Startup Race Condition Resolution (Completed):**
+      - **Root Cause Analysis:**
+        - Symptoms: Device received 0 push notifications; messages only appeared when manually navigating to `/notifications`.
+        - Root Cause 1 (Mobile Startup Race Condition): In `App.initState()` (`mobile/events/lib/app.dart`), `_authProvider = AuthProvider()..checkAuthStatus()` was invoked synchronously before `_dioClient` was created and attached to `NotificationService.instance`. On cold boot with a saved session, `checkAuthStatus()` called `registerDeviceToken()`, which exited prematurely with `[NOTIF_REGISTER_SKIPPED] DioClient not attached yet`. Because `initialize()` and `attachDioClient` lacked follow-up triggers, the device token was never sent to the backend.
+        - Root Cause 2 (Backend 0-Devices Outbox Skip): Because the device token was never registered, `Device.objects.filter(user=target_user)` was empty. `create_push_deliveries_for_notification` returned `[]` (`OutboxDeliveries=0`), skipping push delivery to FCM. Only in-app database rows were created, which were only retrieved when `NotificationsScreen` explicitly pulled delta sync on mount.
+        - Root Cause 3 (Data Payload Disparity): Backend `data_payload` omitted `tenant_slug`, `title`, and `body` directly from `data`, risking missing titles on foreground pushes and silent wake-ups.
+      - **Mobile Resolution (`mobile/events/`):**
+        - In `App.initState()` (`lib/app.dart`): Reordered initialization sequence so `_dioClient` is instantiated, attached to `NotificationService.instance.attachDioClient(_dioClient)`, and services are initialized BEFORE `_authProvider.checkAuthStatus()` runs.
+        - In `NotificationService` (`lib/src/core/notifications/notification_service.dart`):
+          - Auto-registration hooks: Added automatic `registerDeviceToken()` trigger upon `attachDioClient(_dioClient)` and upon completion of `initialize()`.
+          - Resilient polling: Added a 2-second polling wait for `_dioClient` if null when `registerDeviceToken()` is called.
+          - Session integrity tracking: Expanded session verification to check `_lastRegisteredToken`, `_lastRegisteredTenantSlug`, and `_lastRegisteredUsername` so switching users or tenants forces fresh registration.
+        - In `LiveUpdateEvent` (`lib/src/core/live_update/live_update_event.dart`): Updated `fromPushData` to support both `data['tenant_slug']` and `data['tenant']`.
+      - **Backend Resolution (`backend/app/notifications/`):**
+        - In `create_push_deliveries_for_notification` (`services.py`): Injected `tenant_slug`, `title`, and `body` directly into `data_payload` alongside `tenant` and `refresh` scopes. Added prominent warning logging when recipient has 0 registered devices in tenant.
+        - In `notify()` and `AdminFCMSendTestView`: Moved `transaction.on_commit` task enqueueing inside the active `transaction.atomic()` block, ensuring deliveries commit to PostgreSQL before Celery workers run.
+      - **Celery Worker Zero-Dependency & Resilient FCM HTTP v1 Architecture (Completed):**
+        - **Problem & Root Cause:**
+          - Celery worker crashed on boot loop with `ModuleNotFoundError: No module named 'requests'` when `_autodiscover_tasks()` loaded `notifications.tasks` -> `notifications.providers` -> `notifications.providers.fcm_http_v1`.
+          - The running Docker image had not been rebuilt after adding `requests` to `requirements.txt`. Top-level imports of `requests` and `google.oauth2.service_account` violated our zero-dependency host isolation rule (seen in `accounts/google_auth_service.py`).
+        - **Zero-Dependency Refactoring (`backend/app/notifications/providers/fcm_http_v1.py`):**
+          - Removed `import requests`, `from google.oauth2 import service_account`, and `import google.auth.transport.requests` from top-level module scope.
+          - Built HTTP transport completely on Python standard library `urllib.request`, `urllib.parse`, and `urllib.error` (handling HTTPS, custom headers, timeouts, status codes, and JSON decoding).
+          - Google Service Account Authentication:
+            - Method 1: Tries `google-auth` if installed (`try...except ImportError`).
+            - Method 2 (Zero-dependency fallback): Uses `jwt` (PyJWT) if `cryptography` is present; automatically falls back to OpenSSL CLI (`openssl dgst -sha256 -sign`) when `cryptography` is omitted, guaranteeing RS256 token signing on all Linux/Docker environments without requiring container rebuilds.
+            - Added `cryptography>=42.0.0` to `backend/requirements.txt` for future image builds.
+            - Caches access tokens with expiration buffers and automatically refreshes on expiry or HTTP 401.
+          - Error Classification: Preserves complete classification of transient errors (HTTP 5xx, 429, `UNAVAILABLE`, network timeouts) vs. permanent errors (`UNREGISTERED`, `NOT_FOUND`, `INVALID_ARGUMENT`, `SENDER_ID_MISMATCH`).
+        - **Multicast Fallback Protection (`backend/app/notifications/providers/fcm.py`):**
+          - In `FCMNotificationProvider.send_multicast()`, added automatic fallback to `FcmHttpV1Provider` when `firebase_admin` is not installed, guaranteeing that both outbox tasks and legacy multicast notifications succeed without `firebase_admin`.
+        - **Diagnostic Suite Modernization (`backend/app/notifications/management/commands/notifications_doctor.py`):**
+          - Upgraded `notifications_doctor` to test `PushProvider` (`FcmHttpV1Provider`) outbox readiness, verify service-account OAuth2 access token generation, and dispatch live test pushes via FCM HTTP v1 without failing on `firebase_admin`.
+        - **Verification:**
+          - Zero third-party top-level imports in `notifications/providers/`.
+          - Clean module evaluation and Celery autodiscovery.
+
+    - **Notification Center Transparent Icon, Launch Splash Screen & Stepper Title Fix (Completed):**
+      - **Stepper Header App Name Fix:**
+        - Identified root cause in `mobile/events/lib/src/core/widgets/app_logo.dart`: `AppLogo` had hardcoded `'GuestFlow'`. Because `WizardStepScaffold` (used in the Event Creation Stepper, Onboarding, and Signup) places `AppLogo(size: 24)` in its AppBar title, the stepper page showed "GuestFlow".
+        - Updated `AppLogo` to dynamically resolve `AppLocalizations.of(context)?.appTitle ?? 'MARASEM'`, correctly showing "مراسم" in Arabic and "MARASEM" in English.
+        - Also updated residual "GuestFlow" mentions in `credentials_sheet.dart` and `settings_screen.dart`.
+        - Updated `test/src/core/widgets/app_logo_test.dart` to assert `'MARASEM'`.
+      - **Notification Center Icon Transparency:**
+        - Identified root cause: Android Notification Center requires an alpha-only monochrome silhouette drawable. Using `@mipmap/ic_launcher` caused Android to render an opaque tinted square box behind the icon in the notification shade.
+        - Generated transparent monochrome white silhouette assets `@drawable/ic_notification.png` across all densities (`mdpi` 24x24, `hdpi` 36x36, `xhdpi` 48x48, `xxhdpi` 72x72, `xxxhdpi` 96x96).
+        - Registered `com.google.firebase.messaging.default_notification_icon` and `default_notification_color` in `AndroidManifest.xml`.
+        - Updated `NotificationService` (`_initLocalNotifications` and `_showLocalNotification`) to use `@drawable/ic_notification`.
+      - **App Launch / Splash Screen Transparency:**
+        - In `launch_background.xml` (pre-Android 12), replaced default white background with dark token `@color/launch_background` (`#18191A`) and centered `@drawable/ic_launch_icon` (transparent 384x384 PNG).
+        - Created `values-v31/styles.xml` and `values-night-v31/styles.xml` for Android 12+ Splash Screen API configuring `windowSplashScreenAnimatedIcon` to `@drawable/ic_launch_icon` and `windowSplashScreenIconBackgroundColor` to `@android:color/transparent`, eliminating the circular background behind the icon on launch.
+      - **Verification:**
+        - 343/343 mobile Flutter tests passing; 0 static analysis errors (`analyze_files`).
+
 
 
 

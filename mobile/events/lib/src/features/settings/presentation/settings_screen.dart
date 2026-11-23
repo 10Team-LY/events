@@ -354,7 +354,7 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  'GuestFlow Events Platform',
+                  l10n?.appVersionLabel ?? 'MARASEM Platform',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
@@ -363,7 +363,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '© 2026 GuestFlow. All rights reserved.',
+                  '© 2026 MARASEM. All rights reserved.',
                   style: TextStyle(
                     fontSize: 11,
                     color: textSecondary.withValues(alpha: 0.6),

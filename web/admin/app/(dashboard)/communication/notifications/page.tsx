@@ -28,7 +28,9 @@ import {
   FCMRecipient,
   FCMRecipientsResponse,
   FCMSendRequest,
-  FCMSendResponse
+  FCMSendResponse,
+  FCMDeliveryRecord,
+  FCMDeliveriesListResponse,
 } from '@/lib/types';
 
 interface TemplateOption {
@@ -159,9 +161,17 @@ export default function AdminFCMNotificationsPage() {
   // Execution & Feedback
   const [isSending, setIsSending] = useState(false);
   const [lastResult, setLastResult] = useState<FCMSendResponse | null>(null);
+  const [activeDeliveryStatus, setActiveDeliveryStatus] = useState<FCMDeliveryRecord | null>(null);
+  const [isPollingStatus, setIsPollingStatus] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [showJsonDump, setShowJsonDump] = useState(false);
   const [sessionLogs, setSessionLogs] = useState<SessionDispatchLog[]>([]);
+
+  // Persistent Outbox Deliveries
+  const [outboxDeliveries, setOutboxDeliveries] = useState<FCMDeliveryRecord[]>([]);
+  const [isLoadingOutbox, setIsLoadingOutbox] = useState(false);
+  const [outboxStatusFilter, setOutboxStatusFilter] = useState<string>('all');
+  const [retryingDeliveryId, setRetryingDeliveryId] = useState<string | null>(null);
 
   // Fetch recipients list from public admin API
   const fetchRecipients = async () => {
@@ -185,13 +195,74 @@ export default function AdminFCMNotificationsPage() {
     }
   };
 
+  const fetchOutboxDeliveries = async (filter?: string) => {
+    setIsLoadingOutbox(true);
+    try {
+      const activeFilter = filter ?? outboxStatusFilter;
+      const query = activeFilter !== 'all' ? `?status=${activeFilter}&limit=25` : '?limit=25';
+      const res = await apiFetch<FCMDeliveriesListResponse>(`/public/admin/communication/fcm/deliveries/${query}`);
+      setOutboxDeliveries(res.deliveries || []);
+    } catch (err) {
+      // Non-blocking background fetch
+    } finally {
+      setIsLoadingOutbox(false);
+    }
+  };
+
+  const pollDeliveryStatus = async (deliveryId: string, schemaName?: string) => {
+    setIsPollingStatus(true);
+    let attempts = 0;
+    const maxAttempts = 15;
+
+    const interval = setInterval(async () => {
+      attempts++;
+      try {
+        const query = schemaName ? `?schema_name=${encodeURIComponent(schemaName)}` : '';
+        const statusRes = await apiFetch<FCMDeliveryRecord>(`/public/admin/communication/fcm/deliveries/${deliveryId}/${query}`);
+        setActiveDeliveryStatus(statusRes);
+
+        if (
+          statusRes.status === 'sent' ||
+          statusRes.status === 'failed' ||
+          statusRes.status === 'expired' ||
+          statusRes.status === 'retrying' ||
+          attempts >= maxAttempts
+        ) {
+          clearInterval(interval);
+          setIsPollingStatus(false);
+          fetchOutboxDeliveries();
+        }
+      } catch (e) {
+        clearInterval(interval);
+        setIsPollingStatus(false);
+      }
+    }, 1000);
+  };
+
+  const handleRetryDelivery = async (deliveryId: string, schemaName?: string) => {
+    setRetryingDeliveryId(deliveryId);
+    try {
+      const query = schemaName ? `?schema_name=${encodeURIComponent(schemaName)}` : '';
+      await apiFetch(`/public/admin/communication/fcm/deliveries/${deliveryId}/retry/${query}`, {
+        method: 'POST',
+      });
+      await fetchOutboxDeliveries();
+    } catch (err: any) {
+      alert(`Retry failed: ${err.message || 'Unknown error'}`);
+    } finally {
+      setRetryingDeliveryId(null);
+    }
+  };
+
   useEffect(() => {
     fetchRecipients();
+    fetchOutboxDeliveries();
   }, []);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
     fetchRecipients();
+    fetchOutboxDeliveries();
   };
 
   // Filtered recipients
@@ -266,6 +337,10 @@ export default function AdminFCMNotificationsPage() {
       const elapsed = Math.round(performance.now() - startTime);
       setLastResult(res);
 
+      if (res.delivery_id && res.target_user.schema_name) {
+        pollDeliveryStatus(res.delivery_id, res.target_user.schema_name);
+      }
+
       // Record in session logs
       const logItem: SessionDispatchLog = {
         id: Math.random().toString(36).substring(2, 9),
@@ -276,16 +351,17 @@ export default function AdminFCMNotificationsPage() {
         type: selectedTemplate.id,
         devicesCount: selectedRecipient.devices_count,
         success: res.success,
-        statusText: res.fcm_delivery?.success_count
-          ? `${res.fcm_delivery.success_count} device(s) reached`
-          : selectedRecipient.devices_count === 0
+        statusText: selectedRecipient.devices_count === 0
           ? 'In-app saved (0 devices)'
-          : 'Delivered',
+          : res.status
+          ? `Outbox (${res.status})`
+          : 'Enqueued',
         latencyMs: elapsed,
         inboxId: res.inbox_notification_id,
       };
 
       setSessionLogs((prev) => [logItem, ...prev.slice(0, 19)]);
+      fetchOutboxDeliveries();
     } catch (err: any) {
       setSendError(err.message || 'Failed to dispatch FCM push notification.');
     } finally {
@@ -862,8 +938,28 @@ export default function AdminFCMNotificationsPage() {
             <div className="bg-white dark:bg-charcoal-850 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span>Notification Dispatched Successfully</span>
+                  {isPollingStatus ? (
+                    <RefreshCw className="w-4 h-4 text-brand-500 animate-spin" />
+                  ) : activeDeliveryStatus?.status === 'sent' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  ) : activeDeliveryStatus?.status === 'retrying' ? (
+                    <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  ) : activeDeliveryStatus?.status === 'failed' ? (
+                    <XCircle className="w-4 h-4 text-rose-500" />
+                  ) : (
+                    <Clock className="w-4 h-4 text-blue-500" />
+                  )}
+                  <span>
+                    {isPollingStatus
+                      ? 'Asynchronous Outbox Dispatch In Flight...'
+                      : activeDeliveryStatus?.status === 'sent'
+                      ? 'Push Delivered to Device via FCM HTTP v1'
+                      : activeDeliveryStatus?.status === 'retrying'
+                      ? 'Transient Error — Retrying with Backoff'
+                      : activeDeliveryStatus?.status === 'failed'
+                      ? 'Delivery Failed Permanently'
+                      : 'Outbox Record Enqueued (RabbitMQ + Celery)'}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -874,6 +970,36 @@ export default function AdminFCMNotificationsPage() {
                   <span>{showJsonDump ? 'Hide JSON' : 'Inspect JSON'}</span>
                 </button>
               </div>
+
+              {/* Status Badge Strip */}
+              {activeDeliveryStatus && (
+                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-gray-50 dark:bg-charcoal-800 border border-gray-100 dark:border-charcoal-700 text-xs">
+                  <span className="font-semibold text-gray-500 dark:text-charcoal-400">Outbox Status:</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    activeDeliveryStatus.status === 'sent'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200'
+                      : activeDeliveryStatus.status === 'retrying'
+                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200'
+                      : activeDeliveryStatus.status === 'failed'
+                      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200'
+                      : 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200'
+                  }`}>
+                    {activeDeliveryStatus.status}
+                  </span>
+                  <span className="text-gray-400">|</span>
+                  <span className="text-gray-600 dark:text-charcoal-300 text-[11px]">
+                    Attempts: <b>{activeDeliveryStatus.attempts}</b>
+                  </span>
+                  {activeDeliveryStatus.provider_message_id && (
+                    <>
+                      <span className="text-gray-400">|</span>
+                      <span className="font-mono text-[10px] text-gray-500 dark:text-charcoal-400 truncate max-w-[180px]">
+                        ID: {activeDeliveryStatus.provider_message_id}
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-charcoal-800 border border-gray-100 dark:border-charcoal-700">
@@ -898,16 +1024,22 @@ export default function AdminFCMNotificationsPage() {
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-charcoal-800 border border-gray-100 dark:border-charcoal-700">
-                  <div className="text-[10px] text-gray-500 dark:text-charcoal-400">FCM Success</div>
-                  <div className="font-bold text-emerald-600 dark:text-emerald-400">
-                    {lastResult.fcm_delivery.success_count ?? 0}
+                  <div className="text-[10px] text-gray-500 dark:text-charcoal-400">Delivery ID</div>
+                  <div className="font-mono text-[10px] text-gray-900 dark:text-charcoal-100 truncate">
+                    {lastResult.delivery_id ? `${lastResult.delivery_id.slice(0, 13)}...` : '0 devices (In-app only)'}
                   </div>
                 </div>
               </div>
 
-              {lastResult.fcm_delivery.notice && (
+              {activeDeliveryStatus?.last_error_message && activeDeliveryStatus.last_error_message !== '—' && (
+                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300">
+                  <b>Error ({activeDeliveryStatus.last_error_code}):</b> {activeDeliveryStatus.last_error_message}
+                </div>
+              )}
+
+              {lastResult.registered_devices_count === 0 && (
                 <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-700 dark:text-amber-300">
-                  {lastResult.fcm_delivery.notice}
+                  {lastResult.message}
                 </div>
               )}
 
@@ -915,7 +1047,7 @@ export default function AdminFCMNotificationsPage() {
                 <div className="pt-2">
                   <div className="text-[10px] font-mono text-gray-400 mb-1">RAW API ENVELOPE</div>
                   <pre className="p-3 rounded-xl bg-slate-900 text-slate-100 text-[10px] font-mono overflow-x-auto max-h-48">
-                    {JSON.stringify(lastResult, null, 2)}
+                    {JSON.stringify({ lastResult, activeDeliveryStatus }, null, 2)}
                   </pre>
                 </div>
               )}
@@ -993,6 +1125,137 @@ export default function AdminFCMNotificationsPage() {
           </div>
         </div>
       )}
+      {/* Transactional Outbox Deliveries Monitor */}
+      <div className="bg-white dark:bg-charcoal-850 border border-gray-200 dark:border-charcoal-700 rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-gray-900 dark:text-charcoal-100 flex items-center gap-2">
+              <Radio className="w-4 h-4 text-brand-500 animate-pulse" />
+              <span>Transactional Outbox Deliveries (Persistent RabbitMQ/Celery Log)</span>
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-charcoal-400 mt-0.5">
+              Live status of asynchronous push deliveries across all tenant workspaces with exponential backoff and automatic retry.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Status Filter Tabs */}
+            <div className="flex items-center bg-gray-100 dark:bg-charcoal-800 p-0.5 rounded-xl text-xs">
+              {(['all', 'queued', 'retrying', 'sent', 'failed'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => {
+                    setOutboxStatusFilter(st);
+                    fetchOutboxDeliveries(st);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg font-medium capitalize transition-colors ${
+                    outboxStatusFilter === st
+                      ? 'bg-white dark:bg-charcoal-700 text-gray-900 dark:text-charcoal-100 shadow-sm'
+                      : 'text-gray-500 dark:text-charcoal-400 hover:text-gray-900 dark:hover:text-charcoal-200'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => fetchOutboxDeliveries()}
+              disabled={isLoadingOutbox}
+              className="p-1.5 rounded-lg border border-gray-200 dark:border-charcoal-700 hover:bg-gray-50 dark:hover:bg-charcoal-800 text-gray-600 dark:text-charcoal-300 disabled:opacity-50"
+              title="Refresh Outbox"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingOutbox ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-gray-50 dark:bg-charcoal-800 text-gray-500 dark:text-charcoal-300 font-semibold border-b border-gray-200 dark:border-charcoal-700">
+              <tr>
+                <th className="py-2.5 px-3">Time</th>
+                <th className="py-2.5 px-3">Recipient</th>
+                <th className="py-2.5 px-3">Workspace</th>
+                <th className="py-2.5 px-3">Type</th>
+                <th className="py-2.5 px-3">Device Token</th>
+                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3">Attempts</th>
+                <th className="py-2.5 px-3">Last Error</th>
+                <th className="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-charcoal-800 text-gray-700 dark:text-charcoal-200">
+              {outboxDeliveries.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="py-8 text-center text-gray-400 dark:text-charcoal-500 text-xs">
+                    {isLoadingOutbox ? 'Loading persistent outbox deliveries...' : 'No notification deliveries found for this filter.'}
+                  </td>
+                </tr>
+              ) : (
+                outboxDeliveries.map((deliv) => (
+                  <tr key={deliv.id} className="hover:bg-gray-50/50 dark:hover:bg-charcoal-800/50">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-gray-500">
+                      {new Date(deliv.created_at).toLocaleTimeString()}
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-gray-900 dark:text-charcoal-100">
+                      {deliv.recipient_username || '—'}
+                    </td>
+                    <td className="py-2.5 px-3 truncate max-w-[120px] text-gray-500 dark:text-charcoal-400">
+                      {deliv.tenant_name || deliv.schema_name}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono text-[11px]">
+                      {deliv.notification_type}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono text-[10px] text-gray-500">
+                      {deliv.device_token_preview}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        deliv.status === 'sent'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200'
+                          : deliv.status === 'retrying'
+                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200'
+                          : deliv.status === 'failed'
+                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200'
+                          : 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200'
+                      }`}>
+                        {deliv.status}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 font-semibold text-gray-900 dark:text-charcoal-100">
+                      {deliv.attempts}
+                    </td>
+                    <td className="py-2.5 px-3 max-w-[180px] truncate text-[11px] text-gray-500 dark:text-charcoal-400" title={deliv.last_error_message}>
+                      {deliv.last_error_code !== '—' ? (
+                        <span className="text-rose-600 dark:text-rose-400 font-mono text-[10px]">
+                          {deliv.last_error_code}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="py-2.5 px-3 text-right">
+                      {(deliv.status === 'failed' || deliv.status === 'retrying') && (
+                        <button
+                          type="button"
+                          onClick={() => handleRetryDelivery(deliv.id, deliv.schema_name)}
+                          disabled={retryingDeliveryId === deliv.id}
+                          className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-charcoal-700 dark:hover:bg-charcoal-600 text-[11px] font-semibold text-gray-800 dark:text-charcoal-200 transition-colors disabled:opacity-50"
+                        >
+                          {retryingDeliveryId === deliv.id ? 'Retrying...' : 'Retry Now'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

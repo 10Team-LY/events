@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:events/l10n/app_localizations.dart';
 import '../theme/app_typography.dart';
 
 class AppLogo extends StatelessWidget {
@@ -41,7 +42,7 @@ class AppLogo extends StatelessWidget {
           ),
         const SizedBox(width: 8),
         Text(
-          'GuestFlow',
+          AppLocalizations.of(context)?.appTitle ?? 'MARASEM',
           style: AppTypography.headlineLg.copyWith(
             fontSize: size,
             color: effectiveTextColor,

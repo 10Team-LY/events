@@ -45,7 +45,7 @@ class CredentialsSheet extends StatelessWidget {
 
     if (isArabic) {
       return 'مرحباً $fullName!\n'
-          'تم إنشاء حسابك كمنظم بوابة في تطبيق GuestFlow.\n\n'
+          'تم إنشاء حسابك كمنظم بوابة في تطبيق مراسم.\n\n'
           'بيانات تسجيل الدخول:\n'
           '📱 اسم المستخدم / الهاتف: $phoneNumber\n'
           '🔑 كلمة المرور المؤقتة: $temporaryPassword\n\n'
@@ -53,7 +53,7 @@ class CredentialsSheet extends StatelessWidget {
     }
 
     return 'Hello $fullName!\n'
-        'You have been added as Gate Staff on GuestFlow.\n\n'
+        'You have been added as Gate Staff on MARASEM.\n\n'
         'Login Credentials:\n'
         '📱 Username / Phone: $phoneNumber\n'
         '🔑 Temporary Password: $temporaryPassword\n\n'

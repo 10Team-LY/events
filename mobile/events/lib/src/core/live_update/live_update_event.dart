@@ -57,7 +57,9 @@ class LiveUpdateEvent {
     final notifIdStr = data['notification_id']?.toString();
     final eventIdStr = data['event_id']?.toString();
     final refreshStr = data['refresh']?.toString();
-    final tenantSlug = data['tenant_slug']?.toString() ?? activeTenantSlug;
+    final tenantSlug = data['tenant_slug']?.toString() ??
+        data['tenant']?.toString() ??
+        activeTenantSlug;
 
     final scopes = <String>{};
     if (refreshStr != null && refreshStr.trim().isNotEmpty) {

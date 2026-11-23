@@ -78,7 +78,7 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
     _navigationProvider = NavigationProvider();
-    _authProvider = AuthProvider()..checkAuthStatus();
+    _authProvider = AuthProvider();
     _database = AppDatabase();
     _dioClient = DioClient.getInstance(
       SecureStorageService(),
@@ -169,6 +169,9 @@ class _AppState extends State<App> {
     liveUpdateService.attachSyncService(_syncService);
     liveUpdateService.attachAuthProvider(_authProvider);
     liveUpdateService.attachConnectivityMonitor(_connectivityMonitor);
+
+    // Check authentication status after all services, clients, and interceptors are wired
+    _authProvider.checkAuthStatus();
 
     // Register central logout hook ensuring complete tenant isolation and cache purging
     _authProvider.registerLogoutHook(() async {

@@ -2742,9 +2742,11 @@ All FCM multicast pushes dispatched by GuestFlow carry a structured `data` paylo
 - **Device Token Reassignment**: If User B logs in on User A's phone, the token is automatically reassigned to User B and unregistered from User A.
 - **Clean Unregister on Logout**: `POST /api/notifications/devices/unregister/` deletes the device token row upon user logout, followed by local FCM token deletion via `FirebaseMessaging.instance.deleteToken()`.
 - **Single-Flight Mutex**: Mobile client enforces an async `Completer` lock so startup, login, and reconnect calls coalesce into exactly 1 HTTP request.
+### 9.10 Asynchronous & Resilient Push Outbox Protocol (Super Admin)
+- **Zero Synchronous Push Calls**: Web request handlers never communicate directly with Firebase. All notifications create a `NotificationDelivery` transactional outbox row in status `queued` and enqueue a Celery task with `transaction.on_commit`.
 - **Endpoint:** `POST /api/public/admin/communication/fcm/send/`
 - **Auth:** Authenticated Platform Super Admin (`IsAdmin`)
-- **Description:** Dispatches a test FCM push notification from Super Admin to any recipient in their respective tenant schema. Creates an in-app inbox row and executes multicast FCM push delivery.
+- **Description:** Enqueues a test push notification asynchronously via RabbitMQ + Celery. Returns immediately with HTTP 202 and delivery UUID.
 - **Request Body:**
   ```json
   {
@@ -2760,11 +2762,13 @@ All FCM multicast pushes dispatched by GuestFlow carry a structured `data` paylo
     "reason": "Administrative test dispatch"
   }
   ```
-- **Response (200 OK):**
+- **Response (202 Accepted):**
   ```json
   {
     "success": true,
-    "message": "Notification 'staff_assigned' successfully sent to organizer_demo.",
+    "status": "queued",
+    "delivery_id": "4b5d2598-a3f1-4c12-88f5-932d0fbc7610",
+    "message": "Notification 'staff_assigned' successfully enqueued for organizer_demo via RabbitMQ + Celery.",
     "target_user": {
       "id": 4,
       "username": "organizer_demo",
@@ -2774,20 +2778,80 @@ All FCM multicast pushes dispatched by GuestFlow carry a structured `data` paylo
       "schema_name": "t__045c2a9c"
     },
     "registered_devices_count": 1,
-    "fcm_provider": "FCMNotificationProvider",
-    "fcm_delivery": {
-      "success_count": 1,
-      "failure_count": 0,
-      "tokens_targeted": 1,
-      "unregistered_tokens_pruned": 0,
-      "transient_error_tokens": 0
-    },
     "inbox_notification_id": 62,
     "type": "staff_assigned",
-    "params": { ... },
-    "dispatched_at": "2026-11-21T18:00:00Z"
+    "enqueued_at": "2026-11-22T18:00:00Z"
   }
   ```
+
+### 9.11 Admin Push Delivery Status & Outbox Management
+- **Endpoint:** `GET /api/public/admin/communication/fcm/deliveries/{delivery_id}/?schema_name={schema}`
+  - **Auth:** Authenticated Platform Super Admin (`IsAdmin`)
+  - **Description:** Real-time polling endpoint to inspect delivery progress, attempts count, error code, and provider message ID.
+  - **Response (200 OK):**
+    ```json
+    {
+      "id": "4b5d2598-a3f1-4c12-88f5-932d0fbc7610",
+      "status": "sent",
+      "attempts": 1,
+      "next_retry_at": null,
+      "last_error_code": null,
+      "last_error_message": null,
+      "provider_message_id": "projects/events-802b5/messages/1732300000000000",
+      "created_at": "2026-11-22T18:00:00Z",
+      "sent_at": "2026-11-22T18:00:01Z",
+      "expires_at": "2026-11-23T18:00:00Z",
+      "device_token_preview": "c8vX9...3zQ1",
+      "recipient_username": "organizer_demo",
+      "schema_name": "t__045c2a9c",
+      "notification_type": "staff_assigned",
+      "title": "تم تعيينك لفعالية جديدة",
+      "body": "تم تعيينك كعضو فريق في الفعالية: Annual Technology Summit 2026"
+    }
+    ```
+
+- **Endpoint:** `GET /api/public/admin/communication/fcm/deliveries/?status={status}&schema_name={schema}&search={query}&limit=50`
+  - **Auth:** Authenticated Platform Super Admin (`IsAdmin`)
+  - **Description:** Lists recent outbox delivery records across all tenant workspaces with status filtering (`queued`, `sending`, `retrying`, `sent`, `failed`, `expired`).
+  - **Response (200 OK):**
+    ```json
+    {
+      "count": 1,
+      "deliveries": [
+        {
+          "id": "4b5d2598-a3f1-4c12-88f5-932d0fbc7610",
+          "tenant_slug": "045c2a9c-2464-44b2-a40d-c07a01ca0bdc",
+          "schema_name": "t__045c2a9c",
+          "tenant_name": "Demo Events Co",
+          "recipient_username": "organizer_demo",
+          "device_token_preview": "c8vX9...3zQ1",
+          "notification_type": "staff_assigned",
+          "title": "تم تعيينك لفعالية جديدة",
+          "status": "sent",
+          "attempts": 1,
+          "last_error_code": "—",
+          "last_error_message": "—",
+          "provider_message_id": "projects/events-802b5/messages/1732300000000000",
+          "created_at": "2026-11-22T18:00:00Z",
+          "sent_at": "2026-11-22T18:00:01Z",
+          "next_retry_at": null
+        }
+      ]
+    }
+    ```
+
+- **Endpoint:** `POST /api/public/admin/communication/fcm/deliveries/{delivery_id}/retry/?schema_name={schema}`
+  - **Auth:** Authenticated Platform Super Admin (`IsAdmin`)
+  - **Description:** Manually resets a `failed` or stuck delivery to `queued`, resets attempts to 0, and re-enqueues `send_push_notification` Celery task immediately.
+  - **Response (200 OK):**
+    ```json
+    {
+      "success": true,
+      "message": "Delivery '4b5d2598-a3f1-4c12-88f5-932d0fbc7610' re-enqueued for delivery.",
+      "status": "queued",
+      "id": "4b5d2598-a3f1-4c12-88f5-932d0fbc7610"
+    }
+    ```
 
 
 
