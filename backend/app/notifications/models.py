@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.conf import settings
 from notifications.types import NotificationCategory
@@ -187,3 +188,77 @@ class NotificationPreference(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.category}: {'enabled' if self.enabled else 'disabled'}"
+
+
+class DeliveryStatus(models.TextChoices):
+    QUEUED = 'queued', 'Queued'
+    SENDING = 'sending', 'Sending'
+    RETRYING = 'retrying', 'Retrying'
+    SENT = 'sent', 'Sent'
+    FAILED = 'failed', 'Failed'
+    EXPIRED = 'expired', 'Expired'
+
+
+class NotificationDelivery(models.Model):
+    """
+    Transactional Outbox record for asynchronous, resilient push notification delivery.
+    Created inside the same database transaction as the triggering domain action.
+    Processed by Celery workers consuming the dedicated 'notifications' queue.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant_slug = models.CharField(max_length=64, db_index=True)
+    schema_name = models.CharField(max_length=64, db_index=True)
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='push_deliveries',
+        null=True,
+        blank=True,
+    )
+    device = models.ForeignKey(
+        'notifications.Device',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='deliveries',
+    )
+    device_token = models.CharField(max_length=512, db_index=True)
+    notification = models.ForeignKey(
+        'notifications.Notification',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='deliveries',
+    )
+    notification_type = models.CharField(max_length=64, db_index=True)
+    title = models.CharField(max_length=255, blank=True)
+    body = models.TextField(blank=True)
+    data_payload = models.JSONField(default=dict, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=DeliveryStatus.choices,
+        default=DeliveryStatus.QUEUED,
+        db_index=True,
+    )
+    attempts = models.PositiveIntegerField(default=0)
+    next_retry_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_error_code = models.CharField(max_length=100, blank=True)
+    last_error_message = models.TextField(blank=True)
+    provider_message_id = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(db_index=True)
+    idempotency_key = models.CharField(max_length=255, unique=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'notifications_delivery'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', 'next_retry_at'], name='notif_deliv_status_retry_idx'),
+            models.Index(fields=['schema_name', 'status', '-created_at'], name='notif_deliv_schema_stat_idx'),
+        ]
+
+    def __str__(self):
+        return f"[{self.status}] {self.notification_type} -> {self.device_token[:16]}... (att={self.attempts})"
+

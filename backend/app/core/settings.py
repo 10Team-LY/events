@@ -7,6 +7,7 @@ PostgreSQL + Celery + RabbitMQ.
 from pathlib import Path
 from datetime import timedelta
 from decouple import config, Csv
+from kombu import Queue, Exchange
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -198,9 +199,34 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
+
+# Durable Queues with Dead-Letter Exchange (DLX) for unhandled task crashes
+notifications_exchange = Exchange('notifications', type='direct', durable=True)
+dlx_exchange = Exchange('notifications.dlx', type='direct', durable=True)
+
+CELERY_QUEUES = (
+    Queue('default', Exchange('default', type='direct'), routing_key='default'),
+    Queue(
+        'notifications',
+        notifications_exchange,
+        routing_key='notifications',
+        durable=True,
+        queue_arguments={
+            'x-dead-letter-exchange': 'notifications.dlx',
+            'x-dead-letter-routing-key': 'notifications.dlq',
+        },
+    ),
+    Queue('notifications.dlq', dlx_exchange, routing_key='notifications.dlq', durable=True),
+)
+CELERY_TASK_DEFAULT_QUEUE = 'default'
+CELERY_TASK_DEFAULT_DELIVERY_MODE = 'persistent'
+CELERY_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+
 CELERY_TASK_ROUTES = {
     'notifications.tasks.*': {'queue': 'notifications'},
 }
+
 CELERY_BEAT_SCHEDULE = {
     'rsvp-digest-periodic': {
         'task': 'notifications.tasks.rsvp_digest_periodic_task',
@@ -210,7 +236,16 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'notifications.tasks.cleanup_old_notifications_task',
         'schedule': timedelta(days=1),
     },
+    'sweep-stuck-deliveries-every-minute': {
+        'task': 'notifications.tasks.sweep_stuck_deliveries_task',
+        'schedule': timedelta(minutes=1),
+    },
 }
+
+# Push Notification Outbox & Retry Configuration
+PUSH_MAX_RETRIES = config('PUSH_MAX_RETRIES', default=5, cast=int)
+PUSH_RETRY_SCHEDULE_SECONDS = [5, 10, 30, 60, 300]
+NOTIFICATION_DELIVERY_RETENTION_DAYS = config('NOTIFICATION_DELIVERY_RETENTION_DAYS', default=30, cast=int)
 
 # ------------------------------------------------------------------
 # Internationalization

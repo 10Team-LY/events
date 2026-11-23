@@ -828,9 +828,8 @@ class AdminFCMSendTestView(APIView):
                     pass
 
             devices = list(Device.objects.filter(user=target_user))
-            tokens = [d.token for d in devices]
 
-            # 1. Record in-app notification row and sync ChangeLog (skip dedupe & bypass Celery for immediate single-flight dispatch)
+            # 1. Record in-app notification row and sync ChangeLog
             created_notifs = notify(
                 notification_type=notif_type,
                 recipients=target_user,
@@ -841,53 +840,51 @@ class AdminFCMSendTestView(APIView):
             )
             notif_id = created_notifs[0].id if created_notifs else None
 
-            # 2. Multicast FCM dispatch
-            provider = get_notification_provider()
-            target_locale = request.data.get('locale') or (devices[0].locale if devices else 'ar')
-            if notif_id:
-                params['notification_id'] = notif_id
+            # 2. Create transactional outbox records and enqueue Celery task
+            from notifications.services import create_push_deliveries_for_notification
+            from notifications.tasks import send_push_notification
 
-            fcm_result = None
-            if tokens:
-                result = provider.send_multicast(
-                    tokens=tokens,
-                    spec=spec,
-                    params=params,
-                    locale=target_locale,
-                )
-                fcm_result = {
-                    'success_count': result.success_count,
-                    'failure_count': result.failure_count,
-                    'tokens_targeted': len(tokens),
-                    'unregistered_tokens_pruned': len(result.unregistered_tokens),
-                    'transient_error_tokens': len(result.transient_error_tokens),
-                }
-                if result.unregistered_tokens:
-                    Device.objects.filter(token__in=result.unregistered_tokens).delete()
-            else:
-                fcm_result = {
-                    'success_count': 0,
-                    'failure_count': 0,
-                    'tokens_targeted': 0,
-                    'notice': f'User {target_user.username} currently has 0 registered devices in {user_dir.tenant.name}. The notification was persisted to their in-app inbox (ID #{notif_id}) and will sync upon next login.',
-                }
+            primary_delivery = None
+            if created_notifs and devices:
+                with transaction.atomic():
+                    deliveries = create_push_deliveries_for_notification(
+                        notification=created_notifs[0],
+                        spec=spec,
+                        params=params,
+                    )
+                    if deliveries:
+                        primary_delivery = deliveries[0]
+                        for d in deliveries:
+                            transaction.on_commit(
+                                (lambda deliv_id=str(d.id), s_name=user_dir.tenant.schema_name: send_push_notification.delay(
+                                    delivery_id=deliv_id,
+                                    schema_name=s_name,
+                                ))
+                            )
 
         log_audit_action(
             request,
-            action='fcm.test_send',
+            action='fcm.test_send_async',
             target_type='user',
             target_id=str(user_dir.id),
             details={
                 'username': user_dir.username,
                 'tenant': user_dir.tenant.schema_name,
                 'type': notif_type,
-                'tokens_count': len(tokens),
+                'devices_count': len(devices),
+                'delivery_id': str(primary_delivery.id) if primary_delivery else None,
             }
         )
 
         return Response({
             'success': True,
-            'message': f"Notification '{notif_type}' successfully sent to {user_dir.username}.",
+            'status': primary_delivery.status if primary_delivery else ('no_devices' if not devices else 'queued'),
+            'delivery_id': str(primary_delivery.id) if primary_delivery else None,
+            'message': (
+                f"Notification '{notif_type}' successfully enqueued for {user_dir.username} via RabbitMQ + Celery."
+                if devices else
+                f"User {user_dir.username} currently has 0 registered devices. Saved to in-app inbox (ID #{notif_id})."
+            ),
             'target_user': {
                 'id': user_dir.id,
                 'username': user_dir.username,
@@ -896,13 +893,213 @@ class AdminFCMSendTestView(APIView):
                 'tenant_slug': str(user_dir.tenant.slug),
                 'schema_name': user_dir.tenant.schema_name,
             },
-            'registered_devices_count': len(tokens),
-            'fcm_provider': provider.__class__.__name__,
-            'fcm_delivery': fcm_result,
+            'registered_devices_count': len(devices),
             'inbox_notification_id': notif_id,
             'type': notif_type,
-            'params': params,
-            'dispatched_at': timezone.now().isoformat(),
+            'enqueued_at': timezone.now().isoformat(),
+        }, status=status.HTTP_202_ACCEPTED)
+
+
+class AdminFCMDeliveryStatusView(APIView):
+    """
+    GET /api/public/admin/communication/fcm/deliveries/<uuid:delivery_id>/
+    Polls the real-time lifecycle status of an asynchronous push notification delivery.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def get(self, request, delivery_id):
+        from notifications.models import NotificationDelivery
+        from tenants.models import Client
+
+        schema_name = request.query_params.get('schema_name')
+        delivery = None
+
+        if schema_name:
+            try:
+                with schema_context(schema_name):
+                    delivery = NotificationDelivery.objects.select_related('recipient').filter(id=delivery_id).first()
+            except Exception:
+                pass
+        else:
+            # Query active tenant schemas until delivery is found
+            tenants = Client.objects.exclude(schema_name='public').filter(is_active=True)
+            for t in tenants:
+                try:
+                    with schema_context(t.schema_name):
+                        found = NotificationDelivery.objects.select_related('recipient').filter(id=delivery_id).first()
+                        if found:
+                            delivery = found
+                            schema_name = t.schema_name
+                            break
+                except Exception:
+                    continue
+
+        if not delivery:
+            return Response(
+                {"error": f"Delivery with ID '{delivery_id}' not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        token_preview = f"{delivery.device_token[:12]}...{delivery.device_token[-6:]}" if len(delivery.device_token) > 20 else delivery.device_token
+
+        return Response({
+            "id": str(delivery.id),
+            "status": delivery.status,
+            "attempts": delivery.attempts,
+            "next_retry_at": delivery.next_retry_at.isoformat() if delivery.next_retry_at else None,
+            "last_error_code": delivery.last_error_code or None,
+            "last_error_message": delivery.last_error_message or None,
+            "provider_message_id": delivery.provider_message_id or None,
+            "created_at": delivery.created_at.isoformat(),
+            "sent_at": delivery.sent_at.isoformat() if delivery.sent_at else None,
+            "expires_at": delivery.expires_at.isoformat(),
+            "device_token_preview": token_preview,
+            "recipient_username": delivery.recipient.username if delivery.recipient else None,
+            "schema_name": delivery.schema_name,
+            "notification_type": delivery.notification_type,
+            "title": delivery.title,
+            "body": delivery.body,
         }, status=status.HTTP_200_OK)
+
+
+class AdminFCMDeliveriesListView(APIView):
+    """
+    GET /api/public/admin/communication/fcm/deliveries/
+    Lists recent push notification outbox deliveries across tenant workspaces.
+    Supports filtering by status, schema_name, and search.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def get(self, request):
+        from notifications.models import NotificationDelivery
+        from tenants.models import Client
+
+        status_filter = request.query_params.get('status', '').strip().lower()
+        schema_filter = request.query_params.get('schema_name', '').strip()
+        search = request.query_params.get('search', '').strip().lower()
+        limit = min(int(request.query_params.get('limit', 50)), 100)
+
+        tenants = Client.objects.exclude(schema_name='public').filter(is_active=True)
+        if schema_filter:
+            tenants = tenants.filter(schema_name=schema_filter)
+
+        all_deliveries = []
+        for t in tenants:
+            try:
+                with schema_context(t.schema_name):
+                    qs = NotificationDelivery.objects.select_related('recipient').all()
+                    if status_filter:
+                        qs = qs.filter(status=status_filter)
+                    if search:
+                        qs = qs.filter(
+                            models.Q(recipient__username__icontains=search) |
+                            models.Q(title__icontains=search) |
+                            models.Q(notification_type__icontains=search) |
+                            models.Q(device_token__icontains=search)
+                        )
+
+                    for d in qs[:limit]:
+                        all_deliveries.append({
+                            "id": str(d.id),
+                            "tenant_slug": d.tenant_slug,
+                            "schema_name": t.schema_name,
+                            "tenant_name": t.name or t.schema_name,
+                            "recipient_username": d.recipient.username if d.recipient else '—',
+                            "device_token_preview": f"{d.device_token[:10]}...{d.device_token[-6:]}" if len(d.device_token) > 18 else d.device_token,
+                            "notification_type": d.notification_type,
+                            "title": d.title,
+                            "status": d.status,
+                            "attempts": d.attempts,
+                            "last_error_code": d.last_error_code or '—',
+                            "last_error_message": d.last_error_message or '—',
+                            "provider_message_id": d.provider_message_id or '—',
+                            "created_at": d.created_at.isoformat(),
+                            "sent_at": d.sent_at.isoformat() if d.sent_at else None,
+                            "next_retry_at": d.next_retry_at.isoformat() if d.next_retry_at else None,
+                        })
+            except Exception:
+                continue
+
+        # Sort descending by created_at
+        all_deliveries.sort(key=lambda x: x['created_at'], reverse=True)
+        all_deliveries = all_deliveries[:limit]
+
+        return Response({
+            "count": len(all_deliveries),
+            "deliveries": all_deliveries,
+        }, status=status.HTTP_200_OK)
+
+
+class AdminFCMDeliveryRetryView(APIView):
+    """
+    POST /api/public/admin/communication/fcm/deliveries/<uuid:delivery_id>/retry/
+    Manually resets a failed or stuck delivery to QUEUED and re-enqueues the Celery task.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def post(self, request, delivery_id):
+        from notifications.models import NotificationDelivery, DeliveryStatus
+        from notifications.tasks import send_push_notification
+        from tenants.models import Client
+
+        schema_name = request.query_params.get('schema_name')
+        delivery = None
+        target_schema = None
+
+        if schema_name:
+            try:
+                with schema_context(schema_name):
+                    delivery = NotificationDelivery.objects.filter(id=delivery_id).first()
+                    target_schema = schema_name
+            except Exception:
+                pass
+        else:
+            tenants = Client.objects.exclude(schema_name='public').filter(is_active=True)
+            for t in tenants:
+                try:
+                    with schema_context(t.schema_name):
+                        found = NotificationDelivery.objects.filter(id=delivery_id).first()
+                        if found:
+                            delivery = found
+                            target_schema = t.schema_name
+                            break
+                except Exception:
+                    continue
+
+        if not delivery:
+            return Response(
+                {"error": f"Delivery with ID '{delivery_id}' not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        with schema_context(target_schema):
+            with transaction.atomic():
+                delivery = NotificationDelivery.objects.select_for_update().filter(id=delivery_id).first()
+                delivery.status = DeliveryStatus.QUEUED
+                delivery.attempts = 0
+                delivery.next_retry_at = timezone.now()
+                delivery.last_error_code = ''
+                delivery.last_error_message = ''
+                delivery.save(update_fields=['status', 'attempts', 'next_retry_at', 'last_error_code', 'last_error_message', 'updated_at'])
+
+                transaction.on_commit(
+                    lambda: send_push_notification.delay(str(delivery.id), target_schema)
+                )
+
+        log_audit_action(
+            request,
+            action='fcm.delivery_manual_retry',
+            target_type='notification_delivery',
+            target_id=str(delivery.id),
+            details={'schema_name': target_schema}
+        )
+
+        return Response({
+            "success": True,
+            "message": f"Delivery '{delivery.id}' re-enqueued for delivery.",
+            "status": "queued",
+            "id": str(delivery.id),
+        }, status=status.HTTP_200_OK)
+
 
 

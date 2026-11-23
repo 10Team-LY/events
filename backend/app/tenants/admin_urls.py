@@ -13,6 +13,9 @@ from .admin_views import (
     AdminPlatformSettingsView,
     AdminFCMRecipientsView,
     AdminFCMSendTestView,
+    AdminFCMDeliveryStatusView,
+    AdminFCMDeliveriesListView,
+    AdminFCMDeliveryRetryView,
 )
 
 urlpatterns = [
@@ -27,6 +30,9 @@ urlpatterns = [
     re_path(r'^communication/whatsapp/?$', AdminWhatsAppMonitoringView.as_view(), name='admin-whatsapp-monitoring'),
     re_path(r'^communication/fcm/recipients/?$', AdminFCMRecipientsView.as_view(), name='admin-fcm-recipients'),
     re_path(r'^communication/fcm/send/?$', AdminFCMSendTestView.as_view(), name='admin-fcm-send'),
+    re_path(r'^communication/fcm/deliveries/?$', AdminFCMDeliveriesListView.as_view(), name='admin-fcm-deliveries-list'),
+    re_path(r'^communication/fcm/deliveries/(?P<delivery_id>[0-9a-f-]+)/?$', AdminFCMDeliveryStatusView.as_view(), name='admin-fcm-delivery-status'),
+    re_path(r'^communication/fcm/deliveries/(?P<delivery_id>[0-9a-f-]+)/retry/?$', AdminFCMDeliveryRetryView.as_view(), name='admin-fcm-delivery-retry'),
     re_path(r'^audit-logs/?$', AdminAuditLogsView.as_view(), name='admin-audit-logs'),
     re_path(r'^settings/?$', AdminPlatformSettingsView.as_view(), name='admin-platform-settings'),
 ]

@@ -37,7 +37,23 @@ class NotificationTypeSpec:
                 return self.name
         return self.name if self.priority == NotificationPriority.CRITICAL else None
 
-    def render_title(self, locale: str = 'ar', params: Optional[dict] = None) -> str:
+    def render_title(self, *args, **kwargs) -> str:
+        params = kwargs.get('params')
+        locale = kwargs.get('locale', 'ar')
+
+        if len(args) == 1:
+            if isinstance(args[0], dict):
+                params = args[0]
+            elif isinstance(args[0], str):
+                locale = args[0]
+        elif len(args) >= 2:
+            if isinstance(args[0], dict):
+                params = args[0]
+                locale = args[1]
+            elif isinstance(args[0], str):
+                locale = args[0]
+                params = args[1]
+
         if params and (params.get('custom_title') or params.get('title')):
             return str(params.get('custom_title') or params.get('title'))
         return self.title_ar if locale == 'ar' else self.title_en

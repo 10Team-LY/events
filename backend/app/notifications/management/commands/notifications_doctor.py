@@ -53,18 +53,23 @@ class Command(BaseCommand):
         # ------------------------------------------------------------------
         self.stdout.write(self.style.NOTICE("[1/5] Checking Active Notification Provider..."))
         fcm_enabled = getattr(settings, 'FCM_ENABLED', False)
-        from notifications.providers import get_notification_provider
-        from notifications.providers.noop import NoopNotificationProvider
+        from notifications.providers import get_notification_provider, get_push_provider
+        from notifications.providers.noop import NoopNotificationProvider, NoopPushProvider
         from notifications.providers.fcm import FCMNotificationProvider
+        from notifications.providers.fcm_http_v1 import FcmHttpV1Provider
 
         provider = get_notification_provider()
+        push_provider = get_push_provider()
         provider_name = provider.__class__.__name__
+        push_provider_name = push_provider.__class__.__name__
 
-        if isinstance(provider, FCMNotificationProvider) and fcm_enabled:
-            self.stdout.write(self.style.SUCCESS(f"  [PASS] Provider: {provider_name} (FCM_ENABLED=True)"))
+        if (isinstance(push_provider, FcmHttpV1Provider) or isinstance(provider, FCMNotificationProvider)) and fcm_enabled:
+            self.stdout.write(self.style.SUCCESS(
+                f"  [PASS] Push Provider (Outbox): {push_provider_name} | Multicast Provider: {provider_name} (FCM_ENABLED=True)"
+            ))
         else:
             self.stdout.write(self.style.WARNING(
-                f"  [WARN] Provider is {provider_name}. FCM_ENABLED={fcm_enabled}. "
+                f"  [WARN] Push Provider is {push_provider_name}. FCM_ENABLED={fcm_enabled}. "
                 "Real pushes will NOT reach physical devices unless FCM_ENABLED=true."
             ))
             if fcm_enabled:
@@ -74,11 +79,9 @@ class Command(BaseCommand):
         # HOP 2: Firebase Credentials & Service Account
         # ------------------------------------------------------------------
         self.stdout.write(self.style.NOTICE("\n[2/5] Checking Firebase Service Account Credentials..."))
-        cred_path = getattr(settings, 'FIREBASE_CREDENTIALS_PATH', '')
-        if not cred_path:
-            alt_path = os.path.join(settings.BASE_DIR, 'firebase-service-account.json')
-            if os.path.exists(alt_path):
-                cred_path = alt_path
+        from notifications.providers.fcm_http_v1 import FcmHttpV1Provider
+        fcm_v1 = FcmHttpV1Provider()
+        cred_path = fcm_v1.credentials_path
 
         if not cred_path or not os.path.exists(cred_path):
             self.stdout.write(self.style.ERROR(
@@ -98,7 +101,19 @@ class Command(BaseCommand):
                     f"         Client Email: {client_email}"
                 ))
 
-                # Verify Firebase App initialization
+                # Verify OAuth2 Access Token acquisition for FCM HTTP v1
+                access_token = fcm_v1._get_access_token()
+                if access_token:
+                    self.stdout.write(self.style.SUCCESS(
+                        "  [PASS] Google OAuth2 Access Token successfully minted (FCM HTTP v1 Ready)."
+                    ))
+                else:
+                    self.stdout.write(self.style.ERROR(
+                        "  [FAIL] Could not generate OAuth2 access token from service account."
+                    ))
+                    has_failure = True
+
+                # Optional check for firebase-admin legacy SDK
                 try:
                     import firebase_admin
                     from firebase_admin import credentials
@@ -107,10 +122,13 @@ class Command(BaseCommand):
                     except ValueError:
                         cert = credentials.Certificate(cred_path)
                         app = firebase_admin.initialize_app(cert, name='guestflow')
-                    self.stdout.write(self.style.SUCCESS("  [PASS] Firebase Admin App initialized successfully."))
+                    self.stdout.write(self.style.SUCCESS("  [PASS] Firebase Admin SDK initialized successfully (Legacy Multicast)."))
+                except ImportError:
+                    self.stdout.write(self.style.NOTICE(
+                        "  [INFO] firebase-admin package is omitted. (Not needed: FCM HTTP v1 provider is active)."
+                    ))
                 except Exception as fb_err:
-                    self.stdout.write(self.style.ERROR(f"  [FAIL] Firebase Admin initialization error: {fb_err}"))
-                    has_failure = True
+                    self.stdout.write(self.style.WARNING(f"  [WARN] Firebase Admin SDK warning: {fb_err}"))
 
             except Exception as read_err:
                 self.stdout.write(self.style.ERROR(f"  [FAIL] Failed reading credentials JSON: {read_err}"))
@@ -228,7 +246,7 @@ class Command(BaseCommand):
                     user_devices = [latest]
 
         # ------------------------------------------------------------------
-        # HOP 5: Live Test Push Multicast Dispatch
+        # HOP 5: Live Test Push Multicast / Outbox Dispatch
         # ------------------------------------------------------------------
         self.stdout.write(self.style.NOTICE("\n[5/5] Performing Live Push Dispatch Verification..."))
         if skip_send:
@@ -238,6 +256,7 @@ class Command(BaseCommand):
         else:
             with schema_context(target_tenant.schema_name):
                 from notifications.types import get_notification_spec
+                from notifications.providers.push_base import PushMessage
                 spec = get_notification_spec('staff_assigned')
                 tokens = [d.token for d in user_devices]
 
@@ -249,29 +268,57 @@ class Command(BaseCommand):
                 }
 
                 start_t = time.time()
-                send_result = provider.send_multicast(
-                    tokens=tokens,
-                    spec=spec,
-                    params=params,
-                    locale=user_devices[0].locale if user_devices else 'ar',
-                )
+                success_count = 0
+                failure_count = 0
+                last_error = ''
+
+                # Prefer PushProvider (FCM HTTP v1) for modern outbox architecture
+                if isinstance(push_provider, FcmHttpV1Provider):
+                    for tok in tokens:
+                        p_msg = PushMessage(
+                            device_token=tok,
+                            title=params['custom_title'],
+                            body=params['custom_body'],
+                            data={
+                                'type': spec.name,
+                                'priority': spec.priority,
+                                'is_test': 'true',
+                            },
+                            priority='high',
+                        )
+                        s_res = push_provider.send(p_msg)
+                        if s_res.success:
+                            success_count += 1
+                        else:
+                            failure_count += 1
+                            last_error = f"{s_res.error_code}: {s_res.error_message}"
+                else:
+                    send_result = provider.send_multicast(
+                        tokens=tokens,
+                        spec=spec,
+                        params=params,
+                        locale=user_devices[0].locale if user_devices else 'ar',
+                    )
+                    success_count = send_result.success_count
+                    failure_count = send_result.failure_count
+                    last_error = f"Failures: {failure_count}"
+
                 latency_ms = int((time.time() - start_t) * 1000)
 
-                if send_result.success_count > 0:
+                if success_count > 0:
                     self.stdout.write(self.style.SUCCESS(
                         f"  [PASS] Live Push Delivered Successfully!\n"
                         f"         Tokens targeted : {len(tokens)}\n"
-                        f"         Delivered       : {send_result.success_count}\n"
-                        f"         Failed          : {send_result.failure_count}\n"
+                        f"         Delivered       : {success_count}\n"
+                        f"         Failed          : {failure_count}\n"
                         f"         Roundtrip latency: {latency_ms}ms"
                     ))
                 else:
                     self.stdout.write(self.style.ERROR(
                         f"  [FAIL] Push dispatch failed!\n"
                         f"         Tokens targeted : {len(tokens)}\n"
-                        f"         Failure count   : {send_result.failure_count}\n"
-                        f"         Transient errors: {len(send_result.transient_error_tokens)}\n"
-                        f"         Unregistered    : {len(send_result.unregistered_tokens)}"
+                        f"         Failure count   : {failure_count}\n"
+                        f"         Details         : {last_error}"
                     ))
                     has_failure = True
 

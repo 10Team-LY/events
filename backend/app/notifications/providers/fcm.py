@@ -71,17 +71,6 @@ class FCMNotificationProvider(NotificationProvider):
         if not tokens:
             return MulticastResult()
 
-        app = _get_firebase_app()
-        if not app:
-            logger.error("[FCM_SEND_ABORTED] Firebase app not initialized. Delivery skipped.")
-            return MulticastResult(failure_count=len(tokens), transient_error_tokens=tokens)
-
-        try:
-            from firebase_admin import messaging
-        except ImportError:
-            logger.error("[FCM_IMPORT_ERROR] firebase-admin package is not installed.")
-            return MulticastResult(failure_count=len(tokens), transient_error_tokens=tokens)
-
         is_test = bool(params.get('is_test'))
         title = None
         body = None
@@ -109,6 +98,47 @@ class FCMNotificationProvider(NotificationProvider):
 
         # Never collapse test dispatches so consecutive tests arrive reliably
         collapse_key = None if is_test else spec.get_collapse_key(params)
+
+        app = _get_firebase_app()
+        has_firebase_admin = False
+        if app:
+            try:
+                from firebase_admin import messaging
+                has_firebase_admin = True
+            except ImportError:
+                has_firebase_admin = False
+
+        if not has_firebase_admin:
+            # Fallback directly to FcmHttpV1Provider (Zero-Dependency FCM HTTP v1)
+            logger.info("[FCM_V1_FALLBACK] firebase-admin package unavailable; dispatching via FcmHttpV1Provider.")
+            try:
+                from .fcm_http_v1 import FcmHttpV1Provider
+                from .push_base import PushMessage
+
+                v1_prov = FcmHttpV1Provider()
+                overall_result = MulticastResult()
+                for token in tokens:
+                    push_msg = PushMessage(
+                        device_token=token,
+                        title=title,
+                        body=body,
+                        data=data_payload,
+                        priority='high' if spec.priority == 'critical' else 'normal',
+                        collapse_key=collapse_key,
+                    )
+                    res = v1_prov.send(push_msg)
+                    if res.success:
+                        overall_result.success_count += 1
+                    else:
+                        overall_result.failure_count += 1
+                        if res.should_deactivate_token:
+                            overall_result.unregistered_tokens.append(token)
+                        elif res.is_transient:
+                            overall_result.transient_error_tokens.append(token)
+                return overall_result
+            except Exception as exc:
+                logger.error("[FCM_V1_FALLBACK_FAILED] Error dispatching via FcmHttpV1Provider: %s", exc)
+                return MulticastResult(failure_count=len(tokens), transient_error_tokens=tokens)
 
         notification_content = None
         android_notification = None

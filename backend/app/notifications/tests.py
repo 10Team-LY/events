@@ -476,6 +476,276 @@ class LiveUpdateScopesAndDoctorTestCase(NotificationBaseTestCase):
         self.assertIn('[SKIP] Live send skipped', output)
 
 
+class TransactionalOutboxAndAsyncPushTestCase(NotificationBaseTestCase):
+    """
+    Test suite for the Asynchronous, Resilient & Offline-Tolerant Transactional Outbox
+    FCM push architecture (Celery + RabbitMQ + NotificationDelivery).
+    """
+
+    def setUp(self):
+        super().setUp()
+        from tenants.models import UserDirectory
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        self.device = Device.register_or_reassign(
+            user=self.staff1,
+            token='outbox_test_token_abc',
+            platform='android',
+            locale='ar',
+        )
+
+        # Ensure tenant is active for sweeper tasks
+        self.tenant.is_active = True
+        self.tenant.save()
+
+        # Ensure directory entry exists in public schema
+        self.user_dir, _ = UserDirectory.objects.get_or_create(
+            username=self.staff1.username,
+            tenant=self.tenant,
+            defaults={'role': 'staff', 'email': 'staff1@test.com'},
+        )
+
+        self.admin_user = UserModel.objects.create_superuser(
+            username='platform_superadmin',
+            email='admin@platform.com',
+            password='AdminPassword123!',
+            role=User.Role.ADMIN,
+        )
+
+    @patch('notifications.tasks.send_push_notification.delay')
+    def test_admin_test_endpoint_returns_202_accepted_and_creates_outbox_row(self, mock_task):
+        from tenants.admin_views import AdminFCMSendTestView
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        view = AdminFCMSendTestView.as_view()
+        req = self.factory.post(
+            '/api/public/admin/communication/fcm/send/',
+            {
+                'user_directory_id': self.user_dir.id,
+                'type': 'staff_assigned',
+                'event_title': 'Annual Gala',
+            },
+            format='json',
+        )
+        force_authenticate(req, user=self.admin_user)
+        response = view(req)
+
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        self.assertTrue(response.data['success'])
+        self.assertIsNotNone(response.data['delivery_id'])
+        self.assertEqual(response.data['status'], 'queued')
+
+        # Verify delivery row created in tenant schema
+        delivery = NotificationDelivery.objects.filter(id=response.data['delivery_id']).first()
+        self.assertIsNotNone(delivery)
+        self.assertEqual(delivery.status, DeliveryStatus.QUEUED)
+        self.assertEqual(delivery.device_token, 'outbox_test_token_abc')
+        self.assertEqual(delivery.attempts, 0)
+        self.assertIn('Annual Gala', delivery.body)
+
+    @patch('notifications.tasks.get_push_provider')
+    def test_send_push_notification_transient_failure_retries_with_backoff(self, mock_get_provider):
+        from notifications.tasks import send_push_notification
+        from notifications.providers.push_base import SendResult
+        from notifications.models import NotificationDelivery, DeliveryStatus
+        from celery.exceptions import Retry
+
+        mock_provider = MagicMock()
+        mock_provider.send.return_value = SendResult(
+            success=False,
+            error_code='UNAVAILABLE',
+            error_message='FCM backend temporarily unavailable',
+            is_transient=True,
+        )
+        mock_get_provider.return_value = mock_provider
+
+        delivery = NotificationDelivery.objects.create(
+            tenant_slug=str(self.tenant.slug),
+            schema_name=self.tenant.schema_name,
+            recipient=self.staff1,
+            device_token=self.device.token,
+            notification_type='staff_assigned',
+            title='Test Title',
+            body='Test Body',
+            status=DeliveryStatus.QUEUED,
+            expires_at=timezone.now() + timedelta(hours=24),
+            idempotency_key='test:transient:1',
+        )
+
+        with self.assertRaises(Retry):
+            send_push_notification(str(delivery.id), self.tenant.schema_name)
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, DeliveryStatus.RETRYING)
+        self.assertEqual(delivery.attempts, 1)
+        self.assertEqual(delivery.last_error_code, 'UNAVAILABLE')
+        self.assertIsNotNone(delivery.next_retry_at)
+
+    @patch('notifications.tasks.get_push_provider')
+    def test_send_push_notification_permanent_error_deactivates_token(self, mock_get_provider):
+        from notifications.tasks import send_push_notification
+        from notifications.providers.push_base import SendResult
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        mock_provider = MagicMock()
+        mock_provider.send.return_value = SendResult(
+            success=False,
+            error_code='UNREGISTERED',
+            error_message='Device token has been unregistered from FCM',
+            is_transient=False,
+            should_deactivate_token=True,
+        )
+        mock_get_provider.return_value = mock_provider
+
+        delivery = NotificationDelivery.objects.create(
+            tenant_slug=str(self.tenant.slug),
+            schema_name=self.tenant.schema_name,
+            recipient=self.staff1,
+            device_token=self.device.token,
+            notification_type='staff_assigned',
+            title='Test Title',
+            body='Test Body',
+            status=DeliveryStatus.QUEUED,
+            expires_at=timezone.now() + timedelta(hours=24),
+            idempotency_key='test:permanent:1',
+        )
+
+        send_push_notification(str(delivery.id), self.tenant.schema_name)
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, DeliveryStatus.FAILED)
+        self.assertEqual(delivery.last_error_code, 'UNREGISTERED')
+        self.assertEqual(delivery.attempts, 1)
+
+        # Device token must be deleted from database
+        self.assertFalse(Device.objects.filter(token=self.device.token).exists())
+
+    @patch('notifications.tasks.get_push_provider')
+    def test_send_push_notification_expired_marks_expired_without_sending(self, mock_get_provider):
+        from notifications.tasks import send_push_notification
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        mock_provider = MagicMock()
+        mock_get_provider.return_value = mock_provider
+
+        delivery = NotificationDelivery.objects.create(
+            tenant_slug=str(self.tenant.slug),
+            schema_name=self.tenant.schema_name,
+            recipient=self.staff1,
+            device_token=self.device.token,
+            notification_type='staff_assigned',
+            status=DeliveryStatus.QUEUED,
+            expires_at=timezone.now() - timedelta(minutes=10),
+            idempotency_key='test:expired:1',
+        )
+
+        send_push_notification(str(delivery.id), self.tenant.schema_name)
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, DeliveryStatus.EXPIRED)
+        mock_provider.send.assert_not_called()
+
+    @patch('notifications.tasks.get_push_provider')
+    def test_send_push_notification_idempotency_exits_if_already_sent(self, mock_get_provider):
+        from notifications.tasks import send_push_notification
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        mock_provider = MagicMock()
+        mock_get_provider.return_value = mock_provider
+
+        delivery = NotificationDelivery.objects.create(
+            tenant_slug=str(self.tenant.slug),
+            schema_name=self.tenant.schema_name,
+            recipient=self.staff1,
+            device_token=self.device.token,
+            notification_type='staff_assigned',
+            status=DeliveryStatus.SENT,
+            provider_message_id='msg_already_delivered_123',
+            expires_at=timezone.now() + timedelta(hours=24),
+            idempotency_key='test:idempotent:1',
+        )
+
+        send_push_notification(str(delivery.id), self.tenant.schema_name)
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, DeliveryStatus.SENT)
+        self.assertEqual(delivery.provider_message_id, 'msg_already_delivered_123')
+        mock_provider.send.assert_not_called()
+
+    @patch('notifications.tasks.send_push_notification.delay')
+    def test_sweeper_task_reenqueues_stale_retrying_deliveries(self, mock_task_delay):
+        from notifications.tasks import sweep_stuck_deliveries_task
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        # Stale delivery whose next_retry_at has passed
+        delivery = NotificationDelivery.objects.create(
+            tenant_slug=str(self.tenant.slug),
+            schema_name=self.tenant.schema_name,
+            recipient=self.staff1,
+            device_token=self.device.token,
+            notification_type='staff_assigned',
+            status=DeliveryStatus.RETRYING,
+            attempts=1,
+            next_retry_at=timezone.now() - timedelta(minutes=5),
+            expires_at=timezone.now() + timedelta(hours=24),
+            idempotency_key='test:sweep:1',
+        )
+
+        sweep_stuck_deliveries_task()
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, DeliveryStatus.QUEUED)
+        mock_task_delay.assert_called_with(str(delivery.id), self.tenant.schema_name)
+
+    def test_delivery_status_and_manual_retry_endpoints(self):
+        from tenants.admin_views import AdminFCMDeliveryStatusView, AdminFCMDeliveryRetryView
+        from notifications.models import NotificationDelivery, DeliveryStatus
+
+        delivery = NotificationDelivery.objects.create(
+            tenant_slug=str(self.tenant.slug),
+            schema_name=self.tenant.schema_name,
+            recipient=self.staff1,
+            device_token=self.device.token,
+            notification_type='staff_assigned',
+            status=DeliveryStatus.FAILED,
+            attempts=5,
+            last_error_code='MAX_RETRIES_EXCEEDED',
+            last_error_message='FCM timeout',
+            expires_at=timezone.now() + timedelta(hours=24),
+            idempotency_key='test:endpoints:1',
+        )
+
+        # 1. Status View
+        status_view = AdminFCMDeliveryStatusView.as_view()
+        status_req = self.factory.get(
+            f'/api/public/admin/communication/fcm/deliveries/{delivery.id}/?schema_name={self.tenant.schema_name}',
+        )
+        force_authenticate(status_req, user=self.admin_user)
+        status_resp = status_view(status_req, delivery_id=str(delivery.id))
+
+        self.assertEqual(status_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(status_resp.data['status'], 'failed')
+        self.assertEqual(status_resp.data['attempts'], 5)
+        self.assertEqual(status_resp.data['last_error_code'], 'MAX_RETRIES_EXCEEDED')
+
+        # 2. Retry View
+        retry_view = AdminFCMDeliveryRetryView.as_view()
+        retry_req = self.factory.post(
+            f'/api/public/admin/communication/fcm/deliveries/{delivery.id}/retry/?schema_name={self.tenant.schema_name}',
+        )
+        force_authenticate(retry_req, user=self.admin_user)
+        retry_resp = retry_view(retry_req, delivery_id=str(delivery.id))
+
+        self.assertEqual(retry_resp.status_code, status.HTTP_200_OK)
+        self.assertTrue(retry_resp.data['success'])
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, DeliveryStatus.QUEUED)
+        self.assertEqual(delivery.attempts, 0)
+        self.assertEqual(delivery.last_error_code, '')
+
+
+
 def get_current_cursor():
     from sync.service import get_current_cursor as gcc
     return gcc()

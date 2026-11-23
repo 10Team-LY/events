@@ -48,7 +48,7 @@ class BootstrapSyncView(APIView):
             is_supervisor = getattr(user, 'default_role', '') == 'supervisor'
             if is_supervisor:
                 events_qs = Event.objects.filter(
-                    Q(created_by=user) | Q(supervisors=user) | Q(assigned_staff=user) | Q(shifts__staff=user),
+                    Q(created_by=user) | Q(supervisors=user) | Q(assigned_staff=user) | Q(staff_shifts__staff=user),
                     is_active=True,
                 ).distinct()
                 venues_qs = Venue.objects.filter(is_active=True)
@@ -65,7 +65,7 @@ class BootstrapSyncView(APIView):
                 ).select_related('staff')
             else:
                 events_qs = Event.objects.filter(
-                    Q(assigned_staff=user) | Q(shifts__staff=user),
+                    Q(assigned_staff=user) | Q(staff_shifts__staff=user),
                     is_active=True,
                 ).exclude(status=EventStatus.DRAFT).distinct()
                 venues_qs = Venue.objects.filter(events__in=events_qs).distinct()
@@ -264,11 +264,11 @@ class ChangesSyncView(APIView):
             if is_staff:
                 if is_supervisor:
                     if entity == 'events':
-                        qs = qs.filter(Q(created_by=user) | Q(supervisors=user) | Q(assigned_staff=user) | Q(shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(created_by=user) | Q(supervisors=user) | Q(assigned_staff=user) | Q(staff_shifts__staff=user)).distinct()
                     elif entity == 'event_guests':
-                        qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user) | Q(event__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user) | Q(event__staff_shifts__staff=user)).distinct()
                     elif entity == 'tables':
-                        qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user) | Q(event__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user) | Q(event__staff_shifts__staff=user)).distinct()
                     elif entity == 'tasks':
                         qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(assigned_to=user)).distinct()
                     elif entity == 'staff_shifts':
@@ -276,24 +276,24 @@ class ChangesSyncView(APIView):
                     elif entity == 'event_staff':
                         qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(staff=user) | Q(event__assigned_staff=user)).distinct()
                     elif entity == 'checkin_logs':
-                        qs = qs.filter(Q(guest__event__created_by=user) | Q(guest__event__supervisors=user) | Q(guest__event__assigned_staff=user) | Q(guest__event__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(guest__event__created_by=user) | Q(guest__event__supervisors=user) | Q(guest__event__assigned_staff=user) | Q(guest__event__staff_shifts__staff=user)).distinct()
                 else:
                     if entity == 'events':
-                        qs = qs.filter(Q(assigned_staff=user) | Q(shifts__staff=user)).exclude(status=EventStatus.DRAFT).distinct()
+                        qs = qs.filter(Q(assigned_staff=user) | Q(staff_shifts__staff=user)).exclude(status=EventStatus.DRAFT).distinct()
                     elif entity == 'event_guests':
-                        qs = qs.filter(Q(event__assigned_staff=user) | Q(event__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(event__assigned_staff=user) | Q(event__staff_shifts__staff=user)).distinct()
                     elif entity == 'venues':
-                        qs = qs.filter(Q(events__assigned_staff=user) | Q(events__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(events__assigned_staff=user) | Q(events__staff_shifts__staff=user)).distinct()
                     elif entity == 'tables':
-                        qs = qs.filter(Q(event__assigned_staff=user) | Q(event__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(event__assigned_staff=user) | Q(event__staff_shifts__staff=user)).distinct()
                     elif entity == 'tasks':
-                        qs = qs.filter(assigned_to=user).filter(Q(event__assigned_staff=user) | Q(event__shifts__staff=user)).distinct()
+                        qs = qs.filter(assigned_to=user).filter(Q(event__assigned_staff=user) | Q(event__staff_shifts__staff=user)).distinct()
                     elif entity == 'staff_shifts':
                         qs = qs.filter(Q(staff=user) | Q(event__assigned_staff=user)).distinct()
                     elif entity == 'event_staff':
                         qs = qs.filter(Q(staff=user) | Q(event__assigned_staff=user)).distinct()
                     elif entity == 'checkin_logs':
-                        qs = qs.filter(Q(guest__event__assigned_staff=user) | Q(guest__event__shifts__staff=user)).distinct()
+                        qs = qs.filter(Q(guest__event__assigned_staff=user) | Q(guest__event__staff_shifts__staff=user)).distinct()
 
             if entity == 'notifications':
                 qs = qs.filter(recipient=user)

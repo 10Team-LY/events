@@ -1,14 +1,16 @@
 import logging
+import uuid
 from typing import List, Dict, Any
 from notifications.types import NotificationTypeSpec
 from .base import NotificationProvider, MulticastResult
+from .push_base import PushProvider, PushMessage, SendResult
 
 logger = logging.getLogger('notifications.noop')
 
 
 class NoopNotificationProvider(NotificationProvider):
     """
-    No-op provider used when FCM is disabled or credentials are missing.
+    Legacy No-op provider used when FCM is disabled or credentials are missing.
     Allows local development, CI pipelines, and unit tests to execute cleanly without Firebase.
     """
 
@@ -37,4 +39,27 @@ class NoopNotificationProvider(NotificationProvider):
             failure_count=0,
             unregistered_tokens=[],
             transient_error_tokens=[],
+        )
+
+
+class NoopPushProvider(PushProvider):
+    """
+    No-op PushProvider implementation conforming to PushProvider Port.
+    """
+
+    def __init__(self):
+        logger.warning(
+            "[NOOP_PUSH_PROVIDER_ACTIVE] PushProvider running in NOOP mode. "
+            "Real pushes will not be dispatched to external push gateways."
+        )
+
+    def send(self, message: PushMessage) -> SendResult:
+        logger.info(
+            "[PUSH_NOOP_SENT] Token=%s... Title=%s (No network call)",
+            message.device_token[:16] if message.device_token else 'none',
+            message.title,
+        )
+        return SendResult(
+            success=True,
+            provider_message_id=f"noop_{uuid.uuid4().hex[:16]}",
         )

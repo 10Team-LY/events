@@ -5,11 +5,89 @@ from django.db import connection, transaction
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 
-from notifications.types import get_notification_spec, NotificationPriority
-from notifications.models import Notification, NotificationPreference
+from notifications.types import get_notification_spec, NotificationPriority, NotificationTypeSpec
+from notifications.models import Notification, NotificationPreference, Device, NotificationDelivery, DeliveryStatus
 from sync.service import record_changes_bulk
 
 logger = logging.getLogger('notifications.services')
+
+
+def create_push_deliveries_for_notification(
+    notification: Notification,
+    spec: NotificationTypeSpec,
+    params: Dict[str, Any],
+    expires_in_hours: int = 24,
+) -> List[NotificationDelivery]:
+    """
+    Creates Transactional Outbox rows (NotificationDelivery) for each active device
+    registered to the notification recipient.
+    Must be called inside an active transaction.atomic() block.
+    """
+    schema_name = connection.schema_name
+    devices = list(Device.objects.filter(user=notification.recipient))
+    if not devices:
+        logger.warning(
+            "[PUSH_NO_DEVICES] Recipient user '%s' (ID %s) has 0 registered devices in schema '%s'. Push delivery skipped.",
+            getattr(notification.recipient, 'username', 'unknown'),
+            notification.recipient_id,
+            schema_name,
+        )
+        return []
+
+    tenant = getattr(connection, 'tenant', None)
+    tenant_slug = str(getattr(tenant, 'slug', connection.schema_name))
+    now = timezone.now()
+    expires_at = now + timedelta(hours=expires_in_hours)
+
+    deliveries = []
+    for device in devices:
+        locale = device.locale or 'ar'
+        title = spec.render_title(params, locale=locale) if not spec.is_data_only else ''
+        body = spec.render_body(params, locale=locale) if not spec.is_data_only else ''
+
+        # Prepare strictly string data payload for FCM
+        refresh_scopes = spec.get_refresh_scopes(params)
+        data_payload: Dict[str, str] = {
+            'type': str(spec.name),
+            'notification_id': str(notification.id),
+            'tenant': tenant_slug,
+            'tenant_slug': tenant_slug,
+            'locale': locale,
+            'refresh': ','.join(refresh_scopes) if refresh_scopes else 'notifications',
+            'title': title,
+            'body': body,
+        }
+        if notification.event_id:
+            data_payload['event_id'] = str(notification.event_id)
+
+        for k, v in params.items():
+            if v is not None and k not in data_payload:
+                data_payload[str(k)] = str(v)
+
+        idempotency_key = f"{notification.id}:{device.id}:{device.token[:16]}"
+
+        delivery, created = NotificationDelivery.objects.get_or_create(
+            idempotency_key=idempotency_key,
+            defaults={
+                'tenant_slug': tenant_slug,
+                'schema_name': schema_name,
+                'recipient': notification.recipient,
+                'device': device,
+                'device_token': device.token,
+                'notification': notification,
+                'notification_type': spec.name,
+                'title': title,
+                'body': body,
+                'data_payload': data_payload,
+                'status': DeliveryStatus.QUEUED,
+                'attempts': 0,
+                'next_retry_at': now,
+                'expires_at': expires_at,
+            },
+        )
+        deliveries.append(delivery)
+
+    return deliveries
 
 
 def notify(
@@ -31,7 +109,8 @@ def notify(
     4. Dedupes redundant pushes within collapse/cooldown window.
     5. Writes Notification inbox rows in the tenant database.
     6. Emits change logs to the sync engine (SyncRegistry + ChangeLog).
-    7. Enqueues delivery task on dedicated Celery queue 'notifications'.
+    7. Creates NotificationDelivery transactional outbox records.
+    8. Enqueues delivery task on dedicated Celery queue 'notifications'.
     """
     spec = get_notification_spec(notification_type)
     if not spec:
@@ -111,6 +190,8 @@ def notify(
         recipients_to_notify = filtered_users
 
     created_notifications = []
+    created_deliveries: List[NotificationDelivery] = []
+
     with transaction.atomic():
         for user in recipients_to_notify:
             notif = Notification.objects.create(
@@ -122,6 +203,14 @@ def notify(
                 version=1,
             )
             created_notifications.append(notif)
+
+            # Create transactional outbox deliveries
+            delivs = create_push_deliveries_for_notification(
+                notification=notif,
+                spec=spec,
+                params=params,
+            )
+            created_deliveries.extend(delivs)
 
         # Record changes in sync engine ChangeLog
         try:
@@ -137,29 +226,31 @@ def notify(
         except Exception as e:
             logger.error("[NOTIFY_SYNC_ERROR] Failed recording ChangeLog for notifications: %s", e)
 
-    # Enqueue Celery delivery task on 'notifications' queue (strictly on_commit to guarantee DB rows exist)
-    schema_name = connection.schema_name
-    notification_ids = [n.id for n in created_notifications]
+        # Enqueue Celery delivery tasks strictly on_commit to guarantee DB rows exist
+        schema_name = connection.schema_name
+        delivery_ids = [str(d.id) for d in created_deliveries]
 
-    if enqueue_delivery and notification_ids:
-        try:
-            from notifications.tasks import deliver_notifications_task
-            transaction.on_commit(
-                lambda: deliver_notifications_task.delay(
-                    notification_ids=notification_ids,
-                    schema_name=schema_name,
+        if enqueue_delivery and delivery_ids:
+            try:
+                from notifications.tasks import send_push_notification
+                for deliv_id in delivery_ids:
+                    transaction.on_commit(
+                        (lambda d_id=deliv_id, s_name=schema_name: send_push_notification.delay(
+                            delivery_id=d_id,
+                            schema_name=s_name,
+                        ))
+                    )
+            except Exception as e:
+                logger.warning(
+                    "[NOTIFY_CELERY_WARN] Could not enqueue send_push_notification directly (%s).",
+                    e,
                 )
-            )
-        except Exception as e:
-            logger.warning(
-                "[NOTIFY_CELERY_WARN] Could not enqueue deliver_notifications_task directly (%s). Running sync fallback.",
-                e,
-            )
 
     logger.info(
-        "[NOTIFY_ENQUEUED] Type=%s Count=%d Schema=%s",
+        "[NOTIFY_ENQUEUED] Type=%s InboxCount=%d OutboxDeliveries=%d Schema=%s",
         spec.name,
         len(created_notifications),
+        len(created_deliveries),
         schema_name,
     )
     return created_notifications
