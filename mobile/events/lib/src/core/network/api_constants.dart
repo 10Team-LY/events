@@ -131,6 +131,9 @@ class ApiConstants {
   static const String changePassword = 'accounts/change-password/';
 
   // Notifications Endpoints
+  static const String notifications = 'notifications/';
+  static const String notificationsSummary = 'notifications/summary/';
+  static const String notificationsMarkSeen = 'notifications/mark-seen/';
   static const String notificationsDevices = 'notifications/devices/';
   static const String notificationsDevicesUnregister =
       'notifications/devices/unregister/';

@@ -10,16 +10,17 @@ import '../theme/app_colors.dart';
 /// - In **LTR (English)**: Top-left placement.
 ///   The back arrow points to the **LEFT** (`<` via [Icons.arrow_back_ios_new_rounded]).
 ///
-/// Styling:
-/// - 38px circular surface with subtle theme-adaptive background
-/// - Centered 16px chevron
+/// Sizing Standard:
+/// - **40dp visual circular surface** with subtle theme-adaptive background
+/// - **Minimum 48dp tap target** for accessibility and touch compliance
+/// - Centered 16dp chevron
 /// - Smooth ink ripple feedback and localized tooltip
 /// - Safe [Navigator.canPop] guard
 class AppBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Color? color;
   final Color? backgroundColor;
-  final EdgeInsetsGeometry margin;
+  final EdgeInsetsGeometry? margin;
   final bool flipInRtl;
 
   const AppBackButton({
@@ -27,7 +28,7 @@ class AppBackButton extends StatelessWidget {
     this.onPressed,
     this.color,
     this.backgroundColor,
-    this.margin = const EdgeInsets.all(8.0),
+    this.margin,
     this.flipInRtl = true,
   });
 
@@ -54,23 +55,39 @@ class AppBackButton extends StatelessWidget {
       color: color ?? defaultColor,
     );
 
-    return Padding(
-      padding: margin,
-      child: Material(
-        color: backgroundColor ?? defaultBg,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed ??
-              () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                }
-              },
-          child: Tooltip(
-            message: tooltip,
-            child: Center(
-              child: iconWidget,
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Padding(
+        padding: margin ?? EdgeInsets.zero,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: 48,
+            minHeight: 48,
+          ),
+          child: Center(
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Material(
+                color: backgroundColor ?? defaultBg,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onPressed ??
+                      () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                  child: Tooltip(
+                    message: tooltip,
+                    child: Center(
+                      child: iconWidget,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

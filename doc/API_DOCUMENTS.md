@@ -2553,9 +2553,73 @@ All endpoints in this section require `role: "admin"` on the public platform dom
 
 ## 9. Notifications & Push Wake-Up API (`/api/notifications/`)
 
-Hexagonal provider-agnostic notification engine. Push notifications are sent via FCM HTTP v1 as wake-up signals. Payloads contain IDs and type only (no PII). The in-app inbox is synchronized via the sync engine (`SyncRegistry`, `ChangeLog`, Drift SQLite).
+Hexagonal provider-agnostic notification engine. Push notifications are sent via FCM HTTP v1 as wake-up signals. Payloads contain IDs and type only (no PII). The in-app inbox is synchronized via the sync engine (`SyncRegistry`, `ChangeLog`, Drift SQLite) and keyset cursor-paginated for infinite historical scrolling.
 
-### 9.1 Device Registration
+### 9.0 Keyset Historical List (`GET /api/notifications/`)
+- **Endpoint:** `GET /api/notifications/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`
+- **Description:** Keyset cursor-paginated historical notifications ordered by `(created_at DESC, id DESC)`. Uses composite index `(recipient, -created_at, -id)` for $O(1)$ query execution without `OFFSET` or `COUNT(*)`.
+- **Query Parameters:**
+  - `limit` *(optional)*: Items per page (default 20, max 100).
+  - `before` *(optional)*: Opaque Base64 URL-safe cursor string encoding `(created_at|id)`. Fetches items older than the cursor.
+- **Response (200 OK):**
+  ```json
+  {
+    "results": [
+      {
+        "id": 145,
+        "recipient": 42,
+        "type": "staff_assigned",
+        "params": {
+          "event_id": 10,
+          "event_title": "Grand Gala 2026",
+          "role": "gate_scanner"
+        },
+        "event": 10,
+        "is_read": false,
+        "read_at": null,
+        "created_at": "2026-11-22T14:30:00.123456Z",
+        "version": 1
+      }
+    ],
+    "next_cursor": "MjAyNi0xMS0yMlQxNDozMDowMC4xMjM0NTZafDE0NQ",
+    "has_more": true
+  }
+  ```
+
+### 9.1 Notification Summary (`GET /api/notifications/summary/`)
+- **Endpoint:** `GET /api/notifications/summary/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`
+- **Description:** Returns a lightweight summary payload with `unseen_count` (items created after user's watermark) and `latest_id`.
+- **Response (200 OK):**
+  ```json
+  {
+    "unseen_count": 3,
+    "latest_id": 145
+  }
+  ```
+
+### 9.2 Mark Seen (`POST /api/notifications/mark-seen/`)
+- **Endpoint:** `POST /api/notifications/mark-seen/`
+- **Auth:** Authenticated (`Bearer <token>`)
+- **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
+- **Description:** Updates the user's `NotificationWatermark.last_seen_at` to the current timestamp. Instantly resets the unseen notification count badge in a single lightweight query.
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "seen": true,
+      "last_seen_at": "2026-11-22T14:35:12.345678Z"
+    },
+    "changes": {},
+    "deleted": {},
+    "cursor": 89
+  }
+  ```
+
+### 9.3 Device Registration
 - **Endpoint:** `POST /api/notifications/devices/`
 - **Auth:** Authenticated (`Bearer <token>`)
 - **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
@@ -2571,7 +2635,7 @@ Hexagonal provider-agnostic notification engine. Push notifications are sent via
   ```
 - **Response (200 OK):** Mutation envelope containing registered device.
 
-### 9.2 Device Unregister
+### 9.4 Device Unregister
 - **Endpoint:** `POST /api/notifications/devices/unregister/`
 - **Auth:** Authenticated (`Bearer <token>`)
 - **Headers:** `X-Tenant-ID: <slug>`
@@ -2583,15 +2647,21 @@ Hexagonal provider-agnostic notification engine. Push notifications are sent via
   ```
 - **Response (200 OK):** `{ "data": { "unregistered": true, "deleted_count": 1 } }`
 
-### 9.3 Bulk Mark Notifications Read
+### 9.5 Mark Notifications Read
 - **Endpoint:** `POST /api/notifications/mark-read/`
 - **Auth:** Authenticated (`Bearer <token>`)
 - **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
-- **Description:** Bulk marks notifications read in a single HTTP request. Strictly scoped to `request.user`.
-- **Request Body:**
+- **Description:** Marks notifications read in a single HTTP request. Strictly scoped to `request.user`. Supports marking specific IDs (up to 100) or all unread notifications via `{ "all": true }`.
+- **Request Body (Option A - Specific IDs):**
   ```json
   {
     "ids": [101, 102, 103]
+  }
+  ```
+- **Request Body (Option B - All Unread):**
+  ```json
+  {
+    "all": true
   }
   ```
 - **Response (200 OK):**
@@ -2609,13 +2679,13 @@ Hexagonal provider-agnostic notification engine. Push notifications are sent via
   }
   ```
 
-### 9.4 Mark All Notifications Read
+### 9.6 Mark All Notifications Read (Dedicated Endpoint)
 - **Endpoint:** `POST /api/notifications/mark-all-read/`
 - **Auth:** Authenticated (`Bearer <token>`)
 - **Headers:** `X-Tenant-ID: <slug>`, `Idempotency-Key: <uuid>`
 - **Response (200 OK):** Mutation envelope with updated count and notification changes.
 
-### 9.5 Notification Category Preferences
+### 9.7 Notification Category Preferences
 - **Endpoint:** `GET /api/notifications/preferences/`
   - **Response (200 OK):** List of categories (`events`, `guests`, `gate`, `system`) with `enabled` status and `is_mutable` flag (critical categories are locked).
 - **Endpoint:** `PATCH /api/notifications/preferences/`

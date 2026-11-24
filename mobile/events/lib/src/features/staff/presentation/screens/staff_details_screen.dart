@@ -366,6 +366,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
           children: [
             // Profile Header Card
             ElevatedFieldCard(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
                   Row(
@@ -398,12 +399,12 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                                 color: textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 4),
                             Text(
                               staff.phoneNumber,
                               style: TextStyle(fontSize: 14, color: textSecondary),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                               decoration: BoxDecoration(
@@ -473,6 +474,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
 
             // Assigned Events Card
             ElevatedFieldCard(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -498,10 +500,10 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 12),
                   if (staff.assignedEvents.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Center(
                         child: Text(
                           l10n?.noEventsAssignedToStaff ??
@@ -545,6 +547,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
 
             // Account Actions Card
             ElevatedFieldCard(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -557,7 +560,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                       letterSpacing: 0.5,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
 
                   // Deactivate / Activate Tile
                   ListTile(
@@ -586,7 +589,7 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                     ),
                     onTap: _toggleActivation,
                   ),
-                  Divider(height: 1, color: cardBorder),
+                  Divider(height: 16, color: cardBorder),
 
                   // Delete Account Tile
                   ListTile(

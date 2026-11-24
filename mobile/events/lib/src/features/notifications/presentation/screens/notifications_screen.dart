@@ -19,20 +19,43 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<NotificationsProvider>().refresh();
+        // Facebook-style: 0 HTTP on open. Optimistic local badge clear to 0
+        context.read<NotificationsProvider>().markSeen();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.hasClients &&
+        _scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 250) {
+      context.read<NotificationsProvider>().loadMore();
+    }
+    if (_scrollController.hasClients && _scrollController.position.pixels <= 40) {
+      context.read<NotificationsProvider>().resetNewIncoming();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final provider = context.watch<NotificationsProvider>();
     final items = provider.notifications;
     final unreadCount = provider.unreadCount;
@@ -75,7 +98,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ],
                     ),
                   ),
-                  if (unreadCount > 0)
+                  if (items.any((n) => !n.isRead))
                     TextButton.icon(
                       onPressed: () => provider.markAllAsRead(),
                       icon: Icon(
@@ -114,23 +137,82 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             const SizedBox(height: 8),
 
-            // 3. Body: Grouped List or Empty State
+            // 3. Body: Grouped List or Empty State with New Items Pill
             Expanded(
-              child: AppPullToRefresh(
-                onRefresh: () => provider.refresh(),
-                child: items.isEmpty
-                    ? AppEmptyState(
-                        icon: Icons.notifications_none_rounded,
-                        title: provider.unreadOnly
-                            ? (l10n?.noUnreadNotificationsTitle ?? 'All caught up!')
-                            : (l10n?.noNotificationsTitle ?? 'No notifications yet'),
-                        description: provider.unreadOnly
-                            ? (l10n?.noUnreadNotificationsDesc ??
-                                'You have read all your notifications.')
-                            : (l10n?.noNotificationsDesc ??
-                                'When events, staff assignments, or RSVPs occur, you will see them here.'),
-                      )
-                    : _buildGroupedList(context, items, provider, l10n, colors),
+              child: Stack(
+                children: [
+                  AppPullToRefresh(
+                    onRefresh: () => provider.refresh(),
+                    child: items.isEmpty
+                        ? AppEmptyState(
+                            icon: Icons.notifications_none_rounded,
+                            title: provider.unreadOnly
+                                ? (l10n?.noUnreadNotificationsTitle ?? 'All caught up!')
+                                : (l10n?.noNotificationsTitle ?? 'No notifications yet'),
+                            description: provider.unreadOnly
+                                ? (l10n?.noUnreadNotificationsDesc ??
+                                    'You have read all your notifications.')
+                                : (l10n?.noNotificationsDesc ??
+                                    'When events, staff assignments, or RSVPs occur, you will see them here.'),
+                          )
+                        : _buildGroupedList(context, items, provider, l10n, colors, isRtl),
+                  ),
+
+                  // Floating "New Notifications" Pill
+                  if (provider.newIncomingCount > 0)
+                    Positioned(
+                      top: 10,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              _scrollController.animateTo(
+                                0,
+                                duration: const Duration(milliseconds: 350),
+                                curve: Curves.easeOutCubic,
+                              );
+                              provider.resetNewIncoming();
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: colors.accent,
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colors.accent.withValues(alpha: 0.35),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.arrow_upward_rounded, size: 14, color: Colors.white),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    isRtl
+                                        ? 'إشعارات جديدة (${provider.newIncomingCount})'
+                                        : 'New notifications (${provider.newIncomingCount})',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -145,6 +227,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     NotificationsProvider provider,
     AppLocalizations? l10n,
     AppColors colors,
+    bool isRtl,
   ) {
     // Partition items by day: Today, Yesterday, Older
     final now = DateTime.now();
@@ -164,6 +247,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
 
     return ListView(
+      controller: _scrollController,
       padding: const EdgeInsets.only(top: 4, bottom: 32),
       children: [
         if (todayItems.isNotEmpty) ...[
@@ -190,6 +274,38 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             (item) => NotificationTile(
               notification: item,
               onMarkRead: () => provider.markAsRead(item.id),
+            ),
+          ),
+        ],
+
+        // Keyset Infinite Scroll Bottom Indicator
+        if (provider.isLoadingMore) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.accent,
+                ),
+              ),
+            ),
+          ),
+        ] else if (provider.isOfflinePaging) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Center(
+              child: Text(
+                isRtl
+                    ? 'اتصل بالإنترنت لتحميل الإشعارات الأقدم'
+                    : 'Connect to internet to load older notifications',
+                style: TextStyle(
+                  color: colors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
             ),
           ),
         ],

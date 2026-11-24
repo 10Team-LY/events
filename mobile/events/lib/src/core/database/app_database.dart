@@ -895,6 +895,7 @@ class AppDatabase extends _$AppDatabase {
             await batch(
               (b) => b.insertAllOnConflictUpdate(notificationsTable, companions),
             );
+            await _pruneNotificationsLocal(keepCount: 200);
             break;
 
           case 'event_staff':
@@ -1561,6 +1562,55 @@ class AppDatabase extends _$AppDatabase {
       NotificationsTableCompanion(
         isRead: const Value(true),
         readAt: Value(now),
+      ),
+    );
+  }
+
+  /// Upsert batch of notifications (e.g. from keyset pagination) and keep max 200 locally
+  Future<void> upsertNotifications(List<NotificationsTableCompanion> list) async {
+    if (list.isEmpty) return;
+    await batch(
+      (b) => b.insertAllOnConflictUpdate(notificationsTable, list),
+    );
+    await _pruneNotificationsLocal(keepCount: 200);
+  }
+
+  /// Prune oldest notifications to keep local SQLite storage lean (cap ~200 items)
+  Future<void> _pruneNotificationsLocal({int keepCount = 200}) async {
+    final rows = await (select(notificationsTable)
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc),
+          ]))
+        .get();
+    if (rows.length > keepCount) {
+      final excess = rows.sublist(keepCount);
+      final excessIds = excess.map((r) => r.id).toList();
+      await (delete(notificationsTable)..where((t) => t.id.isIn(excessIds))).go();
+    }
+  }
+
+  /// Watch reactive unseen count from sync metadata for bell badge
+  Stream<int> watchUnseenNotificationCount() {
+    return (select(syncMetadataTable)..where((t) => t.key.equals('notif_unseen_count')))
+        .watchSingleOrNull()
+        .map((meta) => meta?.directoryTotal ?? 0);
+  }
+
+  /// Get unseen count from sync metadata
+  Future<int> getUnseenNotificationCount() async {
+    final meta = await (select(syncMetadataTable)
+          ..where((t) => t.key.equals('notif_unseen_count')))
+        .getSingleOrNull();
+    return meta?.directoryTotal ?? 0;
+  }
+
+  /// Set unseen count in sync metadata
+  Future<void> setUnseenNotificationCount(int count) {
+    return into(syncMetadataTable).insertOnConflictUpdate(
+      SyncMetadataTableCompanion(
+        key: const Value('notif_unseen_count'),
+        directoryTotal: Value(count),
       ),
     );
   }

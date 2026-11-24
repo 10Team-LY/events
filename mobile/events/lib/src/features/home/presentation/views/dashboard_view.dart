@@ -42,16 +42,23 @@ class DashboardView extends StatefulWidget {
   State<DashboardView> createState() => _DashboardViewState();
 }
 
-class _DashboardViewState extends State<DashboardView> {
+class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserver {
+  static const int _realItemCount = 2;
+  static const int _virtualItemCount = 10000;
+  static const int _initialPage = (_virtualItemCount ~/ 2) - ((_virtualItemCount ~/ 2) % _realItemCount);
+
   late final PageController _statusPageController;
+  late final ValueNotifier<int> _statusPageIndexNotifier;
   Timer? _statusAutoScrollTimer;
-  int _statusPageIndex = 0;
+  int _currentVirtualPage = _initialPage;
   bool _isUserInteractingWithStatus = false;
 
   @override
   void initState() {
     super.initState();
-    _statusPageController = PageController();
+    WidgetsBinding.instance.addObserver(this);
+    _statusPageController = PageController(initialPage: _initialPage);
+    _statusPageIndexNotifier = ValueNotifier<int>(0);
     _startStatusAutoScrollTimer();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DashboardProvider>().loadDashboard();
@@ -60,16 +67,27 @@ class _DashboardViewState extends State<DashboardView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _statusAutoScrollTimer?.cancel();
     _statusPageController.dispose();
+    _statusPageIndexNotifier.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startStatusAutoScrollTimer();
+    } else {
+      _statusAutoScrollTimer?.cancel();
+    }
   }
 
   void _startStatusAutoScrollTimer() {
     _statusAutoScrollTimer?.cancel();
     _statusAutoScrollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!mounted || _isUserInteractingWithStatus || !_statusPageController.hasClients) return;
-      final nextPage = (_statusPageIndex + 1) % 2;
+      final nextPage = _currentVirtualPage + 1;
       _statusPageController.animateToPage(
         nextPage,
         duration: const Duration(milliseconds: 600),
@@ -81,7 +99,7 @@ class _DashboardViewState extends State<DashboardView> {
   void _onStatusInteraction() {
     _isUserInteractingWithStatus = true;
     _statusAutoScrollTimer?.cancel();
-    Timer(const Duration(seconds: 10), () {
+    Timer(const Duration(seconds: 5), () {
       if (mounted) {
         _isUserInteractingWithStatus = false;
         _startStatusAutoScrollTimer();
@@ -793,60 +811,89 @@ class _DashboardViewState extends State<DashboardView> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification is UserScrollNotification) {
-              _onStatusInteraction();
-            }
-            return false;
+        Listener(
+          onPointerDown: (_) {
+            _isUserInteractingWithStatus = true;
+            _statusAutoScrollTimer?.cancel();
           },
-          child: SizedBox(
-            height: 250,
-            child: PageView(
-              controller: _statusPageController,
-              onPageChanged: (idx) {
-                setState(() => _statusPageIndex = idx);
-              },
-              children: [
-                _buildTwoColumnGrid(
-                  context,
-                  selectedEvent,
-                  data,
-                  cardBg,
-                  cardBorder,
-                  textPrimary,
-                  textSecondary,
-                  isDark,
-                ),
-                DashboardCalendarCard(
-                  cardBg: cardBg,
-                  cardBorder: cardBorder,
-                  textPrimary: textPrimary,
-                  textSecondary: textSecondary,
-                  isDark: isDark,
-                ),
-              ],
+          onPointerUp: (_) {
+            _isUserInteractingWithStatus = false;
+            _startStatusAutoScrollTimer();
+          },
+          onPointerCancel: (_) {
+            _isUserInteractingWithStatus = false;
+            _startStatusAutoScrollTimer();
+          },
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollStartNotification) {
+                _isUserInteractingWithStatus = true;
+                _statusAutoScrollTimer?.cancel();
+              } else if (notification is ScrollEndNotification) {
+                _isUserInteractingWithStatus = false;
+                _startStatusAutoScrollTimer();
+              }
+              return false;
+            },
+            child: SizedBox(
+              height: 250,
+              child: PageView.builder(
+                controller: _statusPageController,
+                itemCount: _virtualItemCount,
+                onPageChanged: (virtualIdx) {
+                  _currentVirtualPage = virtualIdx;
+                  _statusPageIndexNotifier.value = virtualIdx % _realItemCount;
+                },
+                itemBuilder: (context, index) {
+                  final realIdx = index % _realItemCount;
+                  if (realIdx == 0) {
+                    return _buildTwoColumnGrid(
+                      context,
+                      selectedEvent,
+                      data,
+                      cardBg,
+                      cardBorder,
+                      textPrimary,
+                      textSecondary,
+                      isDark,
+                    );
+                  } else {
+                    return DashboardCalendarCard(
+                      cardBg: cardBg,
+                      cardBorder: cardBorder,
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                      isDark: isDark,
+                    );
+                  }
+                },
+              ),
             ),
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(2, (index) {
-            final isActive = _statusPageIndex == index;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              height: 6,
-              width: isActive ? 18 : 6,
-              decoration: BoxDecoration(
-                color: isActive
-                    ? const Color(0xFF8B6BF7)
-                    : (isDark ? const Color(0xFF3E4042) : const Color(0xFFCED0D4)),
-                borderRadius: BorderRadius.circular(3),
-              ),
+        ValueListenableBuilder<int>(
+          valueListenable: _statusPageIndexNotifier,
+          builder: (context, activeIndex, _) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_realItemCount, (index) {
+                final isActive = activeIndex == index;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  height: 6,
+                  width: isActive ? 18 : 6,
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? const Color(0xFF8B6BF7)
+                        : (isDark ? const Color(0xFF3E4042) : const Color(0xFFCED0D4)),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                );
+              }),
             );
-          }),
+          },
         ),
       ],
     );

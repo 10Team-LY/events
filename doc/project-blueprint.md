@@ -1762,6 +1762,44 @@ GuestFlow/
       - **Verification:**
         - 343/343 mobile Flutter tests passing; 0 static analysis errors (`analyze_files`).
 
+    - **Dashboard Carousel Loop, Universal Back Button, Staff Card Padding & Facebook Notifications (Completed):**
+      - **1. Dashboard Carousel Infinite Loop (`DashboardView`):**
+        - *Root Cause:* `_statusPageIndex = (current + 1) % 2` computed 0 on page 1, causing `animateToPage` to animate backward from right-to-left. `setState` triggered full-dashboard rebuild passes on every slide.
+        - *Solution:* Switched `PageView` to `PageView.builder` with `virtualItemCount = 10000` starting at `5000` (clean multiple of real count 2). Auto-scroll strictly calls `animateToPage(current + 1)` (always forward). Indicator dots compute `page % realCount`. Extracted `ValueNotifier<int> _statusPageIndexNotifier` and wrapped indicator dots with `ValueListenableBuilder<int>`, eliminating full-dashboard rebuilds.
+        - *Lifecycle & Gestures:* Implemented `WidgetsBindingObserver` to pause auto-scroll timer on `AppLifecycleState.paused`/`hidden` and resume on `resumed`. Wrapped in `Listener` and `NotificationListener<ScrollNotification>` to pause on touch/drag and restart 5s timer after manual interaction ends.
+        - *Automated Tests:* Added `mobile/events/test/features/home/dashboard_carousel_test.dart` verifying monotonic forward progression, indicator wrapping, pause/resume, and RTL layout parity.
+      - **2. Universal Back Button (`AppBackButton`):**
+        - *Root Cause:* Ad-hoc back buttons and raw `BackButton` had inconsistent sizing and touch targets; in custom `Row` headers (like `NotificationsScreen`), they shrunk without guaranteed WCAG touch targets.
+        - *Solution:* Standardized `AppBackButton` (`lib/src/core/widgets/app_back_button.dart`) with `ConstrainedBox(constraints: BoxConstraints(minWidth: 48, minHeight: 48))` outer touch area and `SizedBox(width: 40, height: 40)` circular visual container. Retained centered 16dp icon and RTL flip logic (`Icons.arrow_forward_ios_rounded` in RTL, `Icons.arrow_back_ios_new_rounded` in LTR).
+        - *Architecture Guardrail & Tests:* Added `mobile/events/test/core/architecture/back_button_guardrail_test.dart` scanning `lib/` to forbid raw `BackButton(` or ad-hoc back buttons outside `app_back_button.dart`. Added `mobile/events/test/core/widgets/app_back_button_test.dart` verifying 48dp minimum touch target and 40dp visual circle in both `AppBar(leading: ...)` and custom `Row` headers.
+      - **3. Staff Details Card Inner Padding (`StaffDetailsScreen`):**
+        - *Root Cause:* In `StaffDetailsScreen`, `ElevatedFieldCard` containers lacked explicit padding or used default insets, causing text and content to touch the card borders.
+        - *Solution:* Standardized uniform `padding: const EdgeInsets.all(16)` across Profile Header, Assigned Events, and Account Actions cards in `StaffDetailsScreen` and `StaffListScreen`. Verified 16dp in `credentials_sheet.dart`. Unified internal row spacing to 12dp.
+        - *Automated Tests:* Added `mobile/events/test/features/staff/staff_details_padding_test.dart` verifying all `ElevatedFieldCard` instances have `EdgeInsets.all(16.0)`, title text has >= 16dp inset from card edge in LTR and RTL, and zero RenderFlex overflows at 320px width with 200% text scale.
+      - **4. Facebook-Style Notifications & Keyset Cursor Pagination:**
+        - *Backend Architecture (`backend/app/notifications/`):*
+          - Models & Indexing: Added `NotificationWatermark` model (`user` OneToOneField primary key, `last_seen_at` DateTimeField, `updated_at`). Added composite index `(recipient, -created_at, -id)` named `notif_recip_cursor_idx` on `Notification`. Migration `0002_add_watermark_and_cursor_index.py`.
+          - Keyset Cursors: Created `notifications/cursor.py` encoding `(created_at, id)` into opaque URL-safe Base64 cursors with microsecond precision and tie-breaking.
+          - Keyset Historical List: Added `NotificationListView` (`GET /api/notifications/?limit=20&before=<cursor>`) using keyset pagination with $O(1)$ query time and 0 `OFFSET`/`COUNT(*)`.
+          - Watermark & Summary: Added `NotificationSummaryView` (`GET /api/notifications/summary/`) returning `unseen_count` and `latest_id`. Added `MarkSeenView` (`POST /api/notifications/mark-seen/`) updating watermark.
+          - Bulk Mark Read: Updated `MarkReadView` (`POST /api/notifications/mark-read/`) supporting `{ "ids": [...] }` (up to 100) and `{ "all": true }`.
+          - 90-Day Retention: Updated Celery task `cleanup_old_notifications_task` to purge records older than 90 days and emit sync tombstones.
+          - Sync Bootstrap & Delta: Updated `BootstrapSyncView` and `ChangesSyncView` to return `notif_unseen_count` and limit bootstrap notifications to 20.
+          - Automated Tests: Added test suite `FacebookStyleNotificationsTestCase` in `backend/app/notifications/tests.py` covering cursor pagination, tie-breaking, unseen count, mark-seen, bulk mark-read, user/tenant isolation, and 90-day retention cleanup.
+        - *Mobile Architecture (`mobile/events/`):*
+          - Zero Network Reads on Open: `NotificationsScreen` reads reactively from Drift SQLite with 0 HTTP calls on mount.
+          - Unseen Bell Badge: Added `watchUnseenNotificationCount()` in Drift SQLite powering the bell badge on `DashboardView`, `TodayView`, and `StaffEventsView`.
+          - Optimistic Mark-Seen: `NotificationsScreen.initState` resets unseen badge to 0 instantly and dispatches background watermark update to `/api/notifications/mark-seen/`.
+          - Keyset Infinite Scroll: Scrolling to bottom triggers `loadMore()` with cursor and single-flight mutex per cursor.
+          - Floating New Items Pill: Displays "New notifications (N)" when new items arrive while viewing older notifications without list jumps.
+          - Debounced Mark-Read: Debounces reads with a 2-second timer before sending bulk payload to backend.
+          - Grouped Headers: Day-partitioned sections (Today, Yesterday, Older).
+          - SQLite Auto-Pruning: Drift table auto-prunes to 200 items in background to keep SQLite compact.
+          - Automated Tests: Added `mobile/events/test/features/notifications/notifications_paging_test.dart` verifying reactive unseen badge, optimistic mark-seen, single-flight keyset pagination, offline fallback indicator, floating incoming pill, and All/Unread filtering.
+        - *Verification:*
+          - 100% clean static analysis with **0 errors and 0 warnings** across `lib/` and `test/` via `analyze_files`.
+
+
 
 
 

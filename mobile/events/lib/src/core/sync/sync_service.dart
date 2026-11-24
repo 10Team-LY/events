@@ -159,6 +159,11 @@ class SyncService extends ChangeNotifier {
           directoryTotal: directoryTotal,
         );
 
+        final unseenNotifs = data['notif_unseen_count'] as int?;
+        if (unseenNotifs != null) {
+          await _db.setUnseenNotificationCount(unseenNotifs);
+        }
+
         final confirmedSlug = (data['tenant_slug'] as String?) ?? currentTenantSlug;
         if (confirmedSlug != null && confirmedSlug.isNotEmpty) {
           await _db.setActiveTenantSlug(confirmedSlug);
@@ -296,6 +301,11 @@ class SyncService extends ChangeNotifier {
             deleted: deleted,
             cursor: newCursor,
           );
+
+          final unseenNotifs = data['notif_unseen_count'] as int?;
+          if (unseenNotifs != null) {
+            await _db.setUnseenNotificationCount(unseenNotifs);
+          }
         } else if (response.statusCode == 410) {
           debugPrint('[SYNC_EXPIRED] Cursor 410 expired, re-bootstrapping');
           await bootstrap(force: true);
