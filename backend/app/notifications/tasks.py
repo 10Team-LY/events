@@ -391,14 +391,14 @@ def rsvp_digest_periodic_task():
 @shared_task(name='notifications.tasks.cleanup_old_notifications_task', queue='notifications')
 def cleanup_old_notifications_task(retention_days: Optional[int] = None):
     """
-    Periodic task purging old read notifications.
-    Keeps inbox lean and query performance optimal.
+    Periodic task purging old notifications older than retention window (default 90 days).
+    Deletes records and writes delete tombstones so synced client devices stay pruned.
     """
     from tenants.models import Client
     from sync.service import record_changes_bulk
 
     if retention_days is None:
-        retention_days = getattr(settings, 'NOTIFICATION_RETENTION_DAYS', 30)
+        retention_days = getattr(settings, 'NOTIFICATION_RETENTION_DAYS', 90)
 
     cutoff = timezone.now() - timedelta(days=retention_days)
     public_schema = get_public_schema_name()
@@ -409,8 +409,7 @@ def cleanup_old_notifications_task(retention_days: Optional[int] = None):
             with schema_context(tenant.schema_name):
                 old_notif_ids = list(
                     Notification.objects.filter(
-                        is_read=True,
-                        read_at__lt=cutoff,
+                        created_at__lt=cutoff,
                     ).values_list('id', flat=True)[:1000]
                 )
                 if old_notif_ids:
@@ -427,6 +426,6 @@ def cleanup_old_notifications_task(retention_days: Optional[int] = None):
                         ])
                     except Exception:
                         pass
-                    logger.info("[NOTIF_CLEANUP] Deleted %d old read notifications in schema %s", len(old_notif_ids), tenant.schema_name)
+                    logger.info("[NOTIF_CLEANUP] Deleted %d notifications older than %d days in schema %s", len(old_notif_ids), retention_days, tenant.schema_name)
         except Exception as e:
             logger.error("[NOTIF_CLEANUP_ERROR] Schema %s: %s", tenant.schema_name, e)

@@ -11,10 +11,17 @@ from events.models import (
 )
 from guests.models import Guest, GuestGroup, GuestGroupMembership
 from accounts.models import User
-from notifications.models import Notification
+from notifications.models import Notification, NotificationWatermark
 from .service import get_current_cursor, is_cursor_expired
 from .serializers import SyncRegistry
 from .models import ChangeLog
+
+
+def _get_unseen_notification_count(user):
+    watermark = NotificationWatermark.objects.filter(user=user).first()
+    if watermark and watermark.last_seen_at:
+        return Notification.objects.filter(recipient=user, created_at__gt=watermark.last_seen_at).count()
+    return Notification.objects.filter(recipient=user).count()
 
 
 SYNC_DIRECTORY_FULL_LIMIT = 3000
@@ -88,7 +95,7 @@ class BootstrapSyncView(APIView):
             checkin_logs_qs = CheckInLog.objects.filter(
                 guest__event__in=events_qs
             ).select_related('guest', 'staff')[:500]
-            notifications_qs = Notification.objects.filter(recipient=user).order_by('-created_at')[:100]
+            notifications_qs = Notification.objects.filter(recipient=user).order_by('-created_at')[:20]
 
             payload = {
                 'cursor': cursor,
@@ -96,6 +103,7 @@ class BootstrapSyncView(APIView):
                 'tenant_slug': tenant_slug,
                 'directory_mode': directory_mode,
                 'directory_total': directory_total,
+                'notif_unseen_count': _get_unseen_notification_count(user),
                 'data': {
                     'venues': SyncRegistry.serialize_instances('venues', venues_qs, user=user),
                     'events': SyncRegistry.serialize_instances('events', events_qs, user=user),
@@ -155,6 +163,7 @@ class BootstrapSyncView(APIView):
             'tenant_slug': tenant_slug,
             'directory_mode': directory_mode,
             'directory_total': total_directory_guests,
+            'notif_unseen_count': _get_unseen_notification_count(user),
             'data': {
                 'venues': SyncRegistry.serialize_instances('venues', venues_qs, user=user),
                 'events': SyncRegistry.serialize_instances('events', events_qs, user=user),
@@ -168,7 +177,7 @@ class BootstrapSyncView(APIView):
                 'event_staff': SyncRegistry.serialize_instances('event_staff', event_staff_qs, user=user),
                 'checkin_logs': SyncRegistry.serialize_instances('checkin_logs', checkin_logs_qs, user=user),
                 'staff': SyncRegistry.serialize_instances('staff', User.objects.filter(role=User.Role.STAFF), user=user),
-                'notifications': SyncRegistry.serialize_instances('notifications', Notification.objects.filter(recipient=user).order_by('-created_at')[:100], user=user),
+                'notifications': SyncRegistry.serialize_instances('notifications', Notification.objects.filter(recipient=user).order_by('-created_at')[:20], user=user),
             }
         }
         return Response(payload, status=status.HTTP_200_OK)
@@ -315,6 +324,7 @@ class ChangesSyncView(APIView):
         return Response({
             'cursor': new_cursor,
             'tenant_slug': tenant_slug,
+            'notif_unseen_count': _get_unseen_notification_count(user),
             'has_more': has_more,
             'changes': changes_data,
             'deleted': deleted_data,

@@ -36,9 +36,13 @@ class NotificationBaseTestCase(TenantTestCase):
     @classmethod
     def setup_tenant(cls, tenant):
         tenant.auto_create_schema = True
+        tenant.is_active = True
 
     def setUp(self):
         super().setUp()
+        if not self.tenant.is_active:
+            self.tenant.is_active = True
+            self.tenant.save(update_fields=['is_active'])
         self.factory = APIRequestFactory()
         self.organizer = UserModel.objects.create_user(
             username='org_user',
@@ -749,3 +753,170 @@ class TransactionalOutboxAndAsyncPushTestCase(NotificationBaseTestCase):
 def get_current_cursor():
     from sync.service import get_current_cursor as gcc
     return gcc()
+
+
+class FacebookStyleNotificationsTestCase(NotificationBaseTestCase):
+    def setUp(self):
+        super().setUp()
+        from notifications.models import NotificationWatermark
+        self.watermark_cls = NotificationWatermark
+        from notifications.views import (
+            NotificationListView,
+            NotificationSummaryView,
+            MarkSeenView,
+        )
+        self.list_view = NotificationListView.as_view()
+        self.summary_view = NotificationSummaryView.as_view()
+        self.seen_view = MarkSeenView.as_view()
+        self.read_view = MarkReadView.as_view()
+
+    def test_keyset_cursor_pagination_and_tie_breaking(self):
+        now = timezone.now()
+        # Create 5 notifications; items 2 and 3 share the EXACT same timestamp to test tie-breaking
+        n1 = Notification.objects.create(recipient=self.staff1, type='n1')
+        n2 = Notification.objects.create(recipient=self.staff1, type='n2')
+        n3 = Notification.objects.create(recipient=self.staff1, type='n3')
+        n4 = Notification.objects.create(recipient=self.staff1, type='n4')
+        n5 = Notification.objects.create(recipient=self.staff1, type='n5')
+
+        # Bypass auto_now_add=True on created_at via bulk SQL update
+        Notification.objects.filter(id=n1.id).update(created_at=now - timedelta(seconds=50))
+        Notification.objects.filter(id=n2.id).update(created_at=now - timedelta(seconds=30))
+        Notification.objects.filter(id=n3.id).update(created_at=now - timedelta(seconds=30))
+        Notification.objects.filter(id=n4.id).update(created_at=now - timedelta(seconds=10))
+        Notification.objects.filter(id=n5.id).update(created_at=now)
+
+        # Page 1: limit=2
+        req1 = self.factory.get('/api/notifications/?limit=2')
+        force_authenticate(req1, user=self.staff1)
+        resp1 = self.list_view(req1)
+        self.assertEqual(resp1.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(resp1.data['results']), 2)
+        self.assertTrue(resp1.data['has_more'])
+        self.assertIsNotNone(resp1.data['next_cursor'])
+        self.assertEqual(resp1.data['results'][0]['id'], n5.id)
+        self.assertEqual(resp1.data['results'][1]['id'], n4.id)
+
+        # Page 2: limit=2, before=cursor1
+        cursor1 = resp1.data['next_cursor']
+        req2 = self.factory.get(f'/api/notifications/?limit=2&before={cursor1}')
+        force_authenticate(req2, user=self.staff1)
+        resp2 = self.list_view(req2)
+        self.assertEqual(resp2.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(resp2.data['results']), 2)
+        self.assertTrue(resp2.data['has_more'])
+        self.assertIsNotNone(resp2.data['next_cursor'])
+        # Items with same timestamp should be ordered by id desc
+        self.assertEqual(resp2.data['results'][0]['id'], max(n2.id, n3.id))
+        self.assertEqual(resp2.data['results'][1]['id'], min(n2.id, n3.id))
+
+        # Page 3: limit=2, before=cursor2
+        cursor2 = resp2.data['next_cursor']
+        req3 = self.factory.get(f'/api/notifications/?limit=2&before={cursor2}')
+        force_authenticate(req3, user=self.staff1)
+        resp3 = self.list_view(req3)
+        self.assertEqual(resp3.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(resp3.data['results']), 1)
+        self.assertFalse(resp3.data['has_more'])
+        self.assertIsNone(resp3.data['next_cursor'])
+        self.assertEqual(resp3.data['results'][0]['id'], n1.id)
+
+    def test_unseen_count_and_mark_seen(self):
+        now = timezone.now()
+        # Initial watermark
+        self.watermark_cls.objects.create(user=self.staff1, last_seen_at=now - timedelta(minutes=10))
+
+        # 2 old notifications, 3 new notifications
+        old1 = Notification.objects.create(recipient=self.staff1, type='old1')
+        old2 = Notification.objects.create(recipient=self.staff1, type='old2')
+        new1 = Notification.objects.create(recipient=self.staff1, type='new1')
+        new2 = Notification.objects.create(recipient=self.staff1, type='new2')
+        new3 = Notification.objects.create(recipient=self.staff1, type='new3')
+
+        # Bypass auto_now_add=True via bulk SQL update
+        Notification.objects.filter(id=old1.id).update(created_at=now - timedelta(minutes=15))
+        Notification.objects.filter(id=old2.id).update(created_at=now - timedelta(minutes=12))
+        Notification.objects.filter(id=new1.id).update(created_at=now - timedelta(minutes=5))
+        Notification.objects.filter(id=new2.id).update(created_at=now - timedelta(minutes=2))
+        Notification.objects.filter(id=new3.id).update(created_at=now)
+
+        # Check summary: unseen_count should be exactly 3
+        summary_req = self.factory.get('/api/notifications/summary/')
+        force_authenticate(summary_req, user=self.staff1)
+        summary_resp = self.summary_view(summary_req)
+        self.assertEqual(summary_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(summary_resp.data['unseen_count'], 3)
+
+        # Mark seen
+        seen_req = self.factory.post('/api/notifications/mark-seen/')
+        force_authenticate(seen_req, user=self.staff1)
+        seen_resp = self.seen_view(seen_req)
+        self.assertEqual(seen_resp.status_code, status.HTTP_200_OK)
+
+        # Verify watermark was updated and unseen count is now 0
+        summary_resp2 = self.summary_view(summary_req)
+        self.assertEqual(summary_resp2.data['unseen_count'], 0)
+
+    def test_bulk_mark_read_and_all(self):
+        n1 = Notification.objects.create(recipient=self.staff1, type='t1', is_read=False)
+        n2 = Notification.objects.create(recipient=self.staff1, type='t2', is_read=False)
+        n3 = Notification.objects.create(recipient=self.staff1, type='t3', is_read=False)
+
+        # Mark n1 read by ID
+        req1 = self.factory.post('/api/notifications/mark-read/', {'ids': [n1.id]}, format='json')
+        force_authenticate(req1, user=self.staff1)
+        resp1 = self.read_view(req1)
+        self.assertEqual(resp1.status_code, status.HTTP_200_OK)
+        n1.refresh_from_db()
+        self.assertTrue(n1.is_read)
+        self.assertIsNotNone(n1.read_at)
+
+        # Mark all read
+        req2 = self.factory.post('/api/notifications/mark-read/', {'all': True}, format='json')
+        force_authenticate(req2, user=self.staff1)
+        resp2 = self.read_view(req2)
+        self.assertEqual(resp2.status_code, status.HTTP_200_OK)
+        n2.refresh_from_db()
+        n3.refresh_from_db()
+        self.assertTrue(n2.is_read)
+        self.assertTrue(n3.is_read)
+
+    def test_user_and_tenant_isolation(self):
+        # Staff 1 and Staff 2 notifications
+        n_staff1 = Notification.objects.create(recipient=self.staff1, type='staff1_only')
+        n_staff2 = Notification.objects.create(recipient=self.staff2, type='staff2_only')
+
+        # Staff 1 list should not include staff 2
+        req = self.factory.get('/api/notifications/')
+        force_authenticate(req, user=self.staff1)
+        resp = self.list_view(req)
+        ids = [item['id'] for item in resp.data['results']]
+        self.assertIn(n_staff1.id, ids)
+        self.assertNotIn(n_staff2.id, ids)
+
+        # Staff 1 trying to mark staff 2's notification read
+        req_attack = self.factory.post('/api/notifications/mark-read/', {'ids': [n_staff2.id]}, format='json')
+        force_authenticate(req_attack, user=self.staff1)
+        resp_attack = self.read_view(req_attack)
+        self.assertEqual(resp_attack.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp_attack.data['data']['updated_count'], 0)
+        n_staff2.refresh_from_db()
+        self.assertFalse(n_staff2.is_read)
+
+    def test_retention_task_purges_older_than_90_days_and_creates_tombstones(self):
+        now = timezone.now()
+        old_notif = Notification.objects.create(recipient=self.staff1, type='old')
+        fresh_notif = Notification.objects.create(recipient=self.staff1, type='fresh')
+
+        Notification.objects.filter(id=old_notif.id).update(created_at=now - timedelta(days=95))
+        Notification.objects.filter(id=fresh_notif.id).update(created_at=now - timedelta(days=5))
+
+        cleanup_old_notifications_task(retention_days=90)
+
+        self.assertFalse(Notification.objects.filter(id=old_notif.id).exists())
+        self.assertTrue(Notification.objects.filter(id=fresh_notif.id).exists())
+
+        # Check tombstone recorded
+        tombstone = ChangeLog.objects.filter(entity='notifications', object_id=old_notif.id, op=ChangeLog.Operation.DELETE).first()
+        self.assertIsNotNone(tombstone)
+

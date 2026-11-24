@@ -1,5 +1,5 @@
 from django.utils import timezone
-from django.db import transaction
+from django.db import models, transaction
 from rest_framework import status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -9,14 +9,118 @@ from sync.idempotency import check_idempotency, record_idempotency
 from sync.service import get_current_cursor, record_changes_bulk
 from sync.bulk import validate_bulk_ids
 
-from notifications.models import Device, Notification, NotificationPreference
+from notifications.models import Device, Notification, NotificationPreference, NotificationWatermark
 from notifications.types import NotificationCategory
+from notifications.cursor import encode_cursor, decode_cursor
 from notifications.serializers import (
     DeviceSerializer,
     DeviceUnregisterSerializer,
     NotificationPreferenceSerializer,
     SyncNotificationSerializer,
 )
+
+
+class NotificationListView(APIView):
+    """
+    GET /api/notifications/?limit=20&before=<cursor>
+    Keyset pagination ordered by (created_at DESC, id DESC).
+    Cursor is opaque URL-safe base64 string encoding (created_at|id).
+    No OFFSET, no COUNT(*) query.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        try:
+            limit = int(request.query_params.get('limit', 20))
+            limit = max(1, min(limit, 100))
+        except (ValueError, TypeError):
+            limit = 20
+
+        before_cursor = request.query_params.get('before')
+        qs = Notification.objects.filter(recipient=request.user)
+
+        if before_cursor:
+            cursor_data = decode_cursor(before_cursor)
+            if cursor_data:
+                c_at, c_id = cursor_data
+                qs = qs.filter(
+                    models.Q(created_at__lt=c_at) |
+                    models.Q(created_at=c_at, id__lt=c_id)
+                )
+
+        # Keyset order using index (recipient, -created_at, -id)
+        # Fetch limit + 1 to detect if has_more without COUNT(*)
+        qs = qs.order_by('-created_at', '-id')[:limit + 1]
+        items = list(qs)
+
+        has_more = len(items) > limit
+        if has_more:
+            items = items[:limit]
+            next_cursor = encode_cursor(items[-1].created_at, items[-1].id)
+        else:
+            next_cursor = None
+
+        serialized = SyncNotificationSerializer(items, many=True).data
+        return Response({
+            'results': serialized,
+            'next_cursor': next_cursor,
+            'has_more': has_more,
+        }, status=status.HTTP_200_OK)
+
+
+class NotificationSummaryView(APIView):
+    """
+    GET /api/notifications/summary/
+    Returns unseen_count and latest_id in a tiny payload.
+    unseen_count = notifications with created_at > watermark.last_seen_at.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        watermark = NotificationWatermark.objects.filter(user=request.user).first()
+        if watermark and watermark.last_seen_at:
+            unseen_count = Notification.objects.filter(
+                recipient=request.user,
+                created_at__gt=watermark.last_seen_at,
+            ).count()
+        else:
+            unseen_count = Notification.objects.filter(recipient=request.user).count()
+
+        latest_notif = Notification.objects.filter(recipient=request.user).order_by('-id').first()
+
+        return Response({
+            'unseen_count': unseen_count,
+            'latest_id': latest_notif.id if latest_notif else None,
+        }, status=status.HTTP_200_OK)
+
+
+class MarkSeenView(APIView):
+    """
+    POST /api/notifications/mark-seen/
+    Updates user's notification watermark to now (resets unseen badge in one cheap query).
+    Returns single-trip mutation envelope.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        cached_resp = check_idempotency(request)
+        if cached_resp:
+            return cached_resp
+
+        now = timezone.now()
+        NotificationWatermark.objects.update_or_create(
+            user=request.user,
+            defaults={'last_seen_at': now},
+        )
+
+        envelope = build_mutation_envelope(
+            data={'seen': True, 'last_seen_at': now.isoformat()},
+            changes={},
+            deleted={},
+            cursor=get_current_cursor(),
+        )
+        record_idempotency(request, status.HTTP_200_OK, envelope)
+        return Response(envelope, status=status.HTTP_200_OK)
 
 
 class DeviceRegistrationView(APIView):
@@ -83,7 +187,7 @@ class MarkReadView(APIView):
     """
     POST /api/notifications/mark-read/
     Bulk mark notifications as read in a single HTTP request.
-    Body: { "ids": [1, 2, 3] }
+    Body: { "ids": [1, 2, 3] } OR { "all": true }
     Strictly scoped to request.user.
     """
     permission_classes = [permissions.IsAuthenticated]
@@ -93,18 +197,27 @@ class MarkReadView(APIView):
         if cached_resp:
             return cached_resp
 
-        clean_ids, err_resp = validate_bulk_ids(request)
-        if err_resp:
-            return err_resp
-
+        is_all = request.data.get('all') is True
         now = timezone.now()
+
         with transaction.atomic():
-            notifications = list(
-                Notification.objects.filter(
-                    id__in=clean_ids,
-                    recipient=request.user,
+            if is_all:
+                notifications = list(
+                    Notification.objects.filter(
+                        recipient=request.user,
+                        is_read=False,
+                    )
                 )
-            )
+            else:
+                clean_ids, err_resp = validate_bulk_ids(request)
+                if err_resp:
+                    return err_resp
+                notifications = list(
+                    Notification.objects.filter(
+                        id__in=clean_ids[:100],
+                        recipient=request.user,
+                    )
+                )
 
             updated_notifications = []
             for notif in notifications:

@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 from notifications.types import NotificationCategory
 
 
@@ -142,10 +143,37 @@ class Notification(models.Model):
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['recipient', 'is_read', '-created_at'], name='notif_recip_read_created_idx'),
+            models.Index(fields=['recipient', '-created_at', '-id'], name='notif_recip_cursor_idx'),
         ]
 
     def __str__(self):
         return f"[{self.type}] To: {self.recipient.username} (read={self.is_read})"
+
+
+class NotificationWatermark(models.Model):
+    """
+    Per-user notifications watermark inside tenant schema.
+    Tracks last_seen_at for computing unseen_count without loading the full list.
+    """
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notification_watermark',
+        primary_key=True,
+    )
+    last_seen_at = models.DateTimeField(
+        default=timezone.now,
+        help_text="Timestamp of the latest seen notification by this user",
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        db_table = 'notifications_watermark'
+
+    def __str__(self):
+        return f"Watermark for {self.user.username} @ {self.last_seen_at}"
 
 
 class NotificationPreference(models.Model):
