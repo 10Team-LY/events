@@ -1,5 +1,6 @@
 import 'venue_model.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../events/wizard/domain/event_draft_models.dart';
 
 class GuestSummaryModel {
   final int totalPeople;
@@ -134,6 +135,7 @@ class EventSummaryModel {
   final int checkedInCount;
   final GuestSummaryModel guestSummary;
   final List<EventStaffAssignmentModel> assignedStaffMembers;
+  final String? draftId;
 
   const EventSummaryModel({
     required this.id,
@@ -157,7 +159,31 @@ class EventSummaryModel {
     this.checkedInCount = 0,
     this.guestSummary = const GuestSummaryModel(),
     this.assignedStaffMembers = const [],
+    this.draftId,
   });
+
+  factory EventSummaryModel.fromLocalDraft(LocalEventDraft draft) {
+    EventDraftPayload payload = const EventDraftPayload();
+    try {
+      payload = EventDraft.deserializePayload(draft.payloadJson);
+    } catch (_) {}
+
+    final date = payload.date ?? draft.createdAt;
+    return EventSummaryModel(
+      id: -draft.draftId.hashCode.abs(),
+      title: payload.title.isNotEmpty ? payload.title : 'مسودة بدون عنوان',
+      description: payload.description,
+      date: date,
+      endsAt: payload.endsAt,
+      status: 'draft',
+      venueName: payload.venueName,
+      venueAddress: payload.venueAddress,
+      venueId: payload.venueId,
+      expectedGuests: payload.expectedGuests,
+      wizardStep: draft.currentStep + 1,
+      draftId: draft.draftId,
+    );
+  }
 
   bool get isDraft => status.toLowerCase() == 'draft';
   bool get isLive => status.toLowerCase() == 'live';

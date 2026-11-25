@@ -56,6 +56,8 @@ class NotificationTypeSpec:
 
         if params and (params.get('custom_title') or params.get('title')):
             return str(params.get('custom_title') or params.get('title'))
+        if self.name == 'staff_declined' and params and (params.get('is_urgent') or params.get('urgent')):
+            return 'عاجل: اعتذار عضو فريق عن الفعالية' if locale == 'ar' else 'Urgent: Staff Member Declined'
         return self.title_ar if locale == 'ar' else self.title_en
 
     def render_body(self, params: dict, locale: str = 'ar') -> str:
@@ -82,8 +84,23 @@ class NotificationTypeSpec:
         event_scope = f"event:{event_id}" if event_id else None
         guests_scope = f"event_guests:{event_id}" if event_id else None
 
-        if self.name == 'staff_assigned':
+        if self.name in ('staff_assigned', 'event_assigned'):
             scopes = ['notifications', 'events', 'staff']
+            if event_scope:
+                scopes.append(event_scope)
+            return scopes
+        elif self.name == 'event_unassigned':
+            scopes = ['notifications', 'events', 'staff']
+            if event_scope:
+                scopes.append(event_scope)
+            return scopes
+        elif self.name in ('staff_declined', 'staff_accepted_again'):
+            scopes = ['notifications', 'events', 'staff', 'dashboard']
+            if event_scope:
+                scopes.append(event_scope)
+            return scopes
+        elif self.name in ('event_reminder_day_before', 'event_reminder_2h'):
+            scopes = ['notifications', 'events']
             if event_scope:
                 scopes.append(event_scope)
             return scopes
@@ -118,6 +135,30 @@ NOTIFICATION_TYPES: Dict[str, NotificationTypeSpec] = {
         body_template_ar='تم تعيينك كعضو فريق في الفعالية: {event_title}',
         body_template_en='You have been assigned to event: {event_title}',
     ),
+    'event_assigned': NotificationTypeSpec(
+        name='event_assigned',
+        category=NotificationCategory.GATE,
+        priority=NotificationPriority.CRITICAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"event_assign_{p.get('event_id', '')}",
+        title_ar='تم تعيينك لفعالية جديدة',
+        title_en='New Event Assignment',
+        body_template_ar='تم تعيينك في فعالية: {event_title} ({gate_name})',
+        body_template_en='You have been assigned to: {event_title} ({gate_name})',
+    ),
+    'event_unassigned': NotificationTypeSpec(
+        name='event_unassigned',
+        category=NotificationCategory.GATE,
+        priority=NotificationPriority.NORMAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"event_unassign_{p.get('event_id', '')}",
+        title_ar='إلغاء التعيين من الفعالية',
+        title_en='Event Assignment Removed',
+        body_template_ar='تم إلغاء تعيينك من فعالية: {event_title}',
+        body_template_en='Your assignment to {event_title} has been removed',
+    ),
     'event_updated': NotificationTypeSpec(
         name='event_updated',
         category=NotificationCategory.EVENTS,
@@ -141,6 +182,54 @@ NOTIFICATION_TYPES: Dict[str, NotificationTypeSpec] = {
         title_en='Event Cancelled',
         body_template_ar='تم إلغاء الفعالية: {event_title}',
         body_template_en='Event has been cancelled: {event_title}',
+    ),
+    'event_reminder_day_before': NotificationTypeSpec(
+        name='event_reminder_day_before',
+        category=NotificationCategory.EVENTS,
+        priority=NotificationPriority.NORMAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"event_remind_day_{p.get('event_id', '')}",
+        title_ar='تذكير: الفعالية غداً',
+        title_en='Reminder: Event Tomorrow',
+        body_template_ar='تذكير: تبدأ فعالية {event_title} غداً. الرجاء مراجعة تفاصيل ورديتك.',
+        body_template_en='Reminder: {event_title} starts tomorrow. Please check your shift details.',
+    ),
+    'event_reminder_2h': NotificationTypeSpec(
+        name='event_reminder_2h',
+        category=NotificationCategory.GATE,
+        priority=NotificationPriority.CRITICAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"event_remind_2h_{p.get('event_id', '')}",
+        title_ar='تذكير: الفعالية تبدأ بعد ساعتين',
+        title_en='Reminder: Event Starts in 2 Hours',
+        body_template_ar='تبدأ فعالية {event_title} خلال ساعتين. الرجاء التوجه إلى بوابتك والتحضير.',
+        body_template_en='{event_title} starts in 2 hours. Please head to your assigned gate.',
+    ),
+    'staff_declined': NotificationTypeSpec(
+        name='staff_declined',
+        category=NotificationCategory.GATE,
+        priority=NotificationPriority.CRITICAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"staff_decline_{p.get('event_id', '')}_{p.get('staff_id', '')}",
+        title_ar='اعتذار عضو فريق عن الفعالية',
+        title_en='Staff Member Declined Assignment',
+        body_template_ar='اعتذر {staff_name} عن حضور فعالية {event_title}. السبب: {reason_display}',
+        body_template_en='{staff_name} declined assignment for {event_title}. Reason: {reason_display}',
+    ),
+    'staff_accepted_again': NotificationTypeSpec(
+        name='staff_accepted_again',
+        category=NotificationCategory.GATE,
+        priority=NotificationPriority.NORMAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"staff_reaccept_{p.get('event_id', '')}_{p.get('staff_id', '')}",
+        title_ar='تراجع موظف عن الاعتذار',
+        title_en='Staff Member Re-Accepted',
+        body_template_ar='أكد {staff_name} قدرته على الحضور مجدداً في فعالية {event_title}.',
+        body_template_en='{staff_name} confirmed they can work again for {event_title}.',
     ),
     'rsvp_digest': NotificationTypeSpec(
         name='rsvp_digest',

@@ -7322,6 +7322,118 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _responseStatusMeta = const VerificationMeta(
+    'responseStatus',
+  );
+  @override
+  late final GeneratedColumn<String> responseStatus = GeneratedColumn<String>(
+    'response_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('accepted'),
+  );
+  static const VerificationMeta _declineReasonCodeMeta = const VerificationMeta(
+    'declineReasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> declineReasonCode =
+      GeneratedColumn<String>(
+        'decline_reason_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _declineNoteMeta = const VerificationMeta(
+    'declineNote',
+  );
+  @override
+  late final GeneratedColumn<String> declineNote = GeneratedColumn<String>(
+    'decline_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _declinedAtMeta = const VerificationMeta(
+    'declinedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> declinedAt = GeneratedColumn<DateTime>(
+    'declined_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _respondedAtMeta = const VerificationMeta(
+    'respondedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> respondedAt = GeneratedColumn<DateTime>(
+    'responded_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notifiedAtMeta = const VerificationMeta(
+    'notifiedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> notifiedAt = GeneratedColumn<DateTime>(
+    'notified_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seenAtMeta = const VerificationMeta('seenAt');
+  @override
+  late final GeneratedColumn<DateTime> seenAt = GeneratedColumn<DateTime>(
+    'seen_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _staffNameMeta = const VerificationMeta(
+    'staffName',
+  );
+  @override
+  late final GeneratedColumn<String> staffName = GeneratedColumn<String>(
+    'staff_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _staffPhoneMeta = const VerificationMeta(
+    'staffPhone',
+  );
+  @override
+  late final GeneratedColumn<String> staffPhone = GeneratedColumn<String>(
+    'staff_phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _replacedByIdMeta = const VerificationMeta(
+    'replacedById',
+  );
+  @override
+  late final GeneratedColumn<int> replacedById = GeneratedColumn<int>(
+    'replaced_by_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _versionMeta = const VerificationMeta(
     'version',
   );
@@ -7356,6 +7468,16 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
     shiftStart,
     shiftEnd,
     instructions,
+    responseStatus,
+    declineReasonCode,
+    declineNote,
+    declinedAt,
+    respondedAt,
+    notifiedAt,
+    seenAt,
+    staffName,
+    staffPhone,
+    replacedById,
     version,
     updatedAt,
   ];
@@ -7434,6 +7556,81 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
         ),
       );
     }
+    if (data.containsKey('response_status')) {
+      context.handle(
+        _responseStatusMeta,
+        responseStatus.isAcceptableOrUnknown(
+          data['response_status']!,
+          _responseStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('decline_reason_code')) {
+      context.handle(
+        _declineReasonCodeMeta,
+        declineReasonCode.isAcceptableOrUnknown(
+          data['decline_reason_code']!,
+          _declineReasonCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('decline_note')) {
+      context.handle(
+        _declineNoteMeta,
+        declineNote.isAcceptableOrUnknown(
+          data['decline_note']!,
+          _declineNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('declined_at')) {
+      context.handle(
+        _declinedAtMeta,
+        declinedAt.isAcceptableOrUnknown(data['declined_at']!, _declinedAtMeta),
+      );
+    }
+    if (data.containsKey('responded_at')) {
+      context.handle(
+        _respondedAtMeta,
+        respondedAt.isAcceptableOrUnknown(
+          data['responded_at']!,
+          _respondedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notified_at')) {
+      context.handle(
+        _notifiedAtMeta,
+        notifiedAt.isAcceptableOrUnknown(data['notified_at']!, _notifiedAtMeta),
+      );
+    }
+    if (data.containsKey('seen_at')) {
+      context.handle(
+        _seenAtMeta,
+        seenAt.isAcceptableOrUnknown(data['seen_at']!, _seenAtMeta),
+      );
+    }
+    if (data.containsKey('staff_name')) {
+      context.handle(
+        _staffNameMeta,
+        staffName.isAcceptableOrUnknown(data['staff_name']!, _staffNameMeta),
+      );
+    }
+    if (data.containsKey('staff_phone')) {
+      context.handle(
+        _staffPhoneMeta,
+        staffPhone.isAcceptableOrUnknown(data['staff_phone']!, _staffPhoneMeta),
+      );
+    }
+    if (data.containsKey('replaced_by_id')) {
+      context.handle(
+        _replacedByIdMeta,
+        replacedById.isAcceptableOrUnknown(
+          data['replaced_by_id']!,
+          _replacedByIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('version')) {
       context.handle(
         _versionMeta,
@@ -7491,6 +7688,46 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
         DriftSqlType.string,
         data['${effectivePrefix}instructions'],
       )!,
+      responseStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}response_status'],
+      )!,
+      declineReasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decline_reason_code'],
+      ),
+      declineNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decline_note'],
+      ),
+      declinedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}declined_at'],
+      ),
+      respondedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}responded_at'],
+      ),
+      notifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}notified_at'],
+      ),
+      seenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}seen_at'],
+      ),
+      staffName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_name'],
+      )!,
+      staffPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_phone'],
+      )!,
+      replacedById: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}replaced_by_id'],
+      ),
       version: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}version'],
@@ -7519,6 +7756,16 @@ class LocalEventAssignment extends DataClass
   final DateTime? shiftStart;
   final DateTime? shiftEnd;
   final String instructions;
+  final String responseStatus;
+  final String? declineReasonCode;
+  final String? declineNote;
+  final DateTime? declinedAt;
+  final DateTime? respondedAt;
+  final DateTime? notifiedAt;
+  final DateTime? seenAt;
+  final String staffName;
+  final String staffPhone;
+  final int? replacedById;
   final int version;
   final DateTime? updatedAt;
   const LocalEventAssignment({
@@ -7531,6 +7778,16 @@ class LocalEventAssignment extends DataClass
     this.shiftStart,
     this.shiftEnd,
     required this.instructions,
+    required this.responseStatus,
+    this.declineReasonCode,
+    this.declineNote,
+    this.declinedAt,
+    this.respondedAt,
+    this.notifiedAt,
+    this.seenAt,
+    required this.staffName,
+    required this.staffPhone,
+    this.replacedById,
     required this.version,
     this.updatedAt,
   });
@@ -7550,6 +7807,30 @@ class LocalEventAssignment extends DataClass
       map['shift_end'] = Variable<DateTime>(shiftEnd);
     }
     map['instructions'] = Variable<String>(instructions);
+    map['response_status'] = Variable<String>(responseStatus);
+    if (!nullToAbsent || declineReasonCode != null) {
+      map['decline_reason_code'] = Variable<String>(declineReasonCode);
+    }
+    if (!nullToAbsent || declineNote != null) {
+      map['decline_note'] = Variable<String>(declineNote);
+    }
+    if (!nullToAbsent || declinedAt != null) {
+      map['declined_at'] = Variable<DateTime>(declinedAt);
+    }
+    if (!nullToAbsent || respondedAt != null) {
+      map['responded_at'] = Variable<DateTime>(respondedAt);
+    }
+    if (!nullToAbsent || notifiedAt != null) {
+      map['notified_at'] = Variable<DateTime>(notifiedAt);
+    }
+    if (!nullToAbsent || seenAt != null) {
+      map['seen_at'] = Variable<DateTime>(seenAt);
+    }
+    map['staff_name'] = Variable<String>(staffName);
+    map['staff_phone'] = Variable<String>(staffPhone);
+    if (!nullToAbsent || replacedById != null) {
+      map['replaced_by_id'] = Variable<int>(replacedById);
+    }
     map['version'] = Variable<int>(version);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -7572,6 +7853,30 @@ class LocalEventAssignment extends DataClass
           ? const Value.absent()
           : Value(shiftEnd),
       instructions: Value(instructions),
+      responseStatus: Value(responseStatus),
+      declineReasonCode: declineReasonCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(declineReasonCode),
+      declineNote: declineNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(declineNote),
+      declinedAt: declinedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(declinedAt),
+      respondedAt: respondedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(respondedAt),
+      notifiedAt: notifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notifiedAt),
+      seenAt: seenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seenAt),
+      staffName: Value(staffName),
+      staffPhone: Value(staffPhone),
+      replacedById: replacedById == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replacedById),
       version: Value(version),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
@@ -7594,6 +7899,18 @@ class LocalEventAssignment extends DataClass
       shiftStart: serializer.fromJson<DateTime?>(json['shiftStart']),
       shiftEnd: serializer.fromJson<DateTime?>(json['shiftEnd']),
       instructions: serializer.fromJson<String>(json['instructions']),
+      responseStatus: serializer.fromJson<String>(json['responseStatus']),
+      declineReasonCode: serializer.fromJson<String?>(
+        json['declineReasonCode'],
+      ),
+      declineNote: serializer.fromJson<String?>(json['declineNote']),
+      declinedAt: serializer.fromJson<DateTime?>(json['declinedAt']),
+      respondedAt: serializer.fromJson<DateTime?>(json['respondedAt']),
+      notifiedAt: serializer.fromJson<DateTime?>(json['notifiedAt']),
+      seenAt: serializer.fromJson<DateTime?>(json['seenAt']),
+      staffName: serializer.fromJson<String>(json['staffName']),
+      staffPhone: serializer.fromJson<String>(json['staffPhone']),
+      replacedById: serializer.fromJson<int?>(json['replacedById']),
       version: serializer.fromJson<int>(json['version']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
     );
@@ -7611,6 +7928,16 @@ class LocalEventAssignment extends DataClass
       'shiftStart': serializer.toJson<DateTime?>(shiftStart),
       'shiftEnd': serializer.toJson<DateTime?>(shiftEnd),
       'instructions': serializer.toJson<String>(instructions),
+      'responseStatus': serializer.toJson<String>(responseStatus),
+      'declineReasonCode': serializer.toJson<String?>(declineReasonCode),
+      'declineNote': serializer.toJson<String?>(declineNote),
+      'declinedAt': serializer.toJson<DateTime?>(declinedAt),
+      'respondedAt': serializer.toJson<DateTime?>(respondedAt),
+      'notifiedAt': serializer.toJson<DateTime?>(notifiedAt),
+      'seenAt': serializer.toJson<DateTime?>(seenAt),
+      'staffName': serializer.toJson<String>(staffName),
+      'staffPhone': serializer.toJson<String>(staffPhone),
+      'replacedById': serializer.toJson<int?>(replacedById),
       'version': serializer.toJson<int>(version),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
     };
@@ -7626,6 +7953,16 @@ class LocalEventAssignment extends DataClass
     Value<DateTime?> shiftStart = const Value.absent(),
     Value<DateTime?> shiftEnd = const Value.absent(),
     String? instructions,
+    String? responseStatus,
+    Value<String?> declineReasonCode = const Value.absent(),
+    Value<String?> declineNote = const Value.absent(),
+    Value<DateTime?> declinedAt = const Value.absent(),
+    Value<DateTime?> respondedAt = const Value.absent(),
+    Value<DateTime?> notifiedAt = const Value.absent(),
+    Value<DateTime?> seenAt = const Value.absent(),
+    String? staffName,
+    String? staffPhone,
+    Value<int?> replacedById = const Value.absent(),
     int? version,
     Value<DateTime?> updatedAt = const Value.absent(),
   }) => LocalEventAssignment(
@@ -7638,6 +7975,18 @@ class LocalEventAssignment extends DataClass
     shiftStart: shiftStart.present ? shiftStart.value : this.shiftStart,
     shiftEnd: shiftEnd.present ? shiftEnd.value : this.shiftEnd,
     instructions: instructions ?? this.instructions,
+    responseStatus: responseStatus ?? this.responseStatus,
+    declineReasonCode: declineReasonCode.present
+        ? declineReasonCode.value
+        : this.declineReasonCode,
+    declineNote: declineNote.present ? declineNote.value : this.declineNote,
+    declinedAt: declinedAt.present ? declinedAt.value : this.declinedAt,
+    respondedAt: respondedAt.present ? respondedAt.value : this.respondedAt,
+    notifiedAt: notifiedAt.present ? notifiedAt.value : this.notifiedAt,
+    seenAt: seenAt.present ? seenAt.value : this.seenAt,
+    staffName: staffName ?? this.staffName,
+    staffPhone: staffPhone ?? this.staffPhone,
+    replacedById: replacedById.present ? replacedById.value : this.replacedById,
     version: version ?? this.version,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
@@ -7660,6 +8009,32 @@ class LocalEventAssignment extends DataClass
       instructions: data.instructions.present
           ? data.instructions.value
           : this.instructions,
+      responseStatus: data.responseStatus.present
+          ? data.responseStatus.value
+          : this.responseStatus,
+      declineReasonCode: data.declineReasonCode.present
+          ? data.declineReasonCode.value
+          : this.declineReasonCode,
+      declineNote: data.declineNote.present
+          ? data.declineNote.value
+          : this.declineNote,
+      declinedAt: data.declinedAt.present
+          ? data.declinedAt.value
+          : this.declinedAt,
+      respondedAt: data.respondedAt.present
+          ? data.respondedAt.value
+          : this.respondedAt,
+      notifiedAt: data.notifiedAt.present
+          ? data.notifiedAt.value
+          : this.notifiedAt,
+      seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
+      staffName: data.staffName.present ? data.staffName.value : this.staffName,
+      staffPhone: data.staffPhone.present
+          ? data.staffPhone.value
+          : this.staffPhone,
+      replacedById: data.replacedById.present
+          ? data.replacedById.value
+          : this.replacedById,
       version: data.version.present ? data.version.value : this.version,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -7677,6 +8052,16 @@ class LocalEventAssignment extends DataClass
           ..write('shiftStart: $shiftStart, ')
           ..write('shiftEnd: $shiftEnd, ')
           ..write('instructions: $instructions, ')
+          ..write('responseStatus: $responseStatus, ')
+          ..write('declineReasonCode: $declineReasonCode, ')
+          ..write('declineNote: $declineNote, ')
+          ..write('declinedAt: $declinedAt, ')
+          ..write('respondedAt: $respondedAt, ')
+          ..write('notifiedAt: $notifiedAt, ')
+          ..write('seenAt: $seenAt, ')
+          ..write('staffName: $staffName, ')
+          ..write('staffPhone: $staffPhone, ')
+          ..write('replacedById: $replacedById, ')
           ..write('version: $version, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -7684,7 +8069,7 @@ class LocalEventAssignment extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     eventId,
     staffId,
@@ -7694,9 +8079,19 @@ class LocalEventAssignment extends DataClass
     shiftStart,
     shiftEnd,
     instructions,
+    responseStatus,
+    declineReasonCode,
+    declineNote,
+    declinedAt,
+    respondedAt,
+    notifiedAt,
+    seenAt,
+    staffName,
+    staffPhone,
+    replacedById,
     version,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7710,6 +8105,16 @@ class LocalEventAssignment extends DataClass
           other.shiftStart == this.shiftStart &&
           other.shiftEnd == this.shiftEnd &&
           other.instructions == this.instructions &&
+          other.responseStatus == this.responseStatus &&
+          other.declineReasonCode == this.declineReasonCode &&
+          other.declineNote == this.declineNote &&
+          other.declinedAt == this.declinedAt &&
+          other.respondedAt == this.respondedAt &&
+          other.notifiedAt == this.notifiedAt &&
+          other.seenAt == this.seenAt &&
+          other.staffName == this.staffName &&
+          other.staffPhone == this.staffPhone &&
+          other.replacedById == this.replacedById &&
           other.version == this.version &&
           other.updatedAt == this.updatedAt);
 }
@@ -7725,6 +8130,16 @@ class MyEventAssignmentsTableCompanion
   final Value<DateTime?> shiftStart;
   final Value<DateTime?> shiftEnd;
   final Value<String> instructions;
+  final Value<String> responseStatus;
+  final Value<String?> declineReasonCode;
+  final Value<String?> declineNote;
+  final Value<DateTime?> declinedAt;
+  final Value<DateTime?> respondedAt;
+  final Value<DateTime?> notifiedAt;
+  final Value<DateTime?> seenAt;
+  final Value<String> staffName;
+  final Value<String> staffPhone;
+  final Value<int?> replacedById;
   final Value<int> version;
   final Value<DateTime?> updatedAt;
   const MyEventAssignmentsTableCompanion({
@@ -7737,6 +8152,16 @@ class MyEventAssignmentsTableCompanion
     this.shiftStart = const Value.absent(),
     this.shiftEnd = const Value.absent(),
     this.instructions = const Value.absent(),
+    this.responseStatus = const Value.absent(),
+    this.declineReasonCode = const Value.absent(),
+    this.declineNote = const Value.absent(),
+    this.declinedAt = const Value.absent(),
+    this.respondedAt = const Value.absent(),
+    this.notifiedAt = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.staffName = const Value.absent(),
+    this.staffPhone = const Value.absent(),
+    this.replacedById = const Value.absent(),
     this.version = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -7750,6 +8175,16 @@ class MyEventAssignmentsTableCompanion
     this.shiftStart = const Value.absent(),
     this.shiftEnd = const Value.absent(),
     this.instructions = const Value.absent(),
+    this.responseStatus = const Value.absent(),
+    this.declineReasonCode = const Value.absent(),
+    this.declineNote = const Value.absent(),
+    this.declinedAt = const Value.absent(),
+    this.respondedAt = const Value.absent(),
+    this.notifiedAt = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.staffName = const Value.absent(),
+    this.staffPhone = const Value.absent(),
+    this.replacedById = const Value.absent(),
     this.version = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : eventId = Value(eventId),
@@ -7765,6 +8200,16 @@ class MyEventAssignmentsTableCompanion
     Expression<DateTime>? shiftStart,
     Expression<DateTime>? shiftEnd,
     Expression<String>? instructions,
+    Expression<String>? responseStatus,
+    Expression<String>? declineReasonCode,
+    Expression<String>? declineNote,
+    Expression<DateTime>? declinedAt,
+    Expression<DateTime>? respondedAt,
+    Expression<DateTime>? notifiedAt,
+    Expression<DateTime>? seenAt,
+    Expression<String>? staffName,
+    Expression<String>? staffPhone,
+    Expression<int>? replacedById,
     Expression<int>? version,
     Expression<DateTime>? updatedAt,
   }) {
@@ -7778,6 +8223,16 @@ class MyEventAssignmentsTableCompanion
       if (shiftStart != null) 'shift_start': shiftStart,
       if (shiftEnd != null) 'shift_end': shiftEnd,
       if (instructions != null) 'instructions': instructions,
+      if (responseStatus != null) 'response_status': responseStatus,
+      if (declineReasonCode != null) 'decline_reason_code': declineReasonCode,
+      if (declineNote != null) 'decline_note': declineNote,
+      if (declinedAt != null) 'declined_at': declinedAt,
+      if (respondedAt != null) 'responded_at': respondedAt,
+      if (notifiedAt != null) 'notified_at': notifiedAt,
+      if (seenAt != null) 'seen_at': seenAt,
+      if (staffName != null) 'staff_name': staffName,
+      if (staffPhone != null) 'staff_phone': staffPhone,
+      if (replacedById != null) 'replaced_by_id': replacedById,
       if (version != null) 'version': version,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -7793,6 +8248,16 @@ class MyEventAssignmentsTableCompanion
     Value<DateTime?>? shiftStart,
     Value<DateTime?>? shiftEnd,
     Value<String>? instructions,
+    Value<String>? responseStatus,
+    Value<String?>? declineReasonCode,
+    Value<String?>? declineNote,
+    Value<DateTime?>? declinedAt,
+    Value<DateTime?>? respondedAt,
+    Value<DateTime?>? notifiedAt,
+    Value<DateTime?>? seenAt,
+    Value<String>? staffName,
+    Value<String>? staffPhone,
+    Value<int?>? replacedById,
     Value<int>? version,
     Value<DateTime?>? updatedAt,
   }) {
@@ -7806,6 +8271,16 @@ class MyEventAssignmentsTableCompanion
       shiftStart: shiftStart ?? this.shiftStart,
       shiftEnd: shiftEnd ?? this.shiftEnd,
       instructions: instructions ?? this.instructions,
+      responseStatus: responseStatus ?? this.responseStatus,
+      declineReasonCode: declineReasonCode ?? this.declineReasonCode,
+      declineNote: declineNote ?? this.declineNote,
+      declinedAt: declinedAt ?? this.declinedAt,
+      respondedAt: respondedAt ?? this.respondedAt,
+      notifiedAt: notifiedAt ?? this.notifiedAt,
+      seenAt: seenAt ?? this.seenAt,
+      staffName: staffName ?? this.staffName,
+      staffPhone: staffPhone ?? this.staffPhone,
+      replacedById: replacedById ?? this.replacedById,
       version: version ?? this.version,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -7841,6 +8316,36 @@ class MyEventAssignmentsTableCompanion
     if (instructions.present) {
       map['instructions'] = Variable<String>(instructions.value);
     }
+    if (responseStatus.present) {
+      map['response_status'] = Variable<String>(responseStatus.value);
+    }
+    if (declineReasonCode.present) {
+      map['decline_reason_code'] = Variable<String>(declineReasonCode.value);
+    }
+    if (declineNote.present) {
+      map['decline_note'] = Variable<String>(declineNote.value);
+    }
+    if (declinedAt.present) {
+      map['declined_at'] = Variable<DateTime>(declinedAt.value);
+    }
+    if (respondedAt.present) {
+      map['responded_at'] = Variable<DateTime>(respondedAt.value);
+    }
+    if (notifiedAt.present) {
+      map['notified_at'] = Variable<DateTime>(notifiedAt.value);
+    }
+    if (seenAt.present) {
+      map['seen_at'] = Variable<DateTime>(seenAt.value);
+    }
+    if (staffName.present) {
+      map['staff_name'] = Variable<String>(staffName.value);
+    }
+    if (staffPhone.present) {
+      map['staff_phone'] = Variable<String>(staffPhone.value);
+    }
+    if (replacedById.present) {
+      map['replaced_by_id'] = Variable<int>(replacedById.value);
+    }
     if (version.present) {
       map['version'] = Variable<int>(version.value);
     }
@@ -7862,6 +8367,16 @@ class MyEventAssignmentsTableCompanion
           ..write('shiftStart: $shiftStart, ')
           ..write('shiftEnd: $shiftEnd, ')
           ..write('instructions: $instructions, ')
+          ..write('responseStatus: $responseStatus, ')
+          ..write('declineReasonCode: $declineReasonCode, ')
+          ..write('declineNote: $declineNote, ')
+          ..write('declinedAt: $declinedAt, ')
+          ..write('respondedAt: $respondedAt, ')
+          ..write('notifiedAt: $notifiedAt, ')
+          ..write('seenAt: $seenAt, ')
+          ..write('staffName: $staffName, ')
+          ..write('staffPhone: $staffPhone, ')
+          ..write('replacedById: $replacedById, ')
           ..write('version: $version, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -10946,6 +11461,491 @@ class NotificationsTableCompanion extends UpdateCompanion<LocalNotification> {
   }
 }
 
+class $EventDraftsTableTable extends EventDraftsTable
+    with TableInfo<$EventDraftsTableTable, LocalEventDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventDraftsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _draftIdMeta = const VerificationMeta(
+    'draftId',
+  );
+  @override
+  late final GeneratedColumn<String> draftId = GeneratedColumn<String>(
+    'draft_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _currentStepMeta = const VerificationMeta(
+    'currentStep',
+  );
+  @override
+  late final GeneratedColumn<int> currentStep = GeneratedColumn<int>(
+    'current_step',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tenantSlugMeta = const VerificationMeta(
+    'tenantSlug',
+  );
+  @override
+  late final GeneratedColumn<String> tenantSlug = GeneratedColumn<String>(
+    'tenant_slug',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceContextMeta = const VerificationMeta(
+    'sourceContext',
+  );
+  @override
+  late final GeneratedColumn<String> sourceContext = GeneratedColumn<String>(
+    'source_context',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    draftId,
+    payloadJson,
+    currentStep,
+    createdAt,
+    updatedAt,
+    tenantSlug,
+    sourceContext,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalEventDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('draft_id')) {
+      context.handle(
+        _draftIdMeta,
+        draftId.isAcceptableOrUnknown(data['draft_id']!, _draftIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_draftIdMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('current_step')) {
+      context.handle(
+        _currentStepMeta,
+        currentStep.isAcceptableOrUnknown(
+          data['current_step']!,
+          _currentStepMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('tenant_slug')) {
+      context.handle(
+        _tenantSlugMeta,
+        tenantSlug.isAcceptableOrUnknown(data['tenant_slug']!, _tenantSlugMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tenantSlugMeta);
+    }
+    if (data.containsKey('source_context')) {
+      context.handle(
+        _sourceContextMeta,
+        sourceContext.isAcceptableOrUnknown(
+          data['source_context']!,
+          _sourceContextMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {draftId};
+  @override
+  LocalEventDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalEventDraft(
+      draftId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}draft_id'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      currentStep: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_step'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      tenantSlug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tenant_slug'],
+      )!,
+      sourceContext: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_context'],
+      ),
+    );
+  }
+
+  @override
+  $EventDraftsTableTable createAlias(String alias) {
+    return $EventDraftsTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalEventDraft extends DataClass implements Insertable<LocalEventDraft> {
+  final String draftId;
+  final String payloadJson;
+  final int currentStep;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String tenantSlug;
+  final String? sourceContext;
+  const LocalEventDraft({
+    required this.draftId,
+    required this.payloadJson,
+    required this.currentStep,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.tenantSlug,
+    this.sourceContext,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['draft_id'] = Variable<String>(draftId);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['current_step'] = Variable<int>(currentStep);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['tenant_slug'] = Variable<String>(tenantSlug);
+    if (!nullToAbsent || sourceContext != null) {
+      map['source_context'] = Variable<String>(sourceContext);
+    }
+    return map;
+  }
+
+  EventDraftsTableCompanion toCompanion(bool nullToAbsent) {
+    return EventDraftsTableCompanion(
+      draftId: Value(draftId),
+      payloadJson: Value(payloadJson),
+      currentStep: Value(currentStep),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      tenantSlug: Value(tenantSlug),
+      sourceContext: sourceContext == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceContext),
+    );
+  }
+
+  factory LocalEventDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalEventDraft(
+      draftId: serializer.fromJson<String>(json['draftId']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      currentStep: serializer.fromJson<int>(json['currentStep']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      tenantSlug: serializer.fromJson<String>(json['tenantSlug']),
+      sourceContext: serializer.fromJson<String?>(json['sourceContext']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'draftId': serializer.toJson<String>(draftId),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'currentStep': serializer.toJson<int>(currentStep),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'tenantSlug': serializer.toJson<String>(tenantSlug),
+      'sourceContext': serializer.toJson<String?>(sourceContext),
+    };
+  }
+
+  LocalEventDraft copyWith({
+    String? draftId,
+    String? payloadJson,
+    int? currentStep,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? tenantSlug,
+    Value<String?> sourceContext = const Value.absent(),
+  }) => LocalEventDraft(
+    draftId: draftId ?? this.draftId,
+    payloadJson: payloadJson ?? this.payloadJson,
+    currentStep: currentStep ?? this.currentStep,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    tenantSlug: tenantSlug ?? this.tenantSlug,
+    sourceContext: sourceContext.present
+        ? sourceContext.value
+        : this.sourceContext,
+  );
+  LocalEventDraft copyWithCompanion(EventDraftsTableCompanion data) {
+    return LocalEventDraft(
+      draftId: data.draftId.present ? data.draftId.value : this.draftId,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      currentStep: data.currentStep.present
+          ? data.currentStep.value
+          : this.currentStep,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      tenantSlug: data.tenantSlug.present
+          ? data.tenantSlug.value
+          : this.tenantSlug,
+      sourceContext: data.sourceContext.present
+          ? data.sourceContext.value
+          : this.sourceContext,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEventDraft(')
+          ..write('draftId: $draftId, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('currentStep: $currentStep, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('tenantSlug: $tenantSlug, ')
+          ..write('sourceContext: $sourceContext')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    draftId,
+    payloadJson,
+    currentStep,
+    createdAt,
+    updatedAt,
+    tenantSlug,
+    sourceContext,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalEventDraft &&
+          other.draftId == this.draftId &&
+          other.payloadJson == this.payloadJson &&
+          other.currentStep == this.currentStep &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.tenantSlug == this.tenantSlug &&
+          other.sourceContext == this.sourceContext);
+}
+
+class EventDraftsTableCompanion extends UpdateCompanion<LocalEventDraft> {
+  final Value<String> draftId;
+  final Value<String> payloadJson;
+  final Value<int> currentStep;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> tenantSlug;
+  final Value<String?> sourceContext;
+  final Value<int> rowid;
+  const EventDraftsTableCompanion({
+    this.draftId = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.currentStep = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.tenantSlug = const Value.absent(),
+    this.sourceContext = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EventDraftsTableCompanion.insert({
+    required String draftId,
+    this.payloadJson = const Value.absent(),
+    this.currentStep = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required String tenantSlug,
+    this.sourceContext = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : draftId = Value(draftId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       tenantSlug = Value(tenantSlug);
+  static Insertable<LocalEventDraft> custom({
+    Expression<String>? draftId,
+    Expression<String>? payloadJson,
+    Expression<int>? currentStep,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? tenantSlug,
+    Expression<String>? sourceContext,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (draftId != null) 'draft_id': draftId,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (currentStep != null) 'current_step': currentStep,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (tenantSlug != null) 'tenant_slug': tenantSlug,
+      if (sourceContext != null) 'source_context': sourceContext,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EventDraftsTableCompanion copyWith({
+    Value<String>? draftId,
+    Value<String>? payloadJson,
+    Value<int>? currentStep,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? tenantSlug,
+    Value<String?>? sourceContext,
+    Value<int>? rowid,
+  }) {
+    return EventDraftsTableCompanion(
+      draftId: draftId ?? this.draftId,
+      payloadJson: payloadJson ?? this.payloadJson,
+      currentStep: currentStep ?? this.currentStep,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      tenantSlug: tenantSlug ?? this.tenantSlug,
+      sourceContext: sourceContext ?? this.sourceContext,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (draftId.present) {
+      map['draft_id'] = Variable<String>(draftId.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (currentStep.present) {
+      map['current_step'] = Variable<int>(currentStep.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (tenantSlug.present) {
+      map['tenant_slug'] = Variable<String>(tenantSlug.value);
+    }
+    if (sourceContext.present) {
+      map['source_context'] = Variable<String>(sourceContext.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventDraftsTableCompanion(')
+          ..write('draftId: $draftId, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('currentStep: $currentStep, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('tenantSlug: $tenantSlug, ')
+          ..write('sourceContext: $sourceContext, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10981,6 +11981,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LoadedRangesTableTable(this);
   late final $NotificationsTableTable notificationsTable =
       $NotificationsTableTable(this);
+  late final $EventDraftsTableTable eventDraftsTable = $EventDraftsTableTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11003,6 +12006,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     outboxMutationsTable,
     loadedRangesTable,
     notificationsTable,
+    eventDraftsTable,
   ];
 }
 
@@ -14494,6 +15498,16 @@ typedef $$MyEventAssignmentsTableTableCreateCompanionBuilder =
       Value<DateTime?> shiftStart,
       Value<DateTime?> shiftEnd,
       Value<String> instructions,
+      Value<String> responseStatus,
+      Value<String?> declineReasonCode,
+      Value<String?> declineNote,
+      Value<DateTime?> declinedAt,
+      Value<DateTime?> respondedAt,
+      Value<DateTime?> notifiedAt,
+      Value<DateTime?> seenAt,
+      Value<String> staffName,
+      Value<String> staffPhone,
+      Value<int?> replacedById,
       Value<int> version,
       Value<DateTime?> updatedAt,
     });
@@ -14508,6 +15522,16 @@ typedef $$MyEventAssignmentsTableTableUpdateCompanionBuilder =
       Value<DateTime?> shiftStart,
       Value<DateTime?> shiftEnd,
       Value<String> instructions,
+      Value<String> responseStatus,
+      Value<String?> declineReasonCode,
+      Value<String?> declineNote,
+      Value<DateTime?> declinedAt,
+      Value<DateTime?> respondedAt,
+      Value<DateTime?> notifiedAt,
+      Value<DateTime?> seenAt,
+      Value<String> staffName,
+      Value<String> staffPhone,
+      Value<int?> replacedById,
       Value<int> version,
       Value<DateTime?> updatedAt,
     });
@@ -14563,6 +15587,56 @@ class $$MyEventAssignmentsTableTableFilterComposer
 
   ColumnFilters<String> get instructions => $composableBuilder(
     column: $table.instructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get responseStatus => $composableBuilder(
+    column: $table.responseStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get declineReasonCode => $composableBuilder(
+    column: $table.declineReasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get declineNote => $composableBuilder(
+    column: $table.declineNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get declinedAt => $composableBuilder(
+    column: $table.declinedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get respondedAt => $composableBuilder(
+    column: $table.respondedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get notifiedAt => $composableBuilder(
+    column: $table.notifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffName => $composableBuilder(
+    column: $table.staffName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffPhone => $composableBuilder(
+    column: $table.staffPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get replacedById => $composableBuilder(
+    column: $table.replacedById,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14631,6 +15705,56 @@ class $$MyEventAssignmentsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get responseStatus => $composableBuilder(
+    column: $table.responseStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get declineReasonCode => $composableBuilder(
+    column: $table.declineReasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get declineNote => $composableBuilder(
+    column: $table.declineNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get declinedAt => $composableBuilder(
+    column: $table.declinedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get respondedAt => $composableBuilder(
+    column: $table.respondedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get notifiedAt => $composableBuilder(
+    column: $table.notifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffName => $composableBuilder(
+    column: $table.staffName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffPhone => $composableBuilder(
+    column: $table.staffPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get replacedById => $composableBuilder(
+    column: $table.replacedById,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get version => $composableBuilder(
     column: $table.version,
     builder: (column) => ColumnOrderings(column),
@@ -14681,6 +15805,52 @@ class $$MyEventAssignmentsTableTableAnnotationComposer
 
   GeneratedColumn<String> get instructions => $composableBuilder(
     column: $table.instructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get responseStatus => $composableBuilder(
+    column: $table.responseStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get declineReasonCode => $composableBuilder(
+    column: $table.declineReasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get declineNote => $composableBuilder(
+    column: $table.declineNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get declinedAt => $composableBuilder(
+    column: $table.declinedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get respondedAt => $composableBuilder(
+    column: $table.respondedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get notifiedAt => $composableBuilder(
+    column: $table.notifiedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get seenAt =>
+      $composableBuilder(column: $table.seenAt, builder: (column) => column);
+
+  GeneratedColumn<String> get staffName =>
+      $composableBuilder(column: $table.staffName, builder: (column) => column);
+
+  GeneratedColumn<String> get staffPhone => $composableBuilder(
+    column: $table.staffPhone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get replacedById => $composableBuilder(
+    column: $table.replacedById,
     builder: (column) => column,
   );
 
@@ -14746,6 +15916,16 @@ class $$MyEventAssignmentsTableTableTableManager
                 Value<DateTime?> shiftStart = const Value.absent(),
                 Value<DateTime?> shiftEnd = const Value.absent(),
                 Value<String> instructions = const Value.absent(),
+                Value<String> responseStatus = const Value.absent(),
+                Value<String?> declineReasonCode = const Value.absent(),
+                Value<String?> declineNote = const Value.absent(),
+                Value<DateTime?> declinedAt = const Value.absent(),
+                Value<DateTime?> respondedAt = const Value.absent(),
+                Value<DateTime?> notifiedAt = const Value.absent(),
+                Value<DateTime?> seenAt = const Value.absent(),
+                Value<String> staffName = const Value.absent(),
+                Value<String> staffPhone = const Value.absent(),
+                Value<int?> replacedById = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
               }) => MyEventAssignmentsTableCompanion(
@@ -14758,6 +15938,16 @@ class $$MyEventAssignmentsTableTableTableManager
                 shiftStart: shiftStart,
                 shiftEnd: shiftEnd,
                 instructions: instructions,
+                responseStatus: responseStatus,
+                declineReasonCode: declineReasonCode,
+                declineNote: declineNote,
+                declinedAt: declinedAt,
+                respondedAt: respondedAt,
+                notifiedAt: notifiedAt,
+                seenAt: seenAt,
+                staffName: staffName,
+                staffPhone: staffPhone,
+                replacedById: replacedById,
                 version: version,
                 updatedAt: updatedAt,
               ),
@@ -14772,6 +15962,16 @@ class $$MyEventAssignmentsTableTableTableManager
                 Value<DateTime?> shiftStart = const Value.absent(),
                 Value<DateTime?> shiftEnd = const Value.absent(),
                 Value<String> instructions = const Value.absent(),
+                Value<String> responseStatus = const Value.absent(),
+                Value<String?> declineReasonCode = const Value.absent(),
+                Value<String?> declineNote = const Value.absent(),
+                Value<DateTime?> declinedAt = const Value.absent(),
+                Value<DateTime?> respondedAt = const Value.absent(),
+                Value<DateTime?> notifiedAt = const Value.absent(),
+                Value<DateTime?> seenAt = const Value.absent(),
+                Value<String> staffName = const Value.absent(),
+                Value<String> staffPhone = const Value.absent(),
+                Value<int?> replacedById = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
               }) => MyEventAssignmentsTableCompanion.insert(
@@ -14784,6 +15984,16 @@ class $$MyEventAssignmentsTableTableTableManager
                 shiftStart: shiftStart,
                 shiftEnd: shiftEnd,
                 instructions: instructions,
+                responseStatus: responseStatus,
+                declineReasonCode: declineReasonCode,
+                declineNote: declineNote,
+                declinedAt: declinedAt,
+                respondedAt: respondedAt,
+                notifiedAt: notifiedAt,
+                seenAt: seenAt,
+                staffName: staffName,
+                staffPhone: staffPhone,
+                replacedById: replacedById,
                 version: version,
                 updatedAt: updatedAt,
               ),
@@ -16429,6 +17639,258 @@ typedef $$NotificationsTableTableProcessedTableManager =
       LocalNotification,
       PrefetchHooks Function()
     >;
+typedef $$EventDraftsTableTableCreateCompanionBuilder =
+    EventDraftsTableCompanion Function({
+      required String draftId,
+      Value<String> payloadJson,
+      Value<int> currentStep,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      required String tenantSlug,
+      Value<String?> sourceContext,
+      Value<int> rowid,
+    });
+typedef $$EventDraftsTableTableUpdateCompanionBuilder =
+    EventDraftsTableCompanion Function({
+      Value<String> draftId,
+      Value<String> payloadJson,
+      Value<int> currentStep,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> tenantSlug,
+      Value<String?> sourceContext,
+      Value<int> rowid,
+    });
+
+class $$EventDraftsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $EventDraftsTableTable> {
+  $$EventDraftsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get draftId => $composableBuilder(
+    column: $table.draftId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentStep => $composableBuilder(
+    column: $table.currentStep,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tenantSlug => $composableBuilder(
+    column: $table.tenantSlug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceContext => $composableBuilder(
+    column: $table.sourceContext,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventDraftsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventDraftsTableTable> {
+  $$EventDraftsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get draftId => $composableBuilder(
+    column: $table.draftId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentStep => $composableBuilder(
+    column: $table.currentStep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tenantSlug => $composableBuilder(
+    column: $table.tenantSlug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceContext => $composableBuilder(
+    column: $table.sourceContext,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventDraftsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventDraftsTableTable> {
+  $$EventDraftsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get draftId =>
+      $composableBuilder(column: $table.draftId, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get currentStep => $composableBuilder(
+    column: $table.currentStep,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get tenantSlug => $composableBuilder(
+    column: $table.tenantSlug,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceContext => $composableBuilder(
+    column: $table.sourceContext,
+    builder: (column) => column,
+  );
+}
+
+class $$EventDraftsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventDraftsTableTable,
+          LocalEventDraft,
+          $$EventDraftsTableTableFilterComposer,
+          $$EventDraftsTableTableOrderingComposer,
+          $$EventDraftsTableTableAnnotationComposer,
+          $$EventDraftsTableTableCreateCompanionBuilder,
+          $$EventDraftsTableTableUpdateCompanionBuilder,
+          (
+            LocalEventDraft,
+            BaseReferences<
+              _$AppDatabase,
+              $EventDraftsTableTable,
+              LocalEventDraft
+            >,
+          ),
+          LocalEventDraft,
+          PrefetchHooks Function()
+        > {
+  $$EventDraftsTableTableTableManager(
+    _$AppDatabase db,
+    $EventDraftsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventDraftsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventDraftsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventDraftsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> draftId = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<int> currentStep = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> tenantSlug = const Value.absent(),
+                Value<String?> sourceContext = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventDraftsTableCompanion(
+                draftId: draftId,
+                payloadJson: payloadJson,
+                currentStep: currentStep,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                tenantSlug: tenantSlug,
+                sourceContext: sourceContext,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String draftId,
+                Value<String> payloadJson = const Value.absent(),
+                Value<int> currentStep = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                required String tenantSlug,
+                Value<String?> sourceContext = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EventDraftsTableCompanion.insert(
+                draftId: draftId,
+                payloadJson: payloadJson,
+                currentStep: currentStep,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                tenantSlug: tenantSlug,
+                sourceContext: sourceContext,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventDraftsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventDraftsTableTable,
+      LocalEventDraft,
+      $$EventDraftsTableTableFilterComposer,
+      $$EventDraftsTableTableOrderingComposer,
+      $$EventDraftsTableTableAnnotationComposer,
+      $$EventDraftsTableTableCreateCompanionBuilder,
+      $$EventDraftsTableTableUpdateCompanionBuilder,
+      (
+        LocalEventDraft,
+        BaseReferences<_$AppDatabase, $EventDraftsTableTable, LocalEventDraft>,
+      ),
+      LocalEventDraft,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -16474,4 +17936,6 @@ class $AppDatabaseManager {
       $$LoadedRangesTableTableTableManager(_db, _db.loadedRangesTable);
   $$NotificationsTableTableTableManager get notificationsTable =>
       $$NotificationsTableTableTableManager(_db, _db.notificationsTable);
+  $$EventDraftsTableTableTableManager get eventDraftsTable =>
+      $$EventDraftsTableTableTableManager(_db, _db.eventDraftsTable);
 }

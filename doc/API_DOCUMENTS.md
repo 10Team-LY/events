@@ -689,6 +689,127 @@ This document serves as the single source of truth for all REST API endpoints pr
 
 ---
 
+### 2.1.5 Event Staff Assignment Workflow API
+
+Provides Local-First, mutation envelope-compliant endpoints for the staff assignment and response workflow (notify -> default accept -> decline with reason -> organizer visibility -> replace / reverse).
+
+#### 2.1.5.1 Mark Assignment Seen (`POST /api/events/events/{id}/my-assignment/seen/`)
+- **Endpoint:** `POST /api/events/events/{id}/my-assignment/seen/`
+- **Auth:** Authenticated Staff assigned to event
+- **Description:** Idempotently records that the staff member has opened/seen their assignment on the Today page. Sets `seen_at` if currently `null`.
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "seen_at": "2026-11-24T12:00:00Z"
+    },
+    "changes": {
+      "event_staff": [
+        {
+          "id": 15,
+          "event": 1,
+          "staff": 4,
+          "response_status": "accepted",
+          "seen_at": "2026-11-24T12:00:00Z"
+        }
+      ]
+    }
+  }
+  ```
+
+#### 2.1.5.2 Staff Decline Assignment (`POST /api/events/events/{id}/my-assignment/decline/`)
+- **Endpoint:** `POST /api/events/events/{id}/my-assignment/decline/`
+- **Auth:** Authenticated Staff assigned to event
+- **Description:** Declines the event assignment with a required reason code and optional note. Blocks decline if event is `live`, `finished`, or `cancelled` (400). Computes `< 24h` threshold to flag urgent notifications to the organizer and event supervisors. Emits a mutation envelope instructing Drift to delete the event from local storage (`deleted.events`).
+- **Request Body:**
+  ```json
+  {
+    "reason_code": "sick",
+    "note": "Sudden illness, unable to stand at the gate"
+  }
+  ```
+  *Allowed reason codes:* `sick`, `conflict`, `transport`, `family`, `other`.
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "detail": "Assignment declined successfully",
+      "response_status": "declined",
+      "is_urgent": true
+    },
+    "deleted": {
+      "events": [1]
+    },
+    "changes": {
+      "event_staff": [
+        {
+          "id": 15,
+          "event": 1,
+          "staff": 4,
+          "response_status": "declined",
+          "decline_reason_code": "sick",
+          "declined_at": "2026-11-24T12:05:00Z"
+        }
+      ]
+    }
+  }
+  ```
+- **Error Responses:**
+  - `400 Bad Request`: `{"code": "decline_blocked_live", "detail": "Cannot decline assignment for an event that is live, finished, or cancelled. Please contact your organizer directly."}`
+  - `400 Bad Request`: `{"code": "invalid_reason_code", "detail": "Valid decline reason code is required."}`
+  - `404 Not Found`: Staff is not assigned to this event.
+
+#### 2.1.5.3 Reverse Decline (`POST /api/events/events/{id}/my-assignment/accept/`)
+- **Endpoint:** `POST /api/events/events/{id}/my-assignment/accept/`
+- **Auth:** Authenticated Staff assigned to event
+- **Description:** Allows a previously declined staff member to reverse their decline ("I can work again") provided they have not yet been replaced (`replaced_by == null`).
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "detail": "Assignment accepted",
+      "response_status": "accepted"
+    },
+    "changes": {
+      "event_staff": [
+        {
+          "id": 15,
+          "event": 1,
+          "staff": 4,
+          "response_status": "accepted",
+          "responded_at": "2026-11-24T12:30:00Z"
+        }
+      ]
+    }
+  }
+  ```
+- **Error Response (409 Conflict):**
+  `{"code": "assignment_already_replaced", "detail": "You have already been replaced by another staff member for this event."}`
+
+#### 2.1.5.4 Bulk Staff Re-notify (`POST /api/events/events/{id}/staff/renotify/`)
+- **Endpoint:** `POST /api/events/events/{id}/staff/renotify/`
+- **Auth:** Organizer / Owner / Supervisor
+- **Description:** Resends `event_assigned` push and in-app notifications to selected staff or all active staff. Throttled to 1 request per 5 minutes per event.
+- **Request Body (optional):**
+  ```json
+  {
+    "staff_ids": [4, 7]
+  }
+  ```
+- **Response (200 OK):**
+  ```json
+  {
+    "data": {
+      "notified_count": 2,
+      "detail": "Notifications enqueued for 2 staff members"
+    }
+  }
+  ```
+- **Error Response (429 Too Many Requests):**
+  `{"code": "renotify_rate_limited", "detail": "Staff were recently notified. Please wait before re-notifying again."}`
+
+---
+
 ### 2.2 Table Management (`/api/events/tables/`)
 - **Endpoints:**
   - `GET /api/events/tables/?event={event_id}` (List tables, optionally filtered by event)
@@ -2413,6 +2534,110 @@ All endpoints in this section require `role: "admin"` on the public platform dom
 ---
 
 ## 9. Event Creation Wizard, Scheduling, Staff Capabilities & Seating API
+
+### 9.0 Local-First Event Creation Wizard Single Atomic Submission (`POST /api/events/events/wizard-submit/`)
+- **Endpoint:** `POST /api/events/events/wizard-submit/`
+- **Auth:** Organizer / Owner / Admin (`IsOrganizerOrAdmin`)
+- **Headers:** `Idempotency-Key: <draft_uuid>` (Mandatory for safe retries without duplicate creation)
+- **Description:** 
+  Single atomic submission endpoint for the Local-First Event Creation Wizard. Replaces multi-step server draft endpoints. Executes all entity creations (`Event`, `Table`, `Guest`, `StaffShift`) within a single database transaction (`transaction.atomic()`). Acquires a row-level lock on the venue (`Venue.objects.select_for_update()`) to guarantee conflict-free scheduling under concurrency.
+  If successful, records unified ChangeLog entries for delta sync, dispatches post-commit Celery notification tasks, and returns the standard mutation envelope.
+- **Batch Limits:**
+  - Maximum 50 staff assignments (`max_length=50`)
+  - Maximum 100 tables (`max_length=100`)
+  - Maximum 500 guests (`max_length=500`)
+- **Request Body:**
+  ```json
+  {
+    "title": "Corporate Gala",
+    "date": "2026-12-01T18:00:00Z",
+    "ends_at": "2026-12-01T22:00:00Z",
+    "venue_id": 42,
+    "expected_guests": 150,
+    "description": "Annual celebration",
+    "status": "upcoming",
+    "staff": [
+      {
+        "user_id": 5,
+        "role": "gate_scanner",
+        "gate_name": "Gate 1",
+        "instructions": "Verify VIP tickets"
+      }
+    ],
+    "tables": [
+      {
+        "id": "tbl-uuid-1",
+        "name": "VIP 1",
+        "table_number": 1,
+        "capacity": 8,
+        "shape": "round"
+      }
+    ],
+    "guests": [
+      {
+        "name": "Fatima Zahra",
+        "phone": "+218911112233",
+        "group_name": "VIP",
+        "companions_count": 1,
+        "assigned_table_id": "tbl-uuid-1"
+      }
+    ],
+    "seating_strategy": "balanced"
+  }
+  ```
+- **Response (201 Created):**
+  ```json
+  {
+    "event": {
+      "id": 105,
+      "title": "Corporate Gala",
+      "date": "2026-12-01T18:00:00Z",
+      "ends_at": "2026-12-01T22:00:00Z",
+      "status": "upcoming",
+      "venue": {
+        "id": 42,
+        "name": "Tripoli Grand Palace"
+      },
+      "total_guests": 1,
+      "confirmed_people": 2,
+      "version": 1
+    },
+    "created": {
+      "events": [ { "id": 105, "title": "Corporate Gala", "status": "upcoming" } ],
+      "tables": [ { "id": 201, "name": "VIP 1", "table_number": 1, "capacity": 8 } ],
+      "guests": [ { "id": 501, "name": "Fatima Zahra", "phone": "+218911112233", "table": 201 } ],
+      "staff_shifts": [ { "id": 81, "staff": 5, "gate_name": "Gate 1" } ]
+    },
+    "warnings": []
+  }
+  ```
+- **Conflict Response (409 Conflict):**
+  ```json
+  {
+    "code": "venue_conflict",
+    "detail": "Venue is already booked for another event during this time window.",
+    "conflicting_event": {
+      "id": 42,
+      "title": "Existing Gala",
+      "starts_at": "2026-12-01T17:00:00Z",
+      "ends_at": "2026-12-01T21:00:00Z"
+    },
+    "next_available_slots": [
+      {
+        "starts_at": "2026-12-01T21:30:00Z",
+        "ends_at": "2026-12-02T01:30:00Z"
+      }
+    ]
+  }
+  ```
+- **Capacity Overflow Response (400 Bad Request):**
+  ```json
+  {
+    "code": "table_capacity_overflow",
+    "detail": "Table 'VIP 1' (capacity 8) is over capacity with 9 seated people."
+  }
+  ```
+- **Note on Deprecated Draft Endpoints:** The per-step endpoints (`wizard_step`, draft creation, draft auto-seat) are legacy and deprecated for mobile clients. Mobile clients work 100% locally on Drift SQLite draft tables and submit atomically via this endpoint.
 
 ### 9.1 Venue Availability & Scheduling
 - **Check Availability:** `GET /api/events/venues/availability/?starts_at={iso}&ends_at={iso}`

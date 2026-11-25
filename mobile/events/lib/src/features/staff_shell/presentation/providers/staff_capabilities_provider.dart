@@ -8,6 +8,7 @@ class StaffCapabilitiesProvider extends ChangeNotifier {
   final AuthProvider _authProvider;
 
   List<LocalEventAssignment> _assignments = [];
+  List<LocalEventAssignment> _allAssignments = [];
   bool _isLoading = true;
   int? _activeEventId;
 
@@ -20,6 +21,7 @@ class StaffCapabilitiesProvider extends ChangeNotifier {
   }
 
   List<LocalEventAssignment> get assignments => _assignments;
+  List<LocalEventAssignment> get allAssignments => _allAssignments;
   bool get isLoading => _isLoading;
   int? get activeEventId => _activeEventId;
 
@@ -39,7 +41,8 @@ class StaffCapabilitiesProvider extends ChangeNotifier {
 
   void _init() {
     _db.watchMyAssignments().listen((list) {
-      _assignments = list;
+      _allAssignments = list;
+      _assignments = list.where((a) => a.responseStatus != 'declined').toList();
       _isLoading = false;
       notifyListeners();
     });

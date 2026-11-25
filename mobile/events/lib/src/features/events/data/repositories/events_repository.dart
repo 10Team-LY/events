@@ -181,6 +181,42 @@ class EventsRepository {
     throw Exception('Failed to update event');
   }
 
+  /// Submits the entire wizard atomically in one single request.
+  Future<EventSummaryModel> submitWizardAtomic(
+    Map<String, dynamic> payload, {
+    required String draftId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.eventWizardSubmit,
+        data: payload,
+        options: Options(
+          headers: {'Idempotency-Key': draftId},
+        ),
+      );
+      if ((response.statusCode == 200 || response.statusCode == 201) && response.data != null) {
+        await _applyEnvelope(response.data);
+        final raw = response.data is Map<String, dynamic> && response.data['data'] != null
+            ? response.data['data']
+            : response.data;
+        return EventSummaryModel.fromJson(raw as Map<String, dynamic>);
+      }
+      throw Exception('Failed to submit event wizard');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        final data = e.response?.data;
+        if (data is Map && data['code'] == 'venue_conflict') {
+          final msg = data['detail']?.toString() ?? 'Venue conflict detected.';
+          final nextSlots = data['next_available_slots'] is List
+              ? List<Map<String, dynamic>>.from(data['next_available_slots'])
+              : <Map<String, dynamic>>[];
+          throw VenueConflictException(msg, nextAvailableSlots: nextSlots);
+        }
+      }
+      rethrow;
+    }
+  }
+
   /// Cancel an event with optional reason
   Future<EventSummaryModel> cancelEvent(int id, {String? reason}) async {
     final response = await _dio.post(

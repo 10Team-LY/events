@@ -153,6 +153,7 @@ class Event(models.Model):
     assigned_staff = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         through='EventStaff',
+        through_fields=('event', 'staff'),
         related_name='assigned_events',
         blank=True,
     )
@@ -581,6 +582,17 @@ class EventStaff(models.Model):
         SUGGESTED = 'suggested', 'Suggested'
         MANUAL = 'manual', 'Manual'
 
+    class ResponseStatus(models.TextChoices):
+        ACCEPTED = 'accepted', 'Accepted'
+        DECLINED = 'declined', 'Declined'
+
+    class DeclineReason(models.TextChoices):
+        SICK = 'sick', 'Sick'
+        CONFLICT = 'conflict', 'Conflict'
+        TRANSPORT = 'transport', 'Transport'
+        FAMILY = 'family', 'Family'
+        OTHER = 'other', 'Other'
+
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='event_staff_assignments')
     staff = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -595,6 +607,31 @@ class EventStaff(models.Model):
     shift_end = models.DateTimeField(null=True, blank=True)
     instructions = models.TextField(blank=True, default='')
     source = models.CharField(max_length=20, choices=Source.choices, default=Source.MANUAL)
+    response_status = models.CharField(
+        max_length=20,
+        choices=ResponseStatus.choices,
+        default=ResponseStatus.ACCEPTED,
+        db_index=True,
+    )
+    decline_reason_code = models.CharField(
+        max_length=30,
+        choices=DeclineReason.choices,
+        blank=True,
+        default='',
+    )
+    decline_note = models.TextField(blank=True, default='')
+    declined_at = models.DateTimeField(null=True, blank=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+    notified_at = models.DateTimeField(null=True, blank=True)
+    seen_at = models.DateTimeField(null=True, blank=True)
+    replaced_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='replaced_staff_assignments',
+        limit_choices_to={'role': 'staff'},
+    )
     accepted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True, db_index=True)
@@ -604,9 +641,25 @@ class EventStaff(models.Model):
         db_table = 'events_eventstaff'
         unique_together = ('event', 'staff')
         ordering = ['staff__first_name', 'staff__username']
+        indexes = [
+            models.Index(fields=['event', 'response_status']),
+            models.Index(fields=['staff', 'response_status']),
+        ]
 
     def __str__(self):
-        return f"{self.staff.username} ({self.role}) @ {self.event.title}"
+        return f"{self.staff.username} ({self.role}) @ {self.event.title} [{self.response_status}]"
+
+    @property
+    def is_accepted(self):
+        return self.response_status == self.ResponseStatus.ACCEPTED
+
+    @property
+    def is_declined(self):
+        return self.response_status == self.ResponseStatus.DECLINED
+
+    @property
+    def is_seen(self):
+        return self.seen_at is not None
 
     def save(self, *args, **kwargs):
         if not self.capabilities:

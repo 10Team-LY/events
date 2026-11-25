@@ -231,12 +231,15 @@ class SyncStaffSerializer(serializers.ModelSerializer):
 
 class SyncEventStaffSerializer(serializers.ModelSerializer):
     staff_name = serializers.SerializerMethodField()
+    staff_phone = serializers.SerializerMethodField()
 
     class Meta:
         model = EventStaff
         fields = [
-            'id', 'event', 'staff', 'staff_name', 'role', 'capabilities',
+            'id', 'event', 'staff', 'staff_name', 'staff_phone', 'role', 'capabilities',
             'gate_name', 'shift_start', 'shift_end', 'instructions',
+            'response_status', 'decline_reason_code', 'decline_note',
+            'declined_at', 'responded_at', 'notified_at', 'seen_at', 'replaced_by',
             'version', 'updated_at',
         ]
 
@@ -244,6 +247,29 @@ class SyncEventStaffSerializer(serializers.ModelSerializer):
         if not obj.staff:
             return ''
         return getattr(obj.staff, 'full_name', '').strip() or obj.staff.username
+
+    def get_staff_phone(self, obj):
+        if not obj.staff:
+            return ''
+        return getattr(obj.staff, 'phone_number', '') or ''
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = self.context.get('user')
+        if user and user.is_authenticated:
+            is_privileged = (
+                getattr(user, 'is_organizer_role', False) or
+                getattr(user, 'is_owner_role', False) or
+                getattr(user, 'is_admin_role', False) or
+                (hasattr(instance, 'event') and instance.event.is_supervised_by(user)) or
+                instance.staff_id == user.id
+            )
+            if not is_privileged:
+                # Regular staff teammates: strip decline note, reason code, and phone
+                data['decline_note'] = ''
+                data['decline_reason_code'] = ''
+                data['staff_phone'] = ''
+        return data
 
 
 class SyncCheckInLogSerializer(serializers.ModelSerializer):

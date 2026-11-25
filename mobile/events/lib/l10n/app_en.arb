@@ -1330,5 +1330,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "staffTab": "Staff",
+  "cantMakeIt": "Can't make it",
+  "declineBlockedLiveTitle": "Decline Blocked",
+  "declineBlockedLiveBody": "The event is already live or finished. Please contact your organizer directly.",
+  "contactOrganizer": "Contact Organizer",
+  "readinessChecklist": "Readiness Checklist",
+  "cameraAccessReady": "Camera Scanner Ready",
+  "cameraAccessPending": "Camera Permission Required",
+  "guestDataDownloaded": "{count} guests cached offline",
+  "@guestDataDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tablesDataLoaded": "{count} tables loaded",
+  "@tablesDataLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "instructionsReadToggle": "I have read shift instructions",
+  "scanningOpensAtStart": "Scanning opens at event start",
+  "supervisorEarlyScan": "Supervisor: Start Early Scan",
+  "arrivalRate15m": "Arrivals (last 15m)",
+  "recentArrivals": "Recent Arrivals",
+  "noRecentArrivals": "No arrivals yet",
+  "summaryWrapUp": "Event Wrap-Up Summary",
+  "totalArrived": "Total Arrived",
+  "noShows": "No-Shows",
+  "scansByMe": "Scans by Me",
+  "tasksDone": "Tasks Done",
+  "tabOverview": "Overview",
+  "tabGuests": "Guests",
+  "tabTasks": "Tasks",
+  "tabTeam": "Team",
+  "guestFilterAll": "All",
+  "guestFilterArrived": "Arrived",
+  "guestFilterNotArrived": "Not Arrived",
+  "guestFilterConfirmed": "Confirmed",
+  "myGate": "My Gate",
+  "noAssignedTasks": "No tasks assigned for this event"
 }

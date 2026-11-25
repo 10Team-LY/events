@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/providers/auth_provider.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/layout/shell_insets.dart';
 import '../../../../core/utils/countdown_formatter.dart';
 import '../../../../routing/app_router.dart';
@@ -17,6 +18,7 @@ import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import '../../../../core/widgets/role_gate.dart';
 import '../../../../core/widgets/sync_freshness_subtitle.dart';
+import '../../data/models/attention_item_model.dart';
 import '../../data/models/dashboard_model.dart';
 import '../../data/models/event_summary_model.dart';
 import '../../data/services/check_in_sync_service.dart';
@@ -93,17 +95,6 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
         duration: const Duration(milliseconds: 600),
         curve: Curves.easeInOutCubic,
       );
-    });
-  }
-
-  void _onStatusInteraction() {
-    _isUserInteractingWithStatus = true;
-    _statusAutoScrollTimer?.cancel();
-    Timer(const Duration(seconds: 5), () {
-      if (mounted) {
-        _isUserInteractingWithStatus = false;
-        _startStatusAutoScrollTimer();
-      }
     });
   }
 
@@ -1089,75 +1080,77 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
             // Tile 3: Needs Attention
             SizedBox(
               width: itemWidth,
-              child: InkWell(
-                onTap: () => NeedsAttentionDialog.show(context, attentionItems),
-                borderRadius: BorderRadius.circular(16),
-                child: ElevatedFieldCard(
-                  backgroundColor: cardBg,
-                  borderRadius: 16,
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Icon(
-                            Icons.warning_amber_rounded,
-                            color: attentionItems.isNotEmpty
-                                ? const Color(0xFFE67E22)
-                                : const Color(0xFF00B894),
-                            size: 20,
+              child: Consumer<AppDatabase?>(
+                builder: (context, db, _) {
+                  if (db == null || event == null) {
+                    return _buildAttentionCard(
+                      context,
+                      attentionItems,
+                      cardBg,
+                      textPrimary,
+                      textSecondary,
+                      l10n,
+                    );
+                  }
+
+                  return StreamBuilder<List<LocalEventAssignment>>(
+                    stream: db.watchAssignmentsForEvent(event.id),
+                    builder: (context, snapshot) {
+                      final assignments = snapshot.data ?? [];
+                      final dynamicAlerts = List<AttentionItemModel>.from(attentionItems);
+
+                      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+                      final declined = assignments.where((a) => a.responseStatus == 'declined').toList();
+                      if (declined.isNotEmpty) {
+                        dynamicAlerts.insert(
+                          0,
+                          AttentionItemModel(
+                            type: 'staff_declined',
+                            count: declined.length,
+                            description: isArabic
+                                ? '${declined.length} موظف اعتذر عن الحضور في ${event.title}'
+                                : '${declined.length} staff declined in ${event.title}',
+                            eventId: event.id,
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                        );
+                      }
+
+                      // Check for unstaffed gates
+                      final gateStaffCounts = <String, int>{};
+                      for (final a in assignments.where((a) => a.responseStatus != 'declined')) {
+                        final gate = a.gateName.trim();
+                        if (gate.isNotEmpty) {
+                          gateStaffCounts[gate] = (gateStaffCounts[gate] ?? 0) + 1;
+                        }
+                      }
+                      for (final a in assignments) {
+                        final gate = a.gateName.trim();
+                        if (gate.isNotEmpty && (gateStaffCounts[gate] ?? 0) == 0) {
+                          dynamicAlerts.add(
+                            AttentionItemModel(
+                              type: 'gate_no_staff',
+                              count: 1,
+                              description: isArabic
+                                  ? 'بوابة $gate بدون موظف نشط في ${event.title}'
+                                  : 'Gate $gate has no active staff in ${event.title}',
+                              eventId: event.id,
                             ),
-                            decoration: BoxDecoration(
-                              color:
-                                  (attentionItems.isNotEmpty
-                                          ? const Color(0xFFE67E22)
-                                          : const Color(0xFF00B894))
-                                      .withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '${attentionItems.length}',
-                              style: TextStyle(
-                                color: attentionItems.isNotEmpty
-                                    ? const Color(0xFFE67E22)
-                                    : const Color(0xFF00B894),
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        attentionItems.isNotEmpty
-                            ? l10n.needsAttention
-                            : l10n.allClear,
-                        style: TextStyle(
-                          color: textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        attentionItems.isNotEmpty
-                            ? l10n.alertsPending(attentionItems.length)
-                            : l10n.noPendingAlerts,
-                        style: TextStyle(color: textSecondary, fontSize: 11),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
+                          );
+                          break;
+                        }
+                      }
+
+                      return _buildAttentionCard(
+                        context,
+                        dynamicAlerts,
+                        cardBg,
+                        textPrimary,
+                        textSecondary,
+                        l10n,
+                      );
+                    },
+                  );
+                },
               ),
             ),
 
@@ -1226,6 +1219,83 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
           ],
         );
       },
+    );
+  }
+
+  Widget _buildAttentionCard(
+    BuildContext context,
+    List<AttentionItemModel> items,
+    Color cardBg,
+    Color textPrimary,
+    Color textSecondary,
+    AppLocalizations l10n,
+  ) {
+    return InkWell(
+      onTap: () => NeedsAttentionDialog.show(context, items),
+      borderRadius: BorderRadius.circular(16),
+      child: ElevatedFieldCard(
+        backgroundColor: cardBg,
+        borderRadius: 16,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: items.isNotEmpty
+                      ? const Color(0xFFE67E22)
+                      : const Color(0xFF00B894),
+                  size: 20,
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (items.isNotEmpty
+                            ? const Color(0xFFE67E22)
+                            : const Color(0xFF00B894))
+                        .withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '${items.length}',
+                    style: TextStyle(
+                      color: items.isNotEmpty
+                          ? const Color(0xFFE67E22)
+                          : const Color(0xFF00B894),
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              items.isNotEmpty ? l10n.needsAttention : l10n.allClear,
+              style: TextStyle(
+                color: textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              items.isNotEmpty
+                  ? l10n.alertsPending(items.length)
+                  : l10n.noPendingAlerts,
+              style: TextStyle(color: textSecondary, fontSize: 11),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1464,7 +1534,13 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
       stepDesc = 'Continue setting up "${event.title}".';
       stepActionLabel = 'Continue Setup';
       stepIcon = Icons.edit_calendar_rounded;
-      stepAction = () => context.pushEventSetup(event.id);
+      stepAction = () {
+        if (event.draftId != null) {
+          context.pushNewEvent(draftId: event.draftId);
+        } else {
+          context.pushEventSetup(event.id);
+        }
+      };
     } else if (totalGuests == 0) {
       currentStep = 3;
       stepTitle = l10n.setupAddGuestsTitle;

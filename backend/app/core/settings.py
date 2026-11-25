@@ -240,6 +240,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'notifications.tasks.sweep_stuck_deliveries_task',
         'schedule': timedelta(minutes=1),
     },
+    'send-event-reminders-periodic': {
+        'task': 'events.tasks.send_event_reminders_task',
+        'schedule': timedelta(minutes=config('EVENT_REMINDERS_INTERVAL_MINUTES', default=15, cast=int)),
+    },
 }
 
 # Push Notification Outbox & Retry Configuration

@@ -107,6 +107,7 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
     """
     Replaces all staff assignments for an event atomically.
     Validates tenant ownership, active status, and capability names.
+    Supports replaced_staff_id linking for declined staff replacements.
     Returns (new_instances, affected_staff, conflict_warnings).
     """
     warnings = []
@@ -117,11 +118,9 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
     event_end = event.ends_at or (event.date + timedelta(hours=4))
 
     with transaction.atomic():
-        # Track previously assigned staff IDs so their local cache can be updated
-        old_staff_ids = set(EventStaff.objects.filter(event=event).values_list('staff_id', flat=True))
-
-        # Clear existing assignments
-        EventStaff.objects.filter(event=event).delete()
+        old_assignments = {es.staff_id: es for es in EventStaff.objects.filter(event=event)}
+        old_staff_ids = set(old_assignments.keys())
+        kept_staff_ids = set()
 
         for item in staff_items:
             staff_id = item.get('staff_id') or item.get('staff')
@@ -138,6 +137,7 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
                 continue
 
             new_staff_users.append(staff)
+            kept_staff_ids.add(staff.id)
 
             role = item.get('role', 'gate_scanner')
             raw_caps = item.get('capabilities')
@@ -170,18 +170,48 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
             shift_start = event_start - timedelta(minutes=60)
             shift_end = event_end + timedelta(minutes=30)
 
-            es = EventStaff.objects.create(
-                event=event,
-                staff=staff,
-                role=role,
-                capabilities=caps,
-                gate_name=gate_name,
-                shift_start=shift_start,
-                shift_end=shift_end,
-                instructions=instructions,
-                source=EventStaff.Source.MANUAL,
-            )
+            # Check if this replaces an existing declined staff member
+            replaced_staff_id = item.get('replaced_staff_id')
+            if replaced_staff_id and replaced_staff_id in old_assignments:
+                replaced_es = old_assignments[replaced_staff_id]
+                replaced_es.replaced_by = staff
+                replaced_es.version = (replaced_es.version or 1) + 1
+                replaced_es.save(update_fields=['replaced_by', 'version', 'updated_at'])
+
+            if staff.id in old_assignments:
+                es = old_assignments[staff.id]
+                es.role = role
+                es.capabilities = caps
+                es.gate_name = gate_name
+                es.shift_start = shift_start
+                es.shift_end = shift_end
+                es.instructions = instructions
+                es.version = (es.version or 1) + 1
+                es.save(update_fields=['role', 'capabilities', 'gate_name', 'shift_start', 'shift_end', 'instructions', 'version', 'updated_at'])
+            else:
+                es = EventStaff.objects.create(
+                    event=event,
+                    staff=staff,
+                    role=role,
+                    capabilities=caps,
+                    gate_name=gate_name,
+                    shift_start=shift_start,
+                    shift_end=shift_end,
+                    instructions=instructions,
+                    source=EventStaff.Source.MANUAL,
+                    response_status=EventStaff.ResponseStatus.ACCEPTED,
+                )
             new_instances.append(es)
+
+        # Handle removed staff
+        removed_staff_ids = old_staff_ids - kept_staff_ids
+        for rem_id in removed_staff_ids:
+            rem_es = old_assignments[rem_id]
+            if rem_es.replaced_by is not None:
+                # Keep declined row with replaced_by reference
+                pass
+            else:
+                rem_es.delete()
 
         event.version = (event.version or 1) + 1
         event.save(update_fields=['version', 'updated_at'])

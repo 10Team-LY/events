@@ -5141,6 +5141,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الموظف: {staff}'**
   String scanStaffInfo(String staff);
+
+  /// No description provided for @staffTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق العمل'**
+  String get staffTab;
+
+  /// No description provided for @cantMakeIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتذار عن الحضور'**
+  String get cantMakeIt;
+
+  /// No description provided for @declineBlockedLiveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن الاعتذار الآن'**
+  String get declineBlockedLiveTitle;
+
+  /// No description provided for @declineBlockedLiveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفعالية جارية حالياً أو انتهت. يرجى التواصل مع منظم الفعالية مباشرة.'**
+  String get declineBlockedLiveBody;
+
+  /// No description provided for @contactOrganizer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع المنظم'**
+  String get contactOrganizer;
+
+  /// No description provided for @readinessChecklist.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الجاهزية'**
+  String get readinessChecklist;
+
+  /// No description provided for @cameraAccessReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماسح الكاميرا جاهز'**
+  String get cameraAccessReady;
+
+  /// No description provided for @cameraAccessPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الكاميرا مطلوب'**
+  String get cameraAccessPending;
+
+  /// No description provided for @guestDataDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ {count} ضيف أوفلاين'**
+  String guestDataDownloaded(int count);
+
+  /// No description provided for @tablesDataLoaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحميل {count} طاولة'**
+  String tablesDataLoaded(int count);
+
+  /// No description provided for @instructionsReadToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلعت على تعليمات الوردية وفهمتها'**
+  String get instructionsReadToggle;
+
+  /// No description provided for @scanningOpensAtStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ مسح التذاكر عند بدء الفعالية'**
+  String get scanningOpensAtStart;
+
+  /// No description provided for @supervisorEarlyScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاحية المشرف: بدء المسح الآن'**
+  String get supervisorEarlyScan;
+
+  /// No description provided for @arrivalRate15m.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول (آخر 15 د)'**
+  String get arrivalRate15m;
+
+  /// No description provided for @recentArrivals.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الحضور'**
+  String get recentArrivals;
+
+  /// No description provided for @noRecentArrivals.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حضور مسجل بعد'**
+  String get noRecentArrivals;
+
+  /// No description provided for @summaryWrapUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص اختتام الفعالية'**
+  String get summaryWrapUp;
+
+  /// No description provided for @totalArrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الحاضرين'**
+  String get totalArrived;
+
+  /// No description provided for @noShows.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحضروا'**
+  String get noShows;
+
+  /// No description provided for @scansByMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسوحاتي'**
+  String get scansByMe;
+
+  /// No description provided for @tasksDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام المنجزة'**
+  String get tasksDone;
+
+  /// No description provided for @tabOverview.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get tabOverview;
+
+  /// No description provided for @tabGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف'**
+  String get tabGuests;
+
+  /// No description provided for @tabTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get tabTasks;
+
+  /// No description provided for @tabTeam.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق العمل'**
+  String get tabTeam;
+
+  /// No description provided for @guestFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get guestFilterAll;
+
+  /// No description provided for @guestFilterArrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضروا'**
+  String get guestFilterArrived;
+
+  /// No description provided for @guestFilterNotArrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحضروا'**
+  String get guestFilterNotArrived;
+
+  /// No description provided for @guestFilterConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get guestFilterConfirmed;
+
+  /// No description provided for @myGate.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوابتي'**
+  String get myGate;
+
+  /// No description provided for @noAssignedTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مهام مسندة لهذه الفعالية'**
+  String get noAssignedTasks;
 }
 
 class _AppLocalizationsDelegate

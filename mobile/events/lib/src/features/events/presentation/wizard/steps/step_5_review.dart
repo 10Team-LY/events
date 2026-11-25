@@ -1,161 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:events/src/core/network/api_error_parser.dart';
+
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
-import 'package:events/src/routing/app_router.dart';
-import 'package:events/src/features/home/presentation/providers/navigation_provider.dart';
+import 'package:events/src/features/events/presentation/wizard/providers/event_wizard_provider.dart';
+import 'package:events/src/features/events/presentation/wizard/widgets/invitation_placeholder_card.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';
-import 'package:events/src/features/guests/data/models/guest_model.dart';
-import 'package:events/src/features/guests/data/models/table_model.dart';
-import 'package:events/src/features/events/data/repositories/events_repository.dart';
-import '../widgets/invitation_placeholder_card.dart';
+import 'package:events/src/features/home/presentation/providers/navigation_provider.dart';
+import 'package:events/src/features/venues/presentation/providers/venues_provider.dart';
+import 'package:events/src/routing/app_router.dart';
 
-class Step5ReviewView extends StatefulWidget {
-  final EventSummaryModel currentEvent;
-  final ValueChanged<int> onJumpToStep;
+class Step5ReviewView extends StatelessWidget {
   final VoidCallback onPublished;
 
   const Step5ReviewView({
     super.key,
-    required this.currentEvent,
-    required this.onJumpToStep,
     required this.onPublished,
   });
 
-  @override
-  State<Step5ReviewView> createState() => _Step5ReviewViewState();
-}
-
-class _Step5ReviewViewState extends State<Step5ReviewView> {
-  bool _isLoading = true;
-  bool _isPublishing = false;
-
-  List<TableModel> _tables = [];
-  List<GuestItemModel> _guests = [];
-  List<Map<String, dynamic>> _staff = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSummaryData();
-  }
-
-  Future<void> _loadSummaryData() async {
-    setState(() => _isLoading = true);
-    try {
-      final repo = context.read<EventsRepository>();
-      final tablesFuture = repo.fetchTables(widget.currentEvent.id);
-      final guestsFuture = repo.fetchGuests(eventId: widget.currentEvent.id, pageSize: 200);
-      final staffFuture = repo.fetchStaffSuggestions(widget.currentEvent.id);
-
-      final results = await Future.wait([tablesFuture, guestsFuture, staffFuture]);
-
-      if (!mounted) return;
-
-      setState(() {
-        _tables = results[0] as List<TableModel>;
-        _guests = (results[1] as PaginatedGuestsResult).guests;
-        _staff = (results[2] as List<Map<String, dynamic>>)
-            .where((s) => s['is_included'] == true || s['is_assigned'] == true)
-            .toList();
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  Future<void> _handlePublish() async {
-    setState(() => _isPublishing = true);
-
-    try {
-      final repo = context.read<EventsRepository>();
-      final publishResult = await repo.publishEvent(widget.currentEvent.id);
-
-      if (!mounted) return;
-
-      final EventSummaryModel publishedEvent = publishResult['event'] as EventSummaryModel;
-      final warnings = publishResult['warnings'] as List<Map<String, dynamic>>? ?? [];
-
-      _showSuccessDialog(publishedEvent, warnings);
-    } on VenueConflictException catch (e) {
-      if (!mounted) return;
-      _showConflictDialog(e);
-    } catch (e) {
-      if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isPublishing = false);
-      }
-    }
-  }
-
-  void _showConflictDialog(VenueConflictException e) {
-    final colors = context.colors;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        title: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: colors.warning),
-            const SizedBox(width: 8),
-            Text(
-              isRtl ? 'تعارض في حجز القاعة' : 'Venue Conflict',
-              style: TextStyle(color: colors.textPrimary),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(e.message, style: TextStyle(color: colors.textPrimary, fontSize: 13)),
-            if (e.nextAvailableSlots.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                isRtl ? 'الأوقات المتاحة التالية:' : 'Next available times:',
-                style: TextStyle(color: colors.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              ...e.nextAvailableSlots.map((s) => Text('• ${s['starts_at']}', style: TextStyle(color: colors.accent, fontSize: 12))),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              widget.onJumpToStep(0); // Jump back to step 1 to fix schedule
-            },
-            child: Text(isRtl ? 'تعديل الموعد' : 'Change Schedule'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _safeExitToEvents() {
-    try {
-      context.read<NavigationProvider>().setIndex(1);
-    } catch (_) {}
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(RouteNames.authGate);
-    }
-  }
-
-  void _showSuccessDialog(EventSummaryModel event, List<Map<String, dynamic>> warnings) {
+  void _showSuccessDialog(
+    BuildContext context,
+    EventSummaryModel event,
+  ) {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     showDialog(
@@ -177,7 +46,7 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
             ),
             const SizedBox(height: 16),
             Text(
-              isRtl ? 'تم نشر الفعالية بنجاح!' : 'Event Published!',
+              isRtl ? 'تم إنشاء ونشر الفعالية بنجاح!' : 'Event Created & Published!',
               style: AppTypography.headlineSm.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.bold,
@@ -186,39 +55,20 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
             const SizedBox(height: 8),
             Text(
               isRtl
-                  ? 'فعاليتك "${event.title}" أصبحت منشورة وجاهزة الآن.'
-                  : 'Your event "${event.title}" is now published and ready.',
+                  ? 'فعاليتك "${event.title}" تم حفظها ومزامنتها بنجاح وهي جاهزة الآن.'
+                  : 'Your event "${event.title}" has been created and synced successfully.',
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.textSecondary, fontSize: 13),
             ),
-            if (warnings.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: colors.warningContainer.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  children: warnings
-                      .map((w) => Text(
-                            '⚠️ ${w['message'] ?? w['code']}',
-                            style: TextStyle(color: colors.warning, fontSize: 11),
-                          ))
-                      .toList(),
-                ),
-              ),
-            ],
             const SizedBox(height: 20),
             AppButton(
               label: isRtl ? 'الذهاب للفعالية' : 'Go to Event',
               onPressed: () {
                 Navigator.of(ctx).pop();
-                widget.onPublished();
+                onPublished();
                 try {
                   context.read<NavigationProvider>().setIndex(1);
                 } catch (_) {}
-                // Replace the wizard route so popping from EventDetailsScreen returns to Events list
                 context.pushReplacement('/events/${event.id}');
               },
             ),
@@ -226,8 +76,15 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
             TextButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
-                widget.onPublished();
-                _safeExitToEvents();
+                onPublished();
+                try {
+                  context.read<NavigationProvider>().setIndex(1);
+                } catch (_) {}
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(RouteNames.events);
+                }
               },
               child: Text(
                 isRtl ? 'العودة للفعاليات' : 'Back to Events',
@@ -240,55 +97,85 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
     );
   }
 
+  Future<void> _handlePublish(BuildContext context) async {
+    final prov = context.read<EventWizardProvider>();
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final created = await prov.submitFinalAtomic(
+      context,
+      publish: true,
+      onSuccess: () {},
+    );
+
+    if (created != null && context.mounted) {
+      _showSuccessDialog(context, created);
+    } else if (prov.errorMessage != null && context.mounted) {
+      AppToast.error(context, prov.errorMessage!);
+      if (prov.errorStep != null) {
+        AppToast.warning(
+          context,
+          isRtl
+              ? 'يرجى مراجعة وتصحيح الخطوة ${prov.errorStep! + 1}'
+              : 'Please check and fix Step ${prov.errorStep! + 1}',
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(40),
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final ev = widget.currentEvent;
+    final prov = context.watch<EventWizardProvider>();
+    final payload = prov.payload;
 
-    final totalPeople = _guests.fold<int>(0, (sum, g) => sum + g.totalPartySize);
-    final seatedCount = _guests.where((g) => g.tableId != null).fold<int>(0, (sum, g) => sum + g.totalPartySize);
+    final venuesProv = context.watch<VenuesProvider>();
+    final venue = venuesProv.allVenues.where((v) => v.id == payload.venueId).firstOrNull;
+    final venueCap = venue?.capacity;
+
+    final totalStaff = payload.staff.where((s) => s.included).length;
+    final totalGuests = payload.guests.length;
+    final totalCompanions = payload.guests.fold<int>(0, (sum, g) => sum + g.allowedCompanions);
+    final totalPeople = totalGuests + totalCompanions;
+    final seatedCount = payload.guests
+        .where((g) => g.tableNumber != null && g.tableNumber!.isNotEmpty)
+        .fold<int>(0, (sum, g) => sum + (1 + g.allowedCompanions));
     final unseatedCount = (totalPeople - seatedCount).clamp(0, totalPeople);
-    final venueCap = ev.venue?.capacity;
     final isOverCap = venueCap != null && totalPeople > venueCap;
+
+    final dateFormatted = payload.date != null
+        ? '${payload.date!.year}-${payload.date!.month.toString().padLeft(2, '0')}-${payload.date!.day.toString().padLeft(2, '0')}'
+        : (isRtl ? 'غير محدد' : 'Not set');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Section 1: Details & Venue
         _buildSectionCard(
+          context,
           title: isRtl ? 'تفاصيل الحدث والجدول الزمني' : 'Event Details & Schedule',
           stepIndex: 0,
           children: [
-            _buildRow(isRtl ? 'العنوان' : 'Title', ev.title),
-            _buildRow(
-              isRtl ? 'التاريخ' : 'Date',
-              '${ev.date.year}-${ev.date.month.toString().padLeft(2, '0')}-${ev.date.day.toString().padLeft(2, '0')}',
-            ),
-            if (ev.endsAt != null)
+            _buildRow(context, isRtl ? 'العنوان' : 'Title', payload.title),
+            _buildRow(context, isRtl ? 'التاريخ' : 'Date', dateFormatted),
+            if (payload.date != null && payload.endsAt != null)
               _buildRow(
+                context,
                 isRtl ? 'المدة' : 'Duration',
                 isRtl
-                    ? '${ev.endsAt!.difference(ev.date).inHours} ساعات'
-                    : '${ev.endsAt!.difference(ev.date).inHours} hours',
+                    ? '${payload.endsAt!.difference(payload.date!).inHours} ساعات'
+                    : '${payload.endsAt!.difference(payload.date!).inHours} hours',
               ),
             _buildRow(
+              context,
               isRtl ? 'القاعة / المكان' : 'Venue',
-              ev.venueName.isNotEmpty ? ev.venueName : (isRtl ? 'غير محدد' : 'None specified'),
+              payload.venueName.isNotEmpty ? payload.venueName : (isRtl ? 'غير محدد' : 'None specified'),
             ),
-            if (ev.venue != null && ev.venue!.capacity != null)
+            if (venueCap != null)
               _buildRow(
+                context,
                 isRtl ? 'السعة' : 'Capacity',
-                isRtl ? '${ev.venue!.capacity} مقعد' : '${ev.venue!.capacity} seats',
+                isRtl ? '$venueCap مقعد' : '$venueCap seats',
               ),
           ],
         ),
@@ -296,12 +183,33 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
 
         // Section 2: Team
         _buildSectionCard(
+          context,
           title: isRtl ? 'فريق العمل المعين' : 'Assigned Team',
           stepIndex: 1,
           children: [
             _buildRow(
+              context,
               isRtl ? 'إجمالي الموظفين' : 'Total Staff',
-              isRtl ? '${_staff.length} موظف' : '${_staff.length} staff members',
+              isRtl ? '$totalStaff موظف' : '$totalStaff staff members',
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(Icons.notifications_active_outlined, size: 14, color: colors.accent),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    isRtl
+                        ? 'سيتم إشعار جميع الموظفين المسندين تلقائياً فور نشر الفعالية.'
+                        : 'Assigned staff will be notified automatically on publish.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colors.accent,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -309,14 +217,17 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
 
         // Section 3: Guests
         _buildSectionCard(
+          context,
           title: isRtl ? 'الضيوف والتأكيدات' : 'Guests & RSVPs',
           stepIndex: 2,
           children: [
             _buildRow(
+              context,
               isRtl ? 'المدعوون' : 'Invited Guests',
-              isRtl ? '${_guests.length} مدعو' : '${_guests.length} contacts',
+              isRtl ? '$totalGuests مدعو' : '$totalGuests contacts',
             ),
             _buildRow(
+              context,
               isRtl ? 'إجمالي الحضور' : 'Total People',
               isRtl ? '$totalPeople (مع المرافقين)' : '$totalPeople (incl. companions)',
             ),
@@ -333,14 +244,17 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
 
         // Section 4: Tables & Seating
         _buildSectionCard(
+          context,
           title: isRtl ? 'الطاولات وتوزيع الجلوس' : 'Tables & Seating',
           stepIndex: 3,
           children: [
             _buildRow(
+              context,
               isRtl ? 'الطاولات' : 'Tables',
-              isRtl ? '${_tables.length} طاولة تم إنشاؤها' : '${_tables.length} tables generated',
+              isRtl ? '${payload.tables.length} طاولة' : '${payload.tables.length} tables generated',
             ),
             _buildRow(
+              context,
               isRtl ? 'الضيوف الموزعون' : 'Seated Guests',
               isRtl ? '$seatedCount / $totalPeople تم تسكينهم' : '$seatedCount / $totalPeople seated',
             ),
@@ -355,21 +269,20 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
         ),
         const SizedBox(height: 16),
 
-        // Digital Invitations Placeholder Card
         const InvitationPlaceholderCard(),
         const SizedBox(height: 24),
 
-        // Primary Publish Action
         AppButton(
           label: isRtl ? 'إنشاء ونشر الفعالية' : 'Create & Publish Event',
-          isLoading: _isPublishing,
-          onPressed: _handlePublish,
+          isLoading: prov.isSubmitting,
+          onPressed: () => _handlePublish(context),
         ),
       ],
     );
   }
 
-  Widget _buildSectionCard({
+  Widget _buildSectionCard(
+    BuildContext context, {
     required String title,
     required int stepIndex,
     required List<Widget> children,
@@ -398,7 +311,7 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
                 ),
               ),
               TextButton(
-                onPressed: () => widget.onJumpToStep(stepIndex),
+                onPressed: () => context.read<EventWizardProvider>().jumpToStep(stepIndex),
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
@@ -415,7 +328,7 @@ class _Step5ReviewViewState extends State<Step5ReviewView> {
     );
   }
 
-  Widget _buildRow(String label, String value) {
+  Widget _buildRow(BuildContext context, String label, String value) {
     final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),

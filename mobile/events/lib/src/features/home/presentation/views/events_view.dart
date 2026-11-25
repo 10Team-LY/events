@@ -150,7 +150,10 @@ class _EventsViewState extends State<EventsView> {
         final confirm = await _showDeleteEventDialog(l10n);
         if (confirm == true && mounted) {
           try {
-            final success = await eventsProv.deleteEvent(event.id);
+            final success = await eventsProv.deleteEvent(
+              event.id,
+              draftId: event.draftId,
+            );
             if (success && mounted) {
               AppToast.success(context, 'Event deleted');
             }
@@ -421,7 +424,13 @@ class _EventsViewState extends State<EventsView> {
                                       isOwner: isOwner,
                                       onTap: () {
                                         if (event.isDraft) {
-                                          context.pushEventSetup(event.id);
+                                          if (event.draftId != null) {
+                                            context.pushNewEvent(
+                                              draftId: event.draftId,
+                                            );
+                                          } else {
+                                            context.pushEventSetup(event.id);
+                                          }
                                         } else {
                                           EventDetailsScreen.push(
                                             context,

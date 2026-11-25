@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:events/src/core/network/api_error_parser.dart';
+
+import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
-import 'package:events/src/features/home/data/models/event_summary_model.dart';
-import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
+import 'package:events/src/features/events/presentation/wizard/providers/event_wizard_provider.dart';
+import 'package:events/src/features/events/presentation/wizard/widgets/staff_suggestion_card.dart';
+import 'package:events/src/features/events/wizard/domain/event_draft_models.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
-import 'package:events/src/features/events/data/repositories/events_repository.dart';
-import '../widgets/staff_suggestion_card.dart';
 
 class Step2TeamView extends StatefulWidget {
-  final EventSummaryModel currentEvent;
-  final ValueChanged<EventSummaryModel> onEventUpdated;
-  final VoidCallback onContinue;
-  final VoidCallback onSkip;
   final VoidCallback onSaveDraftAndExit;
 
   const Step2TeamView({
     super.key,
-    required this.currentEvent,
-    required this.onEventUpdated,
-    required this.onContinue,
-    required this.onSkip,
     required this.onSaveDraftAndExit,
   });
 
@@ -32,49 +24,57 @@ class Step2TeamView extends StatefulWidget {
 }
 
 class _Step2TeamViewState extends State<Step2TeamView> {
-  bool _isLoading = true;
-  bool _isSaving = false;
-  List<StaffAssignmentItem> _staffItems = [];
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _loadSuggestions();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initSuggestionsIfNeeded();
+    });
   }
 
-  Future<void> _loadSuggestions() async {
+  Future<void> _initSuggestionsIfNeeded() async {
+    final prov = context.read<EventWizardProvider>();
+    if (prov.payload.staff.isNotEmpty) return;
+
     setState(() => _isLoading = true);
     try {
-      final repo = context.read<EventsRepository>();
-      final suggestions = await repo.fetchStaffSuggestions(widget.currentEvent.id);
+      final db = context.read<AppDatabase>();
+      final staffList = await db.getStaffList();
+      final allEvents = await db.getEvents();
+      final assignments = await db.getMyEventAssignments();
 
       if (!mounted) return;
 
-      final items = suggestions
-          .map((s) => StaffAssignmentItem.fromSuggestion(s))
-          .toList();
-
-      setState(() {
-        _staffItems = items;
-        _isLoading = false;
-      });
-    } catch (e) {
+      prov.computeStaffSuggestionsLocal(
+        staffList: staffList,
+        allEvents: allEvents,
+        existingAssignments: assignments,
+      );
+    } catch (_) {
+      // Keep empty if local read fails
+    } finally {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppToast.error(context, ApiErrorParser.parse(e));
       }
     }
   }
 
   void _acceptAllSuggestions() {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    setState(() {
-      for (final item in _staffItems) {
-        if (!item.isConflict) {
-          item.isIncluded = true;
-        }
+    final prov = context.read<EventWizardProvider>();
+    final updated = prov.payload.staff.map((s) {
+      if (!s.hasConflict) {
+        return s.copyWith(included: true);
       }
-    });
+      return s;
+    }).toList();
+
+    for (final s in updated) {
+      prov.updateStaffAssignment(s);
+    }
+
     AppToast.success(
       context,
       isRtl ? 'تم قبول اقتراحات الفريق الخالية من التعارض' : 'Accepted non-conflicting staff suggestions',
@@ -83,7 +83,9 @@ class _Step2TeamViewState extends State<Step2TeamView> {
 
   Future<void> _pickAdditionalStaff() async {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final existingIds = _staffItems.map((e) => e.staffId).toSet();
+    final prov = context.read<EventWizardProvider>();
+    final existingIds = prov.payload.staff.map((e) => e.staffId).toSet();
+
     final picked = await StaffPickerSheet.showMulti(
       context,
       initialSelectedIds: existingIds,
@@ -91,54 +93,22 @@ class _Step2TeamViewState extends State<Step2TeamView> {
     );
 
     if (picked != null && mounted) {
-      setState(() {
-        for (final staff in picked) {
-          if (!existingIds.contains(staff.id)) {
-            _staffItems.add(StaffAssignmentItem(
-              staffId: staff.id,
-              fullName: staff.fullName,
-              phone: staff.phone,
-              email: staff.email,
-              isIncluded: true,
-              role: staff.defaultRole.isNotEmpty ? staff.defaultRole : 'gate_scanner',
-              capabilities: ['scan_tickets', 'manual_checkin'],
-            ));
-          }
+      final newAssignments = <DraftStaffAssignment>[];
+      for (final staff in picked) {
+        if (!existingIds.contains(staff.id)) {
+          final role = staff.defaultRole.isNotEmpty ? staff.defaultRole : 'gate_scanner';
+          newAssignments.add(DraftStaffAssignment(
+            staffId: staff.id,
+            staffName: staff.fullName,
+            staffPhone: staff.phone,
+            role: role,
+            capabilities: const ['scan_tickets', 'manual_checkin'],
+            included: true,
+          ));
         }
-      });
-    }
-  }
-
-  Future<void> _saveStaffAssignments({required int nextStep, required VoidCallback onDone}) async {
-    setState(() => _isSaving = true);
-
-    try {
-      final repo = context.read<EventsRepository>();
-      final activeItems = _staffItems
-          .where((i) => i.isIncluded)
-          .map((i) => i.toApiPayload())
-          .toList();
-
-      await repo.updateEventStaff(widget.currentEvent.id, activeItems);
-
-      if (mounted) {
-        context.read<StaffProvider>().refreshStaff();
       }
-
-      // Update event wizard step
-      final updated = await repo.updateEvent(widget.currentEvent.id, {
-        'wizard_step': nextStep,
-      });
-
-      widget.onEventUpdated(updated);
-      onDone();
-    } catch (e) {
-      if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
+      for (final a in newAssignments) {
+        prov.updateStaffAssignment(a);
       }
     }
   }
@@ -147,8 +117,9 @@ class _Step2TeamViewState extends State<Step2TeamView> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final venueGates = widget.currentEvent.venue?.gates ?? [];
-    final includedCount = _staffItems.where((i) => i.isIncluded).length;
+    final prov = context.watch<EventWizardProvider>();
+    final staffItems = prov.payload.staff;
+    final includedCount = staffItems.where((i) => i.included).length;
 
     if (_isLoading) {
       return const Center(
@@ -162,7 +133,6 @@ class _Step2TeamViewState extends State<Step2TeamView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Top Banner
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -185,7 +155,7 @@ class _Step2TeamViewState extends State<Step2TeamView> {
                   ),
                 ),
               ),
-              if (_staffItems.isNotEmpty)
+              if (staffItems.isNotEmpty)
                 TextButton(
                   onPressed: _acceptAllSuggestions,
                   style: TextButton.styleFrom(
@@ -199,14 +169,13 @@ class _Step2TeamViewState extends State<Step2TeamView> {
         ),
         const SizedBox(height: 16),
 
-        // Header with count & Add Staff button
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               isRtl
-                  ? 'فريق العمل المعين ($includedCount / ${_staffItems.length})'
-                  : 'Assigned Staff ($includedCount / ${_staffItems.length})',
+                  ? 'فريق العمل المعين ($includedCount / ${staffItems.length})'
+                  : 'Assigned Staff ($includedCount / ${staffItems.length})',
               style: AppTypography.bodyMd.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.bold,
@@ -225,8 +194,7 @@ class _Step2TeamViewState extends State<Step2TeamView> {
         ),
         const SizedBox(height: 8),
 
-        // Staff cards list or empty state
-        if (_staffItems.isEmpty) ...[
+        if (staffItems.isEmpty) ...[
           Container(
             padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
             decoration: BoxDecoration(
@@ -240,7 +208,10 @@ class _Step2TeamViewState extends State<Step2TeamView> {
                 const SizedBox(height: 8),
                 Text(
                   isRtl ? 'لم يتم العثور على موظفين' : 'No staff members found',
-                  style: AppTypography.bodyMd.copyWith(color: colors.textPrimary, fontWeight: FontWeight.bold),
+                  style: AppTypography.bodyMd.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -259,32 +230,38 @@ class _Step2TeamViewState extends State<Step2TeamView> {
             ),
           ),
         ] else ...[
-          ..._staffItems.map((item) => StaffSuggestionCard(
-                key: ValueKey(item.staffId),
-                item: item,
-                venueGates: venueGates,
-                onToggleInclude: (val) => setState(() => item.isIncluded = val),
-                onRoleChanged: (role) => setState(() => item.role = role),
-                onGateChanged: (gate) => setState(() => item.gateName = gate),
-                onCapabilitiesChanged: (caps) => setState(() => item.capabilities = caps),
-              )),
+          ...staffItems.map((item) {
+            final cardItem = StaffAssignmentItem.fromDraft(item);
+            return StaffSuggestionCard(
+              key: ValueKey(item.staffId),
+              item: cardItem,
+              venueGates: const ['Gate 1', 'Gate 2', 'VIP Gate'],
+              onToggleInclude: (val) {
+                prov.toggleStaffIncluded(item.staffId);
+              },
+              onRoleChanged: (role) {
+                prov.updateStaffAssignment(item.copyWith(role: role));
+              },
+              onGateChanged: (gate) {
+                prov.updateStaffAssignment(item.copyWith(gateName: gate));
+              },
+              onCapabilitiesChanged: (caps) {
+                prov.updateStaffAssignment(item.copyWith(capabilities: caps));
+              },
+            );
+          }),
         ],
 
         const SizedBox(height: 24),
 
-        // Primary Action
         AppButton(
           label: isRtl ? 'المتابعة إلى الضيوف' : 'Continue to Guests',
-          isLoading: _isSaving,
-          onPressed: () => _saveStaffAssignments(
-            nextStep: 3,
-            onDone: widget.onContinue,
-          ),
+          onPressed: () => prov.nextStep(),
         ),
         const SizedBox(height: 10),
         Center(
           child: TextButton(
-            onPressed: _isSaving ? null : widget.onSkip,
+            onPressed: () => prov.nextStep(),
             child: Text(
               isRtl ? 'تخطي الآن' : 'Skip for now',
               style: TextStyle(
@@ -298,12 +275,10 @@ class _Step2TeamViewState extends State<Step2TeamView> {
         const SizedBox(height: 4),
         Center(
           child: TextButton(
-            onPressed: _isSaving
-                ? null
-                : () => _saveStaffAssignments(
-                      nextStep: 2,
-                      onDone: widget.onSaveDraftAndExit,
-                    ),
+            onPressed: () async {
+              await prov.saveDraftNow();
+              widget.onSaveDraftAndExit();
+            },
             child: Text(
               isRtl ? 'حفظ كمسودة وخروج' : 'Save draft & exit',
               style: TextStyle(

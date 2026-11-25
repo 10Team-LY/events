@@ -45,7 +45,11 @@ class EventSlotBlock extends StatelessWidget {
       child: GestureDetector(
         onTap: () {
           if (isDraft) {
-            context.pushEventSetup(event.id);
+            if (event.draftId != null) {
+              context.pushNewEvent(draftId: event.draftId);
+            } else {
+              context.pushEventSetup(event.id);
+            }
           } else {
             EventDetailsScreen.push(
               context,

@@ -3,12 +3,14 @@ class AttentionItemModel {
   final int count;
   final String description;
   final String actionCode;
+  final int? eventId;
 
   const AttentionItemModel({
     required this.type,
     required this.count,
     required this.description,
     this.actionCode = '',
+    this.eventId,
   });
 
   factory AttentionItemModel.fromJson(Map<String, dynamic> json) {
@@ -17,6 +19,7 @@ class AttentionItemModel {
       count: json['count'] as int? ?? 0,
       description: json['description'] as String? ?? '',
       actionCode: json['action_code'] as String? ?? '',
+      eventId: json['event_id'] as int?,
     );
   }
 
@@ -26,6 +29,7 @@ class AttentionItemModel {
       'count': count,
       'description': description,
       'action_code': actionCode,
+      if (eventId != null) 'event_id': eventId,
     };
   }
 }

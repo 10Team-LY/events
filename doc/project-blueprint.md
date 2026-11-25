@@ -26,6 +26,35 @@ GuestFlow is a cloud-based SaaS platform for event management and digital invita
   - **Admin Website (`/web/admin`):** Dedicated Next.js Super Admin portal for tenant management, cascade schema deletion, and infrastructure telemetry.
   - **Organizer Website (`/web/organizer` - Planned):** Separate dedicated website in `/web/organizer` to be built in the future for organizers.
 
+- **Local-First Event Creation Wizard & Single Atomic Submission Architecture (Completed & Tested):**
+  - **Problem Solved:** Previously, each wizard step triggered HTTP requests (draft creation, step updates, availability checks, staff suggestions, auto-seat), leading to step latency, network chattiness, partial failure states, and poor offline/flaky connection UX.
+  - **Architecture & Local-First Principles:**
+    - **Single Pre-Wizard Sync:** Tapping "Create event" initiates ONE coalesced `syncDelta()` in the background to ensure fresh data. If offline or if the sync fails, the wizard opens immediately using local Drift SQLite data with a subtle "Data may be outdated" notice.
+    - **0 HTTP Requests During Navigation:** Steps 1 through 5 run 100% locally in memory and SQLite. No server calls are made while filling details, assigning staff, picking guests, configuring tables, or viewing review.
+    - **Drift SQLite Draft Storage (Schema Version 8):** Added `EventDraftsTable` (`draft_id` UUID primary key, `tenant_slug`, `payload_json`, `current_step`, `source_context`, `created_at`, `updated_at`). Debounced autosave (400ms) on form edits and synchronous persistence on step transitions ensure zero progress loss upon app kill/crash.
+    - **Local Domain Engines (Pure Dart):**
+      - `VenueConflictEngine`: Local half-open `[date, endsAt)` interval conflict detection against Drift `events` table; calculates next 3 available time slots.
+      - `StaffSuggestionsEngine`: Suggests gate scanners (round-robin distribution across venue gates), supervisors, and ushers from local Drift `staff` and `events` tables with shift conflict detection.
+      - `SeatingEngine`: Deterministic auto-seating (`balanced` and `sequential`), universal party seat accounting (`calculatePartySeats`), family/group clustering, and graceful overflow handling.
+      - `EventDraftModels`: Typed immutable models (`EventDraft`, `EventDraftPayload`, `DraftGuest`, `DraftTable`, `DraftStaffAssignment`).
+    - **Single Final Atomic Submission (`POST /api/events/events/wizard-submit/`):**
+      - Submits complete wizard state in a single HTTP request with `Idempotency-Key: <draft_id>`.
+      - Backend executes all insertions (`Event`, `Table`, `Guest`, `StaffShift`) inside a single `transaction.atomic()`.
+      - Acquires `Venue.objects.select_for_update()` row-level locks on the venue to prevent race conditions and duplicate bookings.
+      - Enforces batch limits: $\le 50$ staff, $\le 100$ tables, $\le 500$ guests, and unique table numbers/phones.
+      - Emits unified `ChangeLog` entries for delta sync, executes post-commit Celery notifications, and returns the standard mutation envelope.
+      - Mobile client applies mutation envelope locally and deletes the Drift draft record upon success.
+    - **Draft Management & Dashboard:** "Save draft & exit" works locally with 0 network calls. Draft events appear in the Events list and Dashboard ("Continue setup") and open the wizard directly with `draftId`. Local draft deletion removes records from Drift.
+    - **Security & Multi-Tenancy:** Drafts are cleared on user logout or tenant switch via central logout hooks.
+    - **Device-Local Trade-Off:** Drafts remain device-local until submitted/published; documented trade-off for maximum offline resilience and instant UX.
+    - **Deprecation of Legacy Server Drafts:** Legacy multi-step server endpoints (`wizard_step`, per-step draft updates) are deprecated for mobile clients while remaining backward-compatible.
+    - **Test Coverage:**
+      - Flutter Unit Tests (`mobile/events/test/features/events/wizard/`): 13/13 passing tests across:
+        - `event_draft_models_test.dart`: Serialization, deserialization round-trips, and request payload schema generation for `EventDraft`, `EventDraftPayload`, `DraftGuest`, `DraftTable`, `DraftStaffAssignment`.
+        - `seating_engine_test.dart`: Universal seat accounting (`calculatePartySeats`), `balanced` and `sequential` auto-seating, family clustering, table generation, and table occupancy calculation.
+        - `wizard_zero_network_navigation_test.dart`: End-to-end audit test asserting exactly 0 HTTP requests across steps 0 through 4, exactly 1 atomic submission on final submit, and SQLite draft cleanup.
+      - Backend Test Suite (`backend/app/events/tests_wizard_submit.py`): Comprehensive tests verifying single-trip atomic transaction, row-level venue locking (`select_for_update`), idempotency key caching, venue conflict detection (409), and table capacity overflow rollback (400).
+
 ### Mobile Application (`/mobile`)
 - **Framework:** Flutter (Dart)
 - **Architecture:** Clean Architecture + Feature-First (`lib/features/*`)
@@ -154,6 +183,69 @@ GuestFlow/
   - Migrated `MapConfig.defaultCenter` from Riyadh to Tripoli, Libya (`LatLng(32.8872, 13.1913)`, defaultZoom `11.0`).
   - Extracted centralized generic `WizardStepScaffold` to `lib/src/core/widgets/wizard_step_scaffold.dart` using design tokens (`context.colors`), supporting step headers, progress bars, skip actions, and "Save draft and exit" callbacks.
 - **API Documentation:** Maintained in `doc/API_DOCUMENTS.md`.
+- **Staff Assignment Workflow & Staff "Today" Event-Day Cockpit (Completed):**
+  - **Backend Implementation:**
+    - Extended `EventStaff` model in `events/models.py` with: `response_status` (`accepted` default | `declined`), `decline_reason_code` (`sick`, `conflict`, `transport`, `family`, `other`), `decline_note`, `declined_at`, `responded_at`, `notified_at`, `seen_at`, `replaced_by` (FK to `AUTH_USER_MODEL`), with composite indexes on `(event, response_status)` and `(staff, response_status)`. Safe migration `events.0018_eventstaff_response_workflow.py`.
+    - Notification catalog extensions in `notifications/types.py`: `event_assigned`, `event_unassigned`, `event_reminder_day_before`, `event_reminder_2h`, `staff_declined` (with dynamic urgent title rendering when `< 24h`), `staff_accepted_again`.
+    - Sync scoping & strict privacy: Regular staff only sync events where `response_status == 'accepted'`; peer staff cannot see decline notes, reason codes, or phones of other staff members (`SyncEventStaffSerializer.to_representation`); declined staff stop receiving updates for that event and Drift tombstones are emitted.
+    - Endpoints in `events/views.py`:
+      - `POST /api/events/events/{id}/my-assignment/seen/`: Marks `seen_at` once, returns mutation envelope.
+      - `POST /api/events/events/{id}/my-assignment/decline/`: Body `{ reason_code, note }`, validates event status (blocked with 400 if live/finished/cancelled), evaluates `< 24h` urgency flag, dispatches async notifications to organizer/supervisors, returns single-trip mutation envelope with `deleted['events'] = [event.id]`.
+      - `POST /api/events/events/{id}/my-assignment/accept/`: Reverses decline if not replaced (`replaced_by == null`).
+      - `POST /api/events/events/{id}/staff/renotify/`: Bulk renotify staff with 5-minute throttle.
+    - Tasks: Periodic Celery beat task `send_event_reminders_task` skipping declined staff and unpublished events, registered in `CELERY_BEAT_SCHEDULE`.
+    - Architectural Gotchas & Decisions:
+      - `Event.assigned_staff` ManyToManyField specifies `through_fields=('event', 'staff')` because `EventStaff` has multiple foreign keys to User (`staff` and `replaced_by`), resolving Django `fields.E335`.
+      - `EventViewSet.get_permissions()` overrides default `IsSupervisorOrOrganizer` to return `[IsAuthenticated()]` for staff self-service actions (`my_assignment_seen`, `my_assignment_decline`, `my_assignment_accept`), which have their own strict object-level staff ownership validation.
+    - Test Suite: Comprehensive `TenantTestCase` suite in `backend/app/events/tests_staff_workflow.py` (8/8 tests passing).
+  - **Mobile Implementation:**
+    - Drift SQLite schema version 7 (`app_database.dart`): Added `response_status`, `decline_reason_code`, `decline_note`, `declined_at`, `responded_at`, `notified_at`, `seen_at`, `staff_name`, `staff_phone`, `replaced_by_id` to `MyEventAssignmentsTable`. DAOs: `watchAssignmentsForEvent`, `getAssignmentsForEvent`, `watchDeclinedStaffCount`, `markAssignmentSeenLocal`, `declineAssignmentLocal` (with optimistic local event purge), `acceptAssignmentLocal`.
+    - `EventDetailsScreen` **Staff Tab**: Added 4th Tab with `EventStaffTab` (RoleGate: owner/organizer/supervisor) streaming directly from Drift. Features `AppStackedBar` staffing summary, coverage alerts (unstaffed gates, low scanners, urgent declines), `AppFilterBar` filters, live staff work metrics (scans count, last scan time, tasks, online indicator), and staff details sheet with Call, WhatsApp, Replace (`StaffPickerSheet`), Remove, Re-notify.
+    - Deep linking: Handled `tab=staff` in GoRouter and `EventDetailsScreen`.
+    - Staff "Today" Cockpit (`TodayView`):
+      - Selection rule: Live event now > today's nearest upcoming event > next upcoming event (excluding declined and cancelled events).
+      - First-open seen trigger: Queues Outbox mutation and marks local Drift.
+      - Assignment card: Role, gate, shift window, organizer instructions, gate teammates with Call/WhatsApp shortcuts, "Can't make it" secondary action (blocked if live/finished with organizer contact shortcuts).
+      - Sticky segmented control: `Overview`, `Guests`, `Tasks`, `Team`.
+      - Stage-aware Overview:
+        - Before: Readiness checklist (camera scanner ready, cached guests count, loaded tables count, shift instructions read toggle), venue directions, disabled Scan button until start (or supervisor early scan).
+        - Live: Large primary Scan button (52dp, accent, medium haptic), manual lookup button, live counters (checked in / total expected, remaining, arrival rate last 15m, pending uploads), recent arrivals feed (last 10 arrivals).
+        - After: Wrap-up summary (arrived, no-shows, scans by me, tasks completed), pending upload warning banner.
+      - Embedded Guests section: Search + filter chips, capability gated (`can('view_guests')`), phone masking unless `can('view_phone_numbers')`, quick check-in / undo.
+      - Embedded Tasks section: Mine + unassigned tasks with optimistic completion toggle.
+      - Embedded Team section: Teammates grouped by gate with contact actions; supervisor gates overview.
+    - Dashboard & Event Cards: Added decline alert badges to `EventCard` and "N staff declined" / "Gate has no staff" attention alerts in `DashboardView` linking directly to `/events/{id}?tab=staff`.
+    - Wizard Step 5 Review: Added staffing summary with disclosure that assigned staff will be notified automatically on publish.
+    - Localization: Complete Arabic (RTL) and English parity across all ARB and generated localization files.
+
+- **Local-First Event Creation Wizard & Single Atomic Submission Architecture (Completed & Tested):**
+  - **Problem Solved:** Previously, each wizard step triggered HTTP requests (draft creation, step updates, availability checks, staff suggestions, auto-seat), leading to step latency, network chattiness, partial failure states, and poor offline/flaky connection UX.
+  - **Architecture & Local-First Principles:**
+    - **Single Pre-Wizard Sync:** Tapping "Create event" initiates ONE coalesced `syncDelta()` in the background to ensure fresh data. If offline or if the sync fails, the wizard opens immediately using local Drift SQLite data with a subtle "Data may be outdated" notice.
+    - **0 HTTP Requests During Navigation:** Steps 1 through 5 run 100% locally in memory and SQLite. No server calls are made while filling details, assigning staff, picking guests, configuring tables, or viewing review.
+    - **Drift SQLite Draft Storage (Schema Version 8):** Added `EventDraftsTable` (`draft_id` UUID primary key, `tenant_slug`, `payload_json`, `current_step`, `source_context`, `created_at`, `updated_at`). Debounced autosave (400ms) on form edits and synchronous persistence on step transitions ensure zero progress loss upon app kill/crash.
+    - **Local Domain Engines (Pure Dart):**
+      - `VenueConflictEngine`: Local half-open `[date, endsAt)` interval conflict detection against Drift `events` table; calculates next 3 available time slots.
+      - `StaffSuggestionsEngine`: Suggests gate scanners (round-robin distribution across venue gates), supervisors, and ushers from local Drift `staff` and `events` tables with shift conflict detection.
+      - `SeatingEngine`: Deterministic auto-seating (`balanced` and `sequential`), universal party seat accounting (`calculatePartySeats`), family/group clustering, and graceful overflow handling.
+      - `EventDraftModels`: Typed immutable models (`EventDraft`, `EventDraftPayload`, `DraftGuest`, `DraftTable`, `DraftStaffAssignment`).
+    - **Single Final Atomic Submission (`POST /api/events/events/wizard-submit/`):**
+      - Submits complete wizard state in a single HTTP request with `Idempotency-Key: <draft_id>`.
+      - Backend executes all insertions (`Event`, `Table`, `Guest`, `StaffShift`) inside a single `transaction.atomic()`.
+      - Acquires `Venue.objects.select_for_update()` row-level locks on the venue to prevent race conditions and duplicate bookings.
+      - Enforces batch limits: $\le 50$ staff, $\le 100$ tables, $\le 500$ guests, and unique table numbers/phones.
+      - Emits unified `ChangeLog` entries for delta sync, executes post-commit Celery notifications, and returns the standard mutation envelope.
+      - Mobile client applies mutation envelope locally and deletes the Drift draft record upon success.
+    - **Draft Management & Dashboard:** "Save draft & exit" works locally with 0 network calls. Draft events appear in the Events list and Dashboard ("Continue setup") and open the wizard directly with `draftId`. Local draft deletion removes records from Drift.
+    - **Security & Multi-Tenancy:** Drafts are cleared on user logout or tenant switch via central logout hooks.
+    - **Device-Local Trade-Off:** Drafts remain device-local until submitted/published; documented trade-off for maximum offline resilience and instant UX.
+    - **Deprecation of Legacy Server Drafts:** Legacy multi-step server endpoints (`wizard_step`, per-step draft updates) are deprecated for mobile clients while remaining backward-compatible.
+    - **Test Coverage:**
+      - Flutter Unit Tests (`mobile/events/test/features/events/wizard/`): 13/13 passing tests across:
+        - `event_draft_models_test.dart`: Serialization, deserialization round-trips, and request payload schema generation for `EventDraft`, `EventDraftPayload`, `DraftGuest`, `DraftTable`, `DraftStaffAssignment`.
+        - `seating_engine_test.dart`: Universal seat accounting (`calculatePartySeats`), `balanced` and `sequential` auto-seating, family clustering, table generation, and table occupancy calculation.
+        - `wizard_zero_network_navigation_test.dart`: End-to-end audit test asserting exactly 0 HTTP requests across steps 0 through 4, exactly 1 atomic submission on final submit, and SQLite draft cleanup.
+      - Backend Test Suite (`backend/app/events/tests_wizard_submit.py`): Comprehensive tests verifying single-trip atomic transaction, row-level venue locking (`select_for_update`), idempotency key caching, venue conflict detection (409), and table capacity overflow rollback (400).
 
 ### Mobile Application
 - Architecture guidelines established in `.agents/rules/` and `AGENTS.md`.
@@ -1798,6 +1890,39 @@ GuestFlow/
           - Automated Tests: Added `mobile/events/test/features/notifications/notifications_paging_test.dart` verifying reactive unseen badge, optimistic mark-seen, single-flight keyset pagination, offline fallback indicator, floating incoming pill, and All/Unread filtering.
         - *Verification:*
           - 100% clean static analysis with **0 errors and 0 warnings** across `lib/` and `test/` via `analyze_files`.
+
+    - **Staff Assignment Workflow & Staff "Today" Cockpit Architecture (Completed):**
+      - **Backend Architecture (`backend/app/events/`):**
+        - *Data Model & Migration:* Extended `EventStaff` model with `response_status` (`accepted` default | `declined`), `decline_reason_code` (`sick`, `conflict`, `transport`, `family`, `other`), `decline_note`, `declined_at`, `responded_at`, `notified_at`, `seen_at`, and `replaced_by` (`FK` to User, `SET_NULL`, related_name='replaced_staff_assignments'). Added composite indexes on `(event, response_status)` and `(staff, response_status)`.
+        - *Django M2M Through-Model Ambiguity Fix:* Resolved `(fields.E335)` by adding `through_fields=('event', 'staff')` on `Event.assigned_staff`.
+        - *Multi-Tenant Migration:* Safe migration `0018_eventstaff_response_workflow.py` created and applied across all tenant schemas via `python manage.py migrate_schemas`.
+        - *Endpoints & Permission Control:* Implemented `my_assignment_seen`, `my_assignment_decline`, `my_assignment_accept`, and `staff_renotify` on `EventViewSet`. Overrode `get_permissions(self)` to grant authenticated staff self-service access to their own assignment while preserving strict supervisor/organizer access control on management endpoints.
+        - *Mutation Envelopes & Offline Scoping:* Emits standard single-trip mutation envelopes (`data`, `changes`, `deleted`). Decline emits `deleted.events: [id]` instructing Drift SQLite to evict the event from the declined staff member's local database.
+        - *Urgent Flag & Notifications:* When staff declines `< 24h` before event start, sets `is_urgent: true` and flags high-priority notifications to organizer/supervisors. Blocked when event is `live`, `finished`, or `cancelled`.
+        - *Automated Backend Test Suite:* 8/8 comprehensive tests passing in `events/tests_staff_workflow.py` (idempotent notification, mark seen, decline validation & urgency, live/finish blocks, reverse decline, bulk renotify, sync scoping).
+      - **Mobile Architecture (`mobile/events/`):**
+        - *Local-First Drift SQLite Schema v7:* Extended `MyEventAssignmentsTable` with 10 fields matching backend `EventStaff`. Safe migration in `onUpgrade` (`from < 7`) using `customStatement("ALTER TABLE my_event_assignments ADD COLUMN ...")`.
+        - *Reactive DAOs:* Added `watchAssignmentsForEvent`, `getAssignmentsForEvent`, `watchDeclinedStaffCount`, `markAssignmentSeenLocal`, `declineAssignmentLocal` (optimistic local eviction), `acceptAssignmentLocal`, `watchTasksForEvent`, `watchGuestsForEvent`, and `watchTablesForEvent`.
+        - *Staff Assignment Workflow UI (`DeclineAssignmentSheet` & `EventStaffTab`):*
+          - `DeclineAssignmentSheet`: Modal bottom sheet with preset reason chip selection, optional note, urgent decline warning, direct organizer contact shortcut (phone dialer and WhatsApp chat via `ExternalLauncher`), and Local-First decline dispatch.
+          - `EventStaffTab`: Organizer/supervisor tab showing staff status badges (`Accepted`, `Declined`, `Seen`, `Pending`), decline reasons, replace/remove staff dialog, and bulk re-notify action.
+        - *Staff "Today" Event-Day Cockpit (`TodayView`):*
+          - Stage-aware event header: Before (countdown timer, gate info, readiness checklist), Live (pulsing badge, real-time counters, progress bar), After (wrap-up attendance summary).
+          - Sticky segmented control: Overview, Guests, Tasks, Team tabs reading reactively from Drift SQLite with 0 HTTP round trips on tab navigation.
+          - Quick action bar: Fast QR Scanner navigation, recent arrivals live feed, and guest/task filters.
+        - *Localization & Tokens:* 100% Arabic (RTL) and English parity across all strings; strictly uses `context.colors` tokens, min 48dp touch targets, and WCAG-compliant contrasts.
+
+    - **Native Launch Icon Sizing & Unified Startup Loading Experience (Completed):**
+      - **1. Native Android Launch Screen Icon Sizing:**
+        - *Root Cause:* Pre-Android 12 `launch_background.xml` referenced a raw unconstrained bitmap in `res/drawable/`, scaling 3x-4x up to 1152px-1536px on high-density displays. Android 12+ `values-v31/styles.xml` used an unpadded bitmap for `windowSplashScreenAnimatedIcon`, causing the OS to expand it past the official 160dp inner circular mask.
+        - *Solution:* Constrained pre-Android 12 launch items to explicit `android:width="96dp"` and `android:height="96dp"` centered in `drawable/launch_background.xml` and `drawable-v21/launch_background.xml`. Assigned `@mipmap/ic_launcher_foreground` (which embeds Google's 108dp:72dp safe-zone padding) to `windowSplashScreenAnimatedIcon` in `values-v31/styles.xml` and `values-night-v31/styles.xml`.
+      - **2. Unified Flutter Startup Coordinator & AppSplashView:**
+        - *Root Cause:* App startup previously bounced through 2-3 disjointed screens (`AppStartupDecider` bare spinner -> `AuthGate` bare spinner -> `_DataReadyGate` bare spinner) before rendering the Home screen.
+        - *Solution:* Created `mobile/events/lib/src/core/widgets/app_splash_view.dart` matching native dark background `#18191A` with centered 84x84 MARASEM logo, app title, and an integrated 26x26 `#8B6BF7` loader. Upgraded `AppStartupDecider` to coordinate onboarding, authentication check, tenant isolation, and database bootstrap in a single pass while displaying `AppSplashView`, transitioning directly to the Home screen with 0 intermediate spinners. Replaced raw fallback spinners in `AuthGate`, `_DataReadyGate`, and `_OrganizerOnboardingGate` with `AppSplashView`.
+      - **3. Verification & Tests:**
+        - Added widget test `mobile/events/test/src/core/widgets/app_splash_view_test.dart` (100% passing).
+        - Verified `analyze_files` has 0 errors and 0 warnings.
+
 
 
 

@@ -2792,4 +2792,102 @@ class AppLocalizationsAr extends AppLocalizations {
   String scanStaffInfo(String staff) {
     return 'الموظف: $staff';
   }
+
+  @override
+  String get staffTab => 'فريق العمل';
+
+  @override
+  String get cantMakeIt => 'اعتذار عن الحضور';
+
+  @override
+  String get declineBlockedLiveTitle => 'لا يمكن الاعتذار الآن';
+
+  @override
+  String get declineBlockedLiveBody =>
+      'الفعالية جارية حالياً أو انتهت. يرجى التواصل مع منظم الفعالية مباشرة.';
+
+  @override
+  String get contactOrganizer => 'تواصل مع المنظم';
+
+  @override
+  String get readinessChecklist => 'قائمة الجاهزية';
+
+  @override
+  String get cameraAccessReady => 'ماسح الكاميرا جاهز';
+
+  @override
+  String get cameraAccessPending => 'إذن الكاميرا مطلوب';
+
+  @override
+  String guestDataDownloaded(int count) {
+    return 'تم حفظ $count ضيف أوفلاين';
+  }
+
+  @override
+  String tablesDataLoaded(int count) {
+    return 'تم تحميل $count طاولة';
+  }
+
+  @override
+  String get instructionsReadToggle => 'اطلعت على تعليمات الوردية وفهمتها';
+
+  @override
+  String get scanningOpensAtStart => 'يبدأ مسح التذاكر عند بدء الفعالية';
+
+  @override
+  String get supervisorEarlyScan => 'صلاحية المشرف: بدء المسح الآن';
+
+  @override
+  String get arrivalRate15m => 'الوصول (آخر 15 د)';
+
+  @override
+  String get recentArrivals => 'آخر الحضور';
+
+  @override
+  String get noRecentArrivals => 'لا يوجد حضور مسجل بعد';
+
+  @override
+  String get summaryWrapUp => 'ملخص اختتام الفعالية';
+
+  @override
+  String get totalArrived => 'إجمالي الحاضرين';
+
+  @override
+  String get noShows => 'لم يحضروا';
+
+  @override
+  String get scansByMe => 'مسوحاتي';
+
+  @override
+  String get tasksDone => 'المهام المنجزة';
+
+  @override
+  String get tabOverview => 'نظرة عامة';
+
+  @override
+  String get tabGuests => 'الضيوف';
+
+  @override
+  String get tabTasks => 'المهام';
+
+  @override
+  String get tabTeam => 'فريق العمل';
+
+  @override
+  String get guestFilterAll => 'الكل';
+
+  @override
+  String get guestFilterArrived => 'حضروا';
+
+  @override
+  String get guestFilterNotArrived => 'لم يحضروا';
+
+  @override
+  String get guestFilterConfirmed => 'مؤكد';
+
+  @override
+  String get myGate => 'بوابتي';
+
+  @override
+  String get noAssignedTasks => 'لا توجد مهام مسندة لهذه الفعالية';
 }

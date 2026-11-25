@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/models/attention_item_model.dart';
 
@@ -139,6 +140,16 @@ class NeedsAttentionDialog extends StatelessWidget {
     String actionLabel;
 
     switch (item.type) {
+      case 'staff_declined':
+        icon = Icons.person_off_rounded;
+        iconColor = const Color(0xFFE74C3C);
+        actionLabel = 'Staff Tab';
+        break;
+      case 'gate_no_staff':
+        icon = Icons.door_sliding_outlined;
+        iconColor = const Color(0xFFF39C12);
+        actionLabel = 'Assign Staff';
+        break;
       case 'failed_whatsapp':
         icon = Icons.error_outline_rounded;
         iconColor = const Color(0xFFE74C3C);
@@ -228,7 +239,11 @@ class NeedsAttentionDialog extends StatelessWidget {
           ),
           onPressed: () {
             Navigator.pop(context);
-            AppToast.info(context, 'Action "$actionLabel" dispatched');
+            if ((item.type == 'staff_declined' || item.type == 'gate_no_staff') && item.eventId != null) {
+              context.push('/events/${item.eventId}?tab=staff');
+            } else {
+              AppToast.info(context, 'Action "$actionLabel" dispatched');
+            }
           },
           child: Text(
             actionLabel,

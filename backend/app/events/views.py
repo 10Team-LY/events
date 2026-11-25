@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -7,6 +8,8 @@ from rest_framework import viewsets, generics, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+logger = logging.getLogger(__name__)
 
 from django.db.models import Q, Count, Min, Sum
 from rest_framework.pagination import PageNumberPagination
@@ -523,6 +526,11 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsSupervisorOrOrganizer]
     pagination_class = StandardResultsSetPagination
 
+    def get_permissions(self):
+        if self.action in ['my_assignment_seen', 'my_assignment_decline', 'my_assignment_accept']:
+            return [permissions.IsAuthenticated()]
+        return super().get_permissions()
+
     def get_queryset(self):
         user = self.request.user
         if user.is_staff_role:
@@ -665,6 +673,327 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             )
         return super().destroy(request, *args, **kwargs)
 
+    @action(detail=False, methods=['post'], url_path='wizard-submit')
+    def wizard_submit(self, request):
+        """
+        POST /api/events/events/wizard-submit/
+        Single atomic endpoint for the local-only event creation wizard.
+        Executes event creation, staff assignments, guest imports, table setups,
+        and seating inside a single atomic database transaction.
+        Returns the standard single-trip mutation envelope { data, changes, deleted, cursor }.
+        """
+        from .wizard_serializers import WizardSubmitPayloadSerializer
+        from sync.idempotency import get_idempotency_key, check_idempotency
+        from sync.models import IdempotencyRecord
+        from sync.envelope import build_mutation_envelope
+        from sync.service import record_changes_bulk
+        from sync.serializers import SyncRegistry
+        from sync.models import ChangeLog
+        from accounts.models import User
+        from guests.models import Guest as DirectoryGuest
+        from .models import EventStaff, Table, EventGuest, RSVPStatus
+        from .availability_service import check_venue_conflicts, find_next_available_slots
+        from rest_framework.utils.encoders import JSONEncoder
+        import uuid
+        import json
+
+        # 1. Idempotency check
+        cached_response = check_idempotency(request)
+        if cached_response:
+            return cached_response
+
+        serializer = WizardSubmitPayloadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        validated_data = serializer.validated_data
+
+        draft_id = validated_data['draft_id']
+        existing_record = IdempotencyRecord.objects.filter(key=draft_id).first()
+        if existing_record:
+            return Response(existing_record.response_data, status=existing_record.response_status)
+
+        event_data = validated_data['event']
+        staff_data = validated_data.get('staff', [])
+        guests_data = validated_data.get('guests', [])
+        tables_data = validated_data.get('tables', [])
+        publish = validated_data.get('publish', False)
+
+        # Pre-validate table capacities in memory before any DB writes
+        table_caps = {str(t['table_number']): t.get('capacity', 10) for t in tables_data}
+        table_allocations = {str(t['table_number']): 0 for t in tables_data}
+        for g_item in guests_data:
+            t_num = g_item.get('table_number')
+            if t_num is not None:
+                str_t_num = str(t_num)
+                party = 1 + g_item.get('allowed_companions', 0)
+                cap = table_caps.get(str_t_num)
+                if cap is not None:
+                    table_allocations[str_t_num] = table_allocations.get(str_t_num, 0) + party
+                    if table_allocations[str_t_num] > cap:
+                        return Response(
+                            {
+                                'tables': [
+                                    f"Table '{str_t_num}' exceeds capacity ({cap})."
+                                ]
+                            },
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+
+        venue_id = event_data['venue_id']
+        start_time = event_data['date']
+        end_time = event_data['ends_at']
+
+        user = request.user
+        owning_id = _owning_organizer_id(user)
+
+        with transaction.atomic():
+            # 2. Lock venue and authoritative conflict prevention
+            venue = Venue.objects.select_for_update().filter(id=venue_id).first()
+            if not venue:
+                return Response(
+                    {'venue': ['The selected venue was not found.']},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            conflicts = check_venue_conflicts(venue.id, start_time, end_time)
+            if conflicts:
+                duration = end_time - start_time
+                next_slots = find_next_available_slots(venue.id, duration, start_time, limit=3)
+                return Response(
+                    {
+                        'code': 'venue_conflict',
+                        'detail': f"Venue '{venue.name}' is already booked during this time window.",
+                        'conflicts': [
+                            {
+                                'event_id': c.id,
+                                'event_title': c.title,
+                                'starts_at': c.date.isoformat(),
+                                'ends_at': c.ends_at.isoformat() if c.ends_at else None,
+                            }
+                            for c in conflicts
+                        ],
+                        'next_available_slots': [
+                            {
+                                'starts_at': s['starts_at'].isoformat(),
+                                'ends_at': s['ends_at'].isoformat(),
+                            }
+                            for s in next_slots
+                        ],
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+
+            # 3. Create Event
+            now = timezone.now()
+            event = Event.objects.create(
+                organizer_id=owning_id,
+                created_by=user,
+                title=event_data['title'],
+                description=event_data.get('description', ''),
+                venue=venue,
+                venue_name=venue.name,
+                venue_address=venue.address or '',
+                date=start_time,
+                ends_at=end_time,
+                expected_guests=event_data.get('expected_guests', 0),
+                status=EventStatus.UPCOMING,
+                published_at=now if publish else None,
+                wizard_step=5,
+                version=1,
+            )
+
+            upserted_instances = [event]
+
+            # 4. Tables setup
+            table_map = {}
+            table_occupancy = {}
+            for t_item in tables_data:
+                table_num = str(t_item['table_number'])
+                t_obj = Table.objects.create(
+                    event=event,
+                    table_number=table_num,
+                    name=t_item.get('name') or f"Table {table_num}",
+                    capacity=t_item.get('capacity', 10),
+                    shape=t_item.get('shape', 'round'),
+                    zone=t_item.get('zone', ''),
+                    pos_x=t_item.get('pos_x'),
+                    pos_y=t_item.get('pos_y'),
+                    version=1,
+                )
+                table_map[table_num] = t_obj
+                table_occupancy[table_num] = 0
+                upserted_instances.append(t_obj)
+
+            # 5. Staff assignments
+            assigned_staff_instances = []
+            for s_item in staff_data:
+                staff_user = User.objects.filter(
+                    id=s_item['staff_id'],
+                    role=User.Role.STAFF,
+                    is_active=True,
+                ).first()
+                if not staff_user:
+                    continue
+
+                es = EventStaff.objects.create(
+                    event=event,
+                    staff=staff_user,
+                    role=s_item.get('role', 'gate_scanner'),
+                    capabilities=s_item.get('capabilities', []),
+                    gate_name=s_item.get('gate_name', ''),
+                    shift_start=s_item.get('shift_start'),
+                    shift_end=s_item.get('shift_end'),
+                    instructions=s_item.get('instructions', ''),
+                    response_status='accepted',
+                    version=1,
+                )
+                assigned_staff_instances.append(es)
+                upserted_instances.append(es)
+
+            # 6. Guests & Seating setup
+            event_guest_instances = []
+            for g_item in guests_data:
+                phone = g_item['snapshot_phone']
+                name = g_item['snapshot_name']
+                allowed_comp = g_item.get('allowed_companions', 0)
+                table_num = g_item.get('table_number')
+                seat_locked = g_item.get('seat_locked', False)
+                assigned_table = table_map.get(str(table_num)) if table_num else None
+
+                dir_guest = None
+                if g_item.get('guest_id'):
+                    dir_guest = DirectoryGuest.objects.filter(id=g_item['guest_id']).first()
+                if not dir_guest:
+                    dir_guest = DirectoryGuest.objects.filter(phone=phone).first()
+
+                if dir_guest:
+                    if not dir_guest.is_active:
+                        dir_guest.is_active = True
+                        dir_guest.save(update_fields=['is_active', 'updated_at'])
+                        upserted_instances.append(dir_guest)
+                else:
+                    dir_guest = DirectoryGuest.objects.create(
+                        name=name,
+                        phone=phone,
+                        created_by=user,
+                        is_active=True,
+                    )
+                    upserted_instances.append(dir_guest)
+
+                party_seats = 1 + allowed_comp
+                if assigned_table:
+                    curr_occ = table_occupancy.get(assigned_table.table_number, 0)
+                    if curr_occ + party_seats > assigned_table.capacity:
+                        transaction.set_rollback(True)
+                        return Response(
+                            {
+                                'tables': [
+                                    f"Table '{assigned_table.table_number}' exceeds capacity ({assigned_table.capacity})."
+                                ]
+                            },
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    table_occupancy[assigned_table.table_number] = curr_occ + party_seats
+
+                eg = EventGuest.objects.create(
+                    event=event,
+                    guest=dir_guest,
+                    snapshot_name=name,
+                    snapshot_phone=phone,
+                    allowed_companions=allowed_comp,
+                    table=assigned_table,
+                    seat_locked=seat_locked,
+                    qr_token=uuid.uuid4(),
+                    rsvp_token=uuid.uuid4(),
+                    source='wizard',
+                    rsvp_status=RSVPStatus.PENDING,
+                    version=1,
+                )
+                event_guest_instances.append(eg)
+                upserted_instances.append(eg)
+
+            # 7. Record changelog entries bulk
+            changelog_entries = []
+            changes_by_entity = {}
+            for inst in upserted_instances:
+                entity_name = SyncRegistry.get_entity_name(inst)
+                if not entity_name:
+                    continue
+                changelog_entries.append({
+                    'entity': entity_name,
+                    'object_id': inst.id,
+                    'op': ChangeLog.Operation.UPSERT,
+                    'version': getattr(inst, 'version', 1),
+                })
+                if entity_name not in changes_by_entity:
+                    changes_by_entity[entity_name] = []
+                changes_by_entity[entity_name].append(inst)
+
+            record_changes_bulk(changelog_entries)
+
+            serialized_changes = {}
+            for entity_name, instances in changes_by_entity.items():
+                serialized_changes[entity_name] = SyncRegistry.serialize_instances(
+                    entity_name, instances, user=request.user
+                )
+
+            response_data = build_mutation_envelope(
+                data=EventSerializer(event).data,
+                changes=serialized_changes,
+                deleted={},
+            )
+
+            # 8. Record idempotency record directly in the transaction
+            keys_to_record = {draft_id}
+            hdr_key = get_idempotency_key(request)
+            if hdr_key:
+                keys_to_record.add(hdr_key)
+
+            json_safe_data = json.loads(json.dumps(response_data, cls=JSONEncoder))
+            for k in keys_to_record:
+                try:
+                    IdempotencyRecord.objects.update_or_create(
+                        key=k,
+                        defaults={
+                            'endpoint': request.path,
+                            'request_hash': '',
+                            'response_status': status.HTTP_201_CREATED,
+                            'response_data': json_safe_data,
+                        },
+                    )
+                except Exception as exc:
+                    logger.warning("Failed to store idempotency record for %s: %s", k, exc)
+
+            # 9. Post-commit notifications
+            if publish and assigned_staff_instances:
+                def on_commit_notify():
+                    try:
+                        from notifications.services import notify
+                        now_time = timezone.now()
+                        for es in assigned_staff_instances:
+                            if es.staff and es.staff.is_active:
+                                notify(
+                                    'event_assigned',
+                                    recipients=es.staff,
+                                    params={
+                                        'event_id': event.id,
+                                        'event_title': event.title,
+                                        'gate_name': es.gate_name or 'Main Gate',
+                                        'role': es.role,
+                                        'shift_start': es.shift_start.isoformat() if es.shift_start else None,
+                                        'shift_end': es.shift_end.isoformat() if es.shift_end else None,
+                                        'venue_name': event.effective_venue_name,
+                                    },
+                                    event=event,
+                                )
+                                es.notified_at = now_time
+                                es.save(update_fields=['notified_at'])
+                    except Exception as e:
+                        logger.warning("[WIZARD_SUBMIT_NOTIFY_ERROR] %s", e)
+
+                transaction.on_commit(on_commit_notify)
+
+            return Response(response_data, status=status.HTTP_201_CREATED)
+
     @action(detail=True, methods=['post'], url_path='publish')
     def publish(self, request, pk=None):
         """
@@ -786,6 +1115,32 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                     "total_people": total_people,
                     "message": f"Total expected guests ({total_people}) exceeds venue capacity ({event.venue.capacity}).",
                 })
+
+        # Notify assigned staff on publish
+        try:
+            from notifications.services import notify
+            assignments = list(event.event_staff_assignments.select_related('staff'))
+            now_time = timezone.now()
+            for es in assignments:
+                if es.staff and es.staff.is_active and es.response_status == 'accepted':
+                    notify(
+                        'event_assigned',
+                        recipients=es.staff,
+                        params={
+                            'event_id': event.id,
+                            'event_title': event.title,
+                            'gate_name': es.gate_name or 'Main Gate',
+                            'role': es.role,
+                            'shift_start': es.shift_start.isoformat() if es.shift_start else None,
+                            'shift_end': es.shift_end.isoformat() if es.shift_end else None,
+                            'venue_name': event.effective_venue_name,
+                        },
+                        event=event,
+                    )
+                    es.notified_at = now_time
+                    es.save(update_fields=['notified_at'])
+        except Exception as e:
+            logger.warning("[EVENT_PUBLISH_NOTIFY_ERROR] %s", e)
 
         envelope = create_mutation_envelope_for_instances(
             data=EventSerializer(event).data,
@@ -936,9 +1291,26 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
 
         try:
             from notifications.services import notify
-            assigned_users = [a.staff for a in new_assignments if getattr(a, 'staff', None)]
-            if assigned_users:
-                notify('staff_assigned', assigned_users, {'event_id': event.id, 'event_title': event.title}, event=event)
+            if event.status != EventStatus.DRAFT:
+                now_time = timezone.now()
+                for a in new_assignments:
+                    if getattr(a, 'staff', None) and a.staff.is_active and a.response_status == 'accepted':
+                        notify(
+                            'event_assigned',
+                            recipients=a.staff,
+                            params={
+                                'event_id': event.id,
+                                'event_title': event.title,
+                                'gate_name': a.gate_name or 'Main Gate',
+                                'role': a.role,
+                                'shift_start': a.shift_start.isoformat() if a.shift_start else None,
+                                'shift_end': a.shift_end.isoformat() if a.shift_end else None,
+                                'venue_name': event.effective_venue_name,
+                            },
+                            event=event,
+                        )
+                        a.notified_at = now_time
+                        a.save(update_fields=['notified_at'])
         except Exception:
             pass
 
@@ -979,22 +1351,43 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         # Ensure EventStaff records exist for each assigned staff member
         from .models import EventStaff
         from .capabilities import get_preset_capabilities
+        created_event_staff = []
         for s in affected_staff:
             role = getattr(s, 'default_role', 'gate_scanner') or 'gate_scanner'
-            EventStaff.objects.get_or_create(
+            es, _ = EventStaff.objects.get_or_create(
                 event=event,
                 staff=s,
                 defaults={
                     'role': role,
                     'capabilities': get_preset_capabilities(role),
                     'source': EventStaff.Source.MANUAL,
+                    'response_status': EventStaff.ResponseStatus.ACCEPTED,
                 },
             )
+            created_event_staff.append(es)
 
         try:
             from notifications.services import notify
-            if affected_staff:
-                notify('staff_assigned', affected_staff, {'event_id': event.id, 'event_title': event.title}, event=event)
+            if affected_staff and event.status != EventStatus.DRAFT:
+                now_time = timezone.now()
+                for es in created_event_staff:
+                    if es.staff and es.staff.is_active:
+                        notify(
+                            'event_assigned',
+                            recipients=es.staff,
+                            params={
+                                'event_id': event.id,
+                                'event_title': event.title,
+                                'gate_name': es.gate_name or 'Main Gate',
+                                'role': es.role,
+                                'shift_start': es.shift_start.isoformat() if es.shift_start else None,
+                                'shift_end': es.shift_end.isoformat() if es.shift_end else None,
+                                'venue_name': event.effective_venue_name,
+                            },
+                            event=event,
+                        )
+                        es.notified_at = now_time
+                        es.save(update_fields=['notified_at'])
         except Exception:
             pass
 
@@ -1010,6 +1403,265 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             return Response(envelope, status=status.HTTP_200_OK)
         except Exception:
             return Response(event_data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='my-assignment/seen')
+    def my_assignment_seen(self, request, pk=None):
+        """Staff marks their event assignment as seen (sets seen_at once)."""
+        event = self.get_object()
+        user = request.user
+        from .models import EventStaff
+        assignment = EventStaff.objects.filter(event=event, staff=user).first()
+        if not assignment:
+            return Response(
+                {"detail": "You are not assigned to this event.", "code": "assignment_not_found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not assignment.seen_at:
+            assignment.seen_at = timezone.now()
+            assignment.version = (assignment.version or 1) + 1
+            assignment.save(update_fields=['seen_at', 'version', 'updated_at'])
+            try:
+                from sync.service import record_changes
+                from sync.models import ChangeLog
+                record_changes(EventStaff, assignment.id, ChangeLog.Operation.UPDATE)
+            except Exception:
+                pass
+
+        from sync.serializers import SyncEventStaffSerializer
+        from sync.envelope import create_mutation_envelope_for_instances
+        envelope = create_mutation_envelope_for_instances(
+            data=SyncEventStaffSerializer(assignment, context={'user': user}).data,
+            upserted_instances=[assignment],
+            user=user,
+        )
+        return Response(envelope, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='my-assignment/decline')
+    def my_assignment_decline(self, request, pk=None):
+        """Staff declines their assignment with a preset reason and optional note."""
+        event = self.get_object()
+        user = request.user
+        from .models import EventStaff
+        assignment = EventStaff.objects.filter(event=event, staff=user).first()
+        if not assignment:
+            return Response(
+                {"detail": "You are not assigned to this event.", "code": "assignment_not_found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # 1. Declining is blocked when the event is live, finished, or cancelled
+        if event.status in [EventStatus.LIVE, EventStatus.FINISHED, EventStatus.CANCELLED]:
+            return Response(
+                {
+                    "detail": "Cannot decline assignment for an event that is live, finished, or cancelled. Please contact your organizer directly.",
+                    "code": "cannot_decline_event_state",
+                    "event_status": event.status,
+                    "organizer_name": getattr(event.organizer, 'full_name', '') or getattr(event.organizer, 'username', 'Organizer'),
+                    "organizer_phone": getattr(event.organizer, 'phone_number', '') or '',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # 2. Validate reason code
+        reason_code = request.data.get('reason_code') or request.data.get('reason')
+        valid_reasons = [choice[0] for choice in EventStaff.DeclineReason.choices]
+        if not reason_code or reason_code not in valid_reasons:
+            return Response(
+                {
+                    "detail": f"A valid decline reason code is required. Valid choices: {', '.join(valid_reasons)}",
+                    "code": "invalid_reason_code",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        note = (request.data.get('note') or '').strip()
+        now = timezone.now()
+        is_urgent = bool(event.date and (event.date - now < timedelta(hours=24)) and (event.date > now))
+
+        assignment.response_status = EventStaff.ResponseStatus.DECLINED
+        assignment.decline_reason_code = reason_code
+        assignment.decline_note = note
+        assignment.declined_at = now
+        assignment.responded_at = now
+        assignment.version = (assignment.version or 1) + 1
+        assignment.save(update_fields=[
+            'response_status', 'decline_reason_code', 'decline_note',
+            'declined_at', 'responded_at', 'version', 'updated_at',
+        ])
+
+        try:
+            from sync.service import record_changes
+            from sync.models import ChangeLog
+            record_changes(EventStaff, assignment.id, ChangeLog.Operation.UPDATE)
+        except Exception:
+            pass
+
+        # 3. Notify organizer and event supervisors immediately
+        try:
+            from notifications.services import notify
+            recipients = [event.organizer]
+            if event.supervisors.exists():
+                recipients.extend(list(event.supervisors.all()))
+            reason_display = dict(EventStaff.DeclineReason.choices).get(reason_code, reason_code.title())
+            notify(
+                'staff_declined',
+                recipients=recipients,
+                params={
+                    'staff_id': user.id,
+                    'staff_name': getattr(user, 'full_name', '').strip() or user.username,
+                    'reason_code': reason_code,
+                    'reason_display': reason_display,
+                    'note': note,
+                    'is_urgent': is_urgent,
+                    'event_id': event.id,
+                    'event_title': event.title,
+                },
+                event=event,
+            )
+        except Exception as e:
+            logger.warning("[STAFF_DECLINE_NOTIFY_ERROR] %s", e)
+
+        from sync.serializers import SyncEventStaffSerializer
+        from sync.envelope import create_mutation_envelope_for_instances
+        envelope = create_mutation_envelope_for_instances(
+            data=SyncEventStaffSerializer(assignment, context={'user': user}).data,
+            upserted_instances=[assignment],
+            user=user,
+        )
+        envelope.setdefault('deleted', {})
+        envelope['deleted']['events'] = [event.id]
+        envelope['is_urgent'] = is_urgent
+        return Response(envelope, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='my-assignment/accept')
+    def my_assignment_accept(self, request, pk=None):
+        """Staff reverses a decline ('I can work again') until organizer replaces/removes them."""
+        event = self.get_object()
+        user = request.user
+        from .models import EventStaff
+        assignment = EventStaff.objects.filter(event=event, staff=user).first()
+        if not assignment:
+            return Response(
+                {"detail": "You are not assigned to this event.", "code": "assignment_not_found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if assignment.replaced_by is not None:
+            return Response(
+                {
+                    "detail": "This assignment has already been replaced by another staff member.",
+                    "code": "assignment_replaced",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        now = timezone.now()
+        assignment.response_status = EventStaff.ResponseStatus.ACCEPTED
+        assignment.responded_at = now
+        assignment.version = (assignment.version or 1) + 1
+        assignment.save(update_fields=['response_status', 'responded_at', 'version', 'updated_at'])
+
+        try:
+            from sync.service import record_changes
+            from sync.models import ChangeLog
+            record_changes(EventStaff, assignment.id, ChangeLog.Operation.UPDATE)
+        except Exception:
+            pass
+
+        # Notify organizer & supervisors
+        try:
+            from notifications.services import notify
+            recipients = [event.organizer]
+            if event.supervisors.exists():
+                recipients.extend(list(event.supervisors.all()))
+            notify(
+                'staff_accepted_again',
+                recipients=recipients,
+                params={
+                    'staff_id': user.id,
+                    'staff_name': getattr(user, 'full_name', '').strip() or user.username,
+                    'event_id': event.id,
+                    'event_title': event.title,
+                },
+                event=event,
+            )
+        except Exception as e:
+            logger.warning("[STAFF_ACCEPT_NOTIFY_ERROR] %s", e)
+
+        from sync.serializers import SyncEventStaffSerializer
+        from sync.envelope import create_mutation_envelope_for_instances
+        envelope = create_mutation_envelope_for_instances(
+            data=SyncEventStaffSerializer(assignment, context={'user': user}).data,
+            upserted_instances=[event, assignment],
+            user=user,
+        )
+        return Response(envelope, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='staff/renotify')
+    def renotify_staff(self, request, pk=None):
+        """Bulk re-notify assigned staff with rate-limiting."""
+        event = self.get_object()
+        user = request.user
+        if not (user.is_organizer_role or user.is_owner_role or user.is_admin_role or (user.is_staff_role and event.is_supervised_by(user))):
+            return Response(
+                {"detail": "Only organizers, owners, or event supervisors can re-notify staff."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        raw_ids = request.data.get('staff_ids')
+        if not raw_ids or not isinstance(raw_ids, list):
+            return Response(
+                {"detail": "staff_ids must be a non-empty list of staff user IDs.", "code": "invalid_staff_ids"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        from .models import EventStaff
+        assignments = list(EventStaff.objects.filter(event=event, staff_id__in=raw_ids).select_related('staff'))
+        if not assignments:
+            return Response(
+                {"detail": "No matching staff assignments found for this event.", "code": "no_staff_found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        now = timezone.now()
+        throttle_window = timedelta(minutes=5)
+        renotified_staff = []
+        skipped_rate_limited = []
+
+        from notifications.services import notify
+        for es in assignments:
+            if not es.staff or not es.staff.is_active:
+                continue
+            if es.notified_at and (now - es.notified_at < throttle_window):
+                skipped_rate_limited.append(es.staff_id)
+                continue
+
+            notify(
+                'event_assigned',
+                recipients=es.staff,
+                params={
+                    'event_id': event.id,
+                    'event_title': event.title,
+                    'gate_name': es.gate_name or 'Main Gate',
+                    'role': es.role,
+                    'shift_start': es.shift_start.isoformat() if es.shift_start else None,
+                    'shift_end': es.shift_end.isoformat() if es.shift_end else None,
+                    'venue_name': event.effective_venue_name,
+                },
+                event=event,
+                skip_dedupe=True,
+            )
+            es.notified_at = now
+            es.version = (es.version or 1) + 1
+            es.save(update_fields=['notified_at', 'version', 'updated_at'])
+            renotified_staff.append(es.staff_id)
+
+        return Response({
+            "renotified_count": len(renotified_staff),
+            "renotified_staff_ids": renotified_staff,
+            "skipped_rate_limited": skipped_rate_limited,
+        }, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=['post'], url_path='generate-tables')
     def generate_tables(self, request, pk=None):

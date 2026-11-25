@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -5,21 +6,30 @@ import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/connectivity/connectivity_monitor.dart';
 import '../../../../core/providers/auth_provider.dart';
+import '../../../../core/sync/outbox_service.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/event_countdown_formatter.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_filter_chip.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import '../../../../core/widgets/sync_freshness_subtitle.dart';
 import '../../../../routing/app_router.dart';
 import '../../../home/data/services/check_in_sync_service.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
 import '../providers/staff_capabilities_provider.dart';
+import '../widgets/decline_assignment_sheet.dart';
 import '../widgets/manual_lookup_sheet.dart';
+
+enum CockpitStage { before, live, after }
+enum CockpitSection { overview, guests, tasks, team }
 
 class TodayView extends StatefulWidget {
   final void Function(int index)? onNavigateTab;
@@ -32,22 +42,76 @@ class TodayView extends StatefulWidget {
 
 class _TodayViewState extends State<TodayView> {
   int? _selectedEventId;
+  CockpitSection _currentSection = CockpitSection.overview;
+  bool _instructionsRead = false;
+  final Set<int> _markedSeenEvents = {};
 
-  LocalEvent? _pickActiveEvent(List<LocalEvent> events, StaffCapabilitiesProvider capProvider) {
+  final TextEditingController _guestSearchController = TextEditingController();
+  String _guestFilter = 'all'; // all, arrived, not_arrived, confirmed
+  String _taskFilter = 'all'; // all, mine, unassigned
+
+  @override
+  void dispose() {
+    _guestSearchController.dispose();
+    super.dispose();
+  }
+
+  CockpitStage _getStage(LocalEvent event) {
+    if (event.status == 'finished' || event.status == 'cancelled') {
+      return CockpitStage.after;
+    }
+    final now = DateTime.now();
+    if (event.endsAt != null && now.isAfter(event.endsAt!)) {
+      return CockpitStage.after;
+    }
+    if (event.status == 'live' ||
+        (now.isAfter(event.date) &&
+            (event.endsAt == null || now.isBefore(event.endsAt!)))) {
+      return CockpitStage.live;
+    }
+    return CockpitStage.before;
+  }
+
+  LocalEvent? _pickActiveEvent(
+    List<LocalEvent> events,
+    StaffCapabilitiesProvider capProvider,
+  ) {
     if (events.isEmpty) return null;
+
+    final activeAssignments = capProvider.assignments
+        .where((a) => a.responseStatus != 'declined')
+        .toList();
+    final activeEventIds = activeAssignments.map((a) => a.eventId).toSet();
+
+    final eligibleEvents = events.where((e) {
+      if (e.status == 'cancelled') return false;
+      if (activeEventIds.isNotEmpty && !activeEventIds.contains(e.id)) return false;
+      return true;
+    }).toList();
+
+    if (eligibleEvents.isEmpty) return null;
+
     final activeId = capProvider.activeEventId ?? _selectedEventId;
     if (activeId != null) {
-      final found = events.where((e) => e.id == activeId).firstOrNull;
+      final found = eligibleEvents.where((e) => e.id == activeId).firstOrNull;
       if (found != null) return found;
     }
 
+    final now = DateTime.now();
+
     // 1. Live event
-    final live = events.where((e) => e.status == 'live').firstOrNull;
+    final live = eligibleEvents.where((e) {
+      if (e.status == 'live') return true;
+      if (now.isAfter(e.date) &&
+          (e.endsAt == null || now.isBefore(e.endsAt!))) {
+        return true;
+      }
+      return false;
+    }).firstOrNull;
     if (live != null) return live;
 
     // 2. Nearest upcoming today
-    final now = DateTime.now();
-    final todayUpcoming = events.where((e) {
+    final todayUpcoming = eligibleEvents.where((e) {
       return e.date.year == now.year &&
           e.date.month == now.month &&
           e.date.day == now.day &&
@@ -57,17 +121,39 @@ class _TodayViewState extends State<TodayView> {
     if (todayUpcoming.isNotEmpty) return todayUpcoming.first;
 
     // 3. Nearest upcoming overall
-    final upcoming = events.where((e) => e.date.isAfter(now)).toList()
+    final upcoming = eligibleEvents.where((e) => e.date.isAfter(now)).toList()
       ..sort((a, b) => a.date.compareTo(b.date));
     if (upcoming.isNotEmpty) return upcoming.first;
 
-    return events.first;
+    return eligibleEvents.first;
+  }
+
+  void _checkAndTriggerSeen(LocalEvent activeEvent, AppDatabase db) {
+    if (_markedSeenEvents.contains(activeEvent.id)) return;
+    _markedSeenEvents.add(activeEvent.id);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final assignment = await db.getAssignmentForEvent(activeEvent.id);
+      if (assignment != null && assignment.seenAt == null) {
+        await db.markAssignmentSeenLocal(activeEvent.id);
+        if (!mounted) return;
+        final outbox = context.read<OutboxService?>();
+        if (outbox != null) {
+          await outbox.enqueueMutation(
+            endpoint: ApiConstants.eventMyAssignmentSeen(activeEvent.id),
+            httpMethod: 'POST',
+            payload: {},
+          );
+        }
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = context.watch<AuthProvider>();
     final capProvider = context.watch<StaffCapabilitiesProvider>();
     final db = context.watch<AppDatabase>();
@@ -83,6 +169,10 @@ class _TodayViewState extends State<TodayView> {
         final allEvents = eventSnapshot.data ?? [];
         final activeEvent = _pickActiveEvent(allEvents, capProvider);
 
+        if (activeEvent != null) {
+          _checkAndTriggerSeen(activeEvent, db);
+        }
+
         return Scaffold(
           backgroundColor: colors.background,
           appBar: AppBar(
@@ -94,7 +184,7 @@ class _TodayViewState extends State<TodayView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  AppLocalizations.of(context)?.appTitle ?? 'MARASEM',
+                  l10n.appTitle,
                   style: TextStyle(
                     color: colors.textPrimary,
                     fontSize: 18,
@@ -123,9 +213,7 @@ class _TodayViewState extends State<TodayView> {
               ],
             ),
             actions: [
-              // Connectivity Pill
               _buildConnectivityPill(connMonitor, isRtl, colors),
-              // Notification bell with live unread badge
               Consumer<NotificationsProvider>(
                 builder: (context, notifProvider, _) {
                   final unread = notifProvider.unreadCount;
@@ -209,7 +297,8 @@ class _TodayViewState extends State<TodayView> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (allEvents.isEmpty)
+
+                if (activeEvent == null)
                   Padding(
                     padding: const EdgeInsets.only(top: 40),
                     child: AppEmptyState(
@@ -222,37 +311,38 @@ class _TodayViewState extends State<TodayView> {
                           : 'Your organizer will assign you to upcoming events once shifts are created.',
                     ),
                   )
-                else if (activeEvent != null) ...[
+                else ...[
                   // Event Switcher dropdown (if more than 1 assigned event)
                   if (allEvents.length > 1) ...[
-                    _buildEventSwitcher(allEvents, activeEvent),
+                    _buildEventSwitcher(allEvents, activeEvent, colors),
                     const SizedBox(height: 14),
                   ],
 
-                  // 1. Active Event Card
-                  _buildActiveEventCard(context, activeEvent),
+                  // 1. Cockpit Header Card (Status, Directions, Venue, Freshness)
+                  _buildCockpitHeader(context, activeEvent, colors, isRtl, l10n),
                   const SizedBox(height: 14),
 
-                  // 2. My Shift Card
-                  _buildShiftCard(context, db, activeEvent.id),
-                  const SizedBox(height: 14),
-
-                  // 3. Attendance KPIs
-                  _buildAttendanceKpis(context, db, activeEvent),
-                  const SizedBox(height: 14),
-
-                  // 4. Quick Actions Chips (44dp, haptics)
-                  _buildQuickActions(context, capProvider, activeEvent),
-
-                  // 5. Supervisor Gates Overview (if supervisor)
-                  if (isSupervisor) ...[
-                    const SizedBox(height: 16),
-                    _buildSupervisorGatesOverview(context, db, activeEvent.id),
-                  ],
-
-                  // 6. Sync status indicator
+                  // 2. My Assignment Card
+                  _buildAssignmentCard(context, db, activeEvent, colors, isRtl, l10n, authProvider),
                   const SizedBox(height: 16),
-                  _buildSyncStatusChip(context, checkInSync),
+
+                  // 3. Sticky Segmented Control Bar (Overview | Guests | Tasks | Team)
+                  _buildSegmentedControl(colors, isRtl, l10n),
+                  const SizedBox(height: 16),
+
+                  // 4. Active Section Content
+                  _buildActiveSectionContent(
+                    context,
+                    db,
+                    activeEvent,
+                    colors,
+                    isRtl,
+                    l10n,
+                    capProvider,
+                    isSupervisor,
+                    checkInSync,
+                    authProvider,
+                  ),
                 ],
               ],
             ),
@@ -307,9 +397,11 @@ class _TodayViewState extends State<TodayView> {
     );
   }
 
-  Widget _buildEventSwitcher(List<LocalEvent> allEvents, LocalEvent current) {
-    final colors = context.colors;
-
+  Widget _buildEventSwitcher(
+    List<LocalEvent> allEvents,
+    LocalEvent current,
+    AppColors colors,
+  ) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -341,14 +433,32 @@ class _TodayViewState extends State<TodayView> {
     );
   }
 
-  Widget _buildActiveEventCard(BuildContext context, LocalEvent event) {
-    final colors = context.colors;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+  Widget _buildCockpitHeader(
+    BuildContext context,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
     final countdownStr = EventCountdownFormatter.format(
       event.date,
       isArabic: isRtl,
     );
     final timeStr = DateFormat('h:mm a').format(event.date);
+    final stage = _getStage(event);
+
+    Color statusColor;
+    String statusLabel;
+    if (stage == CockpitStage.live) {
+      statusColor = colors.success;
+      statusLabel = isRtl ? 'مباشر الآن' : 'LIVE';
+    } else if (stage == CockpitStage.after) {
+      statusColor = colors.textSecondary;
+      statusLabel = isRtl ? 'انتهت' : 'FINISHED';
+    } else {
+      statusColor = colors.accent;
+      statusLabel = isRtl ? 'قادمة' : 'UPCOMING';
+    }
 
     return ElevatedFieldCard(
       child: Padding(
@@ -362,33 +472,25 @@ class _TodayViewState extends State<TodayView> {
                   child: Text(
                     event.title,
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: colors.textPrimary,
                     ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: event.status == 'live'
-                        ? colors.success.withValues(alpha: 0.12)
-                        : colors.accent.withValues(alpha: 0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: statusColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
-                    event.status == 'live'
-                        ? (isRtl ? 'مباشر الآن' : 'LIVE')
-                        : (isRtl ? 'قادمة' : 'UPCOMING'),
+                    statusLabel,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: event.status == 'live'
-                          ? colors.success
-                          : colors.accent,
+                      color: statusColor,
                     ),
                   ),
                 ),
@@ -397,11 +499,7 @@ class _TodayViewState extends State<TodayView> {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(
-                  Icons.access_time_rounded,
-                  size: 15,
-                  color: colors.accent,
-                ),
+                Icon(Icons.access_time_rounded, size: 15, color: colors.accent),
                 const SizedBox(width: 6),
                 Text(
                   countdownStr,
@@ -422,19 +520,12 @@ class _TodayViewState extends State<TodayView> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 15,
-                    color: colors.textSecondary,
-                  ),
+                  Icon(Icons.location_on_outlined, size: 15, color: colors.textSecondary),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       event.venueName,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: colors.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 13, color: colors.textSecondary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -468,18 +559,11 @@ class _TodayViewState extends State<TodayView> {
                     },
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.directions_outlined,
-                            size: 16,
-                            color: colors.accent,
-                          ),
+                          Icon(Icons.directions_outlined, size: 16, color: colors.accent),
                           const SizedBox(width: 4),
                           Text(
                             isRtl ? 'الاتجاهات' : 'Directions',
@@ -502,16 +586,17 @@ class _TodayViewState extends State<TodayView> {
     );
   }
 
-  Widget _buildShiftCard(
+  Widget _buildAssignmentCard(
     BuildContext context,
     AppDatabase db,
-    int eventId,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    AuthProvider auth,
   ) {
-    final colors = context.colors;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
     return StreamBuilder<LocalEventAssignment?>(
-      stream: db.watchAssignmentForEvent(eventId),
+      stream: db.watchAssignmentForEvent(event.id),
       builder: (context, snapshot) {
         final assignment = snapshot.data;
         final gateName = (assignment?.gateName.isNotEmpty == true)
@@ -523,6 +608,9 @@ class _TodayViewState extends State<TodayView> {
           isArabic: isRtl,
         );
 
+        final stage = _getStage(event);
+        final isDeclineBlocked = stage != CockpitStage.before;
+
         return ElevatedFieldCard(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -531,11 +619,7 @@ class _TodayViewState extends State<TodayView> {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.door_sliding_rounded,
-                      size: 18,
-                      color: colors.accent,
-                    ),
+                    Icon(Icons.door_sliding_rounded, size: 18, color: colors.accent),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -549,10 +633,7 @@ class _TodayViewState extends State<TodayView> {
                     ),
                     if (shiftStatus.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: colors.accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
@@ -580,26 +661,125 @@ class _TodayViewState extends State<TodayView> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 15,
-                          color: colors.textSecondary,
-                        ),
+                        Icon(Icons.info_outline_rounded, size: 15, color: colors.textSecondary),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             assignment!.instructions,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                              height: 1.3,
-                            ),
+                            style: TextStyle(fontSize: 12, color: colors.textSecondary, height: 1.3),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ],
+                const SizedBox(height: 12),
+
+                // Teammates on my gate
+                StreamBuilder<List<LocalEventAssignment>>(
+                  stream: db.watchAssignmentsForEvent(event.id),
+                  builder: (context, teamSnapshot) {
+                    final team = teamSnapshot.data ?? [];
+                    final myName = auth.fullName ?? auth.username ?? '';
+                    final gateMates = team.where((m) {
+                      return m.gateName == assignment?.gateName &&
+                          (myName.isEmpty || m.staffName != myName) &&
+                          m.staffId != assignment?.staffId &&
+                          m.responseStatus != 'declined';
+                    }).toList();
+
+                    if (gateMates.isEmpty) return const SizedBox.shrink();
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isRtl ? 'زملاء البوابة:' : 'Gate Teammates:',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.textSecondary),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: gateMates.map((mate) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: colors.border),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 9,
+                                    backgroundColor: colors.accent.withValues(alpha: 0.2),
+                                    child: Text(
+                                      mate.staffName.isNotEmpty ? mate.staffName[0] : 'S',
+                                      style: TextStyle(fontSize: 9, color: colors.accent, fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    mate.staffName,
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                                  ),
+                                  if (mate.staffPhone.isNotEmpty) ...[
+                                    const SizedBox(width: 6),
+                                    InkWell(
+                                      onTap: () => ExternalLauncher.openPhone(mate.staffPhone, context: context),
+                                      child: Icon(Icons.phone_outlined, size: 14, color: colors.accent),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    InkWell(
+                                      onTap: () => ExternalLauncher.openWhatsAppChat(mate.staffPhone, '', context: context),
+                                      child: const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: Color(0xFF25D366)),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    );
+                  },
+                ),
+
+                // Secondary Action: "Can't make it"
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        if (isDeclineBlocked) {
+                          _showDeclineBlockedDialog(context, event, colors, isRtl, l10n);
+                        } else {
+                          DeclineAssignmentSheet.show(
+                            context,
+                            event: event,
+                            assignment: assignment,
+                          );
+                        }
+                      },
+                      child: Text(
+                        l10n.cantMakeIt,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -608,20 +788,432 @@ class _TodayViewState extends State<TodayView> {
     );
   }
 
-  Widget _buildAttendanceKpis(
+  void _showDeclineBlockedDialog(
+    BuildContext context,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Row(
+            children: [
+              Icon(Icons.block_rounded, color: colors.warning, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.declineBlockedLiveTitle,
+                  style: TextStyle(color: colors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            l10n.declineBlockedLiveBody,
+            style: TextStyle(color: colors.textSecondary, fontSize: 13, height: 1.4),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(isRtl ? 'إغلاق' : 'Close', style: TextStyle(color: colors.textSecondary)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.accent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () {
+                Navigator.pop(ctx);
+                AppToast.info(context, isRtl ? 'تواصل مع مشرفك أو منظم الفعالية' : 'Contact your event supervisor');
+              },
+              child: Text(l10n.contactOrganizer),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSegmentedControl(AppColors colors, bool isRtl, AppLocalizations l10n) {
+    final sections = [
+      (CockpitSection.overview, l10n.tabOverview, Icons.dashboard_outlined),
+      (CockpitSection.guests, l10n.tabGuests, Icons.people_outline_rounded),
+      (CockpitSection.tasks, l10n.tabTasks, Icons.task_alt_outlined),
+      (CockpitSection.team, l10n.tabTeam, Icons.groups_outlined),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: sections.map((sec) {
+          final isSelected = _currentSection == sec.$1;
+          return Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: AppFilterChip(
+              label: sec.$2,
+              isSelected: isSelected,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() => _currentSection = sec.$1);
+              },
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildActiveSectionContent(
     BuildContext context,
     AppDatabase db,
     LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    StaffCapabilitiesProvider capProvider,
+    bool isSupervisor,
+    CheckInSyncService checkInSync,
+    AuthProvider auth,
   ) {
-    final colors = context.colors;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    switch (_currentSection) {
+      case CockpitSection.overview:
+        return _buildOverviewSection(
+          context,
+          db,
+          event,
+          colors,
+          isRtl,
+          l10n,
+          capProvider,
+          isSupervisor,
+          checkInSync,
+          auth,
+        );
+      case CockpitSection.guests:
+        return _buildGuestsSection(context, db, event, colors, isRtl, l10n, capProvider);
+      case CockpitSection.tasks:
+        return _buildTasksSection(context, db, event, colors, isRtl, l10n, auth);
+      case CockpitSection.team:
+        return _buildTeamSection(context, db, event, colors, isRtl, l10n, isSupervisor);
+    }
+  }
 
+  // -------------------------------------------------------------
+  // SECTION: OVERVIEW (STAGE-AWARE: BEFORE / LIVE / AFTER)
+  // -------------------------------------------------------------
+  Widget _buildOverviewSection(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    StaffCapabilitiesProvider capProvider,
+    bool isSupervisor,
+    CheckInSyncService checkInSync,
+    AuthProvider auth,
+  ) {
+    final stage = _getStage(event);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (stage == CockpitStage.before) ...[
+          // BEFORE: Readiness Checklist
+          _buildReadinessChecklistCard(context, db, event, colors, isRtl, l10n),
+          const SizedBox(height: 14),
+
+          // Big Primary Scan Button (Disabled until live or supervisor override)
+          _buildBeforeStageScanButton(context, isSupervisor, colors, isRtl, l10n),
+          const SizedBox(height: 14),
+        ] else if (stage == CockpitStage.live) ...[
+          // LIVE: Big Primary Scan Button
+          _buildLiveScanButton(context, event, capProvider, colors, isRtl),
+          const SizedBox(height: 14),
+
+          // Attendance KPIs (Checked in, Remaining, Rate / 15m, Pending)
+          _buildLiveAttendanceKpis(context, db, event, checkInSync, colors, isRtl, l10n),
+          const SizedBox(height: 16),
+
+          // Recent Arrivals Feed (Last 10)
+          _buildRecentArrivalsFeed(context, db, event, colors, isRtl, l10n),
+          const SizedBox(height: 14),
+        ] else ...[
+          // AFTER: Summary Wrap-Up
+          _buildAfterStageSummary(context, db, event, colors, isRtl, l10n, auth),
+          const SizedBox(height: 14),
+        ],
+
+        // Sync Status Chip
+        _buildSyncStatusChip(context, checkInSync, colors, isRtl),
+      ],
+    );
+  }
+
+  Widget _buildReadinessChecklistCard(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
+    return ElevatedFieldCard(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.checklist_rounded, size: 20, color: colors.accent),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.readinessChecklist,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // 1. Camera permission
+            Row(
+              children: [
+                Icon(Icons.check_circle_rounded, size: 18, color: colors.success),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.cameraAccessReady,
+                    style: TextStyle(fontSize: 13, color: colors.textPrimary, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // 2. Synced guest data
+            StreamBuilder<List<LocalEventGuest>>(
+              stream: db.watchGuestsForEvent(event.id),
+              builder: (context, snapshot) {
+                final count = snapshot.data?.length ?? 0;
+                return Row(
+                  children: [
+                    Icon(
+                      count > 0 ? Icons.check_circle_rounded : Icons.sync_rounded,
+                      size: 18,
+                      color: count > 0 ? colors.success : colors.warning,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.guestDataDownloaded(count),
+                        style: TextStyle(fontSize: 13, color: colors.textPrimary, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+
+            // 3. Tables loaded
+            StreamBuilder<List<LocalTable>>(
+              stream: db.watchTablesForEvent(event.id),
+              builder: (context, snapshot) {
+                final count = snapshot.data?.length ?? 0;
+                return Row(
+                  children: [
+                    Icon(
+                      count > 0 ? Icons.check_circle_rounded : Icons.table_bar_outlined,
+                      size: 18,
+                      color: count > 0 ? colors.success : colors.textSecondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.tablesDataLoaded(count),
+                        style: TextStyle(fontSize: 13, color: colors.textPrimary, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+
+            // 4. Instructions Read Checkbox
+            InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() => _instructionsRead = !_instructionsRead);
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      _instructionsRead ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                      size: 20,
+                      color: _instructionsRead ? colors.accent : colors.textSecondary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.instructionsReadToggle,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: _instructionsRead ? colors.textPrimary : colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBeforeStageScanButton(
+    BuildContext context,
+    bool isSupervisor,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
+    if (isSupervisor) {
+      return SizedBox(
+        height: 52,
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: colors.accent,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            elevation: 2,
+          ),
+          icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
+          label: Text(
+            l10n.supervisorEarlyScan,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            widget.onNavigateTab?.call(2);
+          },
+        ),
+      );
+    }
+
+    return Container(
+      height: 52,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colors.surfaceRaised,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_clock_rounded, size: 18, color: colors.textSecondary),
+            const SizedBox(width: 8),
+            Text(
+              l10n.scanningOpensAtStart,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLiveScanButton(
+    BuildContext context,
+    LocalEvent event,
+    StaffCapabilitiesProvider capProvider,
+    AppColors colors,
+    bool isRtl,
+  ) {
+    final canScan = capProvider.can('scan_tickets', event.id);
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 54,
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: canScan ? colors.accent : colors.surfaceRaised,
+              foregroundColor: canScan ? Colors.white : colors.textSecondary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              elevation: canScan ? 3 : 0,
+            ),
+            icon: const Icon(Icons.qr_code_scanner_rounded, size: 24),
+            label: Text(
+              isRtl ? 'مسح تذاكر QR' : 'Scan QR Ticket',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.2),
+            ),
+            onPressed: canScan
+                ? () {
+                    HapticFeedback.mediumImpact();
+                    widget.onNavigateTab?.call(2);
+                  }
+                : null,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  side: BorderSide(color: colors.border),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  backgroundColor: colors.surface,
+                ),
+                icon: Icon(Icons.search_rounded, size: 18, color: colors.textPrimary),
+                label: Text(
+                  isRtl ? 'بحث يدوي' : 'Manual Lookup',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                ),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  ManualLookupSheet.show(context, eventId: event.id);
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLiveAttendanceKpis(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    CheckInSyncService checkInSync,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
     return StreamBuilder<List<LocalEventGuest>>(
-      stream: (db.select(db.eventGuestsTable)
-            ..where((t) => t.eventId.equals(event.id)))
-          .watch(),
-      builder: (context, snapshot) {
-        final guests = snapshot.data ?? [];
+      stream: db.watchGuestsForEvent(event.id),
+      builder: (context, guestSnapshot) {
+        final guests = guestSnapshot.data ?? [];
         final checkedInPeople = guests
             .where((g) => g.isCheckedIn)
             .fold<int>(0, (sum, g) => sum + 1 + g.allowedCompanions);
@@ -632,32 +1224,46 @@ class _TodayViewState extends State<TodayView> {
             ? totalConfirmedPeople - checkedInPeople
             : 0;
 
-        return Row(
-          children: [
-            Expanded(
-              child: _buildKpiBox(
-                label: isRtl ? 'تم الحضور' : 'Checked In',
-                value: '$checkedInPeople',
-                color: colors.success,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _buildKpiBox(
-                label: isRtl ? 'المتبقي' : 'Remaining',
-                value: '$remainingPeople',
-                color: colors.accent,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _buildKpiBox(
-                label: isRtl ? 'إجمالي التأكيد' : 'Confirmed',
-                value: '$totalConfirmedPeople',
-                color: colors.textPrimary,
-              ),
-            ),
-          ],
+        return StreamBuilder<List<LocalCheckInLog>>(
+          stream: db.watchCheckInLogsForEvent(event.id),
+          builder: (context, logSnapshot) {
+            final logs = logSnapshot.data ?? [];
+            final fifteenMinsAgo = DateTime.now().subtract(const Duration(minutes: 15));
+            final recentScans15m = logs
+                .where((l) => l.timestamp.isAfter(fifteenMinsAgo))
+                .fold<int>(0, (sum, l) => sum + 1 + l.companionsCount);
+
+            return Row(
+              children: [
+                Expanded(
+                  child: _buildKpiBox(
+                    label: isRtl ? 'حضروا' : 'Checked In',
+                    value: '$checkedInPeople',
+                    color: colors.success,
+                    colors: colors,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildKpiBox(
+                    label: isRtl ? 'المتبقي' : 'Remaining',
+                    value: '$remainingPeople',
+                    color: colors.accent,
+                    colors: colors,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildKpiBox(
+                    label: l10n.arrivalRate15m,
+                    value: '+$recentScans15m',
+                    color: const Color(0xFF00B894),
+                    colors: colors,
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -667,26 +1273,21 @@ class _TodayViewState extends State<TodayView> {
     required String label,
     required String value,
     required Color color,
+    required AppColors colors,
   }) {
-    final colors = context.colors;
-
     return ElevatedFieldCard(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Column(
           children: [
             Text(
               value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
             ),
             const SizedBox(height: 4),
             Text(
               label,
-              style: TextStyle(fontSize: 11, color: colors.textSecondary),
+              style: TextStyle(fontSize: 10.5, color: colors.textSecondary),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -697,102 +1298,709 @@ class _TodayViewState extends State<TodayView> {
     );
   }
 
-  Widget _buildQuickActions(
+  Widget _buildRecentArrivalsFeed(
     BuildContext context,
-    StaffCapabilitiesProvider capProvider,
+    AppDatabase db,
     LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
   ) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return StreamBuilder<List<LocalCheckInLog>>(
+      stream: db.watchCheckInLogsForEvent(event.id),
+      builder: (context, snapshot) {
+        final logs = (snapshot.data ?? []).take(10).toList();
 
-    final canScan = capProvider.can('scan_tickets', event.id);
-    final canManual = capProvider.can('manual_checkin', event.id);
-    final canViewGuests = capProvider.can('view_guests', event.id);
+        return ElevatedFieldCard(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.history_rounded, size: 18, color: colors.accent),
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.recentArrivals,
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                        ),
+                      ],
+                    ),
+                    if (logs.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: colors.success.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '${logs.length}',
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.success),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (logs.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Center(
+                      child: Text(
+                        l10n.noRecentArrivals,
+                        style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    children: logs.map((log) {
+                      final timeStr = DateFormat('h:mm a').format(log.timestamp);
+                      final gateStr = log.gateName.isNotEmpty ? log.gateName : (isRtl ? 'البوابة' : 'Gate');
 
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        if (canScan)
-          _buildActionChip(
-            icon: Icons.qr_code_scanner_rounded,
-            label: isRtl ? 'مسح QR' : 'Scan QR',
-            isPrimary: true,
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              widget.onNavigateTab?.call(2);
-            },
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 14,
+                              backgroundColor: colors.success.withValues(alpha: 0.15),
+                              child: Icon(Icons.check, size: 14, color: colors.success),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${isRtl ? "ضيف" : "Guest"} #${log.guestId}',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                                  ),
+                                  Text(
+                                    '$gateStr • $timeStr',
+                                    style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (log.companionsCount > 0)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: colors.accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  '+${log.companionsCount}',
+                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: colors.accent),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+              ],
+            ),
           ),
-        _buildActionChip(
-          icon: Icons.event_note_rounded,
-          label: isRtl ? 'كل الفعاليات' : 'All Events',
-          onTap: () {
-            HapticFeedback.lightImpact();
-            widget.onNavigateTab?.call(1);
+        );
+      },
+    );
+  }
+
+  Widget _buildAfterStageSummary(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    AuthProvider auth,
+  ) {
+    return StreamBuilder<List<LocalEventGuest>>(
+      stream: db.watchGuestsForEvent(event.id),
+      builder: (context, guestSnapshot) {
+        final guests = guestSnapshot.data ?? [];
+        final arrivedCount = guests.where((g) => g.isCheckedIn).length;
+        final totalConfirmed = guests.where((g) => g.rsvpStatus == 'confirmed').length;
+        final noShowCount = (totalConfirmed - arrivedCount).clamp(0, totalConfirmed);
+
+        return StreamBuilder<List<LocalTask>>(
+          stream: db.watchTasksForEvent(event.id),
+          builder: (context, taskSnapshot) {
+            final tasks = taskSnapshot.data ?? [];
+            final doneTasks = tasks.where((t) => t.isCompleted).length;
+
+            return StreamBuilder<LocalEventAssignment?>(
+              stream: db.watchAssignmentForEvent(event.id),
+              builder: (context, assignSnapshot) {
+                final myStaffId = assignSnapshot.data?.staffId;
+                return StreamBuilder<List<LocalCheckInLog>>(
+                  stream: db.watchCheckInLogsForEvent(event.id),
+                  builder: (context, logSnapshot) {
+                    final logs = logSnapshot.data ?? [];
+                    final myName = auth.fullName ?? auth.username ?? '';
+                    final scansByMe = logs.where((l) =>
+                      (myStaffId != null && l.staffId == myStaffId) ||
+                      (myName.isNotEmpty && l.staffName == myName)
+                    ).length;
+
+                    return ElevatedFieldCard(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.summarize_rounded, size: 20, color: colors.accent),
+                            const SizedBox(width: 8),
+                            Text(
+                              l10n.summaryWrapUp,
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildKpiBox(
+                                label: l10n.totalArrived,
+                                value: '$arrivedCount',
+                                color: colors.success,
+                                colors: colors,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildKpiBox(
+                                label: l10n.noShows,
+                                value: '$noShowCount',
+                                color: colors.warning,
+                                colors: colors,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildKpiBox(
+                                label: l10n.scansByMe,
+                                value: '$scansByMe',
+                                color: colors.accent,
+                                colors: colors,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildKpiBox(
+                                label: l10n.tasksDone,
+                                value: '$doneTasks/${tasks.length}',
+                                color: const Color(0xFF00B894),
+                                colors: colors,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  },
+);
+  }
+
+  // -------------------------------------------------------------
+  // SECTION: GUESTS (EMBEDDED GUEST LIST, SEARCH & CAPABILITY GATED)
+  // -------------------------------------------------------------
+  Widget _buildGuestsSection(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    StaffCapabilitiesProvider capProvider,
+  ) {
+    if (!capProvider.can('view_guests', event.id)) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: AppEmptyState(
+          icon: Icons.lock_outline_rounded,
+          title: isRtl ? 'عرض الضيوف غير متاح' : 'Guest List Restricted',
+          description: isRtl
+              ? 'ليس لديك صلاحية عرض قائمة الضيوف في هذه الفعالية. يرجى التواصل مع مشرفك.'
+              : 'You do not have permission to view guests for this event.',
+        ),
+      );
+    }
+
+    final canViewPhones = capProvider.can('view_phone_numbers', event.id);
+    final canCheckIn = capProvider.can('scan_tickets', event.id) ||
+        capProvider.can('manual_checkin', event.id);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Search bar
+        AppTextField(
+          name: 'guest_search',
+          controller: _guestSearchController,
+          hintText: l10n.searchGuestsHint,
+          prefixIcon: Icons.search_rounded,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 10),
+
+        // Filter chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              AppFilterChip(
+                label: l10n.guestFilterAll,
+                isSelected: _guestFilter == 'all',
+                onTap: () => setState(() => _guestFilter = 'all'),
+              ),
+              const SizedBox(width: 8),
+              AppFilterChip(
+                label: l10n.guestFilterArrived,
+                isSelected: _guestFilter == 'arrived',
+                onTap: () => setState(() => _guestFilter = 'arrived'),
+              ),
+              const SizedBox(width: 8),
+              AppFilterChip(
+                label: l10n.guestFilterNotArrived,
+                isSelected: _guestFilter == 'not_arrived',
+                onTap: () => setState(() => _guestFilter = 'not_arrived'),
+              ),
+              const SizedBox(width: 8),
+              AppFilterChip(
+                label: l10n.guestFilterConfirmed,
+                isSelected: _guestFilter == 'confirmed',
+                onTap: () => setState(() => _guestFilter = 'confirmed'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        StreamBuilder<List<LocalEventGuest>>(
+          stream: db.watchGuestsForEvent(event.id),
+          builder: (context, snapshot) {
+            final allGuests = snapshot.data ?? [];
+            final query = _guestSearchController.text.trim().toLowerCase();
+
+            final filtered = allGuests.where((g) {
+              if (query.isNotEmpty) {
+                final matchName = g.name.toLowerCase().contains(query);
+                final matchPhone = g.phone.toLowerCase().contains(query);
+                if (!matchName && !matchPhone) return false;
+              }
+              if (_guestFilter == 'arrived' && !g.isCheckedIn) return false;
+              if (_guestFilter == 'not_arrived' && g.isCheckedIn) return false;
+              if (_guestFilter == 'confirmed' && g.rsvpStatus != 'confirmed') return false;
+              return true;
+            }).toList();
+
+            if (filtered.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Center(
+                  child: Text(
+                    isRtl ? 'لا توجد نتائج مطابقة' : 'No matching guests found',
+                    style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                  ),
+                ),
+              );
+            }
+
+            return RepaintBoundary(
+              child: ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: filtered.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final guest = filtered[index];
+                  final displayPhone = canViewPhones
+                      ? guest.phone
+                      : (guest.phone.length > 6
+                          ? '${guest.phone.substring(0, 3)}****${guest.phone.substring(guest.phone.length - 3)}'
+                          : '••••••••');
+
+                  return ElevatedFieldCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundColor: guest.isCheckedIn
+                                ? colors.success.withValues(alpha: 0.15)
+                                : colors.surfaceRaised,
+                            child: Icon(
+                              guest.isCheckedIn ? Icons.check_circle_rounded : Icons.person_outline_rounded,
+                              size: 18,
+                              color: guest.isCheckedIn ? colors.success : colors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  guest.name,
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  displayPhone,
+                                  style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                ),
+                                if (guest.tableNumber?.isNotEmpty == true) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${isRtl ? "طاولة:" : "Table:"} ${guest.tableNumber}',
+                                    style: TextStyle(fontSize: 11, color: colors.accent, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (canCheckIn)
+                            IconButton(
+                              icon: Icon(
+                                guest.isCheckedIn ? Icons.undo_rounded : Icons.check_circle_outline_rounded,
+                                color: guest.isCheckedIn ? colors.warning : colors.success,
+                              ),
+                              tooltip: guest.isCheckedIn ? l10n.undoCheckIn : 'Check-In',
+                              onPressed: () async {
+                                HapticFeedback.lightImpact();
+                                if (guest.isCheckedIn) {
+                                  await db.markGuestNotCheckedIn(guest.id);
+                                } else {
+                                  await db.markGuestCheckedIn(guest.qrToken);
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
           },
         ),
-        if (canViewGuests)
-          _buildActionChip(
-            icon: Icons.people_outline_rounded,
-            label: isRtl ? 'قائمة الضيوف' : 'Guest List',
-            onTap: () {
-              HapticFeedback.lightImpact();
-              widget.onNavigateTab?.call(3);
-            },
-          ),
-        if (canManual)
-          _buildActionChip(
-            icon: Icons.search_rounded,
-            label: isRtl ? 'بحث يدوي' : 'Manual Lookup',
-            onTap: () {
-              HapticFeedback.lightImpact();
-              ManualLookupSheet.show(context, eventId: event.id);
-            },
-          ),
       ],
     );
   }
 
-  Widget _buildActionChip({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-    bool isPrimary = false,
-  }) {
-    final colors = context.colors;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: isPrimary ? colors.accent : colors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isPrimary ? colors.accent : colors.border,
+  // -------------------------------------------------------------
+  // SECTION: TASKS (EMBEDDED TASKS LIST)
+  // -------------------------------------------------------------
+  Widget _buildTasksSection(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    AuthProvider auth,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Task filter chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              AppFilterChip(
+                label: isRtl ? 'الكل' : 'All',
+                isSelected: _taskFilter == 'all',
+                onTap: () => setState(() => _taskFilter = 'all'),
+              ),
+              const SizedBox(width: 8),
+              AppFilterChip(
+                label: isRtl ? 'مهامي' : 'My Tasks',
+                isSelected: _taskFilter == 'mine',
+                onTap: () => setState(() => _taskFilter = 'mine'),
+              ),
+              const SizedBox(width: 8),
+              AppFilterChip(
+                label: isRtl ? 'غير مسندة' : 'Unassigned',
+                isSelected: _taskFilter == 'unassigned',
+                onTap: () => setState(() => _taskFilter = 'unassigned'),
+              ),
+            ],
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isPrimary ? Colors.white : colors.accent,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: isPrimary ? Colors.white : colors.textPrimary,
+        const SizedBox(height: 14),
+
+        StreamBuilder<LocalEventAssignment?>(
+          stream: db.watchAssignmentForEvent(event.id),
+          builder: (context, assignSnapshot) {
+            final myStaffId = assignSnapshot.data?.staffId;
+            return StreamBuilder<List<LocalTask>>(
+              stream: db.watchTasksForEvent(event.id),
+              builder: (context, snapshot) {
+                final tasks = snapshot.data ?? [];
+
+                final filtered = tasks.where((t) {
+                  if (_taskFilter == 'mine' && (myStaffId == null || t.assignedToId != myStaffId)) return false;
+                  if (_taskFilter == 'unassigned' && t.assignedToId != null) return false;
+                  return true;
+                }).toList();
+
+            if (filtered.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Center(
+                  child: Text(
+                    l10n.noAssignedTasks,
+                    style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                  ),
+                ),
+              );
+            }
+
+            return RepaintBoundary(
+              child: ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: filtered.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final task = filtered[index];
+
+                  return ElevatedFieldCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              task.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                              color: task.isCompleted ? colors.success : colors.textSecondary,
+                            ),
+                            onPressed: () async {
+                              HapticFeedback.lightImpact();
+                              await (db.update(db.tasksTable)..where((t) => t.id.equals(task.id))).write(
+                                TasksTableCompanion(
+                                  isCompleted: Value(!task.isCompleted),
+                                  completedAt: Value(!task.isCompleted ? DateTime.now() : null),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  task.title,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: task.isCompleted ? colors.textSecondary : colors.textPrimary,
+                                    decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                                  ),
+                                ),
+                                if (task.dueDate != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    DateFormat('MMM d, h:mm a').format(task.dueDate!),
+                                    style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: colors.accent.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              task.priority.toUpperCase(),
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: colors.accent),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
-            ),
-          ],
+            );
+          },
+        );
+      },
+    ),
+  ],
+);
+  }
+
+  // -------------------------------------------------------------
+  // SECTION: TEAM (TEAMMATES ON GATES & SUPERVISOR GATES OVERVIEW)
+  // -------------------------------------------------------------
+  Widget _buildTeamSection(
+    BuildContext context,
+    AppDatabase db,
+    LocalEvent event,
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+    bool isSupervisor,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (isSupervisor) ...[
+          _buildSupervisorGatesOverview(context, db, event.id, colors, isRtl),
+          const SizedBox(height: 16),
+        ],
+
+        Text(
+          isRtl ? 'جميع موظفي الفعالية' : 'All Event Staff',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
         ),
-      ),
+        const SizedBox(height: 10),
+
+        StreamBuilder<List<LocalEventAssignment>>(
+          stream: db.watchAssignmentsForEvent(event.id),
+          builder: (context, snapshot) {
+            final assignments = snapshot.data ?? [];
+            if (assignments.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Center(
+                  child: Text(
+                    isRtl ? 'لا يوجد موظفون مسجلون لهذه الفعالية' : 'No staff registered for this event',
+                    style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                  ),
+                ),
+              );
+            }
+
+            // Group by gate
+            final grouped = <String, List<LocalEventAssignment>>{};
+            for (final a in assignments) {
+              final gate = a.gateName.isNotEmpty ? a.gateName : (isRtl ? 'البوابة الرئيسية' : 'Main Gate');
+              grouped.putIfAbsent(gate, () => []).add(a);
+            }
+
+            return RepaintBoundary(
+              child: Column(
+                children: grouped.entries.map((entry) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: ElevatedFieldCard(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.meeting_room_outlined, size: 16, color: colors.accent),
+                                const SizedBox(width: 6),
+                                Text(
+                                  entry.key,
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            ...entry.value.map((staff) {
+                              final isDeclined = staff.responseStatus == 'declined';
+
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 13,
+                                      backgroundColor: isDeclined
+                                          ? const Color(0xFFE74C3C).withValues(alpha: 0.15)
+                                          : colors.accent.withValues(alpha: 0.15),
+                                      child: Text(
+                                        staff.staffName.isNotEmpty ? staff.staffName[0] : 'S',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDeclined ? const Color(0xFFE74C3C) : colors.accent,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        staff.staffName,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: isDeclined ? colors.textSecondary : colors.textPrimary,
+                                          decoration: isDeclined ? TextDecoration.lineThrough : null,
+                                        ),
+                                      ),
+                                    ),
+                                    if (isDeclined)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFE74C3C).withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          isRtl ? 'معتذر' : 'Declined',
+                                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFE74C3C)),
+                                        ),
+                                      )
+                                    else if (staff.staffPhone.isNotEmpty) ...[
+                                      IconButton(
+                                        icon: Icon(Icons.phone_outlined, size: 16, color: colors.accent),
+                                        onPressed: () => ExternalLauncher.openPhone(staff.staffPhone, context: context),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16, color: Color(0xFF25D366)),
+                                        onPressed: () => ExternalLauncher.openWhatsAppChat(staff.staffPhone, '', context: context),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -800,10 +2008,9 @@ class _TodayViewState extends State<TodayView> {
     BuildContext context,
     AppDatabase db,
     int eventId,
+    AppColors colors,
+    bool isRtl,
   ) {
-    final colors = context.colors;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
     return FutureBuilder<Map<String, int>>(
       future: db.getGateCheckInCounts(eventId),
       builder: (context, snapshot) {
@@ -818,19 +2025,11 @@ class _TodayViewState extends State<TodayView> {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 18,
-                      color: colors.success,
-                    ),
+                    Icon(Icons.shield_outlined, size: 18, color: colors.success),
                     const SizedBox(width: 8),
                     Text(
                       isRtl ? 'نظرة عامة على البوابات' : 'Gates Overview',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: colors.textPrimary,
-                      ),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
                     ),
                   ],
                 ),
@@ -841,37 +2040,20 @@ class _TodayViewState extends State<TodayView> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.meeting_room_outlined,
-                            size: 16,
-                            color: colors.textSecondary,
-                          ),
+                          Icon(Icons.meeting_room_outlined, size: 16, color: colors.textSecondary),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
-                              e.key,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: colors.textPrimary,
-                              ),
-                            ),
+                            child: Text(e.key, style: TextStyle(fontSize: 13, color: colors.textPrimary)),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
                               color: colors.accent.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               '${e.value} ${isRtl ? "ضيف" : "guests"}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: colors.accent,
-                              ),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent),
                             ),
                           ),
                         ],
@@ -890,10 +2072,9 @@ class _TodayViewState extends State<TodayView> {
   Widget _buildSyncStatusChip(
     BuildContext context,
     CheckInSyncService checkInSync,
+    AppColors colors,
+    bool isRtl,
   ) {
-    final colors = context.colors;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
     return StreamBuilder<int>(
       stream: checkInSync.watchPendingScansCount(),
       builder: (context, snapshot) {
@@ -915,31 +2096,19 @@ class _TodayViewState extends State<TodayView> {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.cloud_upload_outlined,
-                  size: 18,
-                  color: colors.warning,
-                ),
+                Icon(Icons.cloud_upload_outlined, size: 18, color: colors.warning),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     isRtl
                         ? 'يوجد $count عمليات مسح بانتظار الرفع'
                         : '$count scans waiting to upload',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: colors.warning,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.warning),
                   ),
                 ),
                 Text(
                   isRtl ? 'اضغط للمزامنة' : 'Tap to sync',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: colors.warning,
-                  ),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.warning),
                 ),
               ],
             ),

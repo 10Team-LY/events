@@ -264,6 +264,17 @@ class MyEventAssignmentsTable extends Table {
   DateTimeColumn get shiftStart => dateTime().nullable()();
   DateTimeColumn get shiftEnd => dateTime().nullable()();
   TextColumn get instructions => text().withDefault(const Constant(''))();
+  TextColumn get responseStatus =>
+      text().withDefault(const Constant('accepted'))();
+  TextColumn get declineReasonCode => text().nullable()();
+  TextColumn get declineNote => text().nullable()();
+  DateTimeColumn get declinedAt => dateTime().nullable()();
+  DateTimeColumn get respondedAt => dateTime().nullable()();
+  DateTimeColumn get notifiedAt => dateTime().nullable()();
+  DateTimeColumn get seenAt => dateTime().nullable()();
+  TextColumn get staffName => text().withDefault(const Constant(''))();
+  TextColumn get staffPhone => text().withDefault(const Constant(''))();
+  IntColumn get replacedById => integer().nullable()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
@@ -378,6 +389,23 @@ class NotificationsTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('LocalEventDraft')
+class EventDraftsTable extends Table {
+  @override
+  String? get tableName => 'event_drafts';
+
+  TextColumn get draftId => text()(); // UUID v4, acts as draft ID and idempotency key
+  TextColumn get payloadJson => text().withDefault(const Constant('{}'))();
+  IntColumn get currentStep => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  TextColumn get tenantSlug => text()();
+  TextColumn get sourceContext => text().nullable()(); // JSON string for calendar slot prefill
+
+  @override
+  Set<Column> get primaryKey => {draftId};
+}
+
 // ==========================================
 // DRIFT DATABASE IMPLEMENTATION
 // ==========================================
@@ -401,13 +429,14 @@ class NotificationsTable extends Table {
     OutboxMutationsTable,
     LoadedRangesTable,
     NotificationsTable,
+    EventDraftsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 8;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -460,6 +489,21 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_checkin_logs_guest ON checkin_logs (guest_id);',
           );
+        }
+        if (from < 7) {
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN response_status TEXT NOT NULL DEFAULT 'accepted';");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN decline_reason_code TEXT;");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN decline_note TEXT;");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN declined_at INTEGER;");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN responded_at INTEGER;");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN notified_at INTEGER;");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN seen_at INTEGER;");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN staff_name TEXT NOT NULL DEFAULT '';");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN staff_phone TEXT NOT NULL DEFAULT '';");
+          await customStatement("ALTER TABLE my_event_assignments ADD COLUMN replaced_by_id INTEGER;");
+        }
+        if (from < 8) {
+          await m.createTable(eventDraftsTable);
         }
       }
     },
@@ -915,6 +959,16 @@ class AppDatabase extends _$AppDatabase {
                 shiftStart: Value(_parseDateTime(m['shift_start'])),
                 shiftEnd: Value(_parseDateTime(m['shift_end'])),
                 instructions: Value(m['instructions']?.toString() ?? ''),
+                responseStatus: Value(m['response_status']?.toString() ?? 'accepted'),
+                declineReasonCode: Value(m['decline_reason_code']?.toString()),
+                declineNote: Value(m['decline_note']?.toString()),
+                declinedAt: Value(_parseDateTime(m['declined_at'])),
+                respondedAt: Value(_parseDateTime(m['responded_at'])),
+                notifiedAt: Value(_parseDateTime(m['notified_at'])),
+                seenAt: Value(_parseDateTime(m['seen_at'])),
+                staffName: Value(m['staff_name']?.toString() ?? ''),
+                staffPhone: Value(m['staff_phone']?.toString() ?? ''),
+                replacedById: Value(_parseNullableInt(m['replaced_by'])),
                 version: Value(_parseInt(m['version'], 1)),
                 updatedAt: Value(_parseDateTime(m['updated_at'])),
               );
@@ -985,6 +1039,38 @@ class AppDatabase extends _$AppDatabase {
   }
 
   // ---------- REACTIVE UI STREAMS ----------
+
+  // ---------- LOCAL EVENT DRAFTS ----------
+
+  Future<void> saveDraft(EventDraftsTableCompanion draft) async {
+    await into(eventDraftsTable).insertOnConflictUpdate(draft);
+  }
+
+  Future<LocalEventDraft?> getDraft(String draftId) {
+    return (select(eventDraftsTable)..where((t) => t.draftId.equals(draftId))).getSingleOrNull();
+  }
+
+  Future<void> deleteDraft(String draftId) async {
+    await (delete(eventDraftsTable)..where((t) => t.draftId.equals(draftId))).go();
+  }
+
+  Stream<List<LocalEventDraft>> watchDrafts({String? tenantSlug}) {
+    final query = select(eventDraftsTable);
+    if (tenantSlug != null && tenantSlug.isNotEmpty) {
+      query.where((t) => t.tenantSlug.equals(tenantSlug));
+    }
+    query.orderBy([(t) => OrderingTerm(expression: t.updatedAt, mode: OrderingMode.desc)]);
+    return query.watch();
+  }
+
+  Future<List<LocalEventDraft>> getDrafts({String? tenantSlug}) {
+    final query = select(eventDraftsTable);
+    if (tenantSlug != null && tenantSlug.isNotEmpty) {
+      query.where((t) => t.tenantSlug.equals(tenantSlug));
+    }
+    query.orderBy([(t) => OrderingTerm(expression: t.updatedAt, mode: OrderingMode.desc)]);
+    return query.get();
+  }
 
   Stream<List<LocalEvent>> watchEvents() {
     debugPrint('[LOCAL_READ] Table: events');
@@ -1221,6 +1307,10 @@ class AppDatabase extends _$AppDatabase {
           ]))
         .watch();
   }
+
+  Stream<List<LocalTask>> watchTasksForEvent(int eventId) => watchTasks(eventId);
+  Stream<List<LocalEventGuest>> watchGuestsForEvent(int eventId) => watchEventGuests(eventId);
+  Stream<List<LocalTable>> watchTablesForEvent(int eventId) => watchTables(eventId);
 
   Stream<List<LocalStaffShift>> watchStaffShifts(int eventId) {
     return (select(staffShiftsTable)
@@ -1638,6 +1728,86 @@ class AppDatabase extends _$AppDatabase {
     return (select(myEventAssignmentsTable)
           ..where((t) => t.eventId.equals(eventId)))
         .watchSingleOrNull();
+  }
+
+  Stream<List<LocalEventAssignment>> watchAssignmentsForEvent(int eventId) {
+    debugPrint('[LOCAL_READ] Table: my_event_assignments for event: $eventId');
+    return (select(myEventAssignmentsTable)
+          ..where((t) => t.eventId.equals(eventId))
+          ..orderBy([(t) => OrderingTerm.asc(t.staffName)]))
+        .watch();
+  }
+
+  Future<List<LocalEventAssignment>> getAssignmentsForEvent(int eventId) {
+    return (select(myEventAssignmentsTable)
+          ..where((t) => t.eventId.equals(eventId)))
+        .get();
+  }
+
+  Stream<int> watchDeclinedStaffCount(int eventId) {
+    return (select(myEventAssignmentsTable)
+          ..where((t) =>
+              t.eventId.equals(eventId) & t.responseStatus.equals('declined')))
+        .watch()
+        .map((list) => list.length);
+  }
+
+  Future<void> markAssignmentSeenLocal(int eventId, {int? staffId}) async {
+    final now = DateTime.now();
+    final query = update(myEventAssignmentsTable)
+      ..where((t) {
+        var pred = t.eventId.equals(eventId);
+        if (staffId != null) {
+          pred = pred & t.staffId.equals(staffId);
+        }
+        return pred;
+      });
+    await query.write(MyEventAssignmentsTableCompanion(
+      seenAt: Value(now),
+    ));
+  }
+
+  Future<void> declineAssignmentLocal(
+    int eventId, {
+    required String reasonCode,
+    String? note,
+    int? staffId,
+  }) async {
+    final now = DateTime.now();
+    final query = update(myEventAssignmentsTable)
+      ..where((t) {
+        var pred = t.eventId.equals(eventId);
+        if (staffId != null) {
+          pred = pred & t.staffId.equals(staffId);
+        }
+        return pred;
+      });
+    await query.write(MyEventAssignmentsTableCompanion(
+      responseStatus: const Value('declined'),
+      declineReasonCode: Value(reasonCode),
+      declineNote: Value(note ?? ''),
+      declinedAt: Value(now),
+      respondedAt: Value(now),
+    ));
+
+    // Optimistically remove the event from the local cached events table so it disappears immediately from Today/Events
+    await (delete(eventsTable)..where((t) => t.id.equals(eventId))).go();
+  }
+
+  Future<void> acceptAssignmentLocal(int eventId, {int? staffId}) async {
+    final now = DateTime.now();
+    final query = update(myEventAssignmentsTable)
+      ..where((t) {
+        var pred = t.eventId.equals(eventId);
+        if (staffId != null) {
+          pred = pred & t.staffId.equals(staffId);
+        }
+        return pred;
+      });
+    await query.write(MyEventAssignmentsTableCompanion(
+      responseStatus: const Value('accepted'),
+      respondedAt: Value(now),
+    ));
   }
 
   Future<void> upsertMyAssignment(MyEventAssignmentsTableCompanion assignment) {

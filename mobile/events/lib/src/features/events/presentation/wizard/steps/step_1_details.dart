@@ -1,41 +1,26 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:events/src/core/network/api_error_parser.dart';
+
+import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
-import 'package:events/src/features/home/data/models/event_summary_model.dart';
+import 'package:events/src/features/events/presentation/wizard/providers/event_wizard_provider.dart';
+import 'package:events/src/features/events/presentation/wizard/widgets/duration_picker_chips.dart';
+import 'package:events/src/features/events/presentation/wizard/widgets/venue_conflict_banner.dart';
+import 'package:events/src/features/events/wizard/domain/venue_conflict_engine.dart';
 import 'package:events/src/features/home/data/models/venue_model.dart';
 import 'package:events/src/features/venues/presentation/providers/venues_provider.dart';
 import 'package:events/src/features/venues/presentation/screens/venue_form_screen.dart';
 import 'package:events/src/features/venues/presentation/screens/venue_picker_screen.dart';
-import 'package:events/src/features/events/data/repositories/events_repository.dart';
-import '../widgets/duration_picker_chips.dart';
-import '../widgets/venue_conflict_banner.dart';
 
 class Step1DetailsView extends StatefulWidget {
-  final EventSummaryModel? initialEvent;
-  final int? initialVenueId;
-  final DateTime? initialDate;
-  final TimeOfDay? initialStartTime;
-  final Duration? initialDuration;
-  final bool fromCalendar;
-  final ValueChanged<EventSummaryModel> onDraftSaved;
-  final VoidCallback onContinue;
   final VoidCallback onSaveDraftAndExit;
 
   const Step1DetailsView({
     super.key,
-    this.initialEvent,
-    this.initialVenueId,
-    this.initialDate,
-    this.initialStartTime,
-    this.initialDuration,
-    this.fromCalendar = false,
-    required this.onDraftSaved,
-    required this.onContinue,
     required this.onSaveDraftAndExit,
   });
 
@@ -60,52 +45,45 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
   List<Map<String, dynamic>> _nextAvailableSlots = [];
   Timer? _debounceTimer;
 
-  bool _isSaving = false;
-
   @override
   void initState() {
     super.initState();
-    final ev = widget.initialEvent;
-    _titleCtrl = TextEditingController(text: ev?.title ?? '');
-    _descCtrl = TextEditingController(text: ev?.description ?? '');
+    final prov = context.read<EventWizardProvider>();
+    final payload = prov.payload;
 
-    if (ev != null) {
-      _startDate = ev.date;
-      _startTime = TimeOfDay.fromDateTime(ev.date);
-      if (ev.endsAt != null) {
-        final diff = ev.endsAt!.difference(ev.date);
+    _titleCtrl = TextEditingController(text: payload.title);
+    _descCtrl = TextEditingController(text: payload.description);
+
+    if (payload.date != null) {
+      _startDate = payload.date;
+      _startTime = TimeOfDay.fromDateTime(payload.date!);
+      if (payload.endsAt != null) {
+        final diff = payload.endsAt!.difference(payload.date!);
         if (diff.inMinutes > 0) {
           _selectedDuration = diff;
-          _isCustomDuration = !DurationPickerChips.presetHours.contains(diff.inHours) || diff.inMinutes % 60 != 0;
+          _isCustomDuration = !DurationPickerChips.presetHours.contains(diff.inHours) ||
+              diff.inMinutes % 60 != 0;
         }
       }
-      _selectedVenue = ev.venue;
     } else {
-      if (widget.initialDate != null) {
-        _startDate = widget.initialDate;
-      } else {
-        final tomorrow = DateTime.now().add(const Duration(days: 1));
-        _startDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
-      }
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      _startDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+      _startTime = const TimeOfDay(hour: 18, minute: 0);
+    }
 
-      if (widget.initialStartTime != null) {
-        _startTime = widget.initialStartTime;
-      } else {
-        _startTime = const TimeOfDay(hour: 18, minute: 0);
-      }
-
-      if (widget.initialDuration != null) {
-        _selectedDuration = widget.initialDuration!;
-        _isCustomDuration = !DurationPickerChips.presetHours.contains(widget.initialDuration!.inHours) ||
-            widget.initialDuration!.inMinutes % 60 != 0;
-      }
-
-      if (widget.initialVenueId != null) {
-        final venuesProv = context.read<VenuesProvider>();
-        final match = venuesProv.allVenues.where((v) => v.id == widget.initialVenueId).firstOrNull;
-        if (match != null) {
-          _selectedVenue = match;
-        }
+    if (payload.venueId != null) {
+      final venuesProv = context.read<VenuesProvider>();
+      final match = venuesProv.allVenues.where((v) => v.id == payload.venueId).firstOrNull;
+      if (match != null) {
+        _selectedVenue = match;
+      } else if (payload.venueName.isNotEmpty) {
+        _selectedVenue = VenueModel(
+          id: payload.venueId!,
+          name: payload.venueName,
+          address: payload.venueAddress,
+          city: '',
+          isActive: true,
+        );
       }
     }
 
@@ -141,7 +119,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
 
   void _onScheduleOrVenueChanged() {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 350), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       _checkVenueAvailability();
     });
   }
@@ -163,29 +141,47 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
     setState(() => _isCheckingConflict = true);
 
     try {
-      final repo = context.read<EventsRepository>();
-      final results = await repo.fetchVenueAvailability(startsAt: start, endsAt: end);
+      final db = context.read<AppDatabase>();
+      final allEvents = await db.getEvents();
 
       if (!mounted) return;
 
-      Map<String, dynamic>? conflict;
-      List<Map<String, dynamic>> slots = [];
+      final conflicts = VenueConflictEngine.findConflicts(
+        venueId: venue.id,
+        start: start,
+        end: end,
+        events: allEvents,
+      );
 
-      for (final item in results) {
-        if (item['id'] == venue.id && item['is_available'] == false) {
-          conflict = item['conflicting_event'] as Map<String, dynamic>?;
-          if (item['next_available_slots'] is List) {
-            slots = List<Map<String, dynamic>>.from(item['next_available_slots']);
-          }
-          break;
-        }
+      if (conflicts.isNotEmpty) {
+        final firstConflict = conflicts.first;
+        final nextSlots = VenueConflictEngine.findNextAvailableSlots(
+          venueId: venue.id,
+          duration: _selectedDuration,
+          preferredStart: start,
+          events: allEvents,
+        );
+
+        setState(() {
+          _isCheckingConflict = false;
+          _conflictingEvent = {
+            'id': firstConflict.id,
+            'title': firstConflict.title,
+            'date': firstConflict.date.toIso8601String(),
+            'ends_at': firstConflict.endsAt?.toIso8601String(),
+          };
+          _nextAvailableSlots = nextSlots.map((s) => {
+            'starts_at': s.startsAt.toIso8601String(),
+            'ends_at': s.endsAt.toIso8601String(),
+          }).toList();
+        });
+      } else {
+        setState(() {
+          _isCheckingConflict = false;
+          _conflictingEvent = null;
+          _nextAvailableSlots = [];
+        });
       }
-
-      setState(() {
-        _isCheckingConflict = false;
-        _conflictingEvent = conflict;
-        _nextAvailableSlots = slots;
-      });
     } catch (_) {
       if (mounted) {
         setState(() => _isCheckingConflict = false);
@@ -219,165 +215,103 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
   }
 
   Future<void> _pickCustomDuration() async {
-    int hours = _selectedDuration.inHours;
-    int minutes = _selectedDuration.inMinutes % 60;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final ctrl = TextEditingController(text: (_selectedDuration.inMinutes / 60).toStringAsFixed(1));
 
-    final result = await showDialog<Duration>(
+    final hours = await showDialog<double>(
       context: context,
-      builder: (ctx) {
-        int tempHours = hours > 0 ? hours : 4;
-        int tempMinutes = minutes;
-        final colors = ctx.colors;
-
-        return StatefulBuilder(
-          builder: (context, setDialogState) => AlertDialog(
-            backgroundColor: colors.surface,
-            title: Text(
-              isRtl ? 'مدة مخصصة' : 'Custom Duration',
-              style: AppTypography.headlineSm.copyWith(color: colors.textPrimary),
-            ),
-            content: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                DropdownButton<int>(
-                  value: tempHours,
-                  dropdownColor: colors.surfaceRaised,
-                  items: List.generate(24, (i) => i + 1)
-                      .map((h) => DropdownMenuItem(
-                            value: h,
-                            child: Text(
-                              isRtl ? '$h ساعات' : '$h hours',
-                              style: TextStyle(color: colors.textPrimary),
-                            ),
-                          ))
-                      .toList(),
-                  onChanged: (val) {
-                    if (val != null) setDialogState(() => tempHours = val);
-                  },
-                ),
-                const SizedBox(width: 16),
-                DropdownButton<int>(
-                  value: tempMinutes,
-                  dropdownColor: colors.surfaceRaised,
-                  items: [0, 15, 30, 45]
-                      .map((m) => DropdownMenuItem(
-                            value: m,
-                            child: Text(
-                              isRtl ? '$m دقيقة' : '$m mins',
-                              style: TextStyle(color: colors.textPrimary),
-                            ),
-                          ))
-                      .toList(),
-                  onChanged: (val) {
-                    if (val != null) setDialogState(() => tempMinutes = val);
-                  },
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(
-                  isRtl ? 'إلغاء' : 'Cancel',
-                  style: TextStyle(color: colors.textSecondary),
-                ),
-              ),
-              AppButton(
-                label: isRtl ? 'تحديد' : 'Set',
-                onPressed: () => Navigator.of(ctx).pop(Duration(hours: tempHours, minutes: tempMinutes)),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        backgroundColor: context.colors.surface,
+        title: Text(
+          isRtl ? 'مدة مخصصة (بالساعات)' : 'Custom Duration (Hours)',
+          style: TextStyle(color: context.colors.textPrimary),
+        ),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: const TextInputKeybTypeWithOptions(decimal: true),
+          style: TextStyle(color: context.colors.textPrimary),
+          decoration: InputDecoration(
+            hintText: 'e.g., 2.5',
+            hintStyle: TextStyle(color: context.colors.textSecondary),
+            suffixText: isRtl ? 'ساعة' : 'hours',
           ),
-        );
-      },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(isRtl ? 'إلغاء' : 'Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final parsed = double.tryParse(ctrl.text.trim());
+              if (parsed != null && parsed > 0 && parsed <= 24) {
+                Navigator.of(ctx).pop(parsed);
+              }
+            },
+            child: Text(isRtl ? 'تطبيق' : 'Apply'),
+          ),
+        ],
+      ),
     );
 
-    if (result != null && mounted) {
+    if (hours != null && mounted) {
+      final totalMinutes = (hours * 60).round();
       setState(() {
-        _selectedDuration = result;
+        _selectedDuration = Duration(minutes: totalMinutes);
         _isCustomDuration = true;
       });
       _onScheduleOrVenueChanged();
     }
   }
 
-  Future<void> _openCreateVenue() async {
-    final newVenue = await Navigator.of(context).push<VenueModel>(
-      MaterialPageRoute(builder: (_) => const VenueFormScreen()),
-    );
-    if (newVenue != null && mounted) {
-      setState(() => _selectedVenue = newVenue);
-      _onScheduleOrVenueChanged();
-    }
-  }
-
   Future<void> _openVenuePicker() async {
-    final picked = await VenuePickerScreen.push(
+    final result = await VenuePickerScreen.pick(
       context,
       initialVenueId: _selectedVenue?.id,
     );
-    if (picked != null && mounted) {
-      setState(() => _selectedVenue = picked);
+    if (result != null && mounted) {
+      setState(() => _selectedVenue = result);
       _onScheduleOrVenueChanged();
     }
   }
 
-  Future<EventSummaryModel?> _saveDraft({required int nextStep}) async {
-    if (!_formKey.currentState!.validate()) return null;
-
-    final start = _computedStart;
-    final end = _computedEnd;
-
-    if (start == null || end == null) {
-      final isRtl = Directionality.of(context) == TextDirection.rtl;
-      AppToast.error(context, isRtl ? 'يرجى تحديد تاريخ ووقت بدء صحيحين' : 'Please select valid start date and time');
-      return null;
+  Future<void> _openCreateVenue() async {
+    final created = await Navigator.of(context).push<VenueModel>(
+      MaterialPageRoute(
+        builder: (_) => const VenueFormScreen(),
+      ),
+    );
+    if (created != null && mounted) {
+      setState(() => _selectedVenue = created);
+      _onScheduleOrVenueChanged();
     }
+  }
 
-    setState(() => _isSaving = true);
-
-    try {
-      final repo = context.read<EventsRepository>();
-      final ev = widget.initialEvent;
-
-      final payload = <String, dynamic>{
-        'title': _titleCtrl.text.trim(),
-        'description': _descCtrl.text.trim(),
-        'date': start.toIso8601String(),
-        'ends_at': end.toIso8601String(),
-        'status': 'draft',
-        'wizard_step': nextStep,
-        if (_selectedVenue != null) ...{
-          'venue': _selectedVenue!.id,
-          'venue_name': _selectedVenue!.name,
-          'venue_address': _selectedVenue!.address,
-        },
-      };
-
-      EventSummaryModel saved;
-      if (ev != null && ev.id > 0) {
-        saved = await repo.updateEvent(ev.id, payload);
-      } else {
-        saved = await repo.createEvent(payload);
-      }
-
-      widget.onDraftSaved(saved);
-      return saved;
-    } catch (e) {
-      if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-      return null;
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
-    }
+  void _syncToProvider() {
+    final prov = context.read<EventWizardProvider>();
+    prov.updateDetails(
+      title: _titleCtrl.text.trim(),
+      description: _descCtrl.text.trim(),
+      venueId: _selectedVenue?.id,
+      venueName: _selectedVenue?.name ?? '',
+      venueAddress: _selectedVenue?.address ?? '',
+      date: _computedStart,
+      endsAt: _computedEnd,
+    );
   }
 
   Future<void> _handleContinue() async {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_selectedVenue == null) {
+      AppToast.warning(
+        context,
+        isRtl ? 'يرجى اختيار القاعة أولاً' : 'Please select a venue first',
+      );
+      return;
+    }
+
     if (_conflictingEvent != null) {
       AppToast.warning(
         context,
@@ -385,17 +319,15 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
       );
       return;
     }
-    final saved = await _saveDraft(nextStep: 2);
-    if (saved != null && mounted) {
-      widget.onContinue();
-    }
+
+    _syncToProvider();
+    context.read<EventWizardProvider>().nextStep();
   }
 
   Future<void> _handleSaveDraftAndExit() async {
-    final saved = await _saveDraft(nextStep: 1);
-    if (saved != null && mounted) {
-      widget.onSaveDraftAndExit();
-    }
+    _syncToProvider();
+    await context.read<EventWizardProvider>().saveDraftNow();
+    widget.onSaveDraftAndExit();
   }
 
   @override
@@ -405,7 +337,6 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
     final venuesProv = context.watch<VenuesProvider>();
     final venues = venuesProv.allVenues;
 
-    // Ensure selected venue is matched with venues list
     if (_selectedVenue != null && venues.isNotEmpty) {
       final match = venues.where((v) => v.id == _selectedVenue!.id);
       if (match.isNotEmpty) {
@@ -425,7 +356,6 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Event Title
           Text(
             isRtl ? 'عنوان الحدث *' : 'Event Title *',
             style: AppTypography.labelMd.copyWith(
@@ -461,10 +391,10 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
               }
               return null;
             },
+            onChanged: (text) => _syncToProvider(),
           ),
           const SizedBox(height: 18),
 
-          // Date & Start Time Pickers
           Row(
             children: [
               Expanded(
@@ -556,7 +486,6 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
           ),
           const SizedBox(height: 18),
 
-          // Duration Chips
           DurationPickerChips(
             selectedDuration: _selectedDuration,
             startDate: _startDate,
@@ -573,7 +502,6 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
           ),
           const SizedBox(height: 18),
 
-          // Venue Selection
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -749,7 +677,6 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
               ),
             ),
 
-          // Conflict Banner
           if (_conflictingEvent != null && _selectedVenue != null)
             VenueConflictBanner(
               venueName: _selectedVenue!.name,
@@ -770,16 +697,14 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
 
           const SizedBox(height: 24),
 
-          // Action Buttons
           AppButton(
             label: isRtl ? 'المتابعة إلى الفريق' : 'Continue to Team',
-            isLoading: _isSaving,
             onPressed: _handleContinue,
           ),
           const SizedBox(height: 10),
           Center(
             child: TextButton(
-              onPressed: _isSaving ? null : _handleSaveDraftAndExit,
+              onPressed: _handleSaveDraftAndExit,
               child: Text(
                 isRtl ? 'حفظ كمسودة وخروج' : 'Save draft & exit',
                 style: TextStyle(

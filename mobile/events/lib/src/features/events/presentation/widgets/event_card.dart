@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/utils/countdown_formatter.dart';
 import '../../../../core/widgets/app_stacked_bar.dart';
 import '../../../../core/widgets/elevated_card.dart';
@@ -134,6 +136,50 @@ class EventCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
+
+              // Decline Alert Badge for Organizers
+              Consumer<AppDatabase?>(
+                builder: (context, db, _) {
+                  if (db == null) return const SizedBox.shrink();
+                  return StreamBuilder<int>(
+                    stream: db.watchDeclinedStaffCount(event.id),
+                    builder: (context, snapshot) {
+                      final count = snapshot.data ?? 0;
+                      if (count == 0) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE74C3C).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: const Color(0xFFE74C3C).withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.person_off_rounded, size: 13, color: Color(0xFFE74C3C)),
+                              const SizedBox(width: 5),
+                              Text(
+                                isArabic
+                                    ? '$count موظف اعتذر عن الحضور'
+                                    : '$count staff declined',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFE74C3C),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
 
               // Date & Venue Row
               Row(

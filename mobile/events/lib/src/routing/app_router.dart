@@ -8,6 +8,7 @@ import '../core/network/dio_client.dart';
 import '../core/utils/secure_storage_service.dart';
 import '../core/providers/auth_provider.dart';
 import '../core/database/app_database.dart';
+import '../core/sync/sync_service.dart';
 import '../features/auth/presentation/auth_gate.dart';
 import '../features/auth/presentation/signup_wizard_screen.dart';
 import '../features/auth/presentation/signup_provider.dart';
@@ -69,13 +70,20 @@ extension AppNavigationExtensions on BuildContext {
     go(RouteNames.authGate);
   }
   void pushNewEvent({
+    String? draftId,
     DateTime? initialDate,
     int? initialVenueId,
     TimeOfDay? initialStartTime,
     Duration? initialDuration,
     bool fromCalendar = false,
   }) {
+    // Non-blocking single delta sync before opening wizard
+    try {
+      read<SyncService>().syncDelta();
+    } catch (_) {}
+
     final extra = <String, dynamic>{'fromCalendar': fromCalendar};
+    if (draftId != null) extra['draftId'] = draftId;
     if (initialDate != null) extra['initialDate'] = initialDate;
     if (initialVenueId != null) extra['initialVenueId'] = initialVenueId;
     if (initialStartTime != null) extra['initialStartTime'] = initialStartTime;
@@ -101,18 +109,21 @@ class AppRouter {
 
   static void pushNewEvent(
     BuildContext context, {
+    String? draftId,
     DateTime? initialDate,
     int? initialVenueId,
     TimeOfDay? initialStartTime,
     Duration? initialDuration,
     bool fromCalendar = false,
   }) {
-    final extra = <String, dynamic>{'fromCalendar': fromCalendar};
-    if (initialDate != null) extra['initialDate'] = initialDate;
-    if (initialVenueId != null) extra['initialVenueId'] = initialVenueId;
-    if (initialStartTime != null) extra['initialStartTime'] = initialStartTime;
-    if (initialDuration != null) extra['initialDuration'] = initialDuration;
-    context.push(RouteNames.newEvent, extra: extra);
+    context.pushNewEvent(
+      draftId: draftId,
+      initialDate: initialDate,
+      initialVenueId: initialVenueId,
+      initialStartTime: initialStartTime,
+      initialDuration: initialDuration,
+      fromCalendar: fromCalendar,
+    );
   }
 
   static void pushEventDetails(BuildContext context, int id) {
@@ -222,6 +233,7 @@ class AppRouter {
             return AppPageTransition.fade(
               key: state.pageKey,
               child: EventWizardScreen(
+                draftId: extra?['draftId'] as String? ?? state.uri.queryParameters['draftId'],
                 initialDate: extra?['initialDate'] as DateTime?,
                 initialVenueId: extra?['initialVenueId'] as int?,
                 initialStartTime: extra?['initialStartTime'] as TimeOfDay?,
@@ -247,9 +259,18 @@ class AppRouter {
           name: 'eventDetails',
           pageBuilder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+            final tabParam = state.uri.queryParameters['tab'];
+            final initialTabIndex = tabParam == 'staff'
+                ? 1
+                : (tabParam == 'guests'
+                    ? 2
+                    : (tabParam == 'seating' ? 3 : 0));
             return AppPageTransition.fade(
               key: state.pageKey,
-              child: EventDetailsScreen(eventId: id),
+              child: EventDetailsScreen(
+                eventId: id,
+                initialTabIndex: initialTabIndex,
+              ),
             );
           },
         ),

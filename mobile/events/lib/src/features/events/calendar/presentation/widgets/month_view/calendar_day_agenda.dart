@@ -165,7 +165,11 @@ class CalendarDayAgenda extends StatelessWidget {
     return InkWell(
       onTap: () {
         if (event.isDraft) {
-          context.pushEventSetup(event.id);
+          if (event.draftId != null) {
+            context.pushNewEvent(draftId: event.draftId);
+          } else {
+            context.pushEventSetup(event.id);
+          }
         } else {
           EventDetailsScreen.push(
             context,

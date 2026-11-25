@@ -17,11 +17,13 @@ import '../../../guests/data/repositories/guest_repository.dart';
 import '../../../guests/presentation/providers/directory_guests_provider.dart';
 import '../../../guests/presentation/widgets/add_guests_sheet.dart';
 import '../providers/events_provider.dart';
+import '../../wizard/domain/event_draft_models.dart';
 
 class SelectGuestsSheet extends StatefulWidget {
   final int eventId;
   final Set<String> existingPhones;
   final VoidCallback? onGuestsAdded;
+  final ValueChanged<List<DraftGuest>>? onDraftGuestsSelected;
   final int initialTab;
 
   const SelectGuestsSheet({
@@ -29,6 +31,7 @@ class SelectGuestsSheet extends StatefulWidget {
     required this.eventId,
     this.existingPhones = const {},
     this.onGuestsAdded,
+    this.onDraftGuestsSelected,
     this.initialTab = 0,
   });
 
@@ -37,6 +40,7 @@ class SelectGuestsSheet extends StatefulWidget {
     required int eventId,
     Set<String> existingPhones = const {},
     VoidCallback? onGuestsAdded,
+    ValueChanged<List<DraftGuest>>? onDraftGuestsSelected,
     int initialTab = 0,
   }) {
     return showModalBottomSheet(
@@ -47,6 +51,7 @@ class SelectGuestsSheet extends StatefulWidget {
         eventId: eventId,
         existingPhones: existingPhones,
         onGuestsAdded: onGuestsAdded,
+        onDraftGuestsSelected: onDraftGuestsSelected,
         initialTab: initialTab,
       ),
     );
@@ -658,6 +663,72 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
   }
 
   Future<void> _submit() async {
+    if (widget.onDraftGuestsSelected != null) {
+      final db = context.read<AppDatabase>();
+      final allDirGuests = await db.getDirectoryGuests();
+      final dirMap = {for (final g in allDirGuests) g.id: g};
+      final selectedDraftGuests = <DraftGuest>[];
+      final seenPhones = Set<String>.from(widget.existingPhones);
+
+      // 1. Direct guest selections
+      for (final id in _selectedGuestIds) {
+        final g = dirMap[id];
+        if (g != null && !seenPhones.contains(g.phone)) {
+          seenPhones.add(g.phone);
+          selectedDraftGuests.add(DraftGuest(
+            guestId: g.id,
+            snapshotName: g.name,
+            snapshotPhone: g.phone,
+            allowedCompanions: g.defaultCompanions,
+            source: 'directory',
+          ));
+        }
+      }
+
+      // 2. Group selections
+      if (_selectedGroupIds.isNotEmpty) {
+        final memberships = await db.getGuestGroupMemberships();
+        for (final m in memberships) {
+          if (_selectedGroupIds.contains(m.groupId)) {
+            final g = dirMap[m.guestId];
+            if (g != null && !seenPhones.contains(g.phone)) {
+              seenPhones.add(g.phone);
+              selectedDraftGuests.add(DraftGuest(
+                guestId: g.id,
+                snapshotName: g.name,
+                snapshotPhone: g.phone,
+                allowedCompanions: g.defaultCompanions,
+                groupId: m.groupId,
+                source: 'directory',
+              ));
+            }
+          }
+        }
+      }
+
+      // 3. Source event selection
+      if (_selectedSourceEventId != null) {
+        final pastGuests = await db.getEventGuestsForEvent(_selectedSourceEventId!);
+        for (final pg in pastGuests) {
+          if (_onlyConfirmedFromSource && pg.rsvpStatus != 'confirmed') continue;
+          if (!seenPhones.contains(pg.snapshotPhone)) {
+            seenPhones.add(pg.snapshotPhone);
+            selectedDraftGuests.add(DraftGuest(
+              guestId: pg.guestId,
+              snapshotName: pg.snapshotName,
+              snapshotPhone: pg.snapshotPhone,
+              allowedCompanions: pg.allowedCompanions,
+              source: 'directory',
+            ));
+          }
+        }
+      }
+
+      Navigator.of(context).pop();
+      widget.onDraftGuestsSelected!(selectedDraftGuests);
+      return;
+    }
+
     final allowed = await ConnectivityGate.ensureActionAllowed(
       context,
       action: AppAction.createGuest,

@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:events/src/core/network/api_error_parser.dart';
+
+import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/core/theme/app_colors.dart';
-import 'package:events/src/core/widgets/app_toast.dart';
 import 'package:events/src/core/widgets/wizard_step_scaffold.dart';
-import 'package:events/src/features/home/data/models/event_summary_model.dart';
-import 'package:events/src/features/home/presentation/providers/navigation_provider.dart';
 import 'package:events/src/features/events/data/repositories/events_repository.dart';
-import 'package:events/src/routing/app_router.dart';
+import 'package:events/src/features/events/presentation/wizard/providers/event_wizard_provider.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_1_details.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_2_team.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_3_guests.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_4_seating.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_5_review.dart';
+import 'package:events/src/features/events/wizard/domain/event_draft_models.dart';
+import 'package:events/src/features/home/presentation/providers/navigation_provider.dart';
+import 'package:events/src/routing/app_router.dart';
 
-class EventWizardScreen extends StatefulWidget {
+class EventWizardScreen extends StatelessWidget {
   final int? eventId;
+  final String? draftId;
   final int? initialVenueId;
   final DateTime? initialDate;
   final TimeOfDay? initialStartTime;
@@ -26,6 +28,7 @@ class EventWizardScreen extends StatefulWidget {
   const EventWizardScreen({
     super.key,
     this.eventId,
+    this.draftId,
     this.initialVenueId,
     this.initialDate,
     this.initialStartTime,
@@ -33,7 +36,14 @@ class EventWizardScreen extends StatefulWidget {
     this.fromCalendar = false,
   });
 
-  static Future<void> push(BuildContext context, {int? eventId}) {
+  static Future<void> push(
+    BuildContext context, {
+    int? eventId,
+    String? draftId,
+  }) {
+    if (draftId != null) {
+      return context.push('/events/new?draftId=$draftId');
+    }
     if (eventId != null) {
       return context.push('/events/$eventId/setup');
     }
@@ -41,14 +51,50 @@ class EventWizardScreen extends StatefulWidget {
   }
 
   @override
-  State<EventWizardScreen> createState() => _EventWizardScreenState();
+  Widget build(BuildContext context) {
+    DateTime? computedDate = initialDate;
+    DateTime? computedEndsAt;
+    if (initialDate != null) {
+      final hour = initialStartTime?.hour ?? 18;
+      final minute = initialStartTime?.minute ?? 0;
+      computedDate = DateTime(
+        initialDate!.year,
+        initialDate!.month,
+        initialDate!.day,
+        hour,
+        minute,
+      );
+      final duration = initialDuration ?? const Duration(hours: 4);
+      computedEndsAt = computedDate.add(duration);
+    }
+
+    final initialPayload = EventDraftPayload(
+      venueId: initialVenueId,
+      date: computedDate,
+      endsAt: computedEndsAt,
+    );
+
+    return ChangeNotifierProvider<EventWizardProvider>(
+      create: (ctx) => EventWizardProvider(
+        db: ctx.read<AppDatabase>(),
+        repository: ctx.read<EventsRepository>(),
+        initialDraftId: draftId,
+        initialPayload: initialPayload,
+        sourceContext: fromCalendar ? {'from_calendar': true} : null,
+      ),
+      child: const _EventWizardContent(),
+    );
+  }
 }
 
-class _EventWizardScreenState extends State<EventWizardScreen> {
-  int _currentStep = 0;
-  EventSummaryModel? _currentEvent;
-  bool _isLoading = false;
+class _EventWizardContent extends StatefulWidget {
+  const _EventWizardContent();
 
+  @override
+  State<_EventWizardContent> createState() => _EventWizardContentState();
+}
+
+class _EventWizardContentState extends State<_EventWizardContent> {
   static const List<Map<String, String>> _stepsMetadataEn = [
     {
       'title': 'Event Details & Schedule',
@@ -95,57 +141,6 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
     },
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.eventId != null) {
-      _loadDraftEvent(widget.eventId!);
-    }
-  }
-
-  Future<void> _loadDraftEvent(int eventId) async {
-    setState(() => _isLoading = true);
-    try {
-      final repo = context.read<EventsRepository>();
-      final ev = await repo.fetchEvent(eventId);
-      if (mounted) {
-        setState(() {
-          _currentEvent = ev;
-          // Step from backend is 1-indexed (1..5)
-          _currentStep = (ev.wizardStep - 1).clamp(0, 4);
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-    }
-  }
-
-  void _onDraftSaved(EventSummaryModel event) {
-    setState(() => _currentEvent = event);
-  }
-
-  void _nextStep() {
-    if (_currentStep < 4) {
-      setState(() => _currentStep++);
-    }
-  }
-
-  void _prevStep() {
-    if (_currentStep > 0) {
-      setState(() => _currentStep--);
-    } else {
-      _confirmExit();
-    }
-  }
-
-  void _jumpToStep(int step) {
-    setState(() => _currentStep = step.clamp(0, 4));
-  }
-
   Future<void> _confirmExit() async {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
@@ -159,8 +154,8 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
         ),
         content: Text(
           isRtl
-              ? 'سيتم حفظ تقدم المسودة تلقائياً، يمكنك استئناف هذا الإعداد في أي وقت.'
-              : 'Any saved draft progress will be preserved. You can resume this setup anytime.',
+              ? 'سيتم حفظ تقدم المسودة محلياً على هذا الجهاز تلقائياً، ويمكنك استئنافها في أي وقت.'
+              : 'Your draft progress is saved locally on this device. You can resume setup anytime.',
           style: TextStyle(color: colors.textSecondary, fontSize: 13),
         ),
         actions: [
@@ -183,6 +178,7 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
     );
 
     if (shouldExit == true && mounted) {
+      context.read<EventWizardProvider>().saveDraftNow();
       _safeExitToEvents();
     }
   }
@@ -194,79 +190,30 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(RouteNames.authGate);
+      context.go(RouteNames.events);
     }
   }
 
-  Widget _buildStepContent() {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
-    if (_currentStep == 0) {
-      return Step1DetailsView(
-        initialEvent: _currentEvent,
-        initialVenueId: widget.initialVenueId,
-        initialDate: widget.initialDate,
-        initialStartTime: widget.initialStartTime,
-        initialDuration: widget.initialDuration,
-        fromCalendar: widget.fromCalendar,
-        onDraftSaved: _onDraftSaved,
-        onContinue: _nextStep,
-        onSaveDraftAndExit: _safeExitToEvents,
-      );
-    }
-
-    final ev = _currentEvent;
-    if (ev == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Text(
-                isRtl ? 'يرجى إكمال الخطوة الأولى أولاً.' : 'Please complete step 1 first.',
-                style: TextStyle(color: context.colors.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () => setState(() => _currentStep = 0),
-                child: Text(isRtl ? 'الانتقال للخطوة 1' : 'Go to Step 1'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    switch (_currentStep) {
+  Widget _buildStepContent(int currentStep) {
+    switch (currentStep) {
+      case 0:
+        return Step1DetailsView(
+          onSaveDraftAndExit: _safeExitToEvents,
+        );
       case 1:
         return Step2TeamView(
-          currentEvent: ev,
-          onEventUpdated: _onDraftSaved,
-          onContinue: _nextStep,
-          onSkip: _nextStep,
           onSaveDraftAndExit: _safeExitToEvents,
         );
       case 2:
         return Step3GuestsView(
-          currentEvent: ev,
-          onEventUpdated: _onDraftSaved,
-          onContinue: _nextStep,
-          onSkip: _nextStep,
           onSaveDraftAndExit: _safeExitToEvents,
         );
       case 3:
         return Step4SeatingView(
-          currentEvent: ev,
-          onEventUpdated: _onDraftSaved,
-          onContinue: _nextStep,
-          onSkip: _nextStep,
           onSaveDraftAndExit: _safeExitToEvents,
-          onGoBackToGuests: () => setState(() => _currentStep = 2),
         );
       case 4:
         return Step5ReviewView(
-          currentEvent: ev,
-          onJumpToStep: _jumpToStep,
           onPublished: _safeExitToEvents,
         );
       default:
@@ -276,7 +223,8 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
+    final prov = context.watch<EventWizardProvider>();
+    if (prov.isLoading) {
       return const Scaffold(
         body: Center(
           child: CircularProgressIndicator(),
@@ -286,21 +234,33 @@ class _EventWizardScreenState extends State<EventWizardScreen> {
 
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final metaList = isRtl ? _stepsMetadataAr : _stepsMetadataEn;
-    final meta = metaList[_currentStep];
+    final meta = metaList[prov.currentStep];
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _prevStep();
+        if (!didPop) {
+          if (prov.currentStep > 0) {
+            prov.prevStep();
+          } else {
+            _confirmExit();
+          }
+        }
       },
       child: WizardStepScaffold(
-        currentStep: _currentStep,
+        currentStep: prov.currentStep,
         totalSteps: 5,
         title: meta['title']!,
         subtitle: meta['subtitle']!,
-        content: _buildStepContent(),
-        primaryButtonLabel: '', // Managed within step widgets
-        onBackPressed: _prevStep,
+        content: _buildStepContent(prov.currentStep),
+        primaryButtonLabel: '',
+        onBackPressed: () {
+          if (prov.currentStep > 0) {
+            prov.prevStep();
+          } else {
+            _confirmExit();
+          }
+        },
       ),
     );
   }

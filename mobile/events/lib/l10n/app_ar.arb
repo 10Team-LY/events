@@ -1330,5 +1330,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "staffTab": "فريق العمل",
+  "cantMakeIt": "اعتذار عن الحضور",
+  "declineBlockedLiveTitle": "لا يمكن الاعتذار الآن",
+  "declineBlockedLiveBody": "الفعالية جارية حالياً أو انتهت. يرجى التواصل مع منظم الفعالية مباشرة.",
+  "contactOrganizer": "تواصل مع المنظم",
+  "readinessChecklist": "قائمة الجاهزية",
+  "cameraAccessReady": "ماسح الكاميرا جاهز",
+  "cameraAccessPending": "إذن الكاميرا مطلوب",
+  "guestDataDownloaded": "تم حفظ {count} ضيف أوفلاين",
+  "@guestDataDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tablesDataLoaded": "تم تحميل {count} طاولة",
+  "@tablesDataLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "instructionsReadToggle": "اطلعت على تعليمات الوردية وفهمتها",
+  "scanningOpensAtStart": "يبدأ مسح التذاكر عند بدء الفعالية",
+  "supervisorEarlyScan": "صلاحية المشرف: بدء المسح الآن",
+  "arrivalRate15m": "الوصول (آخر 15 د)",
+  "recentArrivals": "آخر الحضور",
+  "noRecentArrivals": "لا يوجد حضور مسجل بعد",
+  "summaryWrapUp": "ملخص اختتام الفعالية",
+  "totalArrived": "إجمالي الحاضرين",
+  "noShows": "لم يحضروا",
+  "scansByMe": "مسوحاتي",
+  "tasksDone": "المهام المنجزة",
+  "tabOverview": "نظرة عامة",
+  "tabGuests": "الضيوف",
+  "tabTasks": "المهام",
+  "tabTeam": "فريق العمل",
+  "guestFilterAll": "الكل",
+  "guestFilterArrived": "حضروا",
+  "guestFilterNotArrived": "لم يحضروا",
+  "guestFilterConfirmed": "مؤكد",
+  "myGate": "بوابتي",
+  "noAssignedTasks": "لا توجد مهام مسندة لهذه الفعالية"
 }

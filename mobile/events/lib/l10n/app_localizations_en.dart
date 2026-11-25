@@ -2800,4 +2800,102 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanStaffInfo(String staff) {
     return 'Staff: $staff';
   }
+
+  @override
+  String get staffTab => 'Staff';
+
+  @override
+  String get cantMakeIt => 'Can\'t make it';
+
+  @override
+  String get declineBlockedLiveTitle => 'Decline Blocked';
+
+  @override
+  String get declineBlockedLiveBody =>
+      'The event is already live or finished. Please contact your organizer directly.';
+
+  @override
+  String get contactOrganizer => 'Contact Organizer';
+
+  @override
+  String get readinessChecklist => 'Readiness Checklist';
+
+  @override
+  String get cameraAccessReady => 'Camera Scanner Ready';
+
+  @override
+  String get cameraAccessPending => 'Camera Permission Required';
+
+  @override
+  String guestDataDownloaded(int count) {
+    return '$count guests cached offline';
+  }
+
+  @override
+  String tablesDataLoaded(int count) {
+    return '$count tables loaded';
+  }
+
+  @override
+  String get instructionsReadToggle => 'I have read shift instructions';
+
+  @override
+  String get scanningOpensAtStart => 'Scanning opens at event start';
+
+  @override
+  String get supervisorEarlyScan => 'Supervisor: Start Early Scan';
+
+  @override
+  String get arrivalRate15m => 'Arrivals (last 15m)';
+
+  @override
+  String get recentArrivals => 'Recent Arrivals';
+
+  @override
+  String get noRecentArrivals => 'No arrivals yet';
+
+  @override
+  String get summaryWrapUp => 'Event Wrap-Up Summary';
+
+  @override
+  String get totalArrived => 'Total Arrived';
+
+  @override
+  String get noShows => 'No-Shows';
+
+  @override
+  String get scansByMe => 'Scans by Me';
+
+  @override
+  String get tasksDone => 'Tasks Done';
+
+  @override
+  String get tabOverview => 'Overview';
+
+  @override
+  String get tabGuests => 'Guests';
+
+  @override
+  String get tabTasks => 'Tasks';
+
+  @override
+  String get tabTeam => 'Team';
+
+  @override
+  String get guestFilterAll => 'All';
+
+  @override
+  String get guestFilterArrived => 'Arrived';
+
+  @override
+  String get guestFilterNotArrived => 'Not Arrived';
+
+  @override
+  String get guestFilterConfirmed => 'Confirmed';
+
+  @override
+  String get myGate => 'My Gate';
+
+  @override
+  String get noAssignedTasks => 'No tasks assigned for this event';
 }

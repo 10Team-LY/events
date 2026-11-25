@@ -15,7 +15,9 @@ class EventsProvider extends ChangeNotifier {
   final SyncService? _syncService;
 
   StreamSubscription? _eventsSub;
+  StreamSubscription? _draftsSub;
   List<LocalEvent> _rawLocalEvents = [];
+  List<LocalEventDraft> _rawLocalDrafts = [];
 
   EventsLoadingState _state = EventsLoadingState.initial;
   EventsLoadingState get state => _state;
@@ -60,15 +62,22 @@ class EventsProvider extends ChangeNotifier {
       _rawLocalEvents = localEvents;
       _applyLocalFilter();
     });
+    _draftsSub = _db!.watchDrafts().listen((localDrafts) {
+      _rawLocalDrafts = localDrafts;
+      _applyLocalFilter();
+    });
   }
 
   void _applyLocalFilter() {
     final allEvents = _rawLocalEvents.map((e) => EventSummaryModel.fromLocal(e)).toList();
+    final allDrafts = _rawLocalDrafts.map((d) => EventSummaryModel.fromLocalDraft(d)).toList();
 
     var filtered = allEvents;
 
     // Filter by status
-    if (_selectedStatus.isNotEmpty && _selectedStatus.toLowerCase() != 'all') {
+    if (_selectedStatus == 'draft') {
+      filtered = allDrafts;
+    } else if (_selectedStatus.isNotEmpty && _selectedStatus.toLowerCase() != 'all') {
       filtered = filtered.where((e) {
         if (_selectedStatus == 'live') return e.isLive;
         if (_selectedStatus == 'upcoming') return e.isUpcoming;
@@ -243,8 +252,19 @@ class EventsProvider extends ChangeNotifier {
     }
   }
 
-  /// Delete event (guarded against 409 when guests exist)
-  Future<bool> deleteEvent(int eventId) async {
+  /// Delete event (guarded against 409 when guests exist, or local delete if draft)
+  Future<bool> deleteEvent(int eventId, {String? draftId}) async {
+    if (draftId != null && _db != null) {
+      await _db!.deleteDraft(draftId);
+      _events.removeWhere((e) => e.draftId == draftId);
+      _totalCount = (_totalCount - 1).clamp(0, 999999);
+      if (_events.isEmpty) {
+        _state = EventsLoadingState.empty;
+      }
+      notifyListeners();
+      return true;
+    }
+
     try {
       await _repository.deleteEvent(eventId);
       _events.removeWhere((e) => e.id == eventId);
@@ -289,6 +309,7 @@ class EventsProvider extends ChangeNotifier {
   @override
   void dispose() {
     _eventsSub?.cancel();
+    _draftsSub?.cancel();
     _searchDebounce?.cancel();
     super.dispose();
   }

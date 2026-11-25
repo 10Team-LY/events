@@ -5,3 +5,13 @@ node_modules/
 *.key
 backend/.env
 
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+.venv/
+venv/
+backend/staticfiles/
+backend/media/
+

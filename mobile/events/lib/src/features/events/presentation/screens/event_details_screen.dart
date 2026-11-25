@@ -23,6 +23,7 @@ import 'package:events/src/features/staff/data/models/staff_member_model.dart';
 import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
 import '../providers/events_provider.dart';
+import '../widgets/event_staff_tab.dart';
 import '../widgets/guests_tab_view.dart';
 import '../wizard/steps/step_4_seating.dart';
 import 'event_form_screen.dart';
@@ -30,23 +31,27 @@ import 'event_form_screen.dart';
 class EventDetailsScreen extends StatefulWidget {
   final int eventId;
   final EventSummaryModel? initialEvent;
+  final int initialTabIndex;
 
   const EventDetailsScreen({
     super.key,
     required this.eventId,
     this.initialEvent,
+    this.initialTabIndex = 0,
   });
 
   static Future<void> push(
     BuildContext context, {
     required int eventId,
     EventSummaryModel? initialEvent,
+    int initialTabIndex = 0,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => EventDetailsScreen(
           eventId: eventId,
           initialEvent: initialEvent,
+          initialTabIndex: initialTabIndex,
         ),
       ),
     );
@@ -70,7 +75,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: widget.initialTabIndex.clamp(0, 3),
+    );
     _event = widget.initialEvent;
     _loadEvent();
     _startCountdownTimer();
@@ -338,6 +347,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           tabs: [
             Tab(text: l10n.overviewTab),
+            Tab(text: isArabic ? 'فريق العمل' : 'Staff'),
             Tab(text: '${l10n.guestsHeader} (${ev.totalInvitedPeople})'),
             const Tab(text: 'Seating'),
           ],
@@ -427,14 +437,20 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
             ),
           ),
 
-          // Tab 2: Guests
+          // Tab 2: Staff
+          EventStaffTab(
+            eventId: ev.id,
+            event: ev,
+          ),
+
+          // Tab 3: Guests
           GuestsTabView(
             eventId: ev.id,
             isOwner: true,
             onGuestMetricsChanged: _loadEvent,
           ),
 
-          // Tab 3: Seating
+          // Tab 4: Seating
           SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Step4SeatingView(
@@ -443,7 +459,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
               onContinue: () {},
               onSkip: () {},
               onSaveDraftAndExit: () {},
-              onGoBackToGuests: () => _tabController.animateTo(1),
+              onGoBackToGuests: () => _tabController.animateTo(2),
             ),
           ),
         ],

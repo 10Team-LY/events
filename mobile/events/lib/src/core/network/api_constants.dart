@@ -3,9 +3,9 @@ class ApiConstants {
   static String get apiBaseUrl {
     const envUrl = String.fromEnvironment('API_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    // return 'http://192.168.43.54:8000/api/'; // Default local network IP
+    return 'http://192.168.43.54:8000/api/'; // Default local network IP
     // return 'http://192.168.0.111:8000/api/'; // Default local network IP
-    return 'http://192.168.0.116:8000/api/'; // Default local network IP
+    // return 'http://192.168.0.116:8000/api/'; // Default local network IP
   }
 
   static const String tenantHeaderKey = 'X-Tenant-ID';
@@ -46,6 +46,7 @@ class ApiConstants {
   static const String checkInUndo = 'events/check-in/undo/';
   static const String eventsDashboard = 'events/dashboard/';
   static const String events = 'events/events/';
+  static const String eventWizardSubmit = 'events/events/wizard-submit/';
   static const String eventsBulkDelete = 'events/events/bulk-delete/';
   static const String eventsBulkCancel = 'events/events/bulk-cancel/';
   static String eventDetail(int id) => 'events/events/$id/';
@@ -73,6 +74,14 @@ class ApiConstants {
   static String eventStaffSuggestions(int id) =>
       'events/events/$id/staff-suggestions/';
   static String eventStaff(int id) => 'events/events/$id/staff/';
+  static String eventStaffRenotify(int id) =>
+      'events/events/$id/staff/renotify/';
+  static String eventMyAssignmentSeen(int id) =>
+      'events/events/$id/my-assignment/seen/';
+  static String eventMyAssignmentDecline(int id) =>
+      'events/events/$id/my-assignment/decline/';
+  static String eventMyAssignmentAccept(int id) =>
+      'events/events/$id/my-assignment/accept/';
   static String eventCopyTables(int id) => 'events/events/$id/copy-tables/';
   static String eventAutoSeat(int id) => 'events/events/$id/auto-seat/';
   static String eventClearSeating(int id) => 'events/events/$id/clear-seating/';

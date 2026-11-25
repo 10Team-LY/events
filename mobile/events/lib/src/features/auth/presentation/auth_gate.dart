@@ -18,6 +18,7 @@ import '../../onboarding/presentation/organizer_onboarding_wizard_screen.dart';
 import '../../onboarding/presentation/providers/organizer_onboarding_provider.dart';
 import '../../staff/presentation/screens/change_password_screen.dart';
 import '../../staff_shell/presentation/screens/staff_home_screen.dart';
+import '../../../core/widgets/app_splash_view.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -27,11 +28,7 @@ class AuthGate extends StatelessWidget {
     final authProvider = context.watch<AuthProvider>();
 
     if (authProvider.isCheckingAuth) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const AppSplashView();
     }
 
     if (authProvider.isGracePeriodExpired) {
@@ -144,11 +141,7 @@ class _DataReadyGateState extends State<_DataReadyGate> {
   @override
   Widget build(BuildContext context) {
     if (_isChecking) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const AppSplashView();
     }
 
     if (!_isDataReady) {
@@ -231,11 +224,7 @@ class _OrganizerOnboardingGateState extends State<_OrganizerOnboardingGate> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const AppSplashView();
     }
 
     if (_needsOnboarding) {

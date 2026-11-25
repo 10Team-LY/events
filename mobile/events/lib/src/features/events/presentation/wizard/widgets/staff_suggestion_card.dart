@@ -46,6 +46,34 @@ class StaffAssignmentItem {
     );
   }
 
+  factory StaffAssignmentItem.fromDraft(dynamic draft) {
+    return StaffAssignmentItem(
+      staffId: draft.staffId as int,
+      fullName: draft.staffName as String,
+      phone: draft.staffPhone as String,
+      isIncluded: draft.included as bool,
+      role: draft.role as String,
+      capabilities: List<String>.from(draft.capabilities as List),
+      gateName: draft.gateName?.toString(),
+      isConflict: draft.hasConflict as bool,
+      conflictReason: draft.reason as String?,
+    );
+  }
+
+  dynamic toDraft() {
+    return {
+      'staff_id': staffId,
+      'staff_name': fullName,
+      'staff_phone': phone,
+      'role': role,
+      'capabilities': capabilities,
+      'gate_name': gateName ?? '',
+      'included': isIncluded,
+      'has_conflict': isConflict,
+      'reason': conflictReason,
+    };
+  }
+
   Map<String, dynamic> toApiPayload() {
     return {
       'staff': staffId,

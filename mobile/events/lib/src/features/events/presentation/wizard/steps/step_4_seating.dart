@@ -1,35 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:events/src/core/network/api_error_parser.dart';
+
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
-import 'package:events/src/features/home/data/models/event_summary_model.dart';
+import 'package:events/src/features/events/presentation/wizard/providers/event_wizard_provider.dart';
 import 'package:events/src/features/guests/data/models/guest_model.dart';
 import 'package:events/src/features/guests/data/models/table_model.dart';
 import 'package:events/src/features/seating/presentation/seating_board_view.dart';
 import 'package:events/src/features/seating/presentation/seating_overview_view.dart';
 import 'package:events/src/features/seating/presentation/widgets/auto_seat_dialog.dart';
 import 'package:events/src/features/seating/presentation/widgets/table_generator_sheet.dart';
-import 'package:events/src/features/events/data/repositories/events_repository.dart';
 
 class Step4SeatingView extends StatefulWidget {
-  final EventSummaryModel currentEvent;
-  final ValueChanged<EventSummaryModel> onEventUpdated;
-  final VoidCallback onContinue;
-  final VoidCallback onSkip;
   final VoidCallback onSaveDraftAndExit;
-  final VoidCallback onGoBackToGuests;
 
   const Step4SeatingView({
     super.key,
-    required this.currentEvent,
-    required this.onEventUpdated,
-    required this.onContinue,
-    required this.onSkip,
     required this.onSaveDraftAndExit,
-    required this.onGoBackToGuests,
   });
 
   @override
@@ -37,64 +26,28 @@ class Step4SeatingView extends StatefulWidget {
 }
 
 class _Step4SeatingViewState extends State<Step4SeatingView> {
-  bool _isLoading = true;
-  bool _isSaving = false;
-  List<TableModel> _tables = [];
-  List<GuestItemModel> _guests = [];
   bool _isOverviewMode = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadData();
-  }
-
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
-    try {
-      final repo = context.read<EventsRepository>();
-      final tables = await repo.fetchTables(widget.currentEvent.id);
-      final guestsResult = await repo.fetchGuests(
-        eventId: widget.currentEvent.id,
-        pageSize: 200,
-      );
-
-      if (!mounted) return;
-
-      setState(() {
-        _tables = tables;
-        _guests = guestsResult.guests;
-        _isLoading = false;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-    }
-  }
-
-  Future<void> _handleGenerateTables({
+  void _handleGenerateTables({
     required int count,
     required int capacity,
     required int startNumber,
     required String shape,
     required String zone,
-  }) async {
+  }) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final repo = context.read<EventsRepository>();
-    await repo.generateTables(
-      widget.currentEvent.id,
+    final prov = context.read<EventWizardProvider>();
+    prov.generateTablesLocal(
       count: count,
       capacity: capacity,
       startNumber: startNumber,
       shape: shape,
       zone: zone,
     );
-    if (mounted) {
-      AppToast.success(context, isRtl ? 'تم إنشاء $count طاولة بنجاح' : 'Created $count tables');
-    }
-    await _loadData();
+    AppToast.success(
+      context,
+      isRtl ? 'تم إنشاء $count طاولة بنجاح' : 'Created $count tables',
+    );
   }
 
   Future<Map<String, dynamic>> _handleAutoSeat({
@@ -103,18 +56,18 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
     required int spareSeats,
     required bool dryRun,
   }) async {
-    final repo = context.read<EventsRepository>();
-    final result = await repo.autoSeatGuests(
-      widget.currentEvent.id,
+    final prov = context.read<EventWizardProvider>();
+    final result = prov.autoSeatGuestsLocal(
       mode: mode,
       keepGroups: keepGroups,
       spareSeats: spareSeats,
-      dryRun: dryRun,
     );
-    if (!dryRun) {
-      await _loadData();
-    }
-    return result;
+
+    return {
+      'assigned_count': result.newlyAssignedCount,
+      'unseated_count': result.unseatedCount,
+      'unseated_names': result.unseatedGuestNames,
+    };
   }
 
   Future<void> _handleClearSeating() async {
@@ -143,61 +96,35 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
     );
 
     if (confirmed == true && mounted) {
-      final repo = context.read<EventsRepository>();
-      await repo.clearSeating(widget.currentEvent.id);
-      if (mounted) {
-        AppToast.success(context, isRtl ? 'تم إلغاء التوزيع' : 'Seating cleared');
-      }
-      await _loadData();
-    }
-  }
-
-  Future<void> _handleMoveGuest(int guestId, int? tableId) async {
-    try {
-      final repo = context.read<EventsRepository>();
-      await repo.moveGuests([guestId], tableId);
-      await _loadData();
-    } catch (e) {
-      if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-    }
-  }
-
-  Future<void> _handleToggleLock(int guestId) async {
-    try {
-      final repo = context.read<EventsRepository>();
-      final isLocked = await repo.toggleGuestLock(guestId);
-      setState(() {
-        final idx = _guests.indexWhere((g) => g.id == guestId);
-        if (idx != -1) {
-          _guests[idx] = _guests[idx].copyWith(seatLocked: isLocked);
+      final prov = context.read<EventWizardProvider>();
+      for (final g in prov.payload.guests) {
+        if (!g.seatLocked) {
+          prov.assignGuestToTable(g.clientKey, null);
         }
-      });
-    } catch (e) {
-      if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e));
       }
+      AppToast.success(context, isRtl ? 'تم إلغاء التوزيع' : 'Seating cleared');
     }
   }
 
-  Future<void> _handleContinue() async {
-    setState(() => _isSaving = true);
-    try {
-      final repo = context.read<EventsRepository>();
-      final updated = await repo.updateEvent(widget.currentEvent.id, {
-        'wizard_step': 5,
-      });
-      widget.onEventUpdated(updated);
-      widget.onContinue();
-    } catch (e) {
-      if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+  void _handleMoveGuest(int guestId, int? tableId) {
+    final prov = context.read<EventWizardProvider>();
+    final guest = prov.payload.guests.where((g) => g.clientKey.hashCode == guestId).firstOrNull;
+    if (guest == null) return;
+
+    String? targetTableNumber;
+    if (tableId != null) {
+      final targetTable = prov.payload.tables.where((t) => t.tableNumber.hashCode == tableId).firstOrNull;
+      targetTableNumber = targetTable?.tableNumber;
+    }
+
+    prov.assignGuestToTable(guest.clientKey, targetTableNumber);
+  }
+
+  void _handleToggleLock(int guestId) {
+    final prov = context.read<EventWizardProvider>();
+    final guest = prov.payload.guests.where((g) => g.clientKey.hashCode == guestId).firstOrNull;
+    if (guest != null) {
+      prov.updateGuest(guest.copyWith(seatLocked: !guest.seatLocked));
     }
   }
 
@@ -205,18 +132,56 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final prov = context.watch<EventWizardProvider>();
 
-    if (_isLoading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(40),
-          child: CircularProgressIndicator(),
-        ),
+    final draftTables = prov.payload.tables;
+    final draftGuests = prov.payload.guests;
+
+    // Convert draft models to UI view models
+    final uiTables = draftTables.map((dt) {
+      final seatedGuests = draftGuests.where((g) => g.tableNumber == dt.tableNumber).toList();
+      final totalHeads = seatedGuests.fold<int>(
+        0,
+        (sum, g) => sum + (1 + g.allowedCompanions),
       );
-    }
 
-    // Zero guests empty state
-    if (_guests.isEmpty) {
+      return TableModel(
+        id: dt.tableNumber.hashCode,
+        eventId: 0,
+        tableNumber: dt.tableNumber,
+        name: dt.name,
+        shape: dt.shape,
+        zone: dt.zone,
+        capacity: dt.capacity,
+        seatedCount: totalHeads,
+        isFull: totalHeads >= dt.capacity,
+        posX: dt.posX,
+        posY: dt.posY,
+      );
+    }).toList();
+
+    final uiGuests = draftGuests.map((dg) {
+      final tableObj = dg.tableNumber != null
+          ? draftTables.where((t) => t.tableNumber == dg.tableNumber).firstOrNull
+          : null;
+
+      return GuestItemModel(
+        id: dg.clientKey.hashCode,
+        eventId: 0,
+        tableId: tableObj != null ? tableObj.tableNumber.hashCode : null,
+        tableNumber: dg.tableNumber,
+        name: dg.snapshotName,
+        phone: dg.snapshotPhone,
+        allowedCompanions: dg.allowedCompanions,
+        confirmedCompanions: dg.confirmedCompanions,
+        rsvpStatus: dg.rsvpStatus,
+        qrToken: '',
+        seatLocked: dg.seatLocked,
+        createdAt: DateTime.now(),
+      );
+    }).toList();
+
+    if (draftGuests.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
         decoration: BoxDecoration(
@@ -230,7 +195,10 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
             const SizedBox(height: 12),
             Text(
               isRtl ? 'لم تتم إضافة ضيوف بعد' : 'No guests added yet',
-              style: AppTypography.headlineSm.copyWith(color: colors.textPrimary, fontWeight: FontWeight.bold),
+              style: AppTypography.headlineSm.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
@@ -243,14 +211,18 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
             const SizedBox(height: 20),
             AppButton(
               label: isRtl ? 'الرجوع للخطوة 3: إضافة ضيوف' : 'Go to Step 3: Add Guests',
-              onPressed: widget.onGoBackToGuests,
+              onPressed: () => prov.setStep(2),
             ),
             const SizedBox(height: 10),
             TextButton(
-              onPressed: widget.onSkip,
+              onPressed: () => prov.nextStep(),
               child: Text(
-                isRtl ? 'تخطي الجلوس حالياً' : 'Skip seating for now',
-                style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                isRtl ? 'تخطي خطوة الجلوس' : 'Skip Seating Step',
+                style: TextStyle(
+                  color: colors.textSecondary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -258,25 +230,28 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
       );
     }
 
-    final totalGuests = _guests.fold<int>(0, (sum, g) => sum + g.totalPartySize);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Action Toolbar
+        // Action Bar (Generate, Auto-Seat, Clear, Grid/Board view)
         Row(
           children: [
-            // Generate Tables
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () => TableGeneratorSheet.show(
                   context,
-                  totalGuests: totalGuests,
-                  existingTablesCount: _tables.length,
-                  onGenerate: _handleGenerateTables,
+                  onGenerate: (count, cap, start, shape, zone) async {
+                    _handleGenerateTables(
+                      count: count,
+                      capacity: cap,
+                      startNumber: start,
+                      shape: shape,
+                      zone: zone,
+                    );
+                  },
                 ),
-                icon: const Icon(Icons.add, size: 16),
-                label: Text(isRtl ? 'الطاولات' : 'Tables'),
+                icon: const Icon(Icons.table_restaurant_outlined, size: 16),
+                label: Text(isRtl ? 'توليد طاولات' : 'Generate'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.textPrimary,
                   side: BorderSide(color: colors.border),
@@ -287,10 +262,9 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
             ),
             const SizedBox(width: 8),
 
-            // Auto-Seat
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: _tables.isEmpty
+                onPressed: uiTables.isEmpty
                     ? null
                     : () => AutoSeatDialog.show(
                           context,
@@ -308,18 +282,19 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
             ),
             const SizedBox(width: 8),
 
-            // Clear Seating
             IconButton(
-              onPressed: _tables.isEmpty ? null : _handleClearSeating,
+              onPressed: uiTables.isEmpty ? null : _handleClearSeating,
               icon: const Icon(Icons.cleaning_services_outlined, size: 18),
               tooltip: isRtl ? 'إلغاء التوزيع' : 'Clear Seating',
               color: colors.textSecondary,
             ),
 
-            // View toggle (Board vs Grid)
             IconButton(
               onPressed: () => setState(() => _isOverviewMode = !_isOverviewMode),
-              icon: Icon(_isOverviewMode ? Icons.view_column_outlined : Icons.grid_view_outlined, size: 20),
+              icon: Icon(
+                _isOverviewMode ? Icons.view_column_outlined : Icons.grid_view_outlined,
+                size: 20,
+              ),
               tooltip: _isOverviewMode
                   ? (isRtl ? 'عرض المخطط' : 'Board View')
                   : (isRtl ? 'عرض الشبكة' : 'Overview Grid'),
@@ -329,35 +304,32 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
         ),
         const SizedBox(height: 14),
 
-        // Main Board or Overview
         if (_isOverviewMode)
           SeatingOverviewView(
-            tables: _tables,
-            guests: _guests,
+            tables: uiTables,
+            guests: uiGuests,
             onSelectTable: (table) {
               setState(() => _isOverviewMode = false);
             },
           )
         else
           SeatingBoardView(
-            tables: _tables,
-            guests: _guests,
+            tables: uiTables,
+            guests: uiGuests,
             onMoveGuest: _handleMoveGuest,
             onToggleLock: _handleToggleLock,
           ),
 
         const SizedBox(height: 24),
 
-        // Primary Action
         AppButton(
           label: isRtl ? 'المتابعة إلى المراجعة' : 'Continue to Review',
-          isLoading: _isSaving,
-          onPressed: _handleContinue,
+          onPressed: () => prov.nextStep(),
         ),
         const SizedBox(height: 10),
         Center(
           child: TextButton(
-            onPressed: _isSaving ? null : widget.onSkip,
+            onPressed: () => prov.nextStep(),
             child: Text(
               isRtl ? 'تخطي الآن' : 'Skip for now',
               style: TextStyle(
@@ -371,7 +343,10 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
         const SizedBox(height: 4),
         Center(
           child: TextButton(
-            onPressed: _isSaving ? null : widget.onSaveDraftAndExit,
+            onPressed: () async {
+              await prov.saveDraftNow();
+              widget.onSaveDraftAndExit();
+            },
             child: Text(
               isRtl ? 'حفظ كمسودة وخروج' : 'Save draft & exit',
               style: TextStyle(
