@@ -1490,7 +1490,8 @@ GuestFlow/
   - Step 4: `Step4SeatingView` with `TableGeneratorSheet`, `AutoSeatDialog` (with dry-run preview), `GuestDragChip` (with `LongPressDraggable` and lock toggle), `TableCard` (with `DragTarget` and `RepaintBoundary`), `SeatingBoardView`, and `SeatingOverviewView`.
   - Step 5: `Step5ReviewView` with section summary cards (jump-to-step links), audit checklist, `InvitationPlaceholderCard`, conflict handler, and celebration dialog.
   - Dashboard & Event List: "Drafts" filter chip in `events_view.dart`, `Draft · Step X of 5` badge on `EventCard`, tapping drafts resumes wizard setup, and "Continue setup" card on `DashboardView`.
-  - Tab 3 in `EventDetailsScreen`: Added "Seating" tab alongside "Overview" and "Guests".
+  - Tab 4 in `EventDetailsScreen`: Extracted standalone `EventSeatingTab` (`mobile/events/lib/src/features/events/presentation/widgets/event_seating_tab.dart`) for live event seating management alongside Overview, Staff, and Guests tabs.
+  - Dependencies & Wizard Fixes: Added `uuid: ^4.5.1` to `mobile/events/pubspec.yaml`, aligned Drift DAO calls (`getEventGuests`, `getMyAssignments`), `VenuePickerScreen.push`, `AppTypography.headlineMd`, `TextInputType.numberWithOptions`, and `TableGeneratorSheet.show` parameters across wizard steps.
   - Model & Provider Alignment: Extended `StaffMemberModel` with `defaultRole` and `phone` getter alias; added `venues` getter on `VenuesProvider`; hardened `events_repository.dart` with null-aware element `'plan_version': ?planVersion`.
   - Android Build Configuration: Restored standard Flutter Gradle configuration in `android/build.gradle.kts`, eliminating phased action exceptions in IDE Java tooling.
   - Syntax & Diagnostic Hardening: Resolved stray token in `event_details_screen.dart` and restored closing bracket in `guest_drag_chip.dart`. Full analysis clean (0 errors).

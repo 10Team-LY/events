@@ -228,7 +228,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
         ),
         content: TextField(
           controller: ctrl,
-          keyboardType: const TextInputKeybTypeWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: TextStyle(color: context.colors.textPrimary),
           decoration: InputDecoration(
             hintText: 'e.g., 2.5',
@@ -265,7 +265,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
   }
 
   Future<void> _openVenuePicker() async {
-    final result = await VenuePickerScreen.pick(
+    final result = await VenuePickerScreen.push(
       context,
       initialVenueId: _selectedVenue?.id,
     );

@@ -708,7 +708,7 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
 
       // 3. Source event selection
       if (_selectedSourceEventId != null) {
-        final pastGuests = await db.getEventGuestsForEvent(_selectedSourceEventId!);
+        final pastGuests = await db.getEventGuests(_selectedSourceEventId!);
         for (final pg in pastGuests) {
           if (_onlyConfirmedFromSource && pg.rsvpStatus != 'confirmed') continue;
           if (!seenPhones.contains(pg.snapshotPhone)) {
@@ -724,6 +724,7 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         }
       }
 
+      if (!mounted) return;
       Navigator.of(context).pop();
       widget.onDraftGuestsSelected!(selectedDraftGuests);
       return;

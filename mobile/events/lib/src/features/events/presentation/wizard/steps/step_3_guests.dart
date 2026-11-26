@@ -65,7 +65,7 @@ class Step3GuestsView extends StatelessWidget {
                   children: [
                     Text(
                       '$totalParties',
-                      style: AppTypography.headingMd.copyWith(
+                      style: AppTypography.headlineMd.copyWith(
                         color: colors.textPrimary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -93,7 +93,7 @@ class Step3GuestsView extends StatelessWidget {
                   children: [
                     Text(
                       '$totalPeople',
-                      style: AppTypography.headingMd.copyWith(
+                      style: AppTypography.headlineMd.copyWith(
                         color: isOverCapacity ? colors.danger : colors.accent,
                         fontWeight: FontWeight.bold,
                       ),
@@ -220,7 +220,7 @@ class Step3GuestsView extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: guests.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 6),
+            separatorBuilder: (_, _) => const SizedBox(height: 6),
             itemBuilder: (ctx, idx) {
               final g = guests[idx];
               return Container(

@@ -23,9 +23,9 @@ import 'package:events/src/features/staff/data/models/staff_member_model.dart';
 import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
 import '../providers/events_provider.dart';
+import '../widgets/event_seating_tab.dart';
 import '../widgets/event_staff_tab.dart';
 import '../widgets/guests_tab_view.dart';
-import '../wizard/steps/step_4_seating.dart';
 import 'event_form_screen.dart';
 
 class EventDetailsScreen extends StatefulWidget {
@@ -453,12 +453,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           // Tab 4: Seating
           SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: Step4SeatingView(
-              currentEvent: ev,
-              onEventUpdated: (EventSummaryModel updated) => setState(() => _event = updated),
-              onContinue: () {},
-              onSkip: () {},
-              onSaveDraftAndExit: () {},
+            child: EventSeatingTab(
+              eventId: ev.id,
               onGoBackToGuests: () => _tabController.animateTo(2),
             ),
           ),

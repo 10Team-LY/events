@@ -168,7 +168,7 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
       return GuestItemModel(
         id: dg.clientKey.hashCode,
         eventId: 0,
-        tableId: tableObj != null ? tableObj.tableNumber.hashCode : null,
+        tableId: tableObj?.tableNumber.hashCode,
         tableNumber: dg.tableNumber,
         name: dg.snapshotName,
         phone: dg.snapshotPhone,
@@ -240,11 +240,19 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
               child: OutlinedButton.icon(
                 onPressed: () => TableGeneratorSheet.show(
                   context,
-                  onGenerate: (count, cap, start, shape, zone) async {
+                  totalGuests: uiGuests.fold<int>(0, (sum, g) => sum + g.totalPartySize),
+                  existingTablesCount: uiTables.length,
+                  onGenerate: ({
+                    required int count,
+                    required int capacity,
+                    required int startNumber,
+                    required String shape,
+                    required String zone,
+                  }) async {
                     _handleGenerateTables(
                       count: count,
-                      capacity: cap,
-                      startNumber: start,
+                      capacity: capacity,
+                      startNumber: startNumber,
                       shape: shape,
                       zone: zone,
                     );

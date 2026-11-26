@@ -43,7 +43,7 @@ class _Step2TeamViewState extends State<Step2TeamView> {
       final db = context.read<AppDatabase>();
       final staffList = await db.getStaffList();
       final allEvents = await db.getEvents();
-      final assignments = await db.getMyEventAssignments();
+      final assignments = await db.getMyAssignments();
 
       if (!mounted) return;
 

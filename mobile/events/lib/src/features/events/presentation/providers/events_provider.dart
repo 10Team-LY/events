@@ -62,7 +62,7 @@ class EventsProvider extends ChangeNotifier {
       _rawLocalEvents = localEvents;
       _applyLocalFilter();
     });
-    _draftsSub = _db!.watchDrafts().listen((localDrafts) {
+    _draftsSub = _db.watchDrafts().listen((localDrafts) {
       _rawLocalDrafts = localDrafts;
       _applyLocalFilter();
     });
@@ -255,7 +255,7 @@ class EventsProvider extends ChangeNotifier {
   /// Delete event (guarded against 409 when guests exist, or local delete if draft)
   Future<bool> deleteEvent(int eventId, {String? draftId}) async {
     if (draftId != null && _db != null) {
-      await _db!.deleteDraft(draftId);
+      await _db.deleteDraft(draftId);
       _events.removeWhere((e) => e.draftId == draftId);
       _totalCount = (_totalCount - 1).clamp(0, 999999);
       if (_events.isEmpty) {
