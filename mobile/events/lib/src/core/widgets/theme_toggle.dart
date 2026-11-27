@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/theme_mode_controller.dart';
@@ -15,10 +15,7 @@ class ThemeToggle extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: colors.border,
-          width: 1,
-        ),
+        border: Border.all(color: colors.border, width: 1),
       ),
       child: Material(
         color: Colors.transparent,

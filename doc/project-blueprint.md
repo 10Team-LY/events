@@ -1924,6 +1924,36 @@ GuestFlow/
         - Added widget test `mobile/events/test/src/core/widgets/app_splash_view_test.dart` (100% passing).
         - Verified `analyze_files` has 0 errors and 0 warnings.
 
+    - **Flutter 3.50.1 `material_ui` / `cupertino_ui` Compatibility & Static Analysis Fixes (Completed):**
+      - **Compatibility Bridge (`mobile/events/lib/src/core/widgets/legacy_material_bridge.dart`):** Created `LegacyMaterialBridge` wrapping `MaterialUiCompatibilityBridge` and a transparent legacy `Material` ancestor so third-party widgets still built on `package:flutter/material.dart` (`adaptive_theme`, `flutter_form_builder`, `pinput`, `cherry_toast`, `introduction_screen`) receive theme, localizations, and `Material` ink context.
+      - **App Root & AdaptiveTheme (`mobile/events/lib/app.dart`):** Bridged `AdaptiveTheme` (`legacy.ThemeData`) with `AppTheme.buildLightTheme()` / `AppTheme.buildDarkTheme()` (`material_ui.ThemeData`), wrapped `MaterialApp.router` in `LegacyMaterialBridge`, removed duplicate imports, and scoped `flutter_localizations` import to `show GlobalWidgetsLocalizations`.
+      - **Form & OTP Field Widgets:** Updated `AppPasswordField`, `AppTextField`, `GlassPasswordField`, `GlassTextField`, and `AppOtpField` to wrap `FormBuilderTextField` / `Pinput` with `LegacyMaterialBridge` and pass legacy `InputDecoration` / `OutlineInputBorder` / `InputBorder`.
+      - **ListTile Material Ancestor Compliance:** Added transparent `Material` wrappers inside `ElevatedFieldCard` (`lib/src/core/widgets/elevated_card.dart`) and the legal links container in `HelpSupportScreen` (`lib/src/features/help/presentation/screens/help_support_screen.dart`) to satisfy Flutter 3.50.1's `ListTile` `DecoratedBox` assertion.
+      - **Localization & Lint Cleanup:** Updated `lib/l10n/app_localizations.dart` to resolve `GlobalMaterialLocalizations` from `material_ui` and `GlobalCupertinoLocalizations` from `cupertino_ui` (note: re-running `flutter gen-l10n` on Flutter 3.50.1 may regenerate `flutter_localizations` imports), resolved `curly_braces_in_flow_control_structures` lints across 8 `lib/` files, and fixed ambiguous localization imports across 17 widget test files (`show GlobalWidgetsLocalizations`, plus `EditableText` matching in `add_guests_sheet_keyboard_test.dart`).
+      - **Verification:** `flutter analyze` passes with 0 issues (`No issues found!`) and all targeted widget test suites pass.
+
+    - **Android Gradle 9.5.0 / AGP 9.3.1 / Built-in Kotlin & JDK 21 Build Compatibility (Completed):**
+      - **JDK Resolution & Built-in Kotlin (`mobile/events/android/gradle.properties`):** Removed stale machine-specific `org.gradle.java.home` path (`jdk-21.0.13.9-hotspot`) so Gradle resolves the active `JAVA_HOME` (Temurin JDK 21) automatically; set `android.builtInKotlin=true` (keeping `android.newDsl=false` for legacy plugin compatibility).
+      - **Gradle, AGP & Kotlin Upgrade:** Upgraded Gradle wrapper (`mobile/events/android/gradle/wrapper/gradle-wrapper.properties`) from `8.14.4` to `9.5.0`, AGP (`com.android.application`) from `8.11.1` to `9.3.1`, and Kotlin (`org.jetbrains.kotlin.android`) from `2.2.20` to `2.4.20` in `mobile/events/android/settings.gradle.kts` to satisfy Flutter 3.50.1 minimum dependency requirements.
+      - **App Built-in Kotlin & Compiler Options DSL (`mobile/events/android/app/build.gradle.kts`):** Removed `id("kotlin-android")` and migrated deprecated `android { kotlinOptions { jvmTarget } }` to top-level `kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }`.
+      - **Built-in Kotlin Plugin Upgrades (`mobile/events/pubspec.yaml`, `pubspec.lock`):** Upgraded `mobile_scanner` (`^6.0.4` -> `^7.5.0`), `flutter_contacts` (`2.1.0` -> `2.6.0`), `shared_preferences_android` (`2.4.23` -> `2.4.28`), and `url_launcher_android` (`6.3.30` -> `6.3.35`), eliminating all Flutter KGP deprecation warnings.
+      - **Plugin `compileSdk` Floor (`mobile/events/android/build.gradle.kts`):** Added `LibraryAndroidComponentsExtension.finalizeDsl` hook in `subprojects` to clamp `com.android.library` plugins (such as `file_picker` 8.3.7) to `compileSdk >= 36`, resolving the AAR metadata mismatch against `flutter_plugin_android_lifecycle`.
+      - **Verification:** `flutter build apk --debug` succeeded cleanly (`build\app\outputs\flutter-apk\app-debug.apk`) with zero Built-in Kotlin / KGP warnings.
+
+    - **Backend Docker Entrypoint Line-Ending Fix (Completed):**
+      - **Root Cause:** `backend/entrypoint.sh` and `backend/migrate_entrypoint.sh` had Windows CRLF (`\r\n`) line endings, causing `migrate-1` to fail on startup with `exec /entrypoint.sh: no such file or directory` (exit 255).
+      - **Changes:** Converted both shell scripts to LF, updated `backend/Dockerfile` to run `sed -i 's/\r$//' /entrypoint.sh /migrate_entrypoint.sh` prior to `chmod +x`, and added root `.gitattributes` (`*.sh text eol=lf`).
+      - **Verification:** `docker compose up -d --build` rebuilt images cleanly, `backend-migrate-1` exited `0` (`Migration complete!`), and `web`, `celery_worker`, and `celery_notifications` started and remained `Up`.
+
+    - **Admin Web Next.js 16 `allowedDevOrigins` Fix (Completed):**
+      - **Root Cause:** Accessing `web/admin` via `172.27.80.1:3000` triggered Next.js 16's cross-origin dev protection, returning `403 Unauthorized` on `/_next/*` chunks and `/_next/hmr`, which prevented client hydration and left `AdminAuthGuard` stuck on `"Verifying Super Admin Session..."`.
+      - **Changes:** Added `allowedDevOrigins: ['172.27.80.1', '127.0.0.1', '172.*.*.*', '192.168.*.*']` in `web/admin/next.config.mjs` (and installed `web/admin/node_modules` via `npm.cmd ci`).
+      - **Verification:** Next.js dev server reloaded `next.config.mjs`, chunk requests from `172.27.80.1` returned HTTP `200`, and React hydrated in the browser with zero cross-origin warnings in `next-development.log`.
+
+    - **Google Sign-In & FCM Setup Diagnostics (Completed):**
+      - **Mobile Auth Diagnostics (`mobile/events/lib/src/features/auth/presentation/login_provider.dart`):** Added `debugPrint` logging for `AuthException` and unexpected exceptions in `signInWithGoogle()` so `google_sign_in` / `PlatformException` details surface in debug logs.
+      - **Environment & Secrets Restoration:** Configured `GOOGLE_WEB_CLIENT_ID` in gitignored `backend/.env` to match `ApiConstants.googleWebClientId`, placed `firebase-service-account.json` inside `backend/app/` (mounted at `/app/firebase-service-account.json`), and restored the original Android `debug.keystore` (`SHA1: 3C:C7:F8:...`).
+
 
 
 

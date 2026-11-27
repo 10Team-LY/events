@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:events/src/core/models/country_code.dart';
@@ -52,7 +52,10 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
     final initial = widget.initialValue;
     if (initial != null && initial.isNotEmpty) {
-      final parsed = CountryCodes.extractCountry(initial, fallback: widget.defaultCountry);
+      final parsed = CountryCodes.extractCountry(
+        initial,
+        fallback: widget.defaultCountry,
+      );
       _selectedCountry = parsed.country;
       _nationalNumberCtrl = TextEditingController(text: parsed.nationalNumber);
       _internalCtrlCreated = true;
@@ -71,8 +74,12 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   @override
   void didUpdateWidget(covariant AppPhoneField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialValue != oldWidget.initialValue && widget.initialValue != null) {
-      final parsed = CountryCodes.extractCountry(widget.initialValue, fallback: widget.defaultCountry);
+    if (widget.initialValue != oldWidget.initialValue &&
+        widget.initialValue != null) {
+      final parsed = CountryCodes.extractCountry(
+        widget.initialValue,
+        fallback: widget.defaultCountry,
+      );
       _selectedCountry = parsed.country;
       if (_nationalNumberCtrl.text != parsed.nationalNumber) {
         _nationalNumberCtrl.text = parsed.nationalNumber;
@@ -94,13 +101,18 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
     // Check if the user pasted a full international number with + or 00
     if (text.startsWith('+') || text.startsWith('00')) {
-      final parsed = CountryCodes.extractCountry(text, fallback: _selectedCountry);
+      final parsed = CountryCodes.extractCountry(
+        text,
+        fallback: _selectedCountry,
+      );
       if (parsed.country != _selectedCountry || parsed.nationalNumber != text) {
         setState(() {
           _selectedCountry = parsed.country;
         });
         _nationalNumberCtrl.text = parsed.nationalNumber;
-        _nationalNumberCtrl.selection = TextSelection.collapsed(offset: parsed.nationalNumber.length);
+        _nationalNumberCtrl.selection = TextSelection.collapsed(
+          offset: parsed.nationalNumber.length,
+        );
         widget.onCountryChanged?.call(_selectedCountry);
         return;
       }
@@ -111,7 +123,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
   /// Calculates the full normalized E.164 phone number (e.g. `+218927633595`).
   String get fullE164Number {
-    final rawDigits = PhoneNormalizer.normalizeDigits(_nationalNumberCtrl.text.trim());
+    final rawDigits = PhoneNormalizer.normalizeDigits(
+      _nationalNumberCtrl.text.trim(),
+    );
     if (rawDigits.isEmpty) return '';
 
     // Strip domestic leading '0' (e.g. 0927633595 -> 927633595)
@@ -143,9 +157,14 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
     final colors = context.colors;
     final isInteractive = widget.enabled && !widget.readOnly;
 
-    final effectiveFillColor = isInteractive ? colors.surfaceSunken : colors.surfaceRaised;
-    final defaultHint = widget.hintText ??
-        (_selectedCountry.isoCode == 'LY' ? '09xxxxxxxx' : _selectedCountry.example);
+    final effectiveFillColor = isInteractive
+        ? colors.surfaceSunken
+        : colors.surfaceRaised;
+    final defaultHint =
+        widget.hintText ??
+        (_selectedCountry.isoCode == 'LY'
+            ? '09xxxxxxxx'
+            : _selectedCountry.example);
 
     return FormField<String>(
       initialValue: fullE164Number,
@@ -165,7 +184,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: isInteractive ? colors.textPrimary : colors.textSecondary,
+                  color: isInteractive
+                      ? colors.textPrimary
+                      : colors.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -180,8 +201,8 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                   color: fieldState.hasError
                       ? colors.danger
                       : isInteractive
-                          ? colors.border
-                          : colors.borderStrong.withValues(alpha: 0.3),
+                      ? colors.border
+                      : colors.borderStrong.withValues(alpha: 0.3),
                   width: fieldState.hasError ? 1.5 : 1.0,
                 ),
               ),
@@ -190,9 +211,14 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                   // Country Selector Button
                   InkWell(
                     onTap: isInteractive ? _openCountryPicker : null,
-                    borderRadius: const BorderRadius.horizontal(left: Radius.circular(12)),
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(12),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 12,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -208,7 +234,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: isInteractive ? colors.textPrimary : colors.textSecondary,
+                                color: isInteractive
+                                    ? colors.textPrimary
+                                    : colors.textSecondary,
                               ),
                             ),
                           ),
@@ -243,12 +271,16 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                         enabled: widget.enabled,
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[\d\s\-\+\(\)]')),
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'[\d\s\-\+\(\)]'),
+                          ),
                         ],
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: isInteractive ? colors.textPrimary : colors.textSecondary,
+                          color: isInteractive
+                              ? colors.textPrimary
+                              : colors.textSecondary,
                         ),
                         decoration: InputDecoration(
                           hintText: defaultHint,
@@ -256,7 +288,10 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
                             fontSize: 13,
                             color: colors.textSecondary.withValues(alpha: 0.7),
                           ),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                           border: InputBorder.none,
                           isDense: true,
                         ),

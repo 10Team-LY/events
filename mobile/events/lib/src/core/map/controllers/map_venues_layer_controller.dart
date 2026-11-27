@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../map_config.dart';
@@ -25,15 +25,29 @@ class MapVenuesLayerController {
   /// Anti-collision filter for unclustered labels: excludes clustered points and selected venues.
   static const List<dynamic> unclusteredLabelsFilter = [
     'all',
-    ['!', ['has', 'point_count']],
-    ['!=', ['get', 'is_selected'], true],
+    [
+      '!',
+      ['has', 'point_count'],
+    ],
+    [
+      '!=',
+      ['get', 'is_selected'],
+      true,
+    ],
   ];
 
   /// Filter for selected label: strictly matching the actively selected venue.
   static const List<dynamic> selectedLabelsFilter = [
     'all',
-    ['!', ['has', 'point_count']],
-    ['==', ['get', 'is_selected'], true],
+    [
+      '!',
+      ['has', 'point_count'],
+    ],
+    [
+      '==',
+      ['get', 'is_selected'],
+      true,
+    ],
   ];
 
   MapLibreMapController? _mapController;
@@ -60,12 +74,16 @@ class MapVenuesLayerController {
 
   /// Returns only venues that have valid, plottable GPS coordinates.
   List<VenueModel> get validVenues {
-    return _venues.where((v) => isValidCoordinate(v.latitude, v.longitude)).toList();
+    return _venues
+        .where((v) => isValidCoordinate(v.latitude, v.longitude))
+        .toList();
   }
 
   /// Returns venues that have missing or invalid (0, 0) coordinates.
   List<VenueModel> get venuesWithoutLocation {
-    return _venues.where((v) => !isValidCoordinate(v.latitude, v.longitude)).toList();
+    return _venues
+        .where((v) => !isValidCoordinate(v.latitude, v.longitude))
+        .toList();
   }
 
   /// Helper to check if latitude and longitude form a valid geographical point.
@@ -133,10 +151,7 @@ class MapVenuesLayerController {
       });
     }
 
-    return {
-      'type': 'FeatureCollection',
-      'features': features,
-    };
+    return {'type': 'FeatureCollection', 'features': features};
   }
 
   /// Calculates the bounding box that encompasses all valid venues.
@@ -237,7 +252,8 @@ class MapVenuesLayerController {
 
     // If layer was previously active with 0 valid venues and now has valid venues,
     // or if forceRecreate is requested, perform full layer recreate so MapLibre binds cleanly.
-    final shouldRecreate = forceRecreate ||
+    final shouldRecreate =
+        forceRecreate ||
         !_isLayerActive ||
         (previousValidCount == 0 && validVenues.isNotEmpty);
 
@@ -252,7 +268,8 @@ class MapVenuesLayerController {
       await _recreateLayers();
     }
 
-    if (validVenues.isNotEmpty && (autoFitCameraIfFirstLoad || !_hasFittedInitialCamera)) {
+    if (validVenues.isNotEmpty &&
+        (autoFitCameraIfFirstLoad || !_hasFittedInitialCamera)) {
       _hasFittedInitialCamera = true;
       await fitBoundsToVenues();
     }
@@ -299,7 +316,10 @@ class MapVenuesLayerController {
     final valid = validVenues;
     if (valid.isEmpty) {
       await _mapController!.animateCamera(
-        CameraUpdate.newLatLngZoom(MapConfig.defaultCenter, MapConfig.defaultZoom),
+        CameraUpdate.newLatLngZoom(
+          MapConfig.defaultCenter,
+          MapConfig.defaultZoom,
+        ),
       );
       return;
     }
@@ -350,13 +370,27 @@ class MapVenuesLayerController {
     _isRecreating = true;
 
     // Remove existing layers & source defensively to avoid duplicate ID exceptions
-    try { await _mapController!.removeLayer(selectedLabelsLayerId); } catch (_) {}
-    try { await _mapController!.removeLayer(unclusteredLabelsLayerId); } catch (_) {}
-    try { await _mapController!.removeLayer(unclusteredPinsLayerId); } catch (_) {}
-    try { await _mapController!.removeLayer(eventGlowLayerId); } catch (_) {}
-    try { await _mapController!.removeLayer(clusterCountLayerId); } catch (_) {}
-    try { await _mapController!.removeLayer(clusterCirclesLayerId); } catch (_) {}
-    try { await _mapController!.removeSource(sourceId); } catch (_) {}
+    try {
+      await _mapController!.removeLayer(selectedLabelsLayerId);
+    } catch (_) {}
+    try {
+      await _mapController!.removeLayer(unclusteredLabelsLayerId);
+    } catch (_) {}
+    try {
+      await _mapController!.removeLayer(unclusteredPinsLayerId);
+    } catch (_) {}
+    try {
+      await _mapController!.removeLayer(eventGlowLayerId);
+    } catch (_) {}
+    try {
+      await _mapController!.removeLayer(clusterCountLayerId);
+    } catch (_) {}
+    try {
+      await _mapController!.removeLayer(clusterCirclesLayerId);
+    } catch (_) {}
+    try {
+      await _mapController!.removeSource(sourceId);
+    } catch (_) {}
 
     // Ensure all pin bitmaps are registered on the map style
     await MapPinBitmapGenerator.registerAllPinBitmaps(_mapController!);
@@ -423,8 +457,15 @@ class MapVenuesLayerController {
         ),
         filter: [
           'all',
-          ['!', ['has', 'point_count']],
-          ['==', ['get', 'has_events'], 1],
+          [
+            '!',
+            ['has', 'point_count'],
+          ],
+          [
+            '==',
+            ['get', 'has_events'],
+            1,
+          ],
         ],
         enableInteraction: false,
       );
@@ -440,7 +481,10 @@ class MapVenuesLayerController {
           iconIgnorePlacement: true,
           iconSize: 0.75,
         ),
-        filter: ['!', ['has', 'point_count']],
+        filter: [
+          '!',
+          ['has', 'point_count'],
+        ],
         enableInteraction: true,
       );
 
@@ -456,7 +500,8 @@ class MapVenuesLayerController {
             textOffset: const [0, -3.2],
             textSize: 14.0,
             textMaxWidth: 11.0,
-            textOptional: true, // Guarantees pin icons stay visible even if glyphs fail
+            textOptional:
+                true, // Guarantees pin icons stay visible even if glyphs fail
             textAllowOverlap: true,
             textIgnorePlacement: true,
             textColor: _isDark ? '#F8FAFC' : '#0F172A',
@@ -468,7 +513,9 @@ class MapVenuesLayerController {
           enableInteraction: true,
         );
       } catch (e) {
-        debugPrint('[MapVenuesLayerController] Warning creating labels layer: $e');
+        debugPrint(
+          '[MapVenuesLayerController] Warning creating labels layer: $e',
+        );
       }
 
       // 7. Selected Venue Name Label (Always shown with prominent halo & overlap directly above pin head)
@@ -495,7 +542,9 @@ class MapVenuesLayerController {
           enableInteraction: true,
         );
       } catch (e) {
-        debugPrint('[MapVenuesLayerController] Warning creating selected label layer: $e');
+        debugPrint(
+          '[MapVenuesLayerController] Warning creating selected label layer: $e',
+        );
       }
 
       _isLayerActive = true;
@@ -524,7 +573,10 @@ class MapVenuesLayerController {
     // Cluster tap -> zoom into cluster
     if (layerId == clusterCirclesLayerId && latLng != null) {
       _mapController!.animateCamera(
-        CameraUpdate.newLatLngZoom(latLng, (_mapController!.cameraPosition?.zoom ?? 11.0) + 2.5),
+        CameraUpdate.newLatLngZoom(
+          latLng,
+          (_mapController!.cameraPosition?.zoom ?? 11.0) + 2.5,
+        ),
       );
       return;
     }
@@ -550,7 +602,7 @@ class MapVenuesLayerController {
         for (final v in validVenues) {
           final d = math.sqrt(
             math.pow(v.latitude! - latLng.latitude, 2) +
-            math.pow(v.longitude! - latLng.longitude, 2),
+                math.pow(v.longitude! - latLng.longitude, 2),
           );
           if (d < minDistance && d < 0.005) {
             minDistance = d;

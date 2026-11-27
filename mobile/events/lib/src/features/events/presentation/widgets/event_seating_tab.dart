@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/src/core/network/api_error_parser.dart';
@@ -141,7 +141,10 @@ class _EventSeatingTabState extends State<EventSeatingTab> {
       final repo = context.read<EventsRepository>();
       await repo.clearSeating(widget.eventId);
       if (mounted) {
-        AppToast.success(context, isRtl ? 'تم إلغاء التوزيع' : 'Seating cleared');
+        AppToast.success(
+          context,
+          isRtl ? 'تم إلغاء التوزيع' : 'Seating cleared',
+        );
       }
       await _loadData();
     }
@@ -230,7 +233,10 @@ class _EventSeatingTabState extends State<EventSeatingTab> {
       );
     }
 
-    final totalGuests = _guests.fold<int>(0, (sum, g) => sum + g.totalPartySize);
+    final totalGuests = _guests.fold<int>(
+      0,
+      (sum, g) => sum + g.totalPartySize,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,7 +257,9 @@ class _EventSeatingTabState extends State<EventSeatingTab> {
                   foregroundColor: colors.textPrimary,
                   side: BorderSide(color: colors.border),
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -261,16 +269,18 @@ class _EventSeatingTabState extends State<EventSeatingTab> {
                 onPressed: _tables.isEmpty
                     ? null
                     : () => AutoSeatDialog.show(
-                          context,
-                          onRunAutoSeat: _handleAutoSeat,
-                        ),
+                        context,
+                        onRunAutoSeat: _handleAutoSeat,
+                      ),
                 icon: const Icon(Icons.auto_awesome, size: 16),
                 label: Text(isRtl ? 'توزيع تلقائي' : 'Auto-Seat'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.accent,
                   side: BorderSide(color: colors.accent.withValues(alpha: 0.5)),
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -282,9 +292,12 @@ class _EventSeatingTabState extends State<EventSeatingTab> {
               color: colors.textSecondary,
             ),
             IconButton(
-              onPressed: () => setState(() => _isOverviewMode = !_isOverviewMode),
+              onPressed: () =>
+                  setState(() => _isOverviewMode = !_isOverviewMode),
               icon: Icon(
-                _isOverviewMode ? Icons.view_column_outlined : Icons.grid_view_outlined,
+                _isOverviewMode
+                    ? Icons.view_column_outlined
+                    : Icons.grid_view_outlined,
                 size: 20,
               ),
               tooltip: _isOverviewMode

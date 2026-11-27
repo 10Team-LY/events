@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import 'calendar_models.dart';
 
@@ -134,8 +134,14 @@ class CalendarSlotMath {
       for (int colIdx = 0; colIdx < totalCols; colIdx++) {
         final leftPercent = colIdx * widthPercent;
         for (final slice in columns[colIdx]) {
-          final top = timeToOffsetY(slice.startTime, hourHeight: hourHeight, startHour: startHour);
-          final duration = Duration(minutes: math.max(15, slice.durationMinutes));
+          final top = timeToOffsetY(
+            slice.startTime,
+            hourHeight: hourHeight,
+            startHour: startHour,
+          );
+          final duration = Duration(
+            minutes: math.max(15, slice.durationMinutes),
+          );
           final height = durationToHeight(duration, hourHeight: hourHeight);
 
           result[slice.event.id] = LayoutSlotPosition(
@@ -165,7 +171,9 @@ class CalendarSlotMath {
       // Must match venue
       if (event.effectiveVenueId != slot.venueId) continue;
       // Skip inactive or cancelled
-      if (event.isCancelled || event.status.toLowerCase() == 'cancelled') continue;
+      if (event.isCancelled || event.status.toLowerCase() == 'cancelled') {
+        continue;
+      }
 
       final evStart = event.date;
       final evEnd = event.endsAt ?? evStart.add(const Duration(hours: 2));

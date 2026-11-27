@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TimeAxis extends StatelessWidget {
   final double hourHeight;
@@ -16,8 +16,12 @@ class TimeAxis extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final textMuted = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final dividerColor = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final textMuted = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final dividerColor = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     final hoursCount = endHour - startHour;
 
@@ -26,9 +30,7 @@ class TimeAxis extends StatelessWidget {
       height: hoursCount * hourHeight,
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF18191A) : const Color(0xFFF0F2F5),
-        border: Border(
-          right: BorderSide(color: dividerColor, width: 1),
-        ),
+        border: Border(right: BorderSide(color: dividerColor, width: 1)),
       ),
       child: Stack(
         children: List.generate(hoursCount, (index) {

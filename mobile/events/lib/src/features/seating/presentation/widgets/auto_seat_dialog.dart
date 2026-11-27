@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/network/api_error_parser.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
@@ -11,12 +11,10 @@ class AutoSeatDialog extends StatefulWidget {
     required bool keepGroups,
     required int spareSeats,
     required bool dryRun,
-  }) onRunAutoSeat;
+  })
+  onRunAutoSeat;
 
-  const AutoSeatDialog({
-    super.key,
-    required this.onRunAutoSeat,
-  });
+  const AutoSeatDialog({super.key, required this.onRunAutoSeat});
 
   static Future<void> show(
     BuildContext context, {
@@ -25,7 +23,8 @@ class AutoSeatDialog extends StatefulWidget {
       required bool keepGroups,
       required int spareSeats,
       required bool dryRun,
-    }) onRunAutoSeat,
+    })
+    onRunAutoSeat,
   }) {
     return showDialog(
       context: context,
@@ -80,7 +79,12 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
       if (mounted) {
         final isRtl = Directionality.of(context) == TextDirection.rtl;
         Navigator.of(context).pop();
-        AppToast.success(context, isRtl ? 'تم تطبيق التوزيع التلقائي بنجاح' : 'Auto-seating applied successfully');
+        AppToast.success(
+          context,
+          isRtl
+              ? 'تم تطبيق التوزيع التلقائي بنجاح'
+              : 'Auto-seating applied successfully',
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -118,7 +122,11 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
           children: [
             Text(
               isRtl ? 'نمط التوزيع' : 'Distribution Mode',
-              style: TextStyle(color: colors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             Row(
@@ -130,7 +138,9 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
                     selectedColor: colors.accent,
                     backgroundColor: colors.surfaceRaised,
                     labelStyle: TextStyle(
-                      color: _mode == 'balanced' ? colors.textOnAccent : colors.textPrimary,
+                      color: _mode == 'balanced'
+                          ? colors.textOnAccent
+                          : colors.textPrimary,
                       fontSize: 12,
                     ),
                     onSelected: (val) {
@@ -151,7 +161,9 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
                     selectedColor: colors.accent,
                     backgroundColor: colors.surfaceRaised,
                     labelStyle: TextStyle(
-                      color: _mode == 'sequential' ? colors.textOnAccent : colors.textPrimary,
+                      color: _mode == 'sequential'
+                          ? colors.textOnAccent
+                          : colors.textPrimary,
                       fontSize: 12,
                     ),
                     onSelected: (val) {
@@ -174,10 +186,16 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
               contentPadding: EdgeInsets.zero,
               title: Text(
                 isRtl ? 'تجميع المجموعات معاً' : 'Cluster Groups Together',
-                style: TextStyle(color: colors.textPrimary, fontSize: 13, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  color: colors.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               subtitle: Text(
-                isRtl ? 'إبقاء ضيوف المجموعة الواحدة على نفس الطاولة' : 'Keep guests from the same group at the same table',
+                isRtl
+                    ? 'إبقاء ضيوف المجموعة الواحدة على نفس الطاولة'
+                    : 'Keep guests from the same group at the same table',
                 style: TextStyle(color: colors.textSecondary, fontSize: 11),
               ),
               value: _keepGroups,
@@ -196,20 +214,27 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isRtl ? 'مقاعد احتياطية لكل طاولة:' : 'Spare seats per table:',
+                  isRtl
+                      ? 'مقاعد احتياطية لكل طاولة:'
+                      : 'Spare seats per table:',
                   style: TextStyle(color: colors.textPrimary, fontSize: 13),
                 ),
                 DropdownButton<int>(
                   value: _spareSeats,
                   dropdownColor: colors.surfaceRaised,
                   items: [0, 1, 2]
-                      .map((n) => DropdownMenuItem(
-                            value: n,
-                            child: Text(
-                              isRtl ? '$n مقاعد' : '$n seats',
-                              style: TextStyle(color: colors.textPrimary, fontSize: 13),
+                      .map(
+                        (n) => DropdownMenuItem(
+                          value: n,
+                          child: Text(
+                            isRtl ? '$n مقاعد' : '$n seats',
+                            style: TextStyle(
+                              color: colors.textPrimary,
+                              fontSize: 13,
                             ),
-                          ))
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (val) {
                     if (val != null) {
@@ -238,14 +263,20 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colors.accent.withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: colors.accent.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       isRtl ? 'نتيجة المعاينة:' : 'Preview Result:',
-                      style: TextStyle(color: colors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: colors.accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -258,7 +289,10 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
                       isRtl
                           ? '• المتبقي دون تسكين: ${_previewResult!['unseated_count'] ?? 0} ضيف'
                           : '• Remaining unseated: ${_previewResult!['unseated_count'] ?? 0} guests',
-                      style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -280,7 +314,10 @@ class _AutoSeatDialogState extends State<AutoSeatDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(isRtl ? 'إلغاء' : 'Cancel', style: TextStyle(color: colors.textSecondary)),
+          child: Text(
+            isRtl ? 'إلغاء' : 'Cancel',
+            style: TextStyle(color: colors.textSecondary),
+          ),
         ),
         AppButton(
           label: isRtl ? 'تطبيق التوزيع' : 'Apply Seating',

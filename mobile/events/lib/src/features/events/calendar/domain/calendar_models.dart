@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../home/data/models/event_summary_model.dart';
 
 /// Available modes for the Events Calendar
-enum CalendarViewMode {
-  month,
-  day,
-}
+enum CalendarViewMode { month, day }
 
 /// A slice of an event occurring on a specific calendar day.
 /// Supports events that cross midnight.
@@ -67,12 +64,12 @@ class CalendarSlotSelection {
   });
 
   DateTime get startDateTime => DateTime(
-        date.year,
-        date.month,
-        date.day,
-        startTime.hour,
-        startTime.minute,
-      );
+    date.year,
+    date.month,
+    date.day,
+    startTime.hour,
+    startTime.minute,
+  );
 
   DateTime get endDateTime => startDateTime.add(duration);
 
@@ -97,7 +94,8 @@ class CalendarSlotSelection {
       startTime: startTime ?? this.startTime,
       duration: duration ?? this.duration,
       hasConflict: hasConflict ?? this.hasConflict,
-      conflictingEventTitle: conflictingEventTitle ?? this.conflictingEventTitle,
+      conflictingEventTitle:
+          conflictingEventTitle ?? this.conflictingEventTitle,
     );
   }
 }

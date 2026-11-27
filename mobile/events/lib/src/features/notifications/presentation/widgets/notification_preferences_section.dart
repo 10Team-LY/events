@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/repositories/notifications_repository.dart';
@@ -6,10 +6,7 @@ import '../../data/repositories/notifications_repository.dart';
 class NotificationPreferencesSection extends StatefulWidget {
   final NotificationsRepository repository;
 
-  const NotificationPreferencesSection({
-    super.key,
-    required this.repository,
-  });
+  const NotificationPreferencesSection({super.key, required this.repository});
 
   @override
   State<NotificationPreferencesSection> createState() =>
@@ -93,7 +90,8 @@ class _NotificationPreferencesSectionState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n?.notificationPreferencesTitle ?? 'Notification Preferences',
+                      l10n?.notificationPreferencesTitle ??
+                          'Notification Preferences',
                       style: TextStyle(
                         color: colors.textPrimary,
                         fontSize: 14,
@@ -129,7 +127,9 @@ class _NotificationPreferencesSectionState
             // 1. Events (Critical / Locked)
             _buildPrefTile(
               title: l10n?.prefEventsTitle ?? 'Events & Schedules',
-              subtitle: l10n?.prefEventsDesc ?? 'Time, venue changes and cancellations (Mandatory)',
+              subtitle:
+                  l10n?.prefEventsDesc ??
+                  'Time, venue changes and cancellations (Mandatory)',
               isEnabled: true,
               isLocked: true,
               colors: colors,
@@ -139,7 +139,9 @@ class _NotificationPreferencesSectionState
             // 2. Gate & Check-in (Critical / Locked)
             _buildPrefTile(
               title: l10n?.prefGateTitle ?? 'Gate & Staff Assignments',
-              subtitle: l10n?.prefGateDesc ?? 'Shift assignments and ticket scanner alerts (Mandatory)',
+              subtitle:
+                  l10n?.prefGateDesc ??
+                  'Shift assignments and ticket scanner alerts (Mandatory)',
               isEnabled: true,
               isLocked: true,
               colors: colors,
@@ -149,7 +151,9 @@ class _NotificationPreferencesSectionState
             // 3. Guests & RSVPs (Mutable)
             _buildPrefTile(
               title: l10n?.prefGuestsTitle ?? 'RSVP Activity Digests',
-              subtitle: l10n?.prefGuestsDesc ?? 'Periodic summary of confirmed and declined RSVPs',
+              subtitle:
+                  l10n?.prefGuestsDesc ??
+                  'Periodic summary of confirmed and declined RSVPs',
               isEnabled: _guestsEnabled,
               isLocked: false,
               colors: colors,
@@ -160,7 +164,9 @@ class _NotificationPreferencesSectionState
             // 4. System (Mutable)
             _buildPrefTile(
               title: l10n?.prefSystemTitle ?? 'System Updates',
-              subtitle: l10n?.prefSystemDesc ?? 'General platform maintenance and announcements',
+              subtitle:
+                  l10n?.prefSystemDesc ??
+                  'General platform maintenance and announcements',
               isEnabled: _systemEnabled,
               isLocked: false,
               colors: colors,
@@ -209,10 +215,7 @@ class _NotificationPreferencesSectionState
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: colors.textSecondary, fontSize: 11),
               ),
             ],
           ),

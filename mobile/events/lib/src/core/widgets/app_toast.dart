@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
@@ -55,7 +55,8 @@ class AppToast {
   static void noInternet(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    final msg = l10n?.noInternetError ??
+    final msg =
+        l10n?.noInternetError ??
         (isAr
             ? 'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.'
             : 'No internet connection. Please check your connection and try again.');
@@ -66,7 +67,8 @@ class AppToast {
   static void serverUnreachable(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    final msg = l10n?.serverUnreachableError ??
+    final msg =
+        l10n?.serverUnreachableError ??
         (isAr
             ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
             : 'Unable to reach the server. Please try again later.');
@@ -77,7 +79,8 @@ class AppToast {
   static void requestTimeout(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    final msg = l10n?.requestTimeoutError ??
+    final msg =
+        l10n?.requestTimeoutError ??
         (isAr
             ? 'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'
             : 'Unable to reach the server. Please try again later.');
@@ -88,7 +91,8 @@ class AppToast {
   static void offlineSaved(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    final msg = l10n?.changesSavedOffline ??
+    final msg =
+        l10n?.changesSavedOffline ??
         (isAr
             ? 'تم حفظ التغييرات محلياً وستتم مزامنتها عند توفر الإنترنت.'
             : 'Changes saved locally and will sync when internet is available.');
@@ -105,7 +109,8 @@ class AppToast {
     // Dismiss any existing toast immediately
     dismiss();
 
-    final overlay = Overlay.maybeOf(context, rootOverlay: true) ??
+    final overlay =
+        Overlay.maybeOf(context, rootOverlay: true) ??
         Navigator.of(context, rootNavigator: true).overlay;
 
     if (overlay == null) return;
@@ -253,12 +258,16 @@ class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
             child: GestureDetector(
               onTap: _handleDismiss,
               onVerticalDragUpdate: (details) {
-                if (details.primaryDelta != null && details.primaryDelta! < -4) {
+                if (details.primaryDelta != null &&
+                    details.primaryDelta! < -4) {
                   _handleDismiss();
                 }
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surface,
                   borderRadius: BorderRadius.circular(16),

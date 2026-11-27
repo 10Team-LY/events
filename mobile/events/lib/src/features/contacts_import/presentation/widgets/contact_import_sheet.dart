@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -104,8 +104,11 @@ class ContactImportSheet extends StatefulWidget {
 
 class _ContactImportSheetState extends State<ContactImportSheet> {
   late final ContactImportProvider _provider;
-  final PhoneContactsService _phoneContactsService = const PhoneContactsService();
-  final FilePickerService _filePickerService = const FilePickerService(vcfParser: VcfParserService());
+  final PhoneContactsService _phoneContactsService =
+      const PhoneContactsService();
+  final FilePickerService _filePickerService = const FilePickerService(
+    vcfParser: VcfParserService(),
+  );
 
   final TextEditingController _searchCtrl = TextEditingController();
 
@@ -219,13 +222,18 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
       if (widget.target == ImportTarget.guests) {
         // Import Guests: Always import into the permanent Tenant Directory.
         // Event attendee selection is handled explicitly by the user in SelectGuestsSheet.
-        final payload = selected.map((c) => {
-          'name': c.name,
-          'phone': c.selectedPhone,
-          if (c.selectedEmail != null && c.selectedEmail!.isNotEmpty) 'email': c.selectedEmail,
-          'default_companions': 0,
-          'allowed_companions': 0,
-        }).toList();
+        final payload = selected
+            .map(
+              (c) => {
+                'name': c.name,
+                'phone': c.selectedPhone,
+                if (c.selectedEmail != null && c.selectedEmail!.isNotEmpty)
+                  'email': c.selectedEmail,
+                'default_companions': 0,
+                'allowed_companions': 0,
+              },
+            )
+            .toList();
 
         final dirRepo = context.read<DirectoryGuestRepository>();
         final result = await dirRepo.bulkCreate(guests: payload);
@@ -239,16 +247,24 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
 
         // Trigger single background delta sync after batch persistence
         try {
-          context.read<SyncService?>()?.syncDelta(source: 'guests_import', force: true).ignore();
+          context
+              .read<SyncService?>()
+              ?.syncDelta(source: 'guests_import', force: true)
+              .ignore();
         } catch (_) {}
       } else {
         // Import Staff
         final staffRepo = context.read<StaffRepository>();
-        final staffPayload = selected.map((c) => {
-          'full_name': c.name,
-          'phone_number': c.selectedPhone,
-          if (c.selectedEmail != null && c.selectedEmail!.isNotEmpty) 'email': c.selectedEmail,
-        }).toList();
+        final staffPayload = selected
+            .map(
+              (c) => {
+                'full_name': c.name,
+                'phone_number': c.selectedPhone,
+                if (c.selectedEmail != null && c.selectedEmail!.isNotEmpty)
+                  'email': c.selectedEmail,
+              },
+            )
+            .toList();
 
         final result = await staffRepo.bulkCreateStaff(
           staff: staffPayload,
@@ -261,7 +277,10 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
 
         // Trigger single background delta sync after batch persistence
         try {
-          context.read<SyncService?>()?.syncDelta(source: 'staff_import', force: true).ignore();
+          context
+              .read<SyncService?>()
+              ?.syncDelta(source: 'staff_import', force: true)
+              .ignore();
         } catch (_) {}
       }
 
@@ -271,7 +290,10 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
       }
     } catch (e) {
       if (mounted) {
-        AppToast.error(context, ApiErrorParser.parse(e, locale: l10n.localeName));
+        AppToast.error(
+          context,
+          ApiErrorParser.parse(e, locale: l10n.localeName),
+        );
       }
     } finally {
       if (mounted) {
@@ -289,10 +311,16 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
       builder: (ctx) {
         return AlertDialog(
           backgroundColor: colors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Text(
             l10n.selectPhoneTitle,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: colors.textPrimary),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: colors.textPrimary,
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -304,19 +332,25 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
               ),
               const SizedBox(height: 12),
               ...contact.phoneNumbers.map((phone) {
-                final isSelected = contact.selectedPhone == ContactImportProvider.normalizePhone(phone);
+                final isSelected =
+                    contact.selectedPhone ==
+                    ContactImportProvider.normalizePhone(phone);
                 return ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                    isSelected
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_off_rounded,
                     color: isSelected ? colors.accent : colors.textSecondary,
                   ),
                   title: Text(
                     phone,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color: colors.textPrimary,
                     ),
                   ),
@@ -331,7 +365,10 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(MaterialLocalizations.of(context).closeButtonLabel, style: TextStyle(color: colors.accent)),
+              child: Text(
+                MaterialLocalizations.of(context).closeButtonLabel,
+                style: TextStyle(color: colors.accent),
+              ),
             ),
           ],
         );
@@ -365,12 +402,14 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
                 child: _activeSource == null
                     ? _buildSourceChooser(l10n, colors)
                     : _isPermissionDenied
-                        ? _buildPermissionDeniedView(l10n, colors)
-                        : _buildContactList(l10n, colors),
+                    ? _buildPermissionDeniedView(l10n, colors)
+                    : _buildContactList(l10n, colors),
               ),
 
               // 3. Sticky Action Footer
-              if (_activeSource != null && !_isPermissionDenied && _provider.totalCount > 0)
+              if (_activeSource != null &&
+                  !_isPermissionDenied &&
+                  _provider.totalCount > 0)
                 _buildActionFooter(l10n, colors),
             ],
           ),
@@ -427,7 +466,11 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
         children: [
           Text(
             l10n.chooseImportMethod,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.textPrimary),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: colors.textPrimary,
+            ),
           ),
           const SizedBox(height: 24),
           _buildSourceOptionTile(
@@ -485,13 +528,31 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary)),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: colors.textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(subtitle, style: TextStyle(fontSize: 12, color: colors.textSecondary, height: 1.3)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.textSecondary,
+                      height: 1.3,
+                    ),
+                  ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios_rounded, size: 16, color: colors.textSecondary),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: colors.textSecondary,
+            ),
           ],
         ),
       ),
@@ -510,18 +571,30 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
               color: colors.danger.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.no_accounts_rounded, size: 48, color: colors.danger),
+            child: Icon(
+              Icons.no_accounts_rounded,
+              size: 48,
+              color: colors.danger,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             l10n.contactsPermissionRequired,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.textPrimary),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: colors.textPrimary,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.contactsPermissionRequiredDesc,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: colors.textSecondary, height: 1.4),
+            style: TextStyle(
+              fontSize: 13,
+              color: colors.textSecondary,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 24),
           AppButton(
@@ -532,7 +605,10 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           const SizedBox(height: 12),
           TextButton(
             onPressed: () => setState(() => _activeSource = null),
-            child: Text(l10n.chooseImportMethod, style: TextStyle(color: colors.accent)),
+            child: Text(
+              l10n.chooseImportMethod,
+              style: TextStyle(color: colors.accent),
+            ),
           ),
         ],
       ),
@@ -547,7 +623,10 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           children: [
             CircularProgressIndicator(color: colors.accent),
             const SizedBox(height: 12),
-            Text(l10n.importingContacts, style: TextStyle(color: colors.textSecondary)),
+            Text(
+              l10n.importingContacts,
+              style: TextStyle(color: colors.textSecondary),
+            ),
           ],
         ),
       );
@@ -563,7 +642,9 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           child: AppTextField(
             name: 'contact_search',
             controller: _searchCtrl,
-            hintText: l10n.localeName.startsWith('ar') ? 'البحث بالاسم أو برقم الهاتف...' : 'Search by name or phone...',
+            hintText: l10n.localeName.startsWith('ar')
+                ? 'البحث بالاسم أو برقم الهاتف...'
+                : 'Search by name or phone...',
             prefixIcon: Icons.search_rounded,
             suffixIcon: _searchCtrl.text.isNotEmpty
                 ? IconButton(
@@ -612,20 +693,34 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
             children: [
               Text(
                 '${filtered.length} ${l10n.localeName.startsWith('ar') ? 'جهة اتصال' : 'contacts'}',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colors.textSecondary),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: colors.textSecondary,
+                ),
               ),
               Row(
                 children: [
                   TextButton.icon(
-                    onPressed: _provider.isAllSelected ? _provider.deselectAll : _provider.selectAll,
+                    onPressed: _provider.isAllSelected
+                        ? _provider.deselectAll
+                        : _provider.selectAll,
                     icon: Icon(
-                      _provider.isAllSelected ? Icons.deselect_rounded : Icons.select_all_rounded,
+                      _provider.isAllSelected
+                          ? Icons.deselect_rounded
+                          : Icons.select_all_rounded,
                       size: 16,
                       color: colors.accent,
                     ),
                     label: Text(
-                      _provider.isAllSelected ? l10n.deselectAll : l10n.selectAll,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent),
+                      _provider.isAllSelected
+                          ? l10n.deselectAll
+                          : l10n.selectAll,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: colors.accent,
+                      ),
                     ),
                   ),
                 ],
@@ -643,8 +738,12 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
                   icon: Icons.contact_page_outlined,
                   title: l10n.noContactsFound,
                   description: l10n.noContactsFoundDesc,
-                  actionLabel: _searchCtrl.text.isNotEmpty ? l10n.clearFilter : null,
-                  onAction: _searchCtrl.text.isNotEmpty ? () => _searchCtrl.clear() : null,
+                  actionLabel: _searchCtrl.text.isNotEmpty
+                      ? l10n.clearFilter
+                      : null,
+                  onAction: _searchCtrl.text.isNotEmpty
+                      ? () => _searchCtrl.clear()
+                      : null,
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -660,24 +759,31 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
     );
   }
 
-  Widget _buildContactTile(ImportContactModel contact, AppLocalizations l10n, AppColors colors) {
+  Widget _buildContactTile(
+    ImportContactModel contact,
+    AppLocalizations l10n,
+    AppColors colors,
+  ) {
     final hasError = contact.validationError != null;
     final isDup = contact.isDuplicate;
 
     final borderColor = hasError
         ? colors.danger
         : isDup
-            ? const Color(0xFFF59E0B)
-            : contact.isSelected
-                ? colors.accent
-                : colors.border;
+        ? const Color(0xFFF59E0B)
+        : contact.isSelected
+        ? colors.accent
+        : colors.border;
 
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: contact.isSelected ? 1.5 : 1),
+        border: Border.all(
+          color: borderColor,
+          width: contact.isSelected ? 1.5 : 1,
+        ),
       ),
       child: Row(
         children: [
@@ -687,14 +793,20 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
                 ? null
                 : (_) => _provider.toggleSelection(contact),
             activeColor: colors.accent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
           CircleAvatar(
             radius: 18,
             backgroundColor: colors.accent.withValues(alpha: 0.15),
             child: Text(
               contact.initials,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: colors.accent),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: colors.accent,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -715,14 +827,20 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
                   children: [
                     Text(
                       contact.selectedPhone,
-                      style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                      ),
                     ),
                     if (contact.hasMultiplePhones) ...[
                       const SizedBox(width: 6),
                       InkWell(
                         onTap: () => _showPhoneNumberPicker(contact),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: colors.accent.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
@@ -732,9 +850,17 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
                             children: [
                               Text(
                                 '+${contact.phoneNumbers.length} phones',
-                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: colors.accent),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.accent,
+                                ),
                               ),
-                              const Icon(Icons.arrow_drop_down, size: 14, color: Color(0xFF8B6BF7)),
+                              const Icon(
+                                Icons.arrow_drop_down,
+                                size: 14,
+                                color: Color(0xFF8B6BF7),
+                              ),
                             ],
                           ),
                         ),
@@ -742,11 +868,15 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
                     ],
                   ],
                 ),
-                if (contact.selectedEmail != null && contact.selectedEmail!.isNotEmpty) ...[
+                if (contact.selectedEmail != null &&
+                    contact.selectedEmail!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     contact.selectedEmail!,
-                    style: TextStyle(fontSize: 11, color: colors.textSecondary.withValues(alpha: 0.8)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colors.textSecondary.withValues(alpha: 0.8),
+                    ),
                   ),
                 ],
               ],
@@ -761,7 +891,11 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
               ),
               child: Text(
                 l10n.duplicateBadge,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFF59E0B)),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFF59E0B),
+                ),
               ),
             )
           else if (hasError)
@@ -773,7 +907,11 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
               ),
               child: Text(
                 l10n.missingInfoBadge,
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.danger),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: colors.danger,
+                ),
               ),
             ),
         ],
@@ -799,7 +937,11 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              l10n.importSummary(_provider.selectedCount, _provider.duplicateCount, _provider.invalidCount),
+              l10n.importSummary(
+                _provider.selectedCount,
+                _provider.duplicateCount,
+                _provider.invalidCount,
+              ),
               style: TextStyle(fontSize: 12, color: colors.textSecondary),
             ),
           ),

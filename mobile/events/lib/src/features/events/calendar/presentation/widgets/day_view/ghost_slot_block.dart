@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_models.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_slot_math.dart';
@@ -23,15 +23,24 @@ class GhostSlotBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top = CalendarSlotMath.timeToOffsetY(slot.startTime, hourHeight: hourHeight, startHour: startHour);
-    final height = CalendarSlotMath.durationToHeight(slot.duration, hourHeight: hourHeight);
+    final top = CalendarSlotMath.timeToOffsetY(
+      slot.startTime,
+      hourHeight: hourHeight,
+      startHour: startHour,
+    );
+    final height = CalendarSlotMath.durationToHeight(
+      slot.duration,
+      hourHeight: hourHeight,
+    );
 
     final timeFormat = DateFormat.jm();
     final startStr = timeFormat.format(slot.startDateTime);
     final endStr = timeFormat.format(slot.endDateTime);
 
     final isConflict = slot.hasConflict;
-    final primaryColor = isConflict ? const Color(0xFFEF4444) : const Color(0xFF8B6BF7);
+    final primaryColor = isConflict
+        ? const Color(0xFFEF4444)
+        : const Color(0xFF8B6BF7);
 
     return Positioned(
       top: top,
@@ -63,7 +72,9 @@ class GhostSlotBlock extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  isConflict ? Icons.warning_amber_rounded : Icons.add_circle_outline_rounded,
+                  isConflict
+                      ? Icons.warning_amber_rounded
+                      : Icons.add_circle_outline_rounded,
                   size: 14,
                   color: primaryColor,
                 ),
@@ -84,7 +95,11 @@ class GhostSlotBlock extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: onClear,
-                  child: Icon(Icons.close_rounded, size: 14, color: primaryColor),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 14,
+                    color: primaryColor,
+                  ),
                 ),
               ],
             ),
@@ -93,11 +108,23 @@ class GhostSlotBlock extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  _buildQuickDurationChip('30m', const Duration(minutes: 30), primaryColor),
+                  _buildQuickDurationChip(
+                    '30m',
+                    const Duration(minutes: 30),
+                    primaryColor,
+                  ),
                   const SizedBox(width: 4),
-                  _buildQuickDurationChip('1h', const Duration(hours: 1), primaryColor),
+                  _buildQuickDurationChip(
+                    '1h',
+                    const Duration(hours: 1),
+                    primaryColor,
+                  ),
                   const SizedBox(width: 4),
-                  _buildQuickDurationChip('2h', const Duration(hours: 2), primaryColor),
+                  _buildQuickDurationChip(
+                    '2h',
+                    const Duration(hours: 2),
+                    primaryColor,
+                  ),
                 ],
               ),
           ],

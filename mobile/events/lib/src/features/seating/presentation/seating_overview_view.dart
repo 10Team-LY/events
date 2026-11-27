@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/features/guests/data/models/guest_model.dart';
 import 'package:events/src/features/guests/data/models/table_model.dart';
@@ -22,7 +22,10 @@ class SeatingOverviewView extends StatelessWidget {
 
     final totalCapacity = tables.fold<int>(0, (sum, t) => sum + t.capacity);
     final seatedGuests = guests.where((g) => g.tableId != null).toList();
-    final totalOccupied = seatedGuests.fold<int>(0, (sum, g) => sum + g.totalPartySize);
+    final totalOccupied = seatedGuests.fold<int>(
+      0,
+      (sum, g) => sum + g.totalPartySize,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,8 +41,16 @@ class SeatingOverviewView extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatCol(isRtl ? 'الطاولات' : 'Tables', '${tables.length}', colors.textPrimary),
-              _buildStatCol(isRtl ? 'الموزعون' : 'Seated', '$totalOccupied / ${guests.length}', colors.accent),
+              _buildStatCol(
+                isRtl ? 'الطاولات' : 'Tables',
+                '${tables.length}',
+                colors.textPrimary,
+              ),
+              _buildStatCol(
+                isRtl ? 'الموزعون' : 'Seated',
+                '$totalOccupied / ${guests.length}',
+                colors.accent,
+              ),
               _buildStatCol(
                 isRtl ? 'المقاعد المتاحة' : 'Available',
                 '${(totalCapacity - totalOccupied).clamp(0, totalCapacity)}',
@@ -74,8 +85,13 @@ class SeatingOverviewView extends StatelessWidget {
             ),
             itemBuilder: (context, idx) {
               final table = tables[idx];
-              final seated = guests.where((g) => g.tableId == table.id).toList();
-              final occupied = seated.fold<int>(0, (sum, g) => sum + g.totalPartySize);
+              final seated = guests
+                  .where((g) => g.tableId == table.id)
+                  .toList();
+              final occupied = seated.fold<int>(
+                0,
+                (sum, g) => sum + g.totalPartySize,
+              );
               final isFull = occupied >= table.capacity;
               final isOver = occupied > table.capacity;
 
@@ -96,13 +112,18 @@ class SeatingOverviewView extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.surfaceRaised,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.6), width: 1.2),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.6),
+                      width: 1.2,
+                    ),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        table.shape == 'rect' ? Icons.crop_square_rounded : Icons.circle_outlined,
+                        table.shape == 'rect'
+                            ? Icons.crop_square_rounded
+                            : Icons.circle_outlined,
                         size: 20,
                         color: statusColor,
                       ),
@@ -140,7 +161,14 @@ class SeatingOverviewView extends StatelessWidget {
   Widget _buildStatCol(String label, String value, Color color) {
     return Column(
       children: [
-        Text(value, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 2),
         Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
       ],

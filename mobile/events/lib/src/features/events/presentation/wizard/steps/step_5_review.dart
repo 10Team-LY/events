@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -16,15 +16,9 @@ import 'package:events/src/routing/app_router.dart';
 class Step5ReviewView extends StatelessWidget {
   final VoidCallback onPublished;
 
-  const Step5ReviewView({
-    super.key,
-    required this.onPublished,
-  });
+  const Step5ReviewView({super.key, required this.onPublished});
 
-  void _showSuccessDialog(
-    BuildContext context,
-    EventSummaryModel event,
-  ) {
+  void _showSuccessDialog(BuildContext context, EventSummaryModel event) {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     showDialog(
@@ -42,11 +36,17 @@ class Step5ReviewView extends StatelessWidget {
                 color: colors.success.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.check_circle_rounded, color: colors.success, size: 48),
+              child: Icon(
+                Icons.check_circle_rounded,
+                color: colors.success,
+                size: 48,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
-              isRtl ? 'تم إنشاء ونشر الفعالية بنجاح!' : 'Event Created & Published!',
+              isRtl
+                  ? 'تم إنشاء ونشر الفعالية بنجاح!'
+                  : 'Event Created & Published!',
               style: AppTypography.headlineSm.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.bold,
@@ -130,12 +130,17 @@ class Step5ReviewView extends StatelessWidget {
     final payload = prov.payload;
 
     final venuesProv = context.watch<VenuesProvider>();
-    final venue = venuesProv.allVenues.where((v) => v.id == payload.venueId).firstOrNull;
+    final venue = venuesProv.allVenues
+        .where((v) => v.id == payload.venueId)
+        .firstOrNull;
     final venueCap = venue?.capacity;
 
     final totalStaff = payload.staff.where((s) => s.included).length;
     final totalGuests = payload.guests.length;
-    final totalCompanions = payload.guests.fold<int>(0, (sum, g) => sum + g.allowedCompanions);
+    final totalCompanions = payload.guests.fold<int>(
+      0,
+      (sum, g) => sum + g.allowedCompanions,
+    );
     final totalPeople = totalGuests + totalCompanions;
     final seatedCount = payload.guests
         .where((g) => g.tableNumber != null && g.tableNumber!.isNotEmpty)
@@ -153,7 +158,9 @@ class Step5ReviewView extends StatelessWidget {
         // Section 1: Details & Venue
         _buildSectionCard(
           context,
-          title: isRtl ? 'تفاصيل الحدث والجدول الزمني' : 'Event Details & Schedule',
+          title: isRtl
+              ? 'تفاصيل الحدث والجدول الزمني'
+              : 'Event Details & Schedule',
           stepIndex: 0,
           children: [
             _buildRow(context, isRtl ? 'العنوان' : 'Title', payload.title),
@@ -169,7 +176,9 @@ class Step5ReviewView extends StatelessWidget {
             _buildRow(
               context,
               isRtl ? 'القاعة / المكان' : 'Venue',
-              payload.venueName.isNotEmpty ? payload.venueName : (isRtl ? 'غير محدد' : 'None specified'),
+              payload.venueName.isNotEmpty
+                  ? payload.venueName
+                  : (isRtl ? 'غير محدد' : 'None specified'),
             ),
             if (venueCap != null)
               _buildRow(
@@ -195,7 +204,11 @@ class Step5ReviewView extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                Icon(Icons.notifications_active_outlined, size: 14, color: colors.accent),
+                Icon(
+                  Icons.notifications_active_outlined,
+                  size: 14,
+                  color: colors.accent,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -229,14 +242,20 @@ class Step5ReviewView extends StatelessWidget {
             _buildRow(
               context,
               isRtl ? 'إجمالي الحضور' : 'Total People',
-              isRtl ? '$totalPeople (مع المرافقين)' : '$totalPeople (incl. companions)',
+              isRtl
+                  ? '$totalPeople (مع المرافقين)'
+                  : '$totalPeople (incl. companions)',
             ),
             if (isOverCap)
               Text(
                 isRtl
                     ? '⚠️ إجمالي الحضور يتجاوز سعة القاعة ($venueCap)'
                     : '⚠️ Total people exceed venue capacity ($venueCap)',
-                style: TextStyle(color: colors.warning, fontSize: 12, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  color: colors.warning,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
           ],
         ),
@@ -251,19 +270,27 @@ class Step5ReviewView extends StatelessWidget {
             _buildRow(
               context,
               isRtl ? 'الطاولات' : 'Tables',
-              isRtl ? '${payload.tables.length} طاولة' : '${payload.tables.length} tables generated',
+              isRtl
+                  ? '${payload.tables.length} طاولة'
+                  : '${payload.tables.length} tables generated',
             ),
             _buildRow(
               context,
               isRtl ? 'الضيوف الموزعون' : 'Seated Guests',
-              isRtl ? '$seatedCount / $totalPeople تم تسكينهم' : '$seatedCount / $totalPeople seated',
+              isRtl
+                  ? '$seatedCount / $totalPeople تم تسكينهم'
+                  : '$seatedCount / $totalPeople seated',
             ),
             if (unseatedCount > 0)
               Text(
                 isRtl
                     ? '⚠️ $unseatedCount ضيف لم يتم توزيعهم بعد'
                     : '⚠️ $unseatedCount guests are not seated yet',
-                style: TextStyle(color: colors.warning, fontSize: 12, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  color: colors.warning,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
           ],
         ),
@@ -311,13 +338,17 @@ class Step5ReviewView extends StatelessWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => context.read<EventWizardProvider>().jumpToStep(stepIndex),
+                onPressed: () =>
+                    context.read<EventWizardProvider>().jumpToStep(stepIndex),
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   foregroundColor: colors.accent,
                 ),
-                child: Text(isRtl ? 'تعديل' : 'Edit', style: const TextStyle(fontSize: 12)),
+                child: Text(
+                  isRtl ? 'تعديل' : 'Edit',
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -335,8 +366,18 @@ class Step5ReviewView extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
-          Text(value, style: TextStyle(color: colors.textPrimary, fontSize: 12, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: TextStyle(color: colors.textSecondary, fontSize: 12),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );

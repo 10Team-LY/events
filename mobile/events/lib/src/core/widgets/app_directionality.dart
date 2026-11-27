@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// A wrapper widget that ensures the correct [Directionality] is applied 
-/// based on the current [Locale]. This acts as a safety net for overlays, 
+/// A wrapper widget that ensures the correct [Directionality] is applied
+/// based on the current [Locale]. This acts as a safety net for overlays,
 /// dialogs, or custom components that might not inherit directionality correctly.
 class AppDirectionality extends StatelessWidget {
   final Widget child;
@@ -12,14 +12,11 @@ class AppDirectionality extends StatelessWidget {
   Widget build(BuildContext context) {
     // Read the locale from the Localizations widget provided by MaterialApp
     final locale = Localizations.localeOf(context);
-    
-    final textDirection = locale.languageCode == 'ar' 
-        ? TextDirection.rtl 
+
+    final textDirection = locale.languageCode == 'ar'
+        ? TextDirection.rtl
         : TextDirection.ltr;
 
-    return Directionality(
-      textDirection: textDirection,
-      child: child,
-    );
+    return Directionality(textDirection: textDirection, child: child);
   }
 }

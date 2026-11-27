@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'app_radius.dart';
@@ -37,11 +38,7 @@ class AppTheme {
       scrim: tokens.scrim,
     );
 
-    return _buildTheme(
-      colorScheme: colorScheme,
-      tokens: tokens,
-      isDark: false,
-    );
+    return _buildTheme(colorScheme: colorScheme, tokens: tokens, isDark: false);
   }
 
   /// Builds the complete Material 3 Dark Theme.
@@ -69,11 +66,7 @@ class AppTheme {
       scrim: tokens.scrim,
     );
 
-    return _buildTheme(
-      colorScheme: colorScheme,
-      tokens: tokens,
-      isDark: true,
-    );
+    return _buildTheme(colorScheme: colorScheme, tokens: tokens, isDark: true);
   }
 
   static ThemeData _buildTheme({
@@ -92,9 +85,15 @@ class AppTheme {
 
       // 1. Text Theme
       textTheme: TextTheme(
-        headlineLarge: AppTypography.headlineLg.copyWith(color: tokens.textPrimary),
-        headlineMedium: AppTypography.headlineMd.copyWith(color: tokens.textPrimary),
-        headlineSmall: AppTypography.headlineSm.copyWith(color: tokens.textPrimary),
+        headlineLarge: AppTypography.headlineLg.copyWith(
+          color: tokens.textPrimary,
+        ),
+        headlineMedium: AppTypography.headlineMd.copyWith(
+          color: tokens.textPrimary,
+        ),
+        headlineSmall: AppTypography.headlineSm.copyWith(
+          color: tokens.textPrimary,
+        ),
         bodyLarge: AppTypography.bodyLg.copyWith(color: tokens.textPrimary),
         bodyMedium: AppTypography.bodyMd.copyWith(color: tokens.textPrimary),
         bodySmall: AppTypography.bodySm.copyWith(color: tokens.textSecondary),
@@ -123,7 +122,9 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: tokens.surface,
         elevation: 0,
-        shadowColor: isDark ? Colors.transparent : Colors.black.withValues(alpha: 0.05),
+        shadowColor: isDark
+            ? Colors.transparent
+            : Colors.black.withValues(alpha: 0.05),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
           side: BorderSide(color: tokens.border, width: 1),
@@ -164,7 +165,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: tokens.surfaceRaised,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: TextStyle(
           color: tokens.textSecondary,
           fontSize: 14,
@@ -243,9 +247,7 @@ class AppTheme {
         backgroundColor: tokens.accent,
         foregroundColor: tokens.textOnAccent,
         elevation: 3,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
       // 8. Chip Theme
@@ -260,9 +262,7 @@ class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
 
       // 9. Controls (Switch, Checkbox, Radio)
@@ -272,7 +272,9 @@ class AppTheme {
           return tokens.borderStrong;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return tokens.accentContainer;
+          if (states.contains(WidgetState.selected)) {
+            return tokens.accentContainer;
+          }
           return tokens.surfaceRaised;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {

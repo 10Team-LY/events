@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../guests/presentation/widgets/event_guests_panel.dart';
 
 // Backward compatibility wrapper

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/src/core/database/app_database.dart';
@@ -14,10 +14,7 @@ import 'package:events/src/features/staff/presentation/widgets/staff_picker_shee
 class Step2TeamView extends StatefulWidget {
   final VoidCallback onSaveDraftAndExit;
 
-  const Step2TeamView({
-    super.key,
-    required this.onSaveDraftAndExit,
-  });
+  const Step2TeamView({super.key, required this.onSaveDraftAndExit});
 
   @override
   State<Step2TeamView> createState() => _Step2TeamViewState();
@@ -77,7 +74,9 @@ class _Step2TeamViewState extends State<Step2TeamView> {
 
     AppToast.success(
       context,
-      isRtl ? 'تم قبول اقتراحات الفريق الخالية من التعارض' : 'Accepted non-conflicting staff suggestions',
+      isRtl
+          ? 'تم قبول اقتراحات الفريق الخالية من التعارض'
+          : 'Accepted non-conflicting staff suggestions',
     );
   }
 
@@ -96,15 +95,19 @@ class _Step2TeamViewState extends State<Step2TeamView> {
       final newAssignments = <DraftStaffAssignment>[];
       for (final staff in picked) {
         if (!existingIds.contains(staff.id)) {
-          final role = staff.defaultRole.isNotEmpty ? staff.defaultRole : 'gate_scanner';
-          newAssignments.add(DraftStaffAssignment(
-            staffId: staff.id,
-            staffName: staff.fullName,
-            staffPhone: staff.phone,
-            role: role,
-            capabilities: const ['scan_tickets', 'manual_checkin'],
-            included: true,
-          ));
+          final role = staff.defaultRole.isNotEmpty
+              ? staff.defaultRole
+              : 'gate_scanner';
+          newAssignments.add(
+            DraftStaffAssignment(
+              staffId: staff.id,
+              staffName: staff.fullName,
+              staffPhone: staff.phone,
+              role: role,
+              capabilities: const ['scan_tickets', 'manual_checkin'],
+              included: true,
+            ),
+          );
         }
       }
       for (final a in newAssignments) {
@@ -149,10 +152,7 @@ class _Step2TeamViewState extends State<Step2TeamView> {
                   isRtl
                       ? 'اقتراحات بناءً على أدوار الفريق الافتراضية. يمكنك القبول أو التخصيص.'
                       : 'Suggested based on staff default roles. Accept or customize.',
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: colors.textSecondary, fontSize: 13),
                 ),
               ),
               if (staffItems.isNotEmpty)
@@ -204,7 +204,11 @@ class _Step2TeamViewState extends State<Step2TeamView> {
             ),
             child: Column(
               children: [
-                Icon(Icons.badge_outlined, size: 40, color: colors.textSecondary),
+                Icon(
+                  Icons.badge_outlined,
+                  size: 40,
+                  color: colors.textSecondary,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   isRtl ? 'لم يتم العثور على موظفين' : 'No staff members found',

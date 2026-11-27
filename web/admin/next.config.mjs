@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  allowedDevOrigins: ['172.27.80.1', '127.0.0.1', '172.*.*.*', '192.168.*.*'],
   async rewrites() {
     const backendUrl = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:8000';
     return [

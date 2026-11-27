@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -12,7 +12,11 @@ class SyncFreshnessSubtitle extends StatelessWidget {
 
   const SyncFreshnessSubtitle({super.key, this.color});
 
-  String _formatRelativeTime(DateTime time, AppLocalizations l10n, bool isArabic) {
+  String _formatRelativeTime(
+    DateTime time,
+    AppLocalizations l10n,
+    bool isArabic,
+  ) {
     final diff = DateTime.now().difference(time);
     if (diff.inSeconds < 60) {
       return isArabic ? 'تم التحديث للتو' : 'Updated just now';
@@ -41,7 +45,8 @@ class SyncFreshnessSubtitle extends StatelessWidget {
     return StreamBuilder<LocalSyncMetadata?>(
       stream: db.watchSyncMetadata(),
       builder: (context, snapshot) {
-        final lastSynced = snapshot.data?.lastSyncAt ?? snapshot.data?.lastBootstrapAt;
+        final lastSynced =
+            snapshot.data?.lastSyncAt ?? snapshot.data?.lastBootstrapAt;
         if (lastSynced == null) {
           return Text(
             l10n?.sqliteLocalFirstReady ?? 'Local-First SQLite Ready',

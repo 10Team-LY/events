@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -183,10 +183,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
             child: Scaffold(
               backgroundColor: colors.background,
               extendBody: true,
-              body: IndexedStack(
-                index: safeIndex,
-                children: views,
-              ),
+              body: IndexedStack(index: safeIndex, children: views),
               bottomNavigationBar: _buildBottomNav(
                 context,
                 navItems,
@@ -290,10 +287,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
           ),
 
           if (safeBottom > 0)
-            Container(
-              height: safeBottom,
-              color: colors.navGlass,
-            ),
+            Container(height: safeBottom, color: colors.navGlass),
         ],
       ),
     );
@@ -358,7 +352,9 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
                     item.label,
                     style: TextStyle(
                       fontSize: AppNavigationConstants.labelSize,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: color,
                     ),
                     maxLines: 1,

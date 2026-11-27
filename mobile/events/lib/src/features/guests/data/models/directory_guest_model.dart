@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/database/app_database.dart';
 
 class GuestGroupModel {
@@ -43,12 +43,7 @@ class GuestGroupModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'color': color,
-      'description': description,
-    };
+    return {'id': id, 'name': name, 'color': color, 'description': description};
   }
 
   Color get displayColor {

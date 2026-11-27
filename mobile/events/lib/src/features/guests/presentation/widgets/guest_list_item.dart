@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/guest_model.dart';
@@ -34,13 +34,25 @@ class GuestListItem extends StatelessWidget {
   Widget _buildInviteStatusIcon(Color secondaryColor) {
     switch (guest.whatsappStatus) {
       case 'read':
-        return const Icon(Icons.done_all_rounded, size: 14, color: Color(0xFF3B82F6));
+        return const Icon(
+          Icons.done_all_rounded,
+          size: 14,
+          color: Color(0xFF3B82F6),
+        );
       case 'delivered':
-        return const Icon(Icons.done_all_rounded, size: 14, color: Color(0xFF10B981));
+        return const Icon(
+          Icons.done_all_rounded,
+          size: 14,
+          color: Color(0xFF10B981),
+        );
       case 'sent':
         return Icon(Icons.done_rounded, size: 14, color: secondaryColor);
       case 'failed':
-        return const Icon(Icons.error_outline_rounded, size: 14, color: Color(0xFFEF4444));
+        return const Icon(
+          Icons.error_outline_rounded,
+          size: 14,
+          color: Color(0xFFEF4444),
+        );
       default:
         return Icon(Icons.schedule_rounded, size: 14, color: secondaryColor);
     }
@@ -53,9 +65,15 @@ class GuestListItem extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
     final statusColor = _getStatusColor();
 
     return ElevatedFieldCard(
@@ -84,7 +102,9 @@ class GuestListItem extends StatelessWidget {
                     value: isSelected,
                     onChanged: (_) => onTap?.call(),
                     activeColor: const Color(0xFF8B6BF7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                 )
               else ...[
@@ -120,7 +140,11 @@ class GuestListItem extends StatelessWidget {
                             color: Color(0xFF8B6BF7),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.check_rounded, size: 11, color: Colors.white),
+                          child: const Icon(
+                            Icons.check_rounded,
+                            size: 11,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                   ],
@@ -150,9 +174,14 @@ class GuestListItem extends StatelessWidget {
                         if (guest.allowedCompanions > 0) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                              color: const Color(
+                                0xFF8B6BF7,
+                              ).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -199,14 +228,21 @@ class GuestListItem extends StatelessWidget {
                 children: [
                   // Table pill
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: guest.tableId != null
-                          ? (isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF0F2F5))
+                          ? (isDark
+                                ? const Color(0xFF3A3B3C)
+                                : const Color(0xFFF0F2F5))
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: guest.tableId != null ? cardBorder : cardBorder.withValues(alpha: 0.5),
+                        color: guest.tableId != null
+                            ? cardBorder
+                            : cardBorder.withValues(alpha: 0.5),
                       ),
                     ),
                     child: Row(
@@ -215,15 +251,21 @@ class GuestListItem extends StatelessWidget {
                         Icon(
                           Icons.table_restaurant_rounded,
                           size: 12,
-                          color: guest.tableId != null ? textPrimary : textSecondary,
+                          color: guest.tableId != null
+                              ? textPrimary
+                              : textSecondary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           guest.tableNumber ?? l10n.unassignedTable,
                           style: TextStyle(
                             fontSize: 11,
-                            fontWeight: guest.tableId != null ? FontWeight.w600 : FontWeight.normal,
-                            color: guest.tableId != null ? textPrimary : textSecondary,
+                            fontWeight: guest.tableId != null
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            color: guest.tableId != null
+                                ? textPrimary
+                                : textSecondary,
                           ),
                         ),
                       ],
@@ -243,7 +285,11 @@ class GuestListItem extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                               child: const Padding(
                                 padding: EdgeInsets.all(4),
-                                child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                                child: Icon(
+                                  Icons.chat_bubble_outline_rounded,
+                                  size: 18,
+                                  color: Color(0xFF25D366),
+                                ),
                               ),
                             ),
                           ),
@@ -256,7 +302,11 @@ class GuestListItem extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                               child: const Padding(
                                 padding: EdgeInsets.all(4),
-                                child: Icon(Icons.phone_in_talk_rounded, size: 18, color: Color(0xFF25D366)),
+                                child: Icon(
+                                  Icons.phone_in_talk_rounded,
+                                  size: 18,
+                                  color: Color(0xFF25D366),
+                                ),
                               ),
                             ),
                           ),
@@ -270,7 +320,11 @@ class GuestListItem extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                               child: const Padding(
                                 padding: EdgeInsets.all(4),
-                                child: Icon(Icons.call_outlined, size: 18, color: Color(0xFF8B6BF7)),
+                                child: Icon(
+                                  Icons.call_outlined,
+                                  size: 18,
+                                  color: Color(0xFF8B6BF7),
+                                ),
                               ),
                             ),
                           ),

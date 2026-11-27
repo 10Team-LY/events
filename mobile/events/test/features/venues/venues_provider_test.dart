@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -16,7 +16,11 @@ class MockVenuesRepository extends Fake implements VenuesRepository {
   Map<int, List<EventSummaryModel>> venueEventsToReturn = {};
 
   @override
-  Future<List<VenueModel>> fetchVenues({bool? isActive, String? city, String? search}) async {
+  Future<List<VenueModel>> fetchVenues({
+    bool? isActive,
+    String? city,
+    String? search,
+  }) async {
     return venuesToReturn;
   }
 
@@ -189,120 +193,129 @@ void main() {
       expect(provider.getEventsForVenue(1), isNull);
     });
 
-    testWidgets('VenueDetailsSheet.show provides VenuesProvider and renders without exception', (tester) async {
-      const venue = VenueModel(
-        id: 1,
-        name: 'Royal Ballroom',
-        address: 'King Fahd Rd',
-        city: 'Riyadh',
-        capacity: 500,
-        eventState: 'live',
-        eventsSummary: VenueEventsSummary(liveCount: 1, totalCount: 1),
-      );
+    testWidgets(
+      'VenueDetailsSheet.show provides VenuesProvider and renders without exception',
+      (tester) async {
+        const venue = VenueModel(
+          id: 1,
+          name: 'Royal Ballroom',
+          address: 'King Fahd Rd',
+          city: 'Riyadh',
+          capacity: 500,
+          eventState: 'live',
+          eventsSummary: VenueEventsSummary(liveCount: 1, totalCount: 1),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ChangeNotifierProvider<VenuesProvider>.value(
-            value: provider,
-            child: Builder(
-              builder: (context) {
-                return Scaffold(
-                  body: Center(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        VenueDetailsSheet.show(
-                          context,
-                          venue: venue,
-                          onEdit: () {},
-                          onArchiveToggle: () {},
-                          onDelete: () {},
-                        );
-                      },
-                      child: const Text('Open Sheet'),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ChangeNotifierProvider<VenuesProvider>.value(
+              value: provider,
+              child: Builder(
+                builder: (context) {
+                  return Scaffold(
+                    body: Center(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          VenueDetailsSheet.show(
+                            context,
+                            venue: venue,
+                            onEdit: () {},
+                            onArchiveToggle: () {},
+                            onDelete: () {},
+                          );
+                        },
+                        child: const Text('Open Sheet'),
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Tap open button to show the modal bottom sheet
-      await tester.tap(find.text('Open Sheet'));
-      await tester.pumpAndSettle();
+        // Tap open button to show the modal bottom sheet
+        await tester.tap(find.text('Open Sheet'));
+        await tester.pumpAndSettle();
 
-      // Verify the sheet opened and found VenuesProvider with no ProviderNotFoundException
-      expect(find.byType(VenueDetailsSheet), findsOneWidget);
-      expect(find.text('Royal Ballroom'), findsOneWidget);
-      expect(find.text('Events at this venue'), findsOneWidget);
+        // Verify the sheet opened and found VenuesProvider with no ProviderNotFoundException
+        expect(find.byType(VenueDetailsSheet), findsOneWidget);
+        expect(find.text('Royal Ballroom'), findsOneWidget);
+        expect(find.text('Events at this venue'), findsOneWidget);
 
-      Navigator.of(tester.element(find.byType(VenueDetailsSheet))).pop();
-      await tester.pumpAndSettle();
-    });
+        Navigator.of(tester.element(find.byType(VenueDetailsSheet))).pop();
+        await tester.pumpAndSettle();
+      },
+    );
 
-    testWidgets('VenueDetailsSheet renders direct Directions and Google Maps when venue has location', (tester) async {
-      const venueWithGps = VenueModel(
-        id: 2,
-        name: 'Grand Hyatt Hall',
-        address: 'King Fahd Rd',
-        city: 'Riyadh',
-        latitude: 24.7136,
-        longitude: 46.6753,
-        capacity: 1000,
-        eventState: 'upcoming',
-        eventsSummary: VenueEventsSummary(upcomingCount: 1, totalCount: 1),
-      );
+    testWidgets(
+      'VenueDetailsSheet renders direct Directions and Google Maps when venue has location',
+      (tester) async {
+        const venueWithGps = VenueModel(
+          id: 2,
+          name: 'Grand Hyatt Hall',
+          address: 'King Fahd Rd',
+          city: 'Riyadh',
+          latitude: 24.7136,
+          longitude: 46.6753,
+          capacity: 1000,
+          eventState: 'upcoming',
+          eventsSummary: VenueEventsSummary(upcomingCount: 1, totalCount: 1),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: ChangeNotifierProvider<VenuesProvider>.value(
-            value: provider,
-            child: Builder(
-              builder: (context) {
-                return Scaffold(
-                  body: Center(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        VenueDetailsSheet.show(
-                          context,
-                          venue: venueWithGps,
-                          onEdit: () {},
-                          onArchiveToggle: () {},
-                          onDelete: () {},
-                        );
-                      },
-                      child: const Text('Open Sheet'),
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: ChangeNotifierProvider<VenuesProvider>.value(
+              value: provider,
+              child: Builder(
+                builder: (context) {
+                  return Scaffold(
+                    body: Center(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          VenueDetailsSheet.show(
+                            context,
+                            venue: venueWithGps,
+                            onEdit: () {},
+                            onArchiveToggle: () {},
+                            onDelete: () {},
+                          );
+                        },
+                        child: const Text('Open Sheet'),
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Open Sheet'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Sheet'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(VenueDetailsSheet), findsOneWidget);
-      expect(find.text('Grand Hyatt Hall'), findsOneWidget);
+        expect(find.byType(VenueDetailsSheet), findsOneWidget);
+        expect(find.text('Grand Hyatt Hall'), findsOneWidget);
 
-      // Verify direct Directions section in sheet body
-      expect(find.text('Google Maps'), findsOneWidget);
-      expect(find.text('Apple'), findsOneWidget);
-      expect(find.text('Waze'), findsOneWidget);
-      expect(find.text('GPS'), findsOneWidget);
+        // Verify direct Directions section in sheet body
+        expect(find.text('Google Maps'), findsOneWidget);
+        expect(find.text('Apple'), findsOneWidget);
+        expect(find.text('Waze'), findsOneWidget);
+        expect(find.text('GPS'), findsOneWidget);
 
-      // Verify bottom Directions button exists
-      expect(find.widgetWithText(ElevatedButton, 'Directions'), findsOneWidget);
+        // Verify bottom Directions button exists
+        expect(
+          find.widgetWithText(ElevatedButton, 'Directions'),
+          findsOneWidget,
+        );
 
-      Navigator.of(tester.element(find.byType(VenueDetailsSheet))).pop();
-      await tester.pumpAndSettle();
-    });
+        Navigator.of(tester.element(find.byType(VenueDetailsSheet))).pop();
+        await tester.pumpAndSettle();
+      },
+    );
 
     test('App title in English and Arabic resolves to MARASEM and مراسم', () {
       final l10nEn = AppLocalizationsEn();
@@ -367,78 +380,80 @@ void main() {
       expect(provider.allVenues.first.id, 2);
     });
 
-    testWidgets('VenueListItem renders checkbox in multi-select mode and triggers onLongPress', (tester) async {
-      bool longPressed = false;
-      bool tapped = false;
-      const testVenue = VenueModel(
-        id: 42,
-        name: 'Al-Naseem Hall',
-        address: 'Airport Road',
-        city: 'Tripoli',
-        capacity: 450,
-      );
+    testWidgets(
+      'VenueListItem renders checkbox in multi-select mode and triggers onLongPress',
+      (tester) async {
+        bool longPressed = false;
+        bool tapped = false;
+        const testVenue = VenueModel(
+          id: 42,
+          name: 'Al-Naseem Hall',
+          address: 'Airport Road',
+          city: 'Tripoli',
+          capacity: 450,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: Scaffold(
-            body: VenueListItem(
-              venue: testVenue,
-              isSelected: false,
-              isMultiSelectMode: false,
-              onTap: () => tapped = true,
-              onLongPress: () => longPressed = true,
-              onEdit: () {},
-              onArchiveToggle: () {},
-              onDelete: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: Scaffold(
+              body: VenueListItem(
+                venue: testVenue,
+                isSelected: false,
+                isMultiSelectMode: false,
+                onTap: () => tapped = true,
+                onLongPress: () => longPressed = true,
+                onEdit: () {},
+                onArchiveToggle: () {},
+                onDelete: () {},
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Al-Naseem Hall'), findsOneWidget);
-      expect(find.byType(Checkbox), findsNothing);
-      expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
+        expect(find.text('Al-Naseem Hall'), findsOneWidget);
+        expect(find.byType(Checkbox), findsNothing);
+        expect(find.byIcon(Icons.more_vert_rounded), findsOneWidget);
 
-      // Long press triggers onLongPress
-      await tester.longPress(find.text('Al-Naseem Hall'));
-      await tester.pumpAndSettle();
-      expect(longPressed, isTrue);
+        // Long press triggers onLongPress
+        await tester.longPress(find.text('Al-Naseem Hall'));
+        await tester.pumpAndSettle();
+        expect(longPressed, isTrue);
 
-      // Re-pump in multi-select mode
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: Scaffold(
-            body: VenueListItem(
-              venue: testVenue,
-              isSelected: true,
-              isMultiSelectMode: true,
-              onTap: () => tapped = true,
-              onLongPress: () => longPressed = true,
-              onEdit: () {},
-              onArchiveToggle: () {},
-              onDelete: () {},
+        // Re-pump in multi-select mode
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: Scaffold(
+              body: VenueListItem(
+                venue: testVenue,
+                isSelected: true,
+                isMultiSelectMode: true,
+                onTap: () => tapped = true,
+                onLongPress: () => longPressed = true,
+                onEdit: () {},
+                onArchiveToggle: () {},
+                onDelete: () {},
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Checkbox is now visible, trailing 3 dots popup is hidden
-      expect(find.byType(Checkbox), findsOneWidget);
-      expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
+        // Checkbox is now visible, trailing 3 dots popup is hidden
+        expect(find.byType(Checkbox), findsOneWidget);
+        expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
 
-      // Tap triggers onTap in multi-select mode
-      await tester.tap(find.text('Al-Naseem Hall'));
-      await tester.pumpAndSettle();
-      expect(tapped, isTrue);
-    });
+        // Tap triggers onTap in multi-select mode
+        await tester.tap(find.text('Al-Naseem Hall'));
+        await tester.pumpAndSettle();
+        expect(tapped, isTrue);
+      },
+    );
   });
 }
-

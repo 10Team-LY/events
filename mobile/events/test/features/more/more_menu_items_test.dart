@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -20,14 +20,8 @@ class MockDashboardRepository extends Fake implements DashboardRepository {
   Future<DashboardModel> fetchDashboard({int? eventId}) async {
     return const DashboardModel(
       hubSummary: HubSummaryModel(
-        events: EventHubSummaryModel(
-          upcomingCount: 3,
-          totalCount: 5,
-        ),
-        venues: VenueHubSummaryModel(
-          totalActive: 4,
-          withoutLocation: 0,
-        ),
+        events: EventHubSummaryModel(upcomingCount: 3, totalCount: 5),
+        venues: VenueHubSummaryModel(totalActive: 4, withoutLocation: 0),
       ),
       event: null,
       counts: DashboardCounts(
@@ -37,10 +31,7 @@ class MockDashboardRepository extends Fake implements DashboardRepository {
         declined: 20,
         awaiting: 50,
       ),
-      percentages: DashboardPercentages(
-        confirmedPct: 72.0,
-        checkedInPct: 48.0,
-      ),
+      percentages: DashboardPercentages(confirmedPct: 72.0, checkedInPct: 48.0),
       needsAttention: [],
       myTasks: [],
       myShift: null,
@@ -59,16 +50,16 @@ class MockDashboardRepository extends Fake implements DashboardRepository {
   }) async => [];
 }
 
-Widget createTestApp(Widget child, {AuthProvider? auth, DashboardProvider? dashboard}) {
+Widget createTestApp(
+  Widget child, {
+  AuthProvider? auth,
+  DashboardProvider? dashboard,
+}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? AuthProvider(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? AuthProvider()),
       if (dashboard != null)
-        ChangeNotifierProvider<DashboardProvider>.value(
-          value: dashboard,
-        ),
+        ChangeNotifierProvider<DashboardProvider>.value(value: dashboard),
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -85,13 +76,21 @@ void main() {
       expect(AppSupportConstants.supportPhone, '+218927633595');
       expect(AppSupportConstants.supportWhatsApp, '+218927633595');
       expect(AppSupportConstants.supportEmail, 'm.m.abuqamar@gmail.com');
-      expect(AppSupportConstants.privacyPolicyUrl, 'https://guestflow.app/privacy');
-      expect(AppSupportConstants.termsOfServiceUrl, 'https://guestflow.app/terms');
+      expect(
+        AppSupportConstants.privacyPolicyUrl,
+        'https://guestflow.app/privacy',
+      );
+      expect(
+        AppSupportConstants.termsOfServiceUrl,
+        'https://guestflow.app/terms',
+      );
     });
   });
 
   group('HelpSupportScreen Widget Tests', () {
-    testWidgets('renders contact options, FAQs, and legal policies', (tester) async {
+    testWidgets('renders contact options, FAQs, and legal policies', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestApp(const HelpSupportScreen()));
       await tester.pumpAndSettle();
 
@@ -108,7 +107,10 @@ void main() {
       // Check FAQs
       expect(find.text('Frequently Asked Questions'), findsOneWidget);
       expect(find.text('How does offline gate check-in work?'), findsOneWidget);
-      expect(find.text('How do I invite and manage gate staff?'), findsOneWidget);
+      expect(
+        find.text('How do I invite and manage gate staff?'),
+        findsOneWidget,
+      );
 
       // Expand FAQ item
       await tester.tap(find.text('How does offline gate check-in work?'));
@@ -123,12 +125,11 @@ void main() {
   });
 
   group('ProfileScreen Widget Tests', () {
-    testWidgets('renders identity card, role badge, and security tiles', (tester) async {
+    testWidgets('renders identity card, role badge, and security tiles', (
+      tester,
+    ) async {
       final auth = AuthProvider();
-      auth.setAuthenticated(
-        role: 'owner',
-        tenantSlug: 'test_company',
-      );
+      auth.setAuthenticated(role: 'owner', tenantSlug: 'test_company');
 
       await tester.pumpWidget(createTestApp(const ProfileScreen(), auth: auth));
       await tester.pumpAndSettle();
@@ -144,16 +145,15 @@ void main() {
   });
 
   group('AnalyticsScreen Widget Tests', () {
-    testWidgets('renders KPI metrics grid and RSVP distribution', (tester) async {
+    testWidgets('renders KPI metrics grid and RSVP distribution', (
+      tester,
+    ) async {
       final repo = MockDashboardRepository();
       final dashboardProvider = DashboardProvider(repo);
       await dashboardProvider.loadDashboard();
 
       await tester.pumpWidget(
-        createTestApp(
-          const AnalyticsScreen(),
-          dashboard: dashboardProvider,
-        ),
+        createTestApp(const AnalyticsScreen(), dashboard: dashboardProvider),
       );
       await tester.pumpAndSettle();
 
@@ -173,16 +173,10 @@ void main() {
   group('MoreMenuBottomSheet Navigation Tests', () {
     testWidgets('renders all permitted destinations for owner', (tester) async {
       final auth = AuthProvider();
-      auth.setAuthenticated(
-        role: 'owner',
-        tenantSlug: 'test_org',
-      );
+      auth.setAuthenticated(role: 'owner', tenantSlug: 'test_org');
 
       await tester.pumpWidget(
-        createTestApp(
-          const Scaffold(body: MoreMenuBottomSheet()),
-          auth: auth,
-        ),
+        createTestApp(const Scaffold(body: MoreMenuBottomSheet()), auth: auth),
       );
       await tester.pumpAndSettle();
 

@@ -1,12 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/features/contacts_import/domain/models/import_contact_model.dart';
 import 'package:events/src/features/contacts_import/presentation/widgets/contact_import_sheet.dart';
+import 'package:material_ui/material_ui.dart';
 
-Widget createTestWidget({required Widget child, Locale locale = const Locale('en')}) {
+Widget createTestWidget({
+  required Widget child,
+  Locale locale = const Locale('en'),
+}) {
   return MaterialApp(
     locale: locale,
     localizationsDelegates: const [
@@ -16,21 +21,19 @@ Widget createTestWidget({required Widget child, Locale locale = const Locale('en
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: const [Locale('en'), Locale('ar')],
-    theme: ThemeData.dark().copyWith(
-      extensions: [AppColors.dark],
-    ),
+    theme: ThemeData.dark().copyWith(extensions: [AppColors.dark]),
     home: Scaffold(body: child),
   );
 }
 
 void main() {
   group('ContactImportSheet Widget Tests', () {
-    testWidgets('renders source chooser when opened without initial source', (tester) async {
+    testWidgets('renders source chooser when opened without initial source', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         createTestWidget(
-          child: const ContactImportSheet(
-            target: ImportTarget.guests,
-          ),
+          child: const ContactImportSheet(target: ImportTarget.guests),
         ),
       );
       await tester.pumpAndSettle();
@@ -46,9 +49,7 @@ void main() {
       await tester.pumpWidget(
         createTestWidget(
           locale: const Locale('ar'),
-          child: const ContactImportSheet(
-            target: ImportTarget.staff,
-          ),
+          child: const ContactImportSheet(target: ImportTarget.staff),
         ),
       );
       await tester.pumpAndSettle();

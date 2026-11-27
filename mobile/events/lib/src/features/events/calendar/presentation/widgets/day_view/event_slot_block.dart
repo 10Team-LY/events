@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/routing/app_router.dart';
@@ -27,15 +27,22 @@ class EventSlotBlock extends StatelessWidget {
     final isDraft = event.isDraft;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final leftPx = position.leftPercent * laneWidth;
-    final widthPx = (position.widthPercent * laneWidth) - 4; // 4px margin between columns
+    final widthPx =
+        (position.widthPercent * laneWidth) - 4; // 4px margin between columns
 
     final timeFormat = DateFormat.jm();
     final startTimeStr = timeFormat.format(event.date);
-    final endTimeStr = event.endsAt != null ? timeFormat.format(event.endsAt!) : '';
+    final endTimeStr = event.endsAt != null
+        ? timeFormat.format(event.endsAt!)
+        : '';
 
     return Positioned(
       top: position.top,
@@ -87,7 +94,10 @@ class EventSlotBlock extends StatelessWidget {
 
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -107,9 +117,14 @@ class EventSlotBlock extends StatelessWidget {
                           ),
                           if (isDraft)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF64748B).withValues(alpha: 0.2),
+                                color: const Color(
+                                  0xFF64748B,
+                                ).withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(3),
                               ),
                               child: const Text(
@@ -126,7 +141,9 @@ class EventSlotBlock extends StatelessWidget {
                       if (position.height >= 36) ...[
                         const SizedBox(height: 2),
                         Text(
-                          endTimeStr.isNotEmpty ? '$startTimeStr - $endTimeStr' : startTimeStr,
+                          endTimeStr.isNotEmpty
+                              ? '$startTimeStr - $endTimeStr'
+                              : startTimeStr,
                           style: TextStyle(fontSize: 10, color: textSecondary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

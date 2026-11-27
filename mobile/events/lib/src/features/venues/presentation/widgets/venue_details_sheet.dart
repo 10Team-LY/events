@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -102,20 +102,27 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final cardBg = isDark ? const Color(0xFF1E2022) : const Color(0xFFF8FAFC);
 
-    final googleUrl = widget.venue.directionsUrlGoogle ??
+    final googleUrl =
+        widget.venue.directionsUrlGoogle ??
         (widget.venue.hasLocation
             ? 'https://www.google.com/maps/dir/?api=1&destination=${widget.venue.latitude},${widget.venue.longitude}'
             : null);
-    final appleUrl = widget.venue.directionsUrlApple ??
+    final appleUrl =
+        widget.venue.directionsUrlApple ??
         (widget.venue.hasLocation
             ? 'https://maps.apple.com/?daddr=${widget.venue.latitude},${widget.venue.longitude}'
             : null);
-    final wazeUrl = widget.venue.directionsUrlWaze ??
+    final wazeUrl =
+        widget.venue.directionsUrlWaze ??
         (widget.venue.hasLocation
             ? 'https://waze.com/ul?ll=${widget.venue.latitude},${widget.venue.longitude}&navigate=yes'
             : null);
@@ -200,9 +207,14 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                                 if (widget.venue.isLive) ...[
                                   const SizedBox(width: 6),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF10B981).withValues(alpha: 0.18),
+                                      color: const Color(
+                                        0xFF10B981,
+                                      ).withValues(alpha: 0.18),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
@@ -220,7 +232,10 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                             if (widget.venue.city.isNotEmpty)
                               Text(
                                 widget.venue.city,
-                                style: TextStyle(fontSize: 13, color: textSecondary),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: textSecondary,
+                                ),
                               ),
                           ],
                         ),
@@ -233,7 +248,11 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                   if (widget.venue.address.isNotEmpty) ...[
                     Row(
                       children: [
-                        Icon(Icons.place_outlined, size: 16, color: textSecondary),
+                        Icon(
+                          Icons.place_outlined,
+                          size: 16,
+                          color: textSecondary,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -250,7 +269,11 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                   if (widget.venue.hasLocation) ...[
                     Row(
                       children: [
-                        Icon(Icons.gps_fixed_rounded, size: 16, color: textSecondary),
+                        Icon(
+                          Icons.gps_fixed_rounded,
+                          size: 16,
+                          color: textSecondary,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           '${widget.venue.latitude!.toStringAsFixed(6)}, ${widget.venue.longitude!.toStringAsFixed(6)}',
@@ -295,10 +318,13 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                                 onTap: () {
                                   final latLngText =
                                       '${widget.venue.latitude!.toStringAsFixed(6)}, ${widget.venue.longitude!.toStringAsFixed(6)}';
-                                  Clipboard.setData(ClipboardData(text: latLngText));
+                                  Clipboard.setData(
+                                    ClipboardData(text: latLngText),
+                                  );
                                   AppToast.success(
                                     context,
-                                    l10n?.directionsCopiedToast ?? 'Coordinates copied!',
+                                    l10n?.directionsCopiedToast ??
+                                        'Coordinates copied!',
                                   );
                                 },
                                 borderRadius: BorderRadius.circular(6),
@@ -339,7 +365,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF4285F4),
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
@@ -353,7 +381,8 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                                       fontSize: 12.5,
                                     ),
                                   ),
-                                  onPressed: () => _launchExternalMap(context, googleUrl),
+                                  onPressed: () =>
+                                      _launchExternalMap(context, googleUrl),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -361,7 +390,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     side: BorderSide(color: borderCol),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
@@ -374,9 +405,13 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                                   ),
                                   label: Text(
                                     'Apple',
-                                    style: TextStyle(color: textPrimary, fontSize: 11.5),
+                                    style: TextStyle(
+                                      color: textPrimary,
+                                      fontSize: 11.5,
+                                    ),
                                   ),
-                                  onPressed: () => _launchExternalMap(context, appleUrl),
+                                  onPressed: () =>
+                                      _launchExternalMap(context, appleUrl),
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -384,7 +419,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     side: BorderSide(color: borderCol),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
@@ -397,9 +434,13 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                                   ),
                                   label: Text(
                                     'Waze',
-                                    style: TextStyle(color: textPrimary, fontSize: 11.5),
+                                    style: TextStyle(
+                                      color: textPrimary,
+                                      fontSize: 11.5,
+                                    ),
                                   ),
-                                  onPressed: () => _launchExternalMap(context, wazeUrl),
+                                  onPressed: () =>
+                                      _launchExternalMap(context, wazeUrl),
                                 ),
                               ),
                             ],
@@ -454,7 +495,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                       Expanded(
                         child: _buildKpiCard(
                           label: l10n?.capacityMetricLabel ?? 'Capacity',
-                          value: widget.venue.capacity != null && widget.venue.capacity! > 0
+                          value:
+                              widget.venue.capacity != null &&
+                                  widget.venue.capacity! > 0
                               ? '${widget.venue.capacity}'
                               : '-',
                           icon: Icons.groups_rounded,
@@ -483,7 +526,10 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                       const SizedBox(width: 8),
                       if (events != null && events.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: borderCol,
                             borderRadius: BorderRadius.circular(10),
@@ -499,12 +545,19 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                         ),
                       const Spacer(),
                       TextButton.icon(
-                        icon: const Icon(Icons.view_timeline_outlined, size: 16),
+                        icon: const Icon(
+                          Icons.view_timeline_outlined,
+                          size: 16,
+                        ),
                         label: Text(
                           l10n?.openDayTimeline ?? 'Timeline',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        onPressed: () => VenueScheduleDialog.show(context, widget.venue),
+                        onPressed: () =>
+                            VenueScheduleDialog.show(context, widget.venue),
                       ),
                     ],
                   ),
@@ -564,7 +617,10 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                       ),
                       label: Text(
                         l10n?.directionsBtn ?? 'Directions',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       onPressed: () => _launchExternalMap(context, googleUrl),
                     ),
@@ -672,9 +728,7 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
       decoration: BoxDecoration(
         color: color.withValues(alpha: isDark ? 0.12 : 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withValues(alpha: isDark ? 0.25 : 0.2),
-        ),
+        border: Border.all(color: color.withValues(alpha: isDark ? 0.25 : 0.2)),
       ),
       child: Column(
         children: [
@@ -734,7 +788,10 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
               child: SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: textSecondary),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: textSecondary,
+                ),
               ),
             ),
           ),
@@ -760,9 +817,10 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
             ),
             const SizedBox(height: 8),
             TextButton.icon(
-              onPressed: () => context
-                  .read<VenuesProvider>()
-                  .loadVenueEvents(widget.venue.id, refresh: true),
+              onPressed: () => context.read<VenuesProvider>().loadVenueEvents(
+                widget.venue.id,
+                refresh: true,
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(l10n?.retryBtn ?? 'Retry'),
             ),
@@ -782,7 +840,11 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
         ),
         child: Column(
           children: [
-            Icon(Icons.event_busy_rounded, size: 36, color: textSecondary.withValues(alpha: 0.6)),
+            Icon(
+              Icons.event_busy_rounded,
+              size: 36,
+              color: textSecondary.withValues(alpha: 0.6),
+            ),
             const SizedBox(height: 8),
             Text(
               l10n?.noEventsScheduled ?? 'No events at this venue yet',
@@ -794,7 +856,8 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              l10n?.scheduleNextEventHere ?? 'Schedule your next event here with one tap.',
+              l10n?.scheduleNextEventHere ??
+                  'Schedule your next event here with one tap.',
               style: TextStyle(fontSize: 11.5, color: textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -803,15 +866,26 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accentVenue,
                 foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: () {
                 Navigator.pop(context);
                 context.pushNewEvent(initialVenueId: widget.venue.id);
               },
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(l10n?.createEventHere ?? 'Create Event Here', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              label: Text(
+                l10n?.createEventHere ?? 'Create Event Here',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
             ),
           ],
         ),
@@ -821,25 +895,55 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
     // 4. Partitioned Events: Live first, Upcoming next, Past collapsed
     final liveEvents = events.where((e) => e.isLive).toList();
     final upcomingEvents = events.where((e) => e.isUpcoming).toList();
-    final pastEvents = events.where((e) => e.isFinished || (!e.isLive && !e.isUpcoming)).toList();
+    final pastEvents = events
+        .where((e) => e.isFinished || (!e.isLive && !e.isUpcoming))
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Live Events Group
         if (liveEvents.isNotEmpty) ...[
-          _buildGroupHeader(l10n?.legendLive ?? 'Live Now', const Color(0xFF10B981), Icons.radio_button_checked),
+          _buildGroupHeader(
+            l10n?.legendLive ?? 'Live Now',
+            const Color(0xFF10B981),
+            Icons.radio_button_checked,
+          ),
           const SizedBox(height: 6),
-          ...liveEvents.map((e) => _buildEventItem(e, l10n, isDark, cardBg, borderCol, textPrimary, textSecondary)),
+          ...liveEvents.map(
+            (e) => _buildEventItem(
+              e,
+              l10n,
+              isDark,
+              cardBg,
+              borderCol,
+              textPrimary,
+              textSecondary,
+            ),
+          ),
           const SizedBox(height: 10),
         ],
 
         // Upcoming Events Group
         if (upcomingEvents.isNotEmpty) ...[
           if (liveEvents.isNotEmpty)
-            _buildGroupHeader(l10n?.legendUpcoming ?? 'Upcoming', const Color(0xFF7C3AED), Icons.event_available_rounded),
+            _buildGroupHeader(
+              l10n?.legendUpcoming ?? 'Upcoming',
+              const Color(0xFF7C3AED),
+              Icons.event_available_rounded,
+            ),
           const SizedBox(height: 6),
-          ...upcomingEvents.map((e) => _buildEventItem(e, l10n, isDark, cardBg, borderCol, textPrimary, textSecondary)),
+          ...upcomingEvents.map(
+            (e) => _buildEventItem(
+              e,
+              l10n,
+              isDark,
+              cardBg,
+              borderCol,
+              textPrimary,
+              textSecondary,
+            ),
+          ),
           const SizedBox(height: 10),
         ],
 
@@ -857,7 +961,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
               child: Row(
                 children: [
                   Icon(
-                    _isPastEventsExpanded ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_right_rounded,
+                    _isPastEventsExpanded
+                        ? Icons.keyboard_arrow_down_rounded
+                        : Icons.keyboard_arrow_right_rounded,
                     size: 18,
                     color: textSecondary,
                   ),
@@ -876,7 +982,17 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
           ),
           if (_isPastEventsExpanded) ...[
             const SizedBox(height: 6),
-            ...pastEvents.map((e) => _buildEventItem(e, l10n, isDark, cardBg, borderCol, textPrimary, textSecondary)),
+            ...pastEvents.map(
+              (e) => _buildEventItem(
+                e,
+                l10n,
+                isDark,
+                cardBg,
+                borderCol,
+                textPrimary,
+                textSecondary,
+              ),
+            ),
           ],
         ],
 
@@ -887,7 +1003,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
             child: TextButton.icon(
               onPressed: isLoading
                   ? null
-                  : () => context.read<VenuesProvider>().loadMoreVenueEvents(widget.venue.id),
+                  : () => context.read<VenuesProvider>().loadMoreVenueEvents(
+                      widget.venue.id,
+                    ),
               icon: isLoading
                   ? const SizedBox(
                       width: 14,
@@ -895,7 +1013,11 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.expand_more_rounded, size: 18),
-              label: Text(isLoading ? (l10n?.loading ?? 'Loading...') : (l10n?.showMoreBtn ?? 'Show more events')),
+              label: Text(
+                isLoading
+                    ? (l10n?.loading ?? 'Loading...')
+                    : (l10n?.showMoreBtn ?? 'Show more events'),
+              ),
             ),
           ),
         ],
@@ -944,8 +1066,10 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
       statusLabel = l10n?.finishedLabel ?? 'FINISHED';
     }
 
-    final dateStr = '${event.date.year}-${event.date.month.toString().padLeft(2, '0')}-${event.date.day.toString().padLeft(2, '0')}';
-    final timeStr = '${event.date.hour.toString().padLeft(2, '0')}:${event.date.minute.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${event.date.year}-${event.date.month.toString().padLeft(2, '0')}-${event.date.day.toString().padLeft(2, '0')}';
+    final timeStr =
+        '${event.date.hour.toString().padLeft(2, '0')}:${event.date.minute.toString().padLeft(2, '0')}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
@@ -986,14 +1110,22 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    Icon(Icons.access_time_rounded, size: 12, color: textSecondary),
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 12,
+                      color: textSecondary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '$dateStr • $timeStr',
                       style: TextStyle(fontSize: 11, color: textSecondary),
                     ),
                     const SizedBox(width: 10),
-                    Icon(Icons.people_outline_rounded, size: 12, color: textSecondary),
+                    Icon(
+                      Icons.people_outline_rounded,
+                      size: 12,
+                      color: textSecondary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${event.confirmedCount}/${event.guestCount}',

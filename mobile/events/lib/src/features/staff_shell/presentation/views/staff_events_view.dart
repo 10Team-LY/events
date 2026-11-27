@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
@@ -23,10 +23,7 @@ enum _StaffEventFilter { all, todayLive, upcoming, past }
 class StaffEventsView extends StatefulWidget {
   final void Function(int tabIndex)? onNavigateTab;
 
-  const StaffEventsView({
-    super.key,
-    this.onNavigateTab,
-  });
+  const StaffEventsView({super.key, this.onNavigateTab});
 
   @override
   State<StaffEventsView> createState() => _StaffEventsViewState();
@@ -94,7 +91,11 @@ class _StaffEventsViewState extends State<StaffEventsView> {
           // Supervisor Add Event button
           if (capProvider.canCreateEvents)
             IconButton(
-              icon: Icon(Icons.add_circle_outline_rounded, color: colors.accent, size: 24),
+              icon: Icon(
+                Icons.add_circle_outline_rounded,
+                color: colors.accent,
+                size: 24,
+              ),
               tooltip: isRtl ? 'إنشاء فعالية جديدة' : 'Create New Event',
               onPressed: () {
                 HapticFeedback.lightImpact();
@@ -109,7 +110,11 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                 icon: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Icon(Icons.notifications_outlined, size: 22, color: colors.textPrimary),
+                    Icon(
+                      Icons.notifications_outlined,
+                      size: 22,
+                      color: colors.textPrimary,
+                    ),
                     if (unread > 0)
                       Positioned(
                         top: -3,
@@ -120,7 +125,10 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                             color: Color(0xFFE74C3C),
                             shape: BoxShape.circle,
                           ),
-                          constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+                          constraints: const BoxConstraints(
+                            minWidth: 15,
+                            minHeight: 15,
+                          ),
                           child: Text(
                             unread > 99 ? '99+' : '$unread',
                             style: const TextStyle(
@@ -149,7 +157,9 @@ class _StaffEventsViewState extends State<StaffEventsView> {
         stream: db.watchEvents(),
         builder: (context, snapshot) {
           final allEvents = snapshot.data ?? [];
-          final activeEventId = capProvider.getEffectiveActiveEventId(allEvents);
+          final activeEventId = capProvider.getEffectiveActiveEventId(
+            allEvents,
+          );
 
           // Counts for filter chips
           final todayLiveCount = allEvents.where(_isTodayOrLive).length;
@@ -195,7 +205,8 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                           ? 'ابحث باسم الفعالية أو الصالة أو الموقع...'
                           : 'Search by event, venue, or location...',
                       prefixIcon: Icons.search_rounded,
-                      onChanged: (val) => setState(() => _searchQuery = val ?? ''),
+                      onChanged: (val) =>
+                          setState(() => _searchQuery = val ?? ''),
                     ),
                     const SizedBox(height: 10),
                     SingleChildScrollView(
@@ -203,27 +214,43 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                       child: Row(
                         children: [
                           AppFilterChip(
-                            label: '${isRtl ? "الكل" : "All"} (${allEvents.length})',
+                            label:
+                                '${isRtl ? "الكل" : "All"} (${allEvents.length})',
                             isSelected: _currentFilter == _StaffEventFilter.all,
-                            onTap: () => setState(() => _currentFilter = _StaffEventFilter.all),
+                            onTap: () => setState(
+                              () => _currentFilter = _StaffEventFilter.all,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           AppFilterChip(
-                            label: '${isRtl ? "اليوم ومباشر" : "Today & Live"} ($todayLiveCount)',
-                            isSelected: _currentFilter == _StaffEventFilter.todayLive,
-                            onTap: () => setState(() => _currentFilter = _StaffEventFilter.todayLive),
+                            label:
+                                '${isRtl ? "اليوم ومباشر" : "Today & Live"} ($todayLiveCount)',
+                            isSelected:
+                                _currentFilter == _StaffEventFilter.todayLive,
+                            onTap: () => setState(
+                              () =>
+                                  _currentFilter = _StaffEventFilter.todayLive,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           AppFilterChip(
-                            label: '${isRtl ? "القادمة" : "Upcoming"} ($upcomingCount)',
-                            isSelected: _currentFilter == _StaffEventFilter.upcoming,
-                            onTap: () => setState(() => _currentFilter = _StaffEventFilter.upcoming),
+                            label:
+                                '${isRtl ? "القادمة" : "Upcoming"} ($upcomingCount)',
+                            isSelected:
+                                _currentFilter == _StaffEventFilter.upcoming,
+                            onTap: () => setState(
+                              () => _currentFilter = _StaffEventFilter.upcoming,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           AppFilterChip(
-                            label: '${isRtl ? "المنتهية" : "Past"} ($pastCount)',
-                            isSelected: _currentFilter == _StaffEventFilter.past,
-                            onTap: () => setState(() => _currentFilter = _StaffEventFilter.past),
+                            label:
+                                '${isRtl ? "المنتهية" : "Past"} ($pastCount)',
+                            isSelected:
+                                _currentFilter == _StaffEventFilter.past,
+                            onTap: () => setState(
+                              () => _currentFilter = _StaffEventFilter.past,
+                            ),
                           ),
                         ],
                       ),
@@ -242,7 +269,9 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                   child: filtered.isEmpty
                       ? AppEmptyState(
                           icon: Icons.event_busy_rounded,
-                          title: isRtl ? 'لا توجد فعاليات مطابقة' : 'No matching events',
+                          title: isRtl
+                              ? 'لا توجد فعاليات مطابقة'
+                              : 'No matching events',
                           description: isRtl
                               ? 'لم يتم العثور على أي فعاليات مسندة تطابق بحثك الحالي.'
                               : 'No assigned events match your current search or filter.',
@@ -250,7 +279,8 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
                           itemCount: filtered.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 12),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final event = filtered[index];
                             final isActive = event.id == activeEventId;
@@ -322,11 +352,16 @@ class _StaffEventsViewState extends State<StaffEventsView> {
               children: [
                 // Status pill
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -356,16 +391,25 @@ class _StaffEventsViewState extends State<StaffEventsView> {
                 // Active event badge
                 if (isActive)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.accent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: colors.accent.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_circle_rounded, size: 12, color: colors.accent),
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 12,
+                          color: colors.accent,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           isRtl ? 'الفعالية النشطة' : 'Active Event',
@@ -383,7 +427,10 @@ class _StaffEventsViewState extends State<StaffEventsView> {
 
                 // Role badge for this event
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.surfaceSunken,
                     borderRadius: BorderRadius.circular(6),
@@ -418,7 +465,11 @@ class _StaffEventsViewState extends State<StaffEventsView> {
             // Row 3: Date & Time
             Row(
               children: [
-                Icon(Icons.calendar_today_rounded, size: 14, color: colors.accent),
+                Icon(
+                  Icons.calendar_today_rounded,
+                  size: 14,
+                  color: colors.accent,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -440,7 +491,11 @@ class _StaffEventsViewState extends State<StaffEventsView> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(Icons.location_on_outlined, size: 14, color: colors.textSecondary),
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 14,
+                    color: colors.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

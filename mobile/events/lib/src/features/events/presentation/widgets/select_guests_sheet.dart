@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/database/app_database.dart';
@@ -101,7 +101,9 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         final local = await db.getDirectoryGuests();
         if (local.isNotEmpty && mounted) {
           setState(() {
-            _localGuestsFallback = local.map((g) => DirectoryGuestModel.fromLocal(g)).toList();
+            _localGuestsFallback = local
+                .map((g) => DirectoryGuestModel.fromLocal(g))
+                .toList();
           });
         }
       }
@@ -123,7 +125,10 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
     final dirProv = context.watch<DirectoryGuestsProvider>();
     final evProv = context.watch<EventsProvider>();
 
-    final totalSelected = _selectedGuestIds.length + _selectedGroupIds.length + (_selectedSourceEventId != null ? 1 : 0);
+    final totalSelected =
+        _selectedGuestIds.length +
+        _selectedGroupIds.length +
+        (_selectedSourceEventId != null ? 1 : 0);
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -151,127 +156,147 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
           bottom: keyboardInset == 0,
           child: Column(
             children: [
-            // Handle
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: borderColor,
-                borderRadius: BorderRadius.circular(2),
+              // Handle
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: borderColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-            // Sheet Title & Inline Quick Add
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n?.selectGuestsTitle ?? 'إضافة ضيوف للفعالية',
-                          style: AppTypography.headlineSm.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n?.selectGuestsSubtitle ?? 'اختر من الدليل أو المجموعات أو فعالية سابقة',
-                          style: AppTypography.bodySm.copyWith(
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+              // Sheet Title & Inline Quick Add
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n?.selectGuestsTitle ?? 'إضافة ضيوف للفعالية',
+                            style: AppTypography.headlineSm.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n?.selectGuestsSubtitle ??
+                                'اختر من الدليل أو المجموعات أو فعالية سابقة',
+                            style: AppTypography.bodySm.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  TextButton.icon(
-                    icon: const Icon(Icons.person_add_outlined, size: 18),
-                    label: Text(l10n?.newContact ?? 'جهة جديدة'),
-                    onPressed: () {
-                      AddGuestsSheet.show(
-                        context,
-                        eventId: null,
-                        onGuestsAdded: () {
-                          dirProv.refresh();
-                          _loadLocalGuestsDirectly();
-                        },
-                      );
-                    },
-                  ),
-                ],
+                    TextButton.icon(
+                      icon: const Icon(Icons.person_add_outlined, size: 18),
+                      label: Text(l10n?.newContact ?? 'جهة جديدة'),
+                      onPressed: () {
+                        AddGuestsSheet.show(
+                          context,
+                          eventId: null,
+                          onGuestsAdded: () {
+                            dirProv.refresh();
+                            _loadLocalGuestsDirectly();
+                          },
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
 
-            // Tab Bar
-            TabBar(
-              controller: _tabController,
-              tabs: [
-                Tab(
-                  icon: const Icon(Icons.contacts_outlined, size: 20),
-                  text: l10n?.directoryGuestsTab ?? 'من الدليل',
-                ),
-                Tab(
-                  icon: const Icon(Icons.groups_outlined, size: 20),
-                  text: l10n?.groupsTab ?? 'المجموعات',
-                ),
-                Tab(
-                  icon: const Icon(Icons.history_outlined, size: 20),
-                  text: l10n?.previousEventTab ?? 'فعالية سابقة',
-                ),
-              ],
-            ),
-
-            // Tab Views
-            Expanded(
-              child: TabBarView(
+              // Tab Bar
+              TabBar(
                 controller: _tabController,
-                children: [
-                  // Tab 1: Directory Guests
-                  _buildDirectoryGuestsTab(context, dirProv, isDark),
-
-                  // Tab 2: Groups
-                  _buildGroupsTab(context, dirProv, isDark),
-
-                  // Tab 3: Previous Events
-                  _buildPreviousEventsTab(context, evProv, isDark),
+                tabs: [
+                  Tab(
+                    icon: const Icon(Icons.contacts_outlined, size: 20),
+                    text: l10n?.directoryGuestsTab ?? 'من الدليل',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.groups_outlined, size: 20),
+                    text: l10n?.groupsTab ?? 'المجموعات',
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.history_outlined, size: 20),
+                    text: l10n?.previousEventTab ?? 'فعالية سابقة',
+                  ),
                 ],
               ),
-            ),
 
-            // Bottom Submission Bar
-            _buildBottomActionBar(context, totalSelected, isDark),
-          ],
+              // Tab Views
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    // Tab 1: Directory Guests
+                    _buildDirectoryGuestsTab(context, dirProv, isDark),
+
+                    // Tab 2: Groups
+                    _buildGroupsTab(context, dirProv, isDark),
+
+                    // Tab 3: Previous Events
+                    _buildPreviousEventsTab(context, evProv, isDark),
+                  ],
+                ),
+              ),
+
+              // Bottom Submission Bar
+              _buildBottomActionBar(context, totalSelected, isDark),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
   // ----------------- TAB 1: DIRECTORY GUESTS -----------------
-  Widget _buildDirectoryGuestsTab(BuildContext context, DirectoryGuestsProvider dirProv, bool isDark) {
+  Widget _buildDirectoryGuestsTab(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+    bool isDark,
+  ) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final mutedColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
-    var sourceGuests = dirProv.allGuests.isNotEmpty ? dirProv.allGuests : dirProv.guests;
+    var sourceGuests = dirProv.allGuests.isNotEmpty
+        ? dirProv.allGuests
+        : dirProv.guests;
     if (sourceGuests.isEmpty && _localGuestsFallback.isNotEmpty) {
       sourceGuests = _localGuestsFallback;
     }
     final filteredGuests = sourceGuests.where((g) {
-      if (_filterGroupId != null && !g.groups.any((grp) => grp.id == _filterGroupId)) {
+      if (_filterGroupId != null &&
+          !g.groups.any((grp) => grp.id == _filterGroupId)) {
         return false;
       }
       if (_searchCtrl.text.trim().isNotEmpty) {
-        final query = normalizeArabicText(_searchCtrl.text.trim().toLowerCase());
+        final query = normalizeArabicText(
+          _searchCtrl.text.trim().toLowerCase(),
+        );
         final normName = normalizeArabicText(g.name.toLowerCase());
         final cleanPhone = g.phone.replaceAll(RegExp(r'[^0-9+]'), '');
-        final cleanQuery = _searchCtrl.text.trim().replaceAll(RegExp(r'[^0-9+]'), '');
+        final cleanQuery = _searchCtrl.text.trim().replaceAll(
+          RegExp(r'[^0-9+]'),
+          '',
+        );
         final matchName = normName.contains(query);
-        final matchPhone = cleanQuery.isNotEmpty && cleanPhone.contains(cleanQuery);
+        final matchPhone =
+            cleanQuery.isNotEmpty && cleanPhone.contains(cleanQuery);
         if (!matchName && !matchPhone) return false;
       }
       return true;
@@ -295,7 +320,10 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
                       },
                     )
                   : null,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 10,
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -335,41 +363,50 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         Expanded(
           child: filteredGuests.isEmpty
               ? (sourceGuests.isEmpty && !dirProv.isLoading
-                  ? AppEmptyState(
-                      icon: Icons.contacts_outlined,
-                      title: l10n?.noContactsFound ?? 'لا توجد جهات اتصال بعد',
-                      description: l10n?.localeName.startsWith('ar') == true
-                          ? 'أضف جهات اتصال إلى دليلك أو استوردها من هاتفك لاختيار المدعوين للفعالية'
-                          : 'Add contacts to your directory or import from phone to select event guests',
-                      actionLabel: l10n?.localeName.startsWith('ar') == true
-                          ? '+ إضافة أو استيراد جهات اتصال'
-                          : '+ Add or Import Contacts',
-                      onAction: () {
-                        AddGuestsSheet.show(
-                          context,
-                          eventId: null,
-                          onGuestsAdded: () {
-                            dirProv.refresh();
-                            _loadLocalGuestsDirectly();
-                          },
-                        );
-                      },
-                    )
-                  : Center(
-                      child: dirProv.isLoading && sourceGuests.isEmpty
-                          ? const CircularProgressIndicator()
-                          : Text(
-                              l10n?.clearFilter ?? 'لا توجد جهات اتصال مطابقة',
-                              style: AppTypography.bodySm.copyWith(color: mutedColor),
-                            ),
-                    ))
+                    ? AppEmptyState(
+                        icon: Icons.contacts_outlined,
+                        title:
+                            l10n?.noContactsFound ?? 'لا توجد جهات اتصال بعد',
+                        description: l10n?.localeName.startsWith('ar') == true
+                            ? 'أضف جهات اتصال إلى دليلك أو استوردها من هاتفك لاختيار المدعوين للفعالية'
+                            : 'Add contacts to your directory or import from phone to select event guests',
+                        actionLabel: l10n?.localeName.startsWith('ar') == true
+                            ? '+ إضافة أو استيراد جهات اتصال'
+                            : '+ Add or Import Contacts',
+                        onAction: () {
+                          AddGuestsSheet.show(
+                            context,
+                            eventId: null,
+                            onGuestsAdded: () {
+                              dirProv.refresh();
+                              _loadLocalGuestsDirectly();
+                            },
+                          );
+                        },
+                      )
+                    : Center(
+                        child: dirProv.isLoading && sourceGuests.isEmpty
+                            ? const CircularProgressIndicator()
+                            : Text(
+                                l10n?.clearFilter ??
+                                    'لا توجد جهات اتصال مطابقة',
+                                style: AppTypography.bodySm.copyWith(
+                                  color: mutedColor,
+                                ),
+                              ),
+                      ))
               : ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   itemCount: filteredGuests.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 6),
                   itemBuilder: (context, idx) {
                     final guest = filteredGuests[idx];
-                    final isAlreadyInEvent = widget.existingPhones.contains(guest.phone);
+                    final isAlreadyInEvent = widget.existingPhones.contains(
+                      guest.phone,
+                    );
                     final isSelected = _selectedGuestIds.contains(guest.id);
 
                     return Card(
@@ -384,17 +421,23 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
                         ),
                       ),
                       color: isAlreadyInEvent
-                          ? (isDark ? AppColors.darkSurfaceElevated : AppColors.lightSurfaceElevated)
+                          ? (isDark
+                                ? AppColors.darkSurfaceElevated
+                                : AppColors.lightSurfaceElevated)
                           : isSelected
-                              ? theme.colorScheme.primary.withValues(alpha: 0.06)
-                              : (isDark ? AppColors.darkSurface : AppColors.lightSurface),
+                          ? theme.colorScheme.primary.withValues(alpha: 0.06)
+                          : (isDark
+                                ? AppColors.darkSurface
+                                : AppColors.lightSurface),
                       child: ListTile(
                         dense: true,
                         leading: CircleAvatar(
                           radius: 18,
                           backgroundColor: isAlreadyInEvent
                               ? borderColor
-                              : theme.colorScheme.primary.withValues(alpha: 0.12),
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.12,
+                                ),
                           child: Text(
                             guest.initials,
                             style: TextStyle(
@@ -415,18 +458,27 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
                         ),
                         subtitle: Text(
                           guest.phone,
-                          style: AppTypography.bodySm.copyWith(color: mutedColor),
+                          style: AppTypography.bodySm.copyWith(
+                            color: mutedColor,
+                          ),
                         ),
                         trailing: isAlreadyInEvent
                             ? Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkSurfaceElevated : AppColors.lightSurfaceElevated,
+                                  color: isDark
+                                      ? AppColors.darkSurfaceElevated
+                                      : AppColors.lightSurfaceElevated,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   l10n?.alreadyInEvent ?? 'مضاف مسبقاً',
-                                  style: AppTypography.labelSm.copyWith(color: mutedColor),
+                                  style: AppTypography.labelSm.copyWith(
+                                    color: mutedColor,
+                                  ),
                                 ),
                               )
                             : Checkbox(
@@ -462,10 +514,16 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
   }
 
   // ----------------- TAB 2: GROUPS -----------------
-  Widget _buildGroupsTab(BuildContext context, DirectoryGuestsProvider dirProv, bool isDark) {
+  Widget _buildGroupsTab(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+    bool isDark,
+  ) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final mutedColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     if (dirProv.groups.isEmpty) {
@@ -528,12 +586,20 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
   }
 
   // ----------------- TAB 3: PREVIOUS EVENTS -----------------
-  Widget _buildPreviousEventsTab(BuildContext context, EventsProvider evProv, bool isDark) {
+  Widget _buildPreviousEventsTab(
+    BuildContext context,
+    EventsProvider evProv,
+    bool isDark,
+  ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final mutedColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final otherEvents = evProv.events.where((e) => e.id != widget.eventId).toList();
+    final otherEvents = evProv.events
+        .where((e) => e.id != widget.eventId)
+        .toList();
 
     if (otherEvents.isEmpty) {
       return Center(
@@ -555,7 +621,8 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
               style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              l10n?.onlyConfirmedDesc ?? 'استيراد من أكدوا حضورهم فقط في تلك الفعالية',
+              l10n?.onlyConfirmedDesc ??
+                  'استيراد من أكدوا حضورهم فقط في تلك الفعالية',
               style: AppTypography.bodySm.copyWith(color: mutedColor),
             ),
             value: _onlyConfirmedFromSource,
@@ -583,12 +650,16 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
                   ),
                 ),
                 leading: Icon(
-                  isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
                   color: isSelected ? theme.colorScheme.primary : mutedColor,
                 ),
                 title: Text(
                   ev.title,
-                  style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.bold),
+                  style: AppTypography.bodyLg.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 subtitle: Text(
                   '${ev.date.year}/${ev.date.month}/${ev.date.day} • ${ev.effectiveVenueName}',
@@ -604,9 +675,15 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
   }
 
   // ----------------- BOTTOM ACTION BAR -----------------
-  Widget _buildBottomActionBar(BuildContext context, int totalSelected, bool isDark) {
+  Widget _buildBottomActionBar(
+    BuildContext context,
+    int totalSelected,
+    bool isDark,
+  ) {
     final l10n = AppLocalizations.of(context);
-    final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final mutedColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Container(
@@ -624,7 +701,9 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
               children: [
                 Text(
                   _summaryLabel,
-                  style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.bold),
+                  style: AppTypography.bodyMd.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   l10n?.dedupeAutoNote ?? 'يتم تخطي المضافين مسبقاً تلقائياً',
@@ -675,13 +754,15 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
         final g = dirMap[id];
         if (g != null && !seenPhones.contains(g.phone)) {
           seenPhones.add(g.phone);
-          selectedDraftGuests.add(DraftGuest(
-            guestId: g.id,
-            snapshotName: g.name,
-            snapshotPhone: g.phone,
-            allowedCompanions: g.defaultCompanions,
-            source: 'directory',
-          ));
+          selectedDraftGuests.add(
+            DraftGuest(
+              guestId: g.id,
+              snapshotName: g.name,
+              snapshotPhone: g.phone,
+              allowedCompanions: g.defaultCompanions,
+              source: 'directory',
+            ),
+          );
         }
       }
 
@@ -693,14 +774,16 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
             final g = dirMap[m.guestId];
             if (g != null && !seenPhones.contains(g.phone)) {
               seenPhones.add(g.phone);
-              selectedDraftGuests.add(DraftGuest(
-                guestId: g.id,
-                snapshotName: g.name,
-                snapshotPhone: g.phone,
-                allowedCompanions: g.defaultCompanions,
-                groupId: m.groupId,
-                source: 'directory',
-              ));
+              selectedDraftGuests.add(
+                DraftGuest(
+                  guestId: g.id,
+                  snapshotName: g.name,
+                  snapshotPhone: g.phone,
+                  allowedCompanions: g.defaultCompanions,
+                  groupId: m.groupId,
+                  source: 'directory',
+                ),
+              );
             }
           }
         }
@@ -710,16 +793,20 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
       if (_selectedSourceEventId != null) {
         final pastGuests = await db.getEventGuests(_selectedSourceEventId!);
         for (final pg in pastGuests) {
-          if (_onlyConfirmedFromSource && pg.rsvpStatus != 'confirmed') continue;
+          if (_onlyConfirmedFromSource && pg.rsvpStatus != 'confirmed') {
+            continue;
+          }
           if (!seenPhones.contains(pg.snapshotPhone)) {
             seenPhones.add(pg.snapshotPhone);
-            selectedDraftGuests.add(DraftGuest(
-              guestId: pg.guestId,
-              snapshotName: pg.snapshotName,
-              snapshotPhone: pg.snapshotPhone,
-              allowedCompanions: pg.allowedCompanions,
-              source: 'directory',
-            ));
+            selectedDraftGuests.add(
+              DraftGuest(
+                guestId: pg.guestId,
+                snapshotName: pg.snapshotName,
+                snapshotPhone: pg.snapshotPhone,
+                allowedCompanions: pg.allowedCompanions,
+                source: 'directory',
+              ),
+            );
           }
         }
       }
@@ -743,21 +830,29 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
     try {
       final res = await repo.addGuestsToEvent(
         eventId: widget.eventId,
-        guestIds: _selectedGuestIds.isNotEmpty ? _selectedGuestIds.toList() : null,
-        groupIds: _selectedGroupIds.isNotEmpty ? _selectedGroupIds.toList() : null,
+        guestIds: _selectedGuestIds.isNotEmpty
+            ? _selectedGuestIds.toList()
+            : null,
+        groupIds: _selectedGroupIds.isNotEmpty
+            ? _selectedGroupIds.toList()
+            : null,
         sourceEventId: _selectedSourceEventId,
         onlyConfirmedFromSource: _onlyConfirmedFromSource,
       );
 
       final added = res['added_count'] as int? ?? res['added'] as int? ?? 0;
-      final already = res['already_in_event_count'] as int? ?? res['already_in_event'] as int? ?? 0;
+      final already =
+          res['already_in_event_count'] as int? ??
+          res['already_in_event'] as int? ??
+          0;
 
       if (mounted) {
         setState(() => _isSubmitting = false);
         Navigator.of(context).pop();
 
         if (added > 0) {
-          String msg = l10n?.guestsAddedSuccess(added) ?? 'تمت إضافة $added ضيف بنجاح';
+          String msg =
+              l10n?.guestsAddedSuccess(added) ?? 'تمت إضافة $added ضيف بنجاح';
           if (already > 0) {
             msg += ' ($already كانوا مضافين مسبقاً)';
           }
@@ -771,10 +866,7 @@ class _SelectGuestsSheetState extends State<SelectGuestsSheet>
                 : 'All selected guests ($already) are already in this event',
           );
         } else {
-          AppToast.info(
-            context,
-            l10n?.noGuestsToAdd ?? 'لم تتم إضافة أي ضيوف',
-          );
+          AppToast.info(context, l10n?.noGuestsToAdd ?? 'لم تتم إضافة أي ضيوف');
         }
       }
     } catch (e) {

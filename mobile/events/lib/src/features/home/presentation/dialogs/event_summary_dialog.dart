@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../data/models/dashboard_model.dart';
 import '../../data/models/event_summary_model.dart';
 
@@ -35,9 +35,15 @@ class EventSummaryDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final borderCol = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final borderCol = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     return Dialog(
       backgroundColor: cardBg,
@@ -53,7 +59,11 @@ class EventSummaryDialog extends StatelessWidget {
               children: [
                 Text(
                   'Event Attendance Summary',
-                  style: TextStyle(color: textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   icon: Icon(Icons.close_rounded, color: textSecondary),
@@ -143,7 +153,11 @@ class EventSummaryDialog extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 if (subtitle != null)
                   Text(
@@ -161,7 +175,11 @@ class EventSummaryDialog extends StatelessWidget {
         ),
         Text(
           '$count',
-          style: TextStyle(color: textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );

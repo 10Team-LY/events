@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../../l10n/app_localizations.dart';
@@ -46,7 +46,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             _scrollController.position.maxScrollExtent - 250) {
       context.read<NotificationsProvider>().loadMore();
     }
-    if (_scrollController.hasClients && _scrollController.position.pixels <= 40) {
+    if (_scrollController.hasClients &&
+        _scrollController.position.pixels <= 40) {
       context.read<NotificationsProvider>().resetNewIncoming();
     }
   }
@@ -147,15 +148,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         ? AppEmptyState(
                             icon: Icons.notifications_none_rounded,
                             title: provider.unreadOnly
-                                ? (l10n?.noUnreadNotificationsTitle ?? 'All caught up!')
-                                : (l10n?.noNotificationsTitle ?? 'No notifications yet'),
+                                ? (l10n?.noUnreadNotificationsTitle ??
+                                      'All caught up!')
+                                : (l10n?.noNotificationsTitle ??
+                                      'No notifications yet'),
                             description: provider.unreadOnly
                                 ? (l10n?.noUnreadNotificationsDesc ??
-                                    'You have read all your notifications.')
+                                      'You have read all your notifications.')
                                 : (l10n?.noNotificationsDesc ??
-                                    'When events, staff assignments, or RSVPs occur, you will see them here.'),
+                                      'When events, staff assignments, or RSVPs occur, you will see them here.'),
                           )
-                        : _buildGroupedList(context, items, provider, l10n, colors, isRtl),
+                        : _buildGroupedList(
+                            context,
+                            items,
+                            provider,
+                            l10n,
+                            colors,
+                            isRtl,
+                          ),
                   ),
 
                   // Floating "New Notifications" Pill
@@ -178,13 +188,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             },
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
                               decoration: BoxDecoration(
                                 color: colors.accent,
                                 borderRadius: BorderRadius.circular(20),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: colors.accent.withValues(alpha: 0.35),
+                                    color: colors.accent.withValues(
+                                      alpha: 0.35,
+                                    ),
                                     blurRadius: 10,
                                     offset: const Offset(0, 3),
                                   ),
@@ -193,7 +208,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.arrow_upward_rounded, size: 14, color: Colors.white),
+                                  const Icon(
+                                    Icons.arrow_upward_rounded,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
                                   const SizedBox(width: 6),
                                   Text(
                                     isRtl
@@ -239,7 +258,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       final diff = now.difference(item.createdAt);
       if (diff.inDays == 0 && item.createdAt.day == now.day) {
         todayItems.add(item);
-      } else if (diff.inDays <= 1 || (diff.inHours < 48 && item.createdAt.day == now.day - 1)) {
+      } else if (diff.inDays <= 1 ||
+          (diff.inHours < 48 && item.createdAt.day == now.day - 1)) {
         yesterdayItems.add(item);
       } else {
         olderItems.add(item);
@@ -301,10 +321,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 isRtl
                     ? 'اتصل بالإنترنت لتحميل الإشعارات الأقدم'
                     : 'Connect to internet to load older notifications',
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: colors.textSecondary, fontSize: 12),
               ),
             ),
           ),

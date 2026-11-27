@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -9,10 +9,7 @@ import 'package:events/src/features/events/calendar/presentation/providers/event
 class CalendarHeader extends StatelessWidget {
   final VoidCallback? onOpenCreateEvent;
 
-  const CalendarHeader({
-    super.key,
-    this.onOpenCreateEvent,
-  });
+  const CalendarHeader({super.key, this.onOpenCreateEvent});
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +66,9 @@ class CalendarHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+                    color: isDark
+                        ? const Color(0xFFE4E6EB)
+                        : const Color(0xFF050505),
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
@@ -95,12 +94,19 @@ class CalendarHeader extends StatelessWidget {
               // "Today" jump button
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   minimumSize: const Size(0, 32),
                   side: BorderSide(
-                    color: isDark ? const Color(0xFF3E4042) : const Color(0xFFCED0D4),
+                    color: isDark
+                        ? const Color(0xFF3E4042)
+                        : const Color(0xFFCED0D4),
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 onPressed: () => provider.jumpToToday(),
                 child: Text(
@@ -108,7 +114,9 @@ class CalendarHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+                    color: isDark
+                        ? const Color(0xFFE4E6EB)
+                        : const Color(0xFF050505),
                   ),
                 ),
               ),
@@ -116,14 +124,21 @@ class CalendarHeader extends StatelessWidget {
                 const SizedBox(width: 6),
                 IconButton(
                   style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                    backgroundColor: const Color(
+                      0xFF8B6BF7,
+                    ).withValues(alpha: 0.15),
                     foregroundColor: const Color(0xFF8B6BF7),
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(32, 32),
                     fixedSize: const Size(32, 32),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
                   icon: const Icon(Icons.add_rounded, size: 20),
                   tooltip: l10n.actionCreateEvent,
                   onPressed: onOpenCreateEvent,
@@ -140,7 +155,9 @@ class CalendarHeader extends StatelessWidget {
               // Segmented Pill: Month | Day
               Container(
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF18191A) : const Color(0xFFF0F2F5),
+                  color: isDark
+                      ? const Color(0xFF18191A)
+                      : const Color(0xFFF0F2F5),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 padding: const EdgeInsets.all(2),
@@ -171,10 +188,14 @@ class CalendarHeader extends StatelessWidget {
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF18191A) : const Color(0xFFF0F2F5),
+                    color: isDark
+                        ? const Color(0xFF18191A)
+                        : const Color(0xFFF0F2F5),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB),
+                      color: isDark
+                          ? const Color(0xFF3E4042)
+                          : const Color(0xFFE4E6EB),
                     ),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -183,10 +204,14 @@ class CalendarHeader extends StatelessWidget {
                       isDense: true,
                       isExpanded: true,
                       icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
-                      dropdownColor: isDark ? const Color(0xFF242526) : Colors.white,
+                      dropdownColor: isDark
+                          ? const Color(0xFF242526)
+                          : Colors.white,
                       style: TextStyle(
                         fontSize: 13,
-                        color: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+                        color: isDark
+                            ? const Color(0xFFE4E6EB)
+                            : const Color(0xFF050505),
                       ),
                       onChanged: (val) => provider.setSelectedVenueId(val),
                       items: [
@@ -254,12 +279,20 @@ class CalendarHeader extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.cloud_off_rounded, size: 14, color: Color(0xFFF59E0B)),
+                  const Icon(
+                    Icons.cloud_off_rounded,
+                    size: 14,
+                    color: Color(0xFFF59E0B),
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       l10n.rangeNotDownloaded,
-                      style: const TextStyle(fontSize: 11, color: Color(0xFFD97706), fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFFD97706),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -313,8 +346,12 @@ class CalendarHeader extends StatelessWidget {
     final venuesCount = provider.activeVenuesCountInFocusedMonth;
 
     final bgColor = isDark ? const Color(0xFF18191A) : const Color(0xFFF7F8FA);
-    final borderColor = isDark ? const Color(0xFF3A3B3C) : const Color(0xFFE4E6EB);
-    final textMuted = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final borderColor = isDark
+        ? const Color(0xFF3A3B3C)
+        : const Color(0xFFE4E6EB);
+    final textMuted = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -388,7 +425,9 @@ class CalendarHeader extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF242526) : const Color(0xFFEDE9FE),
+                  color: isDark
+                      ? const Color(0xFF242526)
+                      : const Color(0xFFEDE9FE),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(

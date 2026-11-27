@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/utils/external_launcher.dart';
@@ -178,7 +178,9 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
   }
 
   Future<void> _saveCompanions() async {
-    if (_draftCompanions == _guest.allowedCompanions || _isSavingCompanions) return;
+    if (_draftCompanions == _guest.allowedCompanions || _isSavingCompanions) {
+      return;
+    }
 
     setState(() => _isSavingCompanions = true);
     final l10n = AppLocalizations.of(context)!;
@@ -460,10 +462,7 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        icon: const Icon(
-                          Icons.how_to_reg_rounded,
-                          size: 18,
-                        ),
+                        icon: const Icon(Icons.how_to_reg_rounded, size: 18),
                         label: Text(l10n.filterAccepted),
                         onPressed: _setRsvp,
                       ),
@@ -545,7 +544,9 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: hasUnsavedCompanions
-                                  ? const Color(0xFF8B6BF7).withValues(alpha: 0.5)
+                                  ? const Color(
+                                      0xFF8B6BF7,
+                                    ).withValues(alpha: 0.5)
                                   : border,
                             ),
                           ),
@@ -619,12 +620,14 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                                     Expanded(
                                       child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              const Color(0xFF8B6BF7),
+                                          backgroundColor: const Color(
+                                            0xFF8B6BF7,
+                                          ),
                                           foregroundColor: Colors.white,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           padding: const EdgeInsets.symmetric(
                                             vertical: 8,
@@ -639,9 +642,9 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                                                 height: 16,
                                                 child:
                                                     CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: Colors.white,
-                                                ),
+                                                      strokeWidth: 2,
+                                                      color: Colors.white,
+                                                    ),
                                               )
                                             : const Icon(
                                                 Icons.check_rounded,

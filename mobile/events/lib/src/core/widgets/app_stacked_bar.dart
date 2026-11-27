@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppStackedBar extends StatelessWidget {
   final int confirmed;
@@ -20,8 +20,8 @@ class AppStackedBar extends StatelessWidget {
     this.borderRadius = 3.0,
     this.showLegend = true,
     this.confirmedColor = const Color(0xFF10B981), // Emerald green
-    this.declinedColor = const Color(0xFFEF4444),  // Red
-    this.pendingColor = const Color(0xFF94A3B8),   // Slate
+    this.declinedColor = const Color(0xFFEF4444), // Red
+    this.pendingColor = const Color(0xFF94A3B8), // Slate
   });
 
   @override
@@ -31,7 +31,9 @@ class AppStackedBar extends StatelessWidget {
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,10 +87,7 @@ class AppStackedBar extends StatelessWidget {
         Container(
           width: 6,
           height: 6,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
         Text(
@@ -103,4 +102,3 @@ class AppStackedBar extends StatelessWidget {
     );
   }
 }
-

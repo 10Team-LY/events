@@ -1,14 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../providers/guests_provider.dart';
 
 class NeedsAttentionBanner extends StatefulWidget {
   final GuestsProvider provider;
 
-  const NeedsAttentionBanner({
-    super.key,
-    required this.provider,
-  });
+  const NeedsAttentionBanner({super.key, required this.provider});
 
   @override
   State<NeedsAttentionBanner> createState() => _NeedsAttentionBannerState();
@@ -29,7 +26,8 @@ class _NeedsAttentionBannerState extends State<NeedsAttentionBanner> {
     final failedInvites = facets.failedInvites;
     final invalidPhone = facets.needsFixing;
 
-    final totalIssues = unassignedConfirmed + noReply3d + failedInvites + invalidPhone;
+    final totalIssues =
+        unassignedConfirmed + noReply3d + failedInvites + invalidPhone;
     if (totalIssues == 0) {
       return const SizedBox.shrink();
     }
@@ -54,7 +52,11 @@ class _NeedsAttentionBannerState extends State<NeedsAttentionBanner> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, size: 20, color: Color(0xFFD97706)),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 20,
+                    color: Color(0xFFD97706),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -67,7 +69,10 @@ class _NeedsAttentionBannerState extends State<NeedsAttentionBanner> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFD97706),
                       borderRadius: BorderRadius.circular(10),
@@ -83,7 +88,9 @@ class _NeedsAttentionBannerState extends State<NeedsAttentionBanner> {
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    _isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
                     size: 20,
                     color: const Color(0xFFD97706),
                   ),
@@ -165,11 +172,14 @@ class _NeedsAttentionBannerState extends State<NeedsAttentionBanner> {
                 ),
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 12, color: Color(0xFFB45309)),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 12,
+              color: Color(0xFFB45309),
+            ),
           ],
         ),
       ),
     );
   }
 }
-

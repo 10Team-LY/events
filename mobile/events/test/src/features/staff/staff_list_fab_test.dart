@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -58,105 +60,114 @@ class _FakeAuthProvider extends ChangeNotifier implements AuthProvider {
 }
 
 void main() {
-  testWidgets('StaffListScreen FAB uses AlwaysRightFloatFabLocation and scales down with keyboard', (tester) async {
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(400, 800);
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-      tester.view.resetViewInsets();
-    });
+  testWidgets(
+    'StaffListScreen FAB uses AlwaysRightFloatFabLocation and scales down with keyboard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetViewInsets();
+      });
 
-    final staffRepo = _FakeStaffRepository();
-    final staffProv = StaffProvider(staffRepo);
-    final authProv = _FakeAuthProvider();
+      final staffRepo = _FakeStaffRepository();
+      final staffProv = StaffProvider(staffRepo);
+      final authProv = _FakeAuthProvider();
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<StaffProvider>.value(value: staffProv),
-          ChangeNotifierProvider<AuthProvider>.value(value: authProv),
-          Provider<StaffRepository>.value(value: staffRepo),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StaffProvider>.value(value: staffProv),
+            ChangeNotifierProvider<AuthProvider>.value(value: authProv),
+            Provider<StaffRepository>.value(value: staffRepo),
           ],
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          locale: const Locale('en'),
-          home: const StaffListScreen(),
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            locale: const Locale('en'),
+            home: const StaffListScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Verify FAB is placed via Scaffold floatingActionButtonLocation
-    final scaffolds = tester.widgetList<Scaffold>(find.byType(Scaffold));
-    final fabScaffold = scaffolds.firstWhere(
-      (s) => s.floatingActionButtonLocation != null,
-      orElse: () => scaffolds.first,
-    );
-    expect(fabScaffold.floatingActionButtonLocation, isA<AlwaysRightFloatFabLocation>());
+      // Verify FAB is placed via Scaffold floatingActionButtonLocation
+      final scaffolds = tester.widgetList<Scaffold>(find.byType(Scaffold));
+      final fabScaffold = scaffolds.firstWhere(
+        (s) => s.floatingActionButtonLocation != null,
+        orElse: () => scaffolds.first,
+      );
+      expect(
+        fabScaffold.floatingActionButtonLocation,
+        isA<AlwaysRightFloatFabLocation>(),
+      );
 
-    // Verify FAB is extended initially
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+      // Verify FAB is extended initially
+      expect(find.byType(FloatingActionButton), findsOneWidget);
 
-    // Simulate software keyboard opening (300px inset)
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+      // Simulate software keyboard opening (300px inset)
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
 
-    // Find the AnimatedScale wrapping the FAB
-    final scaleFinder = find.ancestor(
-      of: find.byType(FloatingActionButton),
-      matching: find.byType(AnimatedScale),
-    );
-    expect(scaleFinder, findsOneWidget);
+      // Find the AnimatedScale wrapping the FAB
+      final scaleFinder = find.ancestor(
+        of: find.byType(FloatingActionButton),
+        matching: find.byType(AnimatedScale),
+      );
+      expect(scaleFinder, findsOneWidget);
 
-    final scaleWidget = tester.widget<AnimatedScale>(scaleFinder);
-    expect(scaleWidget.scale, equals(0.0));
-  });
+      final scaleWidget = tester.widget<AnimatedScale>(scaleFinder);
+      expect(scaleWidget.scale, equals(0.0));
+    },
+  );
 
-  testWidgets('StaffListScreen Empty State displays AppEmptyState and hides FAB', (tester) async {
-    final staffRepo = _FakeStaffRepository()..staffList = [];
-    final staffProv = StaffProvider(staffRepo);
-    final authProv = _FakeAuthProvider();
+  testWidgets(
+    'StaffListScreen Empty State displays AppEmptyState and hides FAB',
+    (tester) async {
+      final staffRepo = _FakeStaffRepository()..staffList = [];
+      final staffProv = StaffProvider(staffRepo);
+      final authProv = _FakeAuthProvider();
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<StaffProvider>.value(value: staffProv),
-          ChangeNotifierProvider<AuthProvider>.value(value: authProv),
-          Provider<StaffRepository>.value(value: staffRepo),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StaffProvider>.value(value: staffProv),
+            ChangeNotifierProvider<AuthProvider>.value(value: authProv),
+            Provider<StaffRepository>.value(value: staffRepo),
           ],
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          locale: const Locale('en'),
-          home: const StaffListScreen(),
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            locale: const Locale('en'),
+            home: const StaffListScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Centered empty state must be shown with action button
-    expect(find.byType(AppEmptyState), findsOneWidget);
-    expect(find.text('No staff members yet'), findsOneWidget);
-    expect(find.text('+ Add Staff'), findsOneWidget);
+      // Centered empty state must be shown with action button
+      expect(find.byType(AppEmptyState), findsOneWidget);
+      expect(find.text('No staff members yet'), findsOneWidget);
+      expect(find.text('+ Add Staff'), findsOneWidget);
 
-    // FAB must be completely hidden
-    expect(find.byType(FloatingActionButton), findsNothing);
-  });
+      // FAB must be completely hidden
+      expect(find.byType(FloatingActionButton), findsNothing);
+    },
+  );
 }

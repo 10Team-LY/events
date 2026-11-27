@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -32,7 +32,9 @@ class GroupsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final dirProv = context.watch<DirectoryGuestsProvider>();
 
-    final mutedColor = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final mutedColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Scaffold(
@@ -56,15 +58,22 @@ class GroupsScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.folder_shared_outlined, size: 64, color: mutedColor),
+                    Icon(
+                      Icons.folder_shared_outlined,
+                      size: 64,
+                      color: mutedColor,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       l10n?.noGroupsYet ?? 'لا توجد مجموعات بعد',
-                      style: AppTypography.headlineSm.copyWith(color: mutedColor),
+                      style: AppTypography.headlineSm.copyWith(
+                        color: mutedColor,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n?.noGroupsDesc ?? 'قم بتنظيم ضيوفك في مجموعات مثل VIP، العائلة، الإعلام',
+                      l10n?.noGroupsDesc ??
+                          'قم بتنظيم ضيوفك في مجموعات مثل VIP، العائلة، الإعلام',
                       style: AppTypography.bodySm.copyWith(color: mutedColor),
                       textAlign: TextAlign.center,
                     ),
@@ -90,17 +99,27 @@ class GroupsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(color: borderColor),
                   ),
-                  color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                  color: isDark
+                      ? AppColors.darkSurface
+                      : AppColors.lightSurface,
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    onTap: () => GroupMembersSelectorSheet.show(context, group: group),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    onTap: () =>
+                        GroupMembersSelectorSheet.show(context, group: group),
                     leading: CircleAvatar(
-                      backgroundColor: group.displayColor.withValues(alpha: 0.15),
+                      backgroundColor: group.displayColor.withValues(
+                        alpha: 0.15,
+                      ),
                       child: Icon(Icons.group, color: group.displayColor),
                     ),
                     title: Text(
                       group.name,
-                      style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.bold),
+                      style: AppTypography.bodyLg.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +128,9 @@ class GroupsScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             group.description,
-                            style: AppTypography.bodySm.copyWith(color: mutedColor),
+                            style: AppTypography.bodySm.copyWith(
+                              color: mutedColor,
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -126,17 +147,28 @@ class GroupsScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             InkWell(
-                              onTap: () => GroupMembersSelectorSheet.show(context, group: group),
+                              onTap: () => GroupMembersSelectorSheet.show(
+                                context,
+                                group: group,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.person_add_alt_1_outlined, size: 14, color: group.displayColor),
+                                    Icon(
+                                      Icons.person_add_alt_1_outlined,
+                                      size: 14,
+                                      color: group.displayColor,
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      l10n?.manageGroupMembers ?? 'تحديد الضيوف',
+                                      l10n?.manageGroupMembers ??
+                                          'تحديد الضيوف',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
@@ -167,7 +199,11 @@ class GroupsScreen extends StatelessWidget {
                           value: 'members',
                           child: Row(
                             children: [
-                              Icon(Icons.person_add_alt_1_outlined, color: group.displayColor, size: 20),
+                              Icon(
+                                Icons.person_add_alt_1_outlined,
+                                color: group.displayColor,
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Text(l10n?.manageGroupMembers ?? 'تحديد الضيوف'),
                             ],
@@ -187,7 +223,11 @@ class GroupsScreen extends StatelessWidget {
                           value: 'delete',
                           child: Row(
                             children: [
-                              const Icon(Icons.delete_outline, color: AppColors.error, size: 20),
+                              const Icon(
+                                Icons.delete_outline,
+                                color: AppColors.error,
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 l10n?.deleteBtn ?? 'حذف',
@@ -217,9 +257,11 @@ class GroupsScreen extends StatelessWidget {
           builder: (context, setDialogState) {
             final l10n = AppLocalizations.of(context);
             return AlertDialog(
-              title: Text(group == null
-                  ? (l10n?.createGroup ?? 'إنشاء مجموعة جديدة')
-                  : (l10n?.editGroup ?? 'تعديل المجموعة')),
+              title: Text(
+                group == null
+                    ? (l10n?.createGroup ?? 'إنشاء مجموعة جديدة')
+                    : (l10n?.editGroup ?? 'تعديل المجموعة'),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -244,7 +286,9 @@ class GroupsScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     Text(
                       l10n?.colorTag ?? 'لون التصنيف',
-                      style: AppTypography.labelMd.copyWith(fontWeight: FontWeight.bold),
+                      style: AppTypography.labelMd.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -255,7 +299,8 @@ class GroupsScreen extends StatelessWidget {
                         final colorVal = opt['color'] as Color;
                         final isSelected = selectedColor == colorName;
                         return InkWell(
-                          onTap: () => setDialogState(() => selectedColor = colorName),
+                          onTap: () =>
+                              setDialogState(() => selectedColor = colorName),
                           borderRadius: BorderRadius.circular(20),
                           child: Container(
                             width: 36,
@@ -277,7 +322,11 @@ class GroupsScreen extends StatelessWidget {
                                   : null,
                             ),
                             child: isSelected
-                                ? const Icon(Icons.check, color: Colors.white, size: 20)
+                                ? const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 20,
+                                  )
                                 : null,
                           ),
                         );
@@ -302,7 +351,10 @@ class GroupsScreen extends StatelessWidget {
                           ),
                           onPressed: () {
                             Navigator.of(dialogCtx).pop();
-                            GroupMembersSelectorSheet.show(context, group: group);
+                            GroupMembersSelectorSheet.show(
+                              context,
+                              group: group,
+                            );
                           },
                         ),
                       ),
@@ -322,19 +374,32 @@ class GroupsScreen extends StatelessWidget {
 
                     final dirProv = context.read<DirectoryGuestsProvider>();
                     if (group == null) {
-                      final created = await dirProv.createGroup(name, selectedColor, descCtrl.text.trim());
+                      final created = await dirProv.createGroup(
+                        name,
+                        selectedColor,
+                        descCtrl.text.trim(),
+                      );
                       if (context.mounted) {
                         Navigator.of(dialogCtx).pop();
                         if (created != null) {
                           AppToast.success(
                             context,
-                            l10n?.groupCreatedSuccess ?? 'تم إنشاء المجموعة بنجاح',
+                            l10n?.groupCreatedSuccess ??
+                                'تم إنشاء المجموعة بنجاح',
                           );
-                          GroupMembersSelectorSheet.show(context, group: created);
+                          GroupMembersSelectorSheet.show(
+                            context,
+                            group: created,
+                          );
                         }
                       }
                     } else {
-                      final success = await dirProv.updateGroup(group.id, name, selectedColor, descCtrl.text.trim());
+                      final success = await dirProv.updateGroup(
+                        group.id,
+                        name,
+                        selectedColor,
+                        descCtrl.text.trim(),
+                      );
                       if (context.mounted) {
                         Navigator.of(dialogCtx).pop();
                         if (success) {
@@ -356,12 +421,16 @@ class GroupsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmDeleteGroup(BuildContext context, GuestGroupModel group) async {
+  Future<void> _confirmDeleteGroup(
+    BuildContext context,
+    GuestGroupModel group,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final confirm = await AppConfirmationDialog.show(
       context,
       title: l10n?.deleteGroupConfirmTitle ?? 'حذف المجموعة؟',
-      message: l10n?.deleteGroupConfirmDesc ??
+      message:
+          l10n?.deleteGroupConfirmDesc ??
           'حذف المجموعة لن يحذف الضيوف الموجودين بداخلها. سيتم فقط إزالة تصنيفهم من هذه المجموعة.',
       confirmLabel: l10n?.deleteBtn ?? 'حذف',
       cancelLabel: l10n?.cancelBtn ?? 'إلغاء',
@@ -373,7 +442,10 @@ class GroupsScreen extends StatelessWidget {
       final dirProv = context.read<DirectoryGuestsProvider>();
       final success = await dirProv.deleteGroup(group.id);
       if (context.mounted && success) {
-        AppToast.success(context, l10n?.groupDeletedSuccess ?? 'تم حذف المجموعة');
+        AppToast.success(
+          context,
+          l10n?.groupDeletedSuccess ?? 'تم حذف المجموعة',
+        );
       }
     }
   }

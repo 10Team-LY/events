@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
@@ -13,7 +13,9 @@ class IntroIllustration1 extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -31,10 +33,14 @@ class IntroIllustration1 extends StatelessWidget {
                 height: 120,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30),
-                  color: AppColors.accentEvent.withValues(alpha: isDark ? 0.20 : 0.12),
+                  color: AppColors.accentEvent.withValues(
+                    alpha: isDark ? 0.20 : 0.12,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accentEvent.withValues(alpha: isDark ? 0.35 : 0.20),
+                      color: AppColors.accentEvent.withValues(
+                        alpha: isDark ? 0.35 : 0.20,
+                      ),
                       blurRadius: 36,
                       spreadRadius: 8,
                     ),
@@ -54,7 +60,9 @@ class IntroIllustration1 extends StatelessWidget {
                   height: 90,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1F20) : const Color(0xFFF7F8FA),
+                    color: isDark
+                        ? const Color(0xFF1E1F20)
+                        : const Color(0xFFF7F8FA),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: cardBorder),
                   ),
@@ -63,15 +71,40 @@ class IntroIllustration1 extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.calendar_month_rounded, size: 16, color: AppColors.accentEvent),
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            size: 16,
+                            color: AppColors.accentEvent,
+                          ),
                           const SizedBox(width: 6),
-                          Container(width: 48, height: 6, decoration: BoxDecoration(color: cardBorder, borderRadius: BorderRadius.circular(3))),
+                          Container(
+                            width: 48,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: cardBorder,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
                         ],
                       ),
                       const Spacer(),
-                      Container(width: 90, height: 5, decoration: BoxDecoration(color: cardBorder.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(3))),
+                      Container(
+                        width: 90,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: cardBorder.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
                       const SizedBox(height: 5),
-                      Container(width: 60, height: 5, decoration: BoxDecoration(color: cardBorder.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(3))),
+                      Container(
+                        width: 60,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: cardBorder.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -83,14 +116,19 @@ class IntroIllustration1 extends StatelessWidget {
               bottom: 12,
               child: Container(
                 width: 190,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: cardBg,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: cardBorder, width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.35 : 0.08,
+                      ),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -109,7 +147,11 @@ class IntroIllustration1 extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.location_city_rounded, color: Colors.black87, size: 24),
+                      child: const Icon(
+                        Icons.location_city_rounded,
+                        color: Colors.black87,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -117,9 +159,23 @@ class IntroIllustration1 extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(width: 70, height: 8, decoration: BoxDecoration(color: AppColors.accentEvent, borderRadius: BorderRadius.circular(4))),
+                          Container(
+                            width: 70,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: AppColors.accentEvent,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
                           const SizedBox(height: 6),
-                          Container(width: 45, height: 6, decoration: BoxDecoration(color: cardBorder, borderRadius: BorderRadius.circular(3))),
+                          Container(
+                            width: 45,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: cardBorder,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -133,16 +189,25 @@ class IntroIllustration1 extends StatelessWidget {
               top: 18,
               right: 14,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.accentVenue.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.accentVenue.withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: AppColors.accentVenue.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: const [
-                    Icon(Icons.place_rounded, size: 14, color: Color(0xFFF5B301)),
+                    Icon(
+                      Icons.place_rounded,
+                      size: 14,
+                      color: Color(0xFFF5B301),
+                    ),
                     SizedBox(width: 4),
                     Text(
                       'Riyadh',
@@ -170,7 +235,9 @@ class IntroIllustration2 extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -188,10 +255,14 @@ class IntroIllustration2 extends StatelessWidget {
                 height: 110,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30),
-                  color: const Color(0xFF25D366).withValues(alpha: isDark ? 0.15 : 0.08),
+                  color: const Color(
+                    0xFF25D366,
+                  ).withValues(alpha: isDark ? 0.15 : 0.08),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF25D366).withValues(alpha: isDark ? 0.30 : 0.15),
+                      color: const Color(
+                        0xFF25D366,
+                      ).withValues(alpha: isDark ? 0.30 : 0.15),
                       blurRadius: 36,
                       spreadRadius: 6,
                     ),
@@ -210,7 +281,9 @@ class IntroIllustration2 extends StatelessWidget {
                   height: 100,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1F20) : const Color(0xFFF7F8FA),
+                    color: isDark
+                        ? const Color(0xFF1E1F20)
+                        : const Color(0xFFF7F8FA),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: cardBorder),
                   ),
@@ -223,7 +296,11 @@ class IntroIllustration2 extends StatelessWidget {
                           color: AppColors.accentEvent.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.qr_code_2_rounded, color: AppColors.accentEvent, size: 24),
+                        child: const Icon(
+                          Icons.qr_code_2_rounded,
+                          color: AppColors.accentEvent,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -231,9 +308,23 @@ class IntroIllustration2 extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Container(width: 60, height: 7, decoration: BoxDecoration(color: cardBorder, borderRadius: BorderRadius.circular(3))),
+                            Container(
+                              width: 60,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: cardBorder,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
                             const SizedBox(height: 5),
-                            Container(width: 40, height: 5, decoration: BoxDecoration(color: cardBorder.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(3))),
+                            Container(
+                              width: 40,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: cardBorder.withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -248,14 +339,19 @@ class IntroIllustration2 extends StatelessWidget {
               bottom: 14,
               child: Container(
                 width: 200,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: cardBg,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: cardBorder, width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.35 : 0.08,
+                      ),
                       blurRadius: 18,
                       offset: const Offset(0, 8),
                     ),
@@ -270,7 +366,11 @@ class IntroIllustration2 extends StatelessWidget {
                         color: Color(0xFF25D366),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.chat_bubble_rounded, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.chat_bubble_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -291,13 +391,19 @@ class IntroIllustration2 extends StatelessWidget {
                             '+1 Companion',
                             style: TextStyle(
                               fontSize: 10,
-                              color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.lightTextSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF00B894), size: 18),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF00B894),
+                      size: 18,
+                    ),
                   ],
                 ),
               ),
@@ -316,7 +422,9 @@ class IntroIllustration3 extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -334,10 +442,14 @@ class IntroIllustration3 extends StatelessWidget {
                 height: 120,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30),
-                  color: AppColors.accentEvent.withValues(alpha: isDark ? 0.20 : 0.10),
+                  color: AppColors.accentEvent.withValues(
+                    alpha: isDark ? 0.20 : 0.10,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accentEvent.withValues(alpha: isDark ? 0.35 : 0.18),
+                      color: AppColors.accentEvent.withValues(
+                        alpha: isDark ? 0.35 : 0.18,
+                      ),
                       blurRadius: 36,
                       spreadRadius: 8,
                     ),
@@ -353,7 +465,9 @@ class IntroIllustration3 extends StatelessWidget {
                 width: 160,
                 height: 130,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E1F20) : const Color(0xFFF7F8FA),
+                  color: isDark
+                      ? const Color(0xFF1E1F20)
+                      : const Color(0xFFF7F8FA),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: cardBorder),
                 ),
@@ -376,7 +490,9 @@ class IntroIllustration3 extends StatelessWidget {
                           color: const Color(0xFF00B894),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF00B894).withValues(alpha: 0.8),
+                              color: const Color(
+                                0xFF00B894,
+                              ).withValues(alpha: 0.8),
                               blurRadius: 8,
                               spreadRadius: 1,
                             ),
@@ -393,14 +509,19 @@ class IntroIllustration3 extends StatelessWidget {
             Positioned(
               bottom: 10,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: cardBg,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: cardBorder, width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.35 : 0.08,
+                      ),
                       blurRadius: 18,
                       offset: const Offset(0, 8),
                     ),
@@ -415,7 +536,11 @@ class IntroIllustration3 extends StatelessWidget {
                         color: Color(0xFF00B894),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.check, size: 12, color: Colors.white),
+                      child: const Icon(
+                        Icons.check,
+                        size: 12,
+                        color: Colors.white,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     const Text(
@@ -428,7 +553,10 @@ class IntroIllustration3 extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5B301).withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(8),
@@ -436,7 +564,11 @@ class IntroIllustration3 extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          Icon(Icons.cloud_done_rounded, size: 11, color: Color(0xFFF5B301)),
+                          Icon(
+                            Icons.cloud_done_rounded,
+                            size: 11,
+                            color: Color(0xFFF5B301),
+                          ),
                           SizedBox(width: 3),
                           Text(
                             'Offline Sync',
@@ -459,4 +591,3 @@ class IntroIllustration3 extends StatelessWidget {
     );
   }
 }
-

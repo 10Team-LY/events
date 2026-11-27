@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -27,11 +27,7 @@ class StaffFormSheet extends StatefulWidget {
   final StaffMemberModel? initialStaff;
   final VoidCallback? onStaffSaved;
 
-  const StaffFormSheet({
-    super.key,
-    this.initialStaff,
-    this.onStaffSaved,
-  });
+  const StaffFormSheet({super.key, this.initialStaff, this.onStaffSaved});
 
   /// Displays the staff form modal bottom sheet.
   /// Returns `true` if staff was saved/created, `false` or `null` otherwise.
@@ -126,7 +122,9 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
     final staffProv = context.read<StaffProvider>();
 
     final fullName = _nameCtrl.text.trim();
-    final phone = _fullPhoneNumber.isNotEmpty ? _fullPhoneNumber : _phoneCtrl.text.trim();
+    final phone = _fullPhoneNumber.isNotEmpty
+        ? _fullPhoneNumber
+        : _phoneCtrl.text.trim();
     final email = _emailCtrl.text.trim();
 
     try {
@@ -173,7 +171,10 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
         if (!mounted) return;
         setState(() => _isSaving = false);
         final l10n = AppLocalizations.of(context);
-        AppToast.success(context, l10n?.staffUpdatedSuccess ?? 'Staff details updated successfully');
+        AppToast.success(
+          context,
+          l10n?.staffUpdatedSuccess ?? 'Staff details updated successfully',
+        );
         widget.onStaffSaved?.call();
         Navigator.of(context).pop(true);
       }
@@ -253,10 +254,12 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                       prefixIcon: Icons.person_outline_rounded,
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return l10n?.fullNameRequired ?? 'Full name is required';
+                          return l10n?.fullNameRequired ??
+                              'Full name is required';
                         }
                         if (val.trim().length < 2) {
-                          return l10n?.nameMinLength ?? 'Name must be at least 2 characters';
+                          return l10n?.nameMinLength ??
+                              'Name must be at least 2 characters';
                         }
                         return null;
                       },
@@ -278,11 +281,16 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                       validator: (val) {
                         if (isEdit) return null;
                         if (val == null || val.trim().isEmpty) {
-                          return l10n?.phoneRequired ?? 'Phone number is required';
+                          return l10n?.phoneRequired ??
+                              'Phone number is required';
                         }
-                        final clean = val.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
+                        final clean = val.replaceAll(
+                          RegExp(r'[\s\-\(\)\+]'),
+                          '',
+                        );
                         if (clean.length < 8) {
-                          return l10n?.invalidPhone ?? 'Please enter a valid phone number';
+                          return l10n?.invalidPhone ??
+                              'Please enter a valid phone number';
                         }
                         return null;
                       },
@@ -299,9 +307,12 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                       keyboardType: TextInputType.emailAddress,
                       validator: (val) {
                         if (val != null && val.trim().isNotEmpty) {
-                          final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                          final emailRegex = RegExp(
+                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                          );
                           if (!emailRegex.hasMatch(val.trim())) {
-                            return l10n?.invalidEmail ?? 'Invalid email address';
+                            return l10n?.invalidEmail ??
+                                'Invalid email address';
                           }
                         }
                         return null;
@@ -311,7 +322,9 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
 
                     // Role Selection
                     Text(
-                      l10n?.localeName == 'ar' ? 'الدور الافتراضي والصلاحيات' : 'Default Role & Capabilities',
+                      l10n?.localeName == 'ar'
+                          ? 'الدور الافتراضي والصلاحيات'
+                          : 'Default Role & Capabilities',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -326,12 +339,16 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                       children: [
                         _buildRoleChip(
                           roleKey: 'gate_scanner',
-                          label: l10n?.localeName == 'ar' ? 'ماسح البوابة' : 'Gate Scanner',
+                          label: l10n?.localeName == 'ar'
+                              ? 'ماسح البوابة'
+                              : 'Gate Scanner',
                           icon: Icons.qr_code_scanner_rounded,
                         ),
                         _buildRoleChip(
                           roleKey: 'reception',
-                          label: l10n?.localeName == 'ar' ? 'استقبال' : 'Reception',
+                          label: l10n?.localeName == 'ar'
+                              ? 'استقبال'
+                              : 'Reception',
                           icon: Icons.how_to_reg_rounded,
                         ),
                         _buildRoleChip(
@@ -341,7 +358,9 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                         ),
                         _buildRoleChip(
                           roleKey: 'supervisor',
-                          label: l10n?.localeName == 'ar' ? 'مشرف ميداني' : 'Supervisor',
+                          label: l10n?.localeName == 'ar'
+                              ? 'مشرف ميداني'
+                              : 'Supervisor',
                           icon: Icons.shield_rounded,
                           isSupervisor: true,
                         ),
@@ -354,12 +373,18 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                         decoration: BoxDecoration(
                           color: colors.success.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: colors.success.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: colors.success.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.stars_rounded, size: 18, color: colors.success),
+                            Icon(
+                              Icons.stars_rounded,
+                              size: 18,
+                              color: colors.success,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -405,7 +430,10 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                         ),
                         if (_selectedEventIds.isNotEmpty)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.accent.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
@@ -423,7 +451,8 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      l10n?.assignEventsDescription ?? 'Select which events this staff member can verify tickets for.',
+                      l10n?.assignEventsDescription ??
+                          'Select which events this staff member can verify tickets for.',
                       style: TextStyle(fontSize: 12, color: textSecondary),
                     ),
                     const SizedBox(height: 12),
@@ -439,15 +468,20 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          l10n?.noUpcomingEventsToAssign ?? 'No upcoming events available for assignment.',
+                          l10n?.noUpcomingEventsToAssign ??
+                              'No upcoming events available for assignment.',
                           style: TextStyle(fontSize: 13, color: textSecondary),
                         ),
                       )
                     else
                       Column(
                         children: _availableEvents.map((event) {
-                          final isSelected = _selectedEventIds.contains(event.id);
-                          final dateStr = DateFormat('EEE, MMM d, yyyy').format(event.date);
+                          final isSelected = _selectedEventIds.contains(
+                            event.id,
+                          );
+                          final dateStr = DateFormat(
+                            'EEE, MMM d, yyyy',
+                          ).format(event.date);
 
                           return CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
@@ -464,7 +498,10 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
                             ),
                             subtitle: Text(
                               '$dateStr • ${event.effectiveVenueName}',
-                              style: TextStyle(fontSize: 12, color: textSecondary),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: textSecondary,
+                              ),
                             ),
                             onChanged: (val) {
                               setState(() {
@@ -537,11 +574,7 @@ class _StaffFormSheetState extends State<StaffFormSheet> {
             ),
             if (isSupervisor) ...[
               const SizedBox(width: 4),
-              Icon(
-                Icons.star_rounded,
-                size: 14,
-                color: colors.success,
-              ),
+              Icon(Icons.star_rounded, size: 14, color: colors.success),
             ],
           ],
         ),

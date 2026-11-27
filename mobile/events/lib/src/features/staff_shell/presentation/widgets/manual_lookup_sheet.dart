@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -46,10 +46,11 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
 
   Future<void> _loadInitialGuests() async {
     final db = context.read<AppDatabase>();
-    final guests = await (db.select(db.eventGuestsTable)
-          ..where((t) => t.eventId.equals(widget.eventId))
-          ..limit(30))
-        .get();
+    final guests =
+        await (db.select(db.eventGuestsTable)
+              ..where((t) => t.eventId.equals(widget.eventId))
+              ..limit(30))
+            .get();
     if (mounted) {
       setState(() => _results = guests);
     }
@@ -122,7 +123,9 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
     if (!mounted) return;
     AppToast.info(
       context,
-      isRtl ? 'تم التراجع عن حضور ${guest.name}' : 'Undone check-in for ${guest.name}',
+      isRtl
+          ? 'تم التراجع عن حضور ${guest.name}'
+          : 'Undone check-in for ${guest.name}',
     );
     _performSearch(_searchCtrl.text);
   }
@@ -176,8 +179,12 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
               itemBuilder: (context, index) {
                 final guest = _results[index];
                 final displayPhone = canViewPhone
-                    ? (guest.phone.isNotEmpty ? guest.phone : (isRtl ? 'بدون هاتف' : 'No phone'))
-                    : (guest.phone.isNotEmpty ? _maskPhone(guest.phone) : '•••••••');
+                    ? (guest.phone.isNotEmpty
+                          ? guest.phone
+                          : (isRtl ? 'بدون هاتف' : 'No phone'))
+                    : (guest.phone.isNotEmpty
+                          ? _maskPhone(guest.phone)
+                          : '•••••••');
 
                 return ElevatedFieldCard(
                   child: Padding(
@@ -194,7 +201,9 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
                                 ? Icons.check_circle_rounded
                                 : Icons.person_rounded,
                             size: 20,
-                            color: guest.isCheckedIn ? colors.success : colors.accent,
+                            color: guest.isCheckedIn
+                                ? colors.success
+                                : colors.accent,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -229,7 +238,9 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: colors.accent.withValues(alpha: 0.1),
+                                        color: colors.accent.withValues(
+                                          alpha: 0.1,
+                                        ),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
@@ -258,7 +269,9 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: colors.success.withValues(alpha: 0.12),
+                                        color: colors.success.withValues(
+                                          alpha: 0.12,
+                                        ),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -272,7 +285,10 @@ class _ManualLookupSheetState extends State<ManualLookupSheet> {
                                     ),
                                     const SizedBox(width: 4),
                                     IconButton(
-                                      icon: const Icon(Icons.undo_rounded, size: 18),
+                                      icon: const Icon(
+                                        Icons.undo_rounded,
+                                        size: 18,
+                                      ),
                                       color: colors.warning,
                                       tooltip: isRtl ? 'تراجع' : 'Undo',
                                       onPressed: () => _undoCheckIn(guest),

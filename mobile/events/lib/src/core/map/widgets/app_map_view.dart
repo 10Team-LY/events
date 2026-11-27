@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../map_config.dart';
@@ -71,8 +71,9 @@ class _AppMapViewState extends State<AppMapView> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _resolvedStyleString =
-              isDark ? MapConfig.styleUrlDark : MapConfig.styleUrlLight;
+          _resolvedStyleString = isDark
+              ? MapConfig.styleUrlDark
+              : MapConfig.styleUrlLight;
           _isLoadingStyle = false;
         });
       }

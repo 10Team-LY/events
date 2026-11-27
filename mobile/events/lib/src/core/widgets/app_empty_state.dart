@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'app_button.dart';
 
 /// A standardized, reusable empty state widget following Facebook dark mode aesthetics.
@@ -55,13 +55,18 @@ class AppEmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
     const brandPurple = Color(0xFF8B6BF7);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isVeryConstrained = constraints.maxHeight < 250 && constraints.maxHeight > 0;
+        final isVeryConstrained =
+            constraints.maxHeight < 250 && constraints.maxHeight > 0;
         final effectivePadding = isVeryConstrained
             ? const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0)
             : padding;
@@ -87,9 +92,13 @@ class AppEmptyState extends StatelessWidget {
                     height: iconBoxSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: brandPurple.withValues(alpha: isDark ? 0.15 : 0.10),
+                      color: brandPurple.withValues(
+                        alpha: isDark ? 0.15 : 0.10,
+                      ),
                       border: Border.all(
-                        color: brandPurple.withValues(alpha: isDark ? 0.35 : 0.25),
+                        color: brandPurple.withValues(
+                          alpha: isDark ? 0.35 : 0.25,
+                        ),
                         width: 1.5,
                       ),
                     ),
@@ -143,7 +152,8 @@ class AppEmptyState extends StatelessWidget {
                     ),
 
                   // Secondary action button
-                  if (secondaryActionLabel != null && onSecondaryAction != null) ...[
+                  if (secondaryActionLabel != null &&
+                      onSecondaryAction != null) ...[
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: onSecondaryAction,

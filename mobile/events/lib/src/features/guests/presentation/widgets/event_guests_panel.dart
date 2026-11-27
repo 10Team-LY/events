@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_empty_state.dart';
@@ -77,7 +77,8 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       final prov = context.read<GuestsProvider>();
       if (prov.hasNext && !prov.isLoading && !prov.isLoadingMore) {
         prov.loadMore();
@@ -140,9 +141,15 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final prov = context.watch<GuestsProvider>();
 
@@ -156,7 +163,9 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
             child: Container(
               height: 44,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF0F2F5),
+                color: isDark
+                    ? const Color(0xFF3A3B3C)
+                    : const Color(0xFFF0F2F5),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: cardBorder),
               ),
@@ -167,7 +176,11 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
                 decoration: InputDecoration(
                   hintText: l10n.searchGuestsHint,
                   hintStyle: TextStyle(color: textSecondary, fontSize: 13),
-                  prefixIcon: Icon(Icons.search_rounded, size: 20, color: textSecondary),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: textSecondary,
+                  ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear_rounded, size: 18),
@@ -191,7 +204,8 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
         // Summary Strip & Filter Chips Bar
         GuestFilterBar(
           provider: prov,
-          onOpenFilterSheet: () => GuestFiltersSheet.show(context, provider: prov),
+          onOpenFilterSheet: () =>
+              GuestFiltersSheet.show(context, provider: prov),
         ),
         const Divider(height: 1),
 
@@ -202,70 +216,86 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
               AppPullToRefresh(
                 onRefresh: () => prov.loadGuests(refresh: true),
                 child: prov.isLoading
-                    ? const Center(child: CircularProgressIndicator(color: Color(0xFF8B6BF7)))
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF8B6BF7),
+                        ),
+                      )
                     : prov.errorMessage != null
-                        ? AppEmptyState(
-                            icon: Icons.error_outline_rounded,
-                            title: l10n.serverError,
-                            description: prov.errorMessage!,
-                            actionLabel: l10n.retryBtn,
-                            onAction: () => prov.loadGuests(refresh: true),
-                          )
-                        : prov.guests.isEmpty
-                            ? AppEmptyState(
-                                icon: Icons.person_search_rounded,
-                                title: l10n.noGuestsYet,
-                                description: l10n.noGuestsYetDesc,
-                                actionLabel: widget.isOwner ? l10n.addGuestsSheetTitle : null,
-                                actionIcon: Icons.person_add_alt_rounded,
-                                onAction: widget.isOwner ? () => _openAddGuestsSheet(prov) : null,
-                              )
-                            : ListView.separated(
-                                controller: _scrollController,
-                                padding: EdgeInsets.fromLTRB(
-                                  16,
-                                  16,
-                                  16,
-                                  prov.isSelectionMode ? 100 : 90,
+                    ? AppEmptyState(
+                        icon: Icons.error_outline_rounded,
+                        title: l10n.serverError,
+                        description: prov.errorMessage!,
+                        actionLabel: l10n.retryBtn,
+                        onAction: () => prov.loadGuests(refresh: true),
+                      )
+                    : prov.guests.isEmpty
+                    ? AppEmptyState(
+                        icon: Icons.person_search_rounded,
+                        title: l10n.noGuestsYet,
+                        description: l10n.noGuestsYetDesc,
+                        actionLabel: widget.isOwner
+                            ? l10n.addGuestsSheetTitle
+                            : null,
+                        actionIcon: Icons.person_add_alt_rounded,
+                        onAction: widget.isOwner
+                            ? () => _openAddGuestsSheet(prov)
+                            : null,
+                      )
+                    : ListView.separated(
+                        controller: _scrollController,
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          16,
+                          16,
+                          prov.isSelectionMode ? 100 : 90,
+                        ),
+                        itemCount:
+                            prov.guests.length + (prov.isLoadingMore ? 1 : 0),
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (ctx, idx) {
+                          if (idx >= prov.guests.length) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(12),
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFF8B6BF7),
                                 ),
-                                itemCount: prov.guests.length + (prov.isLoadingMore ? 1 : 0),
-                                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                                itemBuilder: (ctx, idx) {
-                                  if (idx >= prov.guests.length) {
-                                    return const Center(
-                                      child: Padding(
-                                        padding: EdgeInsets.all(12),
-                                        child: CircularProgressIndicator(color: Color(0xFF8B6BF7)),
-                                      ),
-                                    );
-                                  }
-                                  final guest = prov.guests[idx];
-                                  final isSelected = prov.selectedIds.contains(guest.id);
-
-                                  return GuestListItem(
-                                    guest: guest,
-                                    isSelected: isSelected,
-                                    isSelectionMode: prov.isSelectionMode,
-                                    onTap: () {
-                                      if (prov.isSelectionMode) {
-                                        prov.toggleSelection(guest.id);
-                                      } else {
-                                        _openDetails(guest, prov);
-                                      }
-                                    },
-                                    onLongPress: widget.isOwner
-                                        ? () => prov.toggleSelection(guest.id)
-                                        : null,
-                                    onCall: () => _callGuest(guest.phone),
-                                    onWhatsApp: () => _whatsAppGuest(guest.phone),
-                                    onWhatsAppCall: () => _whatsAppCallGuest(guest.phone),
-                                  );
-                                },
                               ),
+                            );
+                          }
+                          final guest = prov.guests[idx];
+                          final isSelected = prov.selectedIds.contains(
+                            guest.id,
+                          );
+
+                          return GuestListItem(
+                            guest: guest,
+                            isSelected: isSelected,
+                            isSelectionMode: prov.isSelectionMode,
+                            onTap: () {
+                              if (prov.isSelectionMode) {
+                                prov.toggleSelection(guest.id);
+                              } else {
+                                _openDetails(guest, prov);
+                              }
+                            },
+                            onLongPress: widget.isOwner
+                                ? () => prov.toggleSelection(guest.id)
+                                : null,
+                            onCall: () => _callGuest(guest.phone),
+                            onWhatsApp: () => _whatsAppGuest(guest.phone),
+                            onWhatsAppCall: () =>
+                                _whatsAppCallGuest(guest.phone),
+                          );
+                        },
+                      ),
               ),
 
               // Bottom Add Guests Floating Button for Organizers (when inside event scoped tab)
-              if (widget.isOwner && widget.eventId != null && !prov.isSelectionMode)
+              if (widget.isOwner &&
+                  widget.eventId != null &&
+                  !prov.isSelectionMode)
                 Positioned(
                   bottom: 20,
                   left: 20,
@@ -275,13 +305,18 @@ class _EventGuestsPanelState extends State<EventGuestsPanel> {
                       backgroundColor: const Color(0xFF8B6BF7),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       elevation: 4,
                     ),
                     icon: const Icon(Icons.person_add_alt_rounded),
                     label: Text(
                       l10n.addGuestsSheetTitle,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     onPressed: () => _openAddGuestsSheet(prov),
                   ),

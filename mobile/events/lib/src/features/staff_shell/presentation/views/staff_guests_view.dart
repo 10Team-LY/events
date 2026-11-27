@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:provider/provider.dart';
@@ -47,7 +47,9 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
   @override
   void didUpdateWidget(StaffGuestsView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.eventId != null && widget.eventId! > 0 && widget.eventId != oldWidget.eventId) {
+    if (widget.eventId != null &&
+        widget.eventId! > 0 &&
+        widget.eventId != oldWidget.eventId) {
       _selectedEventId = widget.eventId;
     }
   }
@@ -94,7 +96,9 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
     if (!mounted) return;
     AppToast.info(
       context,
-      isRtl ? 'تم التراجع عن حضور ${guest.name}' : 'Undone check-in for ${guest.name}',
+      isRtl
+          ? 'تم التراجع عن حضور ${guest.name}'
+          : 'Undone check-in for ${guest.name}',
     );
   }
 
@@ -111,18 +115,28 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
         final events = eventSnapshot.data ?? [];
 
         // Determine effective active event
-        final activeEventId = _selectedEventId ??
-            (widget.eventId != null && widget.eventId! > 0 ? widget.eventId! : null) ??
+        final activeEventId =
+            _selectedEventId ??
+            (widget.eventId != null && widget.eventId! > 0
+                ? widget.eventId!
+                : null) ??
             capProvider.activeEventId ??
             events.firstOrNull?.id ??
             0;
 
         final isAllEvents = activeEventId == -1;
-        final currentEvent = isAllEvents ? null : (events.where((e) => e.id == activeEventId).firstOrNull ?? events.firstOrNull);
+        final currentEvent = isAllEvents
+            ? null
+            : (events.where((e) => e.id == activeEventId).firstOrNull ??
+                  events.firstOrNull);
         final effectiveEventId = isAllEvents ? -1 : (currentEvent?.id ?? 0);
 
-        final canViewPhone = isAllEvents ? capProvider.can('view_phone_numbers') : capProvider.can('view_phone_numbers', effectiveEventId);
-        final canCheckIn = isAllEvents ? capProvider.can('manual_checkin') : capProvider.can('manual_checkin', effectiveEventId);
+        final canViewPhone = isAllEvents
+            ? capProvider.can('view_phone_numbers')
+            : capProvider.can('view_phone_numbers', effectiveEventId);
+        final canCheckIn = isAllEvents
+            ? capProvider.can('manual_checkin')
+            : capProvider.can('manual_checkin', effectiveEventId);
 
         return Scaffold(
           backgroundColor: colors.background,
@@ -147,7 +161,11 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                     icon: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Icon(Icons.notifications_outlined, size: 22, color: colors.textPrimary),
+                        Icon(
+                          Icons.notifications_outlined,
+                          size: 22,
+                          color: colors.textPrimary,
+                        ),
                         if (unread > 0)
                           Positioned(
                             top: -3,
@@ -158,7 +176,10 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                 color: Color(0xFFE74C3C),
                                 shape: BoxShape.circle,
                               ),
-                              constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+                              constraints: const BoxConstraints(
+                                minWidth: 15,
+                                minHeight: 15,
+                              ),
                               child: Text(
                                 unread > 99 ? '99+' : '$unread',
                                 style: const TextStyle(
@@ -194,16 +215,20 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
               : StreamBuilder<List<LocalEventGuest>>(
                   stream: isAllEvents
                       ? (db.select(db.eventGuestsTable)
-                            ..where((t) => t.eventId.isIn(events.map((e) => e.id)))
-                            ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-                          .watch()
+                              ..where(
+                                (t) => t.eventId.isIn(events.map((e) => e.id)),
+                              )
+                              ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+                            .watch()
                       : (db.select(db.eventGuestsTable)
-                            ..where((t) => t.eventId.equals(effectiveEventId))
-                            ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-                          .watch(),
+                              ..where((t) => t.eventId.equals(effectiveEventId))
+                              ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+                            .watch(),
                   builder: (context, snapshot) {
                     final allGuests = snapshot.data ?? [];
-                    final checkedInCount = allGuests.where((g) => g.isCheckedIn).length;
+                    final checkedInCount = allGuests
+                        .where((g) => g.isCheckedIn)
+                        .length;
                     final remainingCount = allGuests.length - checkedInCount;
 
                     // Filter by status
@@ -224,7 +249,8 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                       filtered = filtered.where((g) {
                         return g.name.toLowerCase().contains(query) ||
                             g.phone.contains(query) ||
-                            (g.tableNumber?.toLowerCase().contains(query) ?? false);
+                            (g.tableNumber?.toLowerCase().contains(query) ??
+                                false);
                       }).toList();
                     }
 
@@ -240,7 +266,10 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                               // Event Switcher dropdown / info chip
                               if (events.length > 1)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: colors.surfaceRaised,
                                     borderRadius: BorderRadius.circular(10),
@@ -250,18 +279,27 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                     child: DropdownButton<int>(
                                       value: effectiveEventId,
                                       isExpanded: true,
-                                      icon: Icon(Icons.arrow_drop_down_rounded, color: colors.accent),
+                                      icon: Icon(
+                                        Icons.arrow_drop_down_rounded,
+                                        color: colors.accent,
+                                      ),
                                       dropdownColor: colors.surfaceRaised,
                                       items: [
                                         DropdownMenuItem<int>(
                                           value: -1,
                                           child: Row(
                                             children: [
-                                              Icon(Icons.layers_rounded, size: 16, color: colors.accent),
+                                              Icon(
+                                                Icons.layers_rounded,
+                                                size: 16,
+                                                color: colors.accent,
+                                              ),
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: Text(
-                                                  isRtl ? 'جميع فعالياتي المسندة' : 'All My Assigned Events',
+                                                  isRtl
+                                                      ? 'جميع فعالياتي المسندة'
+                                                      : 'All My Assigned Events',
                                                   style: TextStyle(
                                                     color: colors.textPrimary,
                                                     fontSize: 13.5,
@@ -277,7 +315,11 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                             value: e.id,
                                             child: Row(
                                               children: [
-                                                Icon(Icons.event_note_rounded, size: 16, color: colors.accent),
+                                                Icon(
+                                                  Icons.event_note_rounded,
+                                                  size: 16,
+                                                  color: colors.accent,
+                                                ),
                                                 const SizedBox(width: 8),
                                                 Expanded(
                                                   child: Text(
@@ -285,25 +327,45 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                                     style: TextStyle(
                                                       color: colors.textPrimary,
                                                       fontSize: 13.5,
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
-                                                    overflow: TextOverflow.ellipsis,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                 ),
-                                                if (e.id == capProvider.activeEventId)
+                                                if (e.id ==
+                                                    capProvider.activeEventId)
                                                   Container(
-                                                    margin: const EdgeInsets.only(right: 6, left: 6),
-                                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                    margin:
+                                                        const EdgeInsets.only(
+                                                          right: 6,
+                                                          left: 6,
+                                                        ),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 6,
+                                                          vertical: 2,
+                                                        ),
                                                     decoration: BoxDecoration(
-                                                      color: colors.accent.withValues(alpha: 0.15),
-                                                      borderRadius: BorderRadius.circular(4),
+                                                      color: colors.accent
+                                                          .withValues(
+                                                            alpha: 0.15,
+                                                          ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            4,
+                                                          ),
                                                     ),
                                                     child: Text(
-                                                      isRtl ? 'النشطة' : 'Active',
+                                                      isRtl
+                                                          ? 'النشطة'
+                                                          : 'Active',
                                                       style: TextStyle(
                                                         color: colors.accent,
                                                         fontSize: 10,
-                                                        fontWeight: FontWeight.bold,
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                       ),
                                                     ),
                                                   ),
@@ -315,7 +377,9 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                       onChanged: (newId) {
                                         if (newId != null) {
                                           HapticFeedback.lightImpact();
-                                          setState(() => _selectedEventId = newId);
+                                          setState(
+                                            () => _selectedEventId = newId,
+                                          );
                                           if (newId > 0) {
                                             capProvider.setActiveEventId(newId);
                                           }
@@ -326,7 +390,10 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                 )
                               else if (currentEvent != null)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: colors.surfaceRaised,
                                     borderRadius: BorderRadius.circular(8),
@@ -334,7 +401,11 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.event_available_rounded, size: 16, color: colors.accent),
+                                      Icon(
+                                        Icons.event_available_rounded,
+                                        size: 16,
+                                        color: colors.accent,
+                                      ),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
@@ -362,7 +433,8 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                     ? 'ابحث بالاسم أو الطاولة أو الهاتف...'
                                     : 'Search by name, table, or phone...',
                                 prefixIcon: Icons.search_rounded,
-                                onChanged: (val) => setState(() => _searchQuery = val ?? ''),
+                                onChanged: (val) =>
+                                    setState(() => _searchQuery = val ?? ''),
                               ),
                               const SizedBox(height: 8),
 
@@ -372,21 +444,37 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                 child: Row(
                                   children: [
                                     AppFilterChip(
-                                      label: '${isRtl ? "الكل" : "All"} (${allGuests.length})',
-                                      isSelected: _currentFilter == _GuestFilter.all,
-                                      onTap: () => setState(() => _currentFilter = _GuestFilter.all),
+                                      label:
+                                          '${isRtl ? "الكل" : "All"} (${allGuests.length})',
+                                      isSelected:
+                                          _currentFilter == _GuestFilter.all,
+                                      onTap: () => setState(
+                                        () => _currentFilter = _GuestFilter.all,
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
                                     AppFilterChip(
-                                      label: '${isRtl ? "الحاضرون" : "Checked In"} ($checkedInCount)',
-                                      isSelected: _currentFilter == _GuestFilter.checkedIn,
-                                      onTap: () => setState(() => _currentFilter = _GuestFilter.checkedIn),
+                                      label:
+                                          '${isRtl ? "الحاضرون" : "Checked In"} ($checkedInCount)',
+                                      isSelected:
+                                          _currentFilter ==
+                                          _GuestFilter.checkedIn,
+                                      onTap: () => setState(
+                                        () => _currentFilter =
+                                            _GuestFilter.checkedIn,
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
                                     AppFilterChip(
-                                      label: '${isRtl ? "المتبقون" : "Remaining"} ($remainingCount)',
-                                      isSelected: _currentFilter == _GuestFilter.remaining,
-                                      onTap: () => setState(() => _currentFilter = _GuestFilter.remaining),
+                                      label:
+                                          '${isRtl ? "المتبقون" : "Remaining"} ($remainingCount)',
+                                      isSelected:
+                                          _currentFilter ==
+                                          _GuestFilter.remaining,
+                                      onTap: () => setState(
+                                        () => _currentFilter =
+                                            _GuestFilter.remaining,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -404,37 +492,45 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                             },
                             child: filtered.isEmpty
                                 ? (allGuests.isEmpty
-                                    ? AppEmptyState(
-                                        icon: Icons.people_outline_rounded,
-                                        title: isRtl
-                                            ? 'لا يوجد ضيوف مسجلين'
-                                            : 'No guests registered',
-                                        description: isRtl
-                                            ? 'لم يتم إضافة أي ضيوف لهذه الفعالية بعد.'
-                                            : 'No guests have been added to this event yet.',
-                                      )
-                                    : AppEmptyState(
-                                        icon: Icons.person_off_rounded,
-                                        title: isRtl
-                                            ? 'لا توجد نتائج مطابقة'
-                                            : 'No matching guests',
-                                        description: isRtl
-                                            ? 'جرّب تغيير عبارة البحث أو الفلتر المختار.'
-                                            : 'Try adjusting your search query or filter chip.',
-                                      ))
+                                      ? AppEmptyState(
+                                          icon: Icons.people_outline_rounded,
+                                          title: isRtl
+                                              ? 'لا يوجد ضيوف مسجلين'
+                                              : 'No guests registered',
+                                          description: isRtl
+                                              ? 'لم يتم إضافة أي ضيوف لهذه الفعالية بعد.'
+                                              : 'No guests have been added to this event yet.',
+                                        )
+                                      : AppEmptyState(
+                                          icon: Icons.person_off_rounded,
+                                          title: isRtl
+                                              ? 'لا توجد نتائج مطابقة'
+                                              : 'No matching guests',
+                                          description: isRtl
+                                              ? 'جرّب تغيير عبارة البحث أو الفلتر المختار.'
+                                              : 'Try adjusting your search query or filter chip.',
+                                        ))
                                 : ListView.separated(
-                                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      12,
+                                      16,
+                                      80,
+                                    ),
                                     itemCount: filtered.length,
-                                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: 10),
                                     itemBuilder: (context, index) {
                                       final guest = filtered[index];
                                       final displayPhone = canViewPhone
                                           ? (guest.phone.isNotEmpty
-                                              ? guest.phone
-                                              : (isRtl ? 'بدون هاتف' : 'No phone'))
+                                                ? guest.phone
+                                                : (isRtl
+                                                      ? 'بدون هاتف'
+                                                      : 'No phone'))
                                           : (guest.phone.isNotEmpty
-                                              ? _maskPhone(guest.phone)
-                                              : '•••••••');
+                                                ? _maskPhone(guest.phone)
+                                                : '•••••••');
 
                                       return ElevatedFieldCard(
                                         child: Padding(
@@ -444,12 +540,18 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                               // Avatar
                                               CircleAvatar(
                                                 radius: 20,
-                                                backgroundColor: guest.isCheckedIn
-                                                    ? colors.success.withValues(alpha: 0.15)
-                                                    : colors.accent.withValues(alpha: 0.12),
+                                                backgroundColor:
+                                                    guest.isCheckedIn
+                                                    ? colors.success.withValues(
+                                                        alpha: 0.15,
+                                                      )
+                                                    : colors.accent.withValues(
+                                                        alpha: 0.12,
+                                                      ),
                                                 child: Icon(
                                                   guest.isCheckedIn
-                                                      ? Icons.check_circle_rounded
+                                                      ? Icons
+                                                            .check_circle_rounded
                                                       : Icons.person_rounded,
                                                   size: 20,
                                                   color: guest.isCheckedIn
@@ -462,7 +564,8 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                               // Guest Details
                                               Expanded(
                                                 child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Row(
                                                       children: [
@@ -471,30 +574,61 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                                             guest.name,
                                                             style: TextStyle(
                                                               fontSize: 15,
-                                                              fontWeight: FontWeight.bold,
-                                                              color: colors.textPrimary,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              color: colors
+                                                                  .textPrimary,
                                                             ),
                                                             maxLines: 1,
-                                                            overflow: TextOverflow.ellipsis,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
                                                           ),
                                                         ),
                                                         if (isAllEvents) ...[
-                                                          const SizedBox(width: 6),
+                                                          const SizedBox(
+                                                            width: 6,
+                                                          ),
                                                           Container(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                            padding:
+                                                                const EdgeInsets.symmetric(
+                                                                  horizontal: 6,
+                                                                  vertical: 2,
+                                                                ),
                                                             decoration: BoxDecoration(
-                                                              color: colors.accent.withValues(alpha: 0.12),
-                                                              borderRadius: BorderRadius.circular(4),
+                                                              color: colors
+                                                                  .accent
+                                                                  .withValues(
+                                                                    alpha: 0.12,
+                                                                  ),
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    4,
+                                                                  ),
                                                             ),
                                                             child: Text(
-                                                              events.where((e) => e.id == guest.eventId).firstOrNull?.title ?? '',
+                                                              events
+                                                                      .where(
+                                                                        (e) =>
+                                                                            e.id ==
+                                                                            guest.eventId,
+                                                                      )
+                                                                      .firstOrNull
+                                                                      ?.title ??
+                                                                  '',
                                                               style: TextStyle(
                                                                 fontSize: 9.5,
-                                                                color: colors.accent,
-                                                                fontWeight: FontWeight.bold,
+                                                                color: colors
+                                                                    .accent,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
                                                               ),
                                                               maxLines: 1,
-                                                              overflow: TextOverflow.ellipsis,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
                                                             ),
                                                           ),
                                                         ],
@@ -503,25 +637,43 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                                     const SizedBox(height: 4),
                                                     Row(
                                                       children: [
-                                                        if (canViewPhone && guest.phone.isNotEmpty) ...[
+                                                        if (canViewPhone &&
+                                                            guest
+                                                                .phone
+                                                                .isNotEmpty) ...[
                                                           GestureDetector(
                                                             onTap: () {
                                                               ExternalLauncher.openPhone(
                                                                 guest.phone,
-                                                                context: context,
+                                                                context:
+                                                                    context,
                                                               );
                                                             },
                                                             child: Row(
-                                                              mainAxisSize: MainAxisSize.min,
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .min,
                                                               children: [
-                                                                Icon(Icons.phone_outlined, size: 12, color: colors.accent),
-                                                                const SizedBox(width: 4),
+                                                                Icon(
+                                                                  Icons
+                                                                      .phone_outlined,
+                                                                  size: 12,
+                                                                  color: colors
+                                                                      .accent,
+                                                                ),
+                                                                const SizedBox(
+                                                                  width: 4,
+                                                                ),
                                                                 Text(
                                                                   displayPhone,
                                                                   style: TextStyle(
-                                                                    fontSize: 12,
-                                                                    color: colors.accent,
-                                                                    fontWeight: FontWeight.w600,
+                                                                    fontSize:
+                                                                        12,
+                                                                    color: colors
+                                                                        .accent,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
                                                                   ),
                                                                 ),
                                                               ],
@@ -532,37 +684,61 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                                             displayPhone,
                                                             style: TextStyle(
                                                               fontSize: 12,
-                                                              color: colors.textSecondary,
+                                                              color: colors
+                                                                  .textSecondary,
                                                             ),
                                                           ),
                                                         ],
-                                                        if (guest.tableNumber != null &&
-                                                            guest.tableNumber!.isNotEmpty) ...[
-                                                          const SizedBox(width: 8),
+                                                        if (guest.tableNumber !=
+                                                                null &&
+                                                            guest
+                                                                .tableNumber!
+                                                                .isNotEmpty) ...[
+                                                          const SizedBox(
+                                                            width: 8,
+                                                          ),
                                                           Container(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                                            padding:
+                                                                const EdgeInsets.symmetric(
+                                                                  horizontal: 6,
+                                                                  vertical: 1.5,
+                                                                ),
                                                             decoration: BoxDecoration(
-                                                              color: colors.surfaceSunken,
-                                                              borderRadius: BorderRadius.circular(4),
+                                                              color: colors
+                                                                  .surfaceSunken,
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    4,
+                                                                  ),
                                                             ),
                                                             child: Text(
                                                               '${isRtl ? "طاولة" : "Table"} ${guest.tableNumber}',
                                                               style: TextStyle(
                                                                 fontSize: 10,
-                                                                color: colors.textSecondary,
-                                                                fontWeight: FontWeight.w600,
+                                                                color: colors
+                                                                    .textSecondary,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
                                                               ),
                                                             ),
                                                           ),
                                                         ],
-                                                        if (guest.allowedCompanions > 0) ...[
-                                                          const SizedBox(width: 6),
+                                                        if (guest
+                                                                .allowedCompanions >
+                                                            0) ...[
+                                                          const SizedBox(
+                                                            width: 6,
+                                                          ),
                                                           Text(
                                                             '+${guest.allowedCompanions}',
                                                             style: TextStyle(
                                                               fontSize: 11,
-                                                              color: colors.textSecondary,
-                                                              fontWeight: FontWeight.w600,
+                                                              color: colors
+                                                                  .textSecondary,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
                                                             ),
                                                           ),
                                                         ],
@@ -577,28 +753,50 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                               // Check-in / Undo Action Button
                                               if (guest.isCheckedIn) ...[
                                                 Row(
-                                                  mainAxisSize: MainAxisSize.min,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
                                                   children: [
                                                     Container(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 4,
+                                                          ),
                                                       decoration: BoxDecoration(
-                                                        color: colors.success.withValues(alpha: 0.12),
-                                                        borderRadius: BorderRadius.circular(6),
+                                                        color: colors.success
+                                                            .withValues(
+                                                              alpha: 0.12,
+                                                            ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              6,
+                                                            ),
                                                       ),
                                                       child: Text(
-                                                        isRtl ? 'حاضر' : 'Checked In',
+                                                        isRtl
+                                                            ? 'حاضر'
+                                                            : 'Checked In',
                                                         style: TextStyle(
                                                           color: colors.success,
                                                           fontSize: 11,
-                                                          fontWeight: FontWeight.bold,
+                                                          fontWeight:
+                                                              FontWeight.bold,
                                                         ),
                                                       ),
                                                     ),
                                                     const SizedBox(width: 4),
                                                     IconButton(
-                                                      icon: Icon(Icons.undo_rounded, size: 18, color: colors.textSecondary),
-                                                      tooltip: isRtl ? 'تراجع عن الحضور' : 'Undo Check-in',
-                                                      visualDensity: VisualDensity.compact,
+                                                      icon: Icon(
+                                                        Icons.undo_rounded,
+                                                        size: 18,
+                                                        color: colors
+                                                            .textSecondary,
+                                                      ),
+                                                      tooltip: isRtl
+                                                          ? 'تراجع عن الحضور'
+                                                          : 'Undo Check-in',
+                                                      visualDensity:
+                                                          VisualDensity.compact,
                                                       onPressed: () {
                                                         HapticFeedback.lightImpact();
                                                         _undoCheckIn(guest);
@@ -608,14 +806,20 @@ class _StaffGuestsViewState extends State<StaffGuestsView> {
                                                 ),
                                               ] else if (canCheckIn) ...[
                                                 AppButton(
-                                                  label: isRtl ? 'تسجيل' : 'Check In',
-                                                  variant: AppButtonVariant.primary,
+                                                  label: isRtl
+                                                      ? 'تسجيل'
+                                                      : 'Check In',
+                                                  variant:
+                                                      AppButtonVariant.primary,
                                                   isFullWidth: false,
                                                   height: 36.0,
                                                   icon: Icons.check_rounded,
                                                   onPressed: () {
                                                     HapticFeedback.lightImpact();
-                                                    _checkInGuest(guest.eventId, guest);
+                                                    _checkInGuest(
+                                                      guest.eventId,
+                                                      guest,
+                                                    );
                                                   },
                                                 ),
                                               ],

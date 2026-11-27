@@ -1,5 +1,5 @@
 import 'package:events/src/core/widgets/app_floating_action_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -40,30 +40,37 @@ void main() {
         ),
       );
 
-      final animatedScale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
+      final animatedScale = tester.widget<AnimatedScale>(
+        find.byType(AnimatedScale),
+      );
       expect(animatedScale.scale, 0.0);
     });
 
-    testWidgets('Scales down when software keyboard is open (viewInsets.bottom > 0)', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(
-              viewInsets: EdgeInsets.only(bottom: 300.0), // Keyboard open
-            ),
-            child: Scaffold(
-              floatingActionButton: AppFloatingActionButton.extended(
-                icon: const Icon(Icons.add),
-                label: 'Create Event',
-                onPressed: () {},
+    testWidgets(
+      'Scales down when software keyboard is open (viewInsets.bottom > 0)',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(
+                viewInsets: EdgeInsets.only(bottom: 300.0), // Keyboard open
+              ),
+              child: Scaffold(
+                floatingActionButton: AppFloatingActionButton.extended(
+                  icon: const Icon(Icons.add),
+                  label: 'Create Event',
+                  onPressed: () {},
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      final animatedScale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
-      expect(animatedScale.scale, 0.0);
-    });
+        final animatedScale = tester.widget<AnimatedScale>(
+          find.byType(AnimatedScale),
+        );
+        expect(animatedScale.scale, 0.0);
+      },
+    );
   });
 }

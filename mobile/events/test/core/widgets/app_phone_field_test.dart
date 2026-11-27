@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -7,17 +7,18 @@ import 'package:events/src/core/theme/app_theme.dart';
 import 'package:events/src/core/widgets/app_phone_field.dart';
 import 'package:events/src/core/widgets/country_picker_bottom_sheet.dart';
 
-Widget buildTestWidget({required Widget child, ThemeData? theme, Locale? locale}) {
+Widget buildTestWidget({
+  required Widget child,
+  ThemeData? theme,
+  Locale? locale,
+}) {
   return MaterialApp(
     theme: theme ?? AppTheme.lightTheme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: locale ?? const Locale('en'),
     home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 }
@@ -63,11 +64,11 @@ void main() {
   });
 
   group('AppPhoneField Widget & UI Tests', () {
-    testWidgets('renders Libya flag and +218 prefix by default', (tester) async {
+    testWidgets('renders Libya flag and +218 prefix by default', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          child: const AppPhoneField(labelText: 'Phone Number'),
-        ),
+        buildTestWidget(child: const AppPhoneField(labelText: 'Phone Number')),
       );
       await tester.pumpAndSettle();
 
@@ -76,108 +77,114 @@ void main() {
       expect(find.text('Phone Number'), findsOneWidget);
     });
 
-    testWidgets('formats national input with local 0 into valid +218 E.164 string', (tester) async {
-      String emitted = '';
+    testWidgets(
+      'formats national input with local 0 into valid +218 E.164 string',
+      (tester) async {
+        String emitted = '';
 
-      await tester.pumpWidget(
-        buildTestWidget(
-          child: AppPhoneField(
-            onChanged: (full) => emitted = full,
+        await tester.pumpWidget(
+          buildTestWidget(
+            child: AppPhoneField(onChanged: (full) => emitted = full),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Enter 0927633595
-      await tester.enterText(find.byType(TextField), '0927633595');
-      await tester.pumpAndSettle();
+        // Enter 0927633595
+        await tester.enterText(find.byType(TextField), '0927633595');
+        await tester.pumpAndSettle();
 
-      // The emitted number must strip local '0' and prepend +218
-      expect(emitted, equals('+218927633595'));
-    });
+        // The emitted number must strip local '0' and prepend +218
+        expect(emitted, equals('+218927633595'));
+      },
+    );
 
-    testWidgets('pasting full international number automatically switches country and national number', (tester) async {
-      String emitted = '';
+    testWidgets(
+      'pasting full international number automatically switches country and national number',
+      (tester) async {
+        String emitted = '';
 
-      await tester.pumpWidget(
-        buildTestWidget(
-          child: AppPhoneField(
-            onChanged: (full) => emitted = full,
+        await tester.pumpWidget(
+          buildTestWidget(
+            child: AppPhoneField(onChanged: (full) => emitted = full),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Paste Saudi phone number
-      await tester.enterText(find.byType(TextField), '+966501234567');
-      await tester.pumpAndSettle();
+        // Paste Saudi phone number
+        await tester.enterText(find.byType(TextField), '+966501234567');
+        await tester.pumpAndSettle();
 
-      // Flag and dial code must update to Saudi Arabia
-      expect(find.text('🇸🇦'), findsOneWidget);
-      expect(find.text('+966'), findsOneWidget);
-      expect(emitted, equals('+966501234567'));
-    });
+        // Flag and dial code must update to Saudi Arabia
+        expect(find.text('🇸🇦'), findsOneWidget);
+        expect(find.text('+966'), findsOneWidget);
+        expect(emitted, equals('+966501234567'));
+      },
+    );
 
-    testWidgets('tapping country selector opens CountryPickerBottomSheet and selects new country', (tester) async {
-      String emitted = '';
+    testWidgets(
+      'tapping country selector opens CountryPickerBottomSheet and selects new country',
+      (tester) async {
+        String emitted = '';
 
-      await tester.pumpWidget(
-        buildTestWidget(
-          child: AppPhoneField(
-            onChanged: (full) => emitted = full,
+        await tester.pumpWidget(
+          buildTestWidget(
+            child: AppPhoneField(onChanged: (full) => emitted = full),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Tap country prefix button
-      await tester.tap(find.text('+218'));
-      await tester.pumpAndSettle();
+        // Tap country prefix button
+        await tester.tap(find.text('+218'));
+        await tester.pumpAndSettle();
 
-      // Verify bottom sheet opened
-      expect(find.byType(CountryPickerBottomSheet), findsOneWidget);
+        // Verify bottom sheet opened
+        expect(find.byType(CountryPickerBottomSheet), findsOneWidget);
 
-      // Search for Egypt
-      await tester.enterText(find.byType(TextField).last, 'Egypt');
-      await tester.pumpAndSettle();
+        // Search for Egypt
+        await tester.enterText(find.byType(TextField).last, 'Egypt');
+        await tester.pumpAndSettle();
 
-      // Tap Egypt in list
-      await tester.tap(find.text('Egypt').last);
-      await tester.pumpAndSettle();
+        // Tap Egypt in list
+        await tester.tap(find.text('Egypt').last);
+        await tester.pumpAndSettle();
 
-      // Selector must now display Egypt
-      expect(find.text('🇪🇬'), findsOneWidget);
-      expect(find.text('+20'), findsOneWidget);
+        // Selector must now display Egypt
+        expect(find.text('🇪🇬'), findsOneWidget);
+        expect(find.text('+20'), findsOneWidget);
 
-      // Enter Egyptian number
-      await tester.enterText(find.byType(TextField), '1012345678');
-      await tester.pumpAndSettle();
+        // Enter Egyptian number
+        await tester.enterText(find.byType(TextField), '1012345678');
+        await tester.pumpAndSettle();
 
-      expect(emitted, equals('+201012345678'));
-    });
+        expect(emitted, equals('+201012345678'));
+      },
+    );
 
-    testWidgets('readOnly: true disables country picker and locks text input with proper styling', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          child: const AppPhoneField(
-            initialValue: '+218927633595',
-            readOnly: true,
+    testWidgets(
+      'readOnly: true disables country picker and locks text input with proper styling',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestWidget(
+            child: const AppPhoneField(
+              initialValue: '+218927633595',
+              readOnly: true,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('🇱🇾'), findsOneWidget);
-      expect(find.text('+218'), findsOneWidget);
-      expect(find.text('927633595'), findsOneWidget);
+        expect(find.text('🇱🇾'), findsOneWidget);
+        expect(find.text('+218'), findsOneWidget);
+        expect(find.text('927633595'), findsOneWidget);
 
-      final textField = tester.widget<TextField>(find.byType(TextField));
-      expect(textField.readOnly, isTrue);
+        final textField = tester.widget<TextField>(find.byType(TextField));
+        expect(textField.readOnly, isTrue);
 
-      // Tapping country prefix should not open picker
-      await tester.tap(find.text('+218'));
-      await tester.pumpAndSettle();
-      expect(find.byType(CountryPickerBottomSheet), findsNothing);
-    });
+        // Tapping country prefix should not open picker
+        await tester.tap(find.text('+218'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CountryPickerBottomSheet), findsNothing);
+      },
+    );
   });
 }

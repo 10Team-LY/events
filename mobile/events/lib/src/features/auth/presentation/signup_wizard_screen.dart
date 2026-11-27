@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +62,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
 
     return PopScope(
       canPop: false,
@@ -87,16 +89,10 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
           leading: Consumer<SignupProvider>(
             builder: (context, provider, _) {
               if (provider.currentStepIndex > 0) {
-                return AppBackButton(
-                  onPressed: () => provider.previousStep(),
-                );
+                return AppBackButton(onPressed: () => provider.previousStep());
               }
               return IconButton(
-                icon: Icon(
-                  Icons.close_rounded,
-                  color: textPrimary,
-                  size: 22,
-                ),
+                icon: Icon(Icons.close_rounded, color: textPrimary, size: 22),
                 onPressed: () {
                   if (context.canPop()) {
                     context.pop();
@@ -110,91 +106,100 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
           title: const AppLogo(size: 24),
           centerTitle: true,
         ),
-      body: SafeArea(
-        child: Consumer<SignupProvider>(
-          builder: (context, provider, child) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (_pageController.hasClients &&
-                  _pageController.page?.round() != provider.currentStepIndex) {
-                _onStepChanged(provider.currentStepIndex);
-              }
+        body: SafeArea(
+          child: Consumer<SignupProvider>(
+            builder: (context, provider, child) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (_pageController.hasClients &&
+                    _pageController.page?.round() !=
+                        provider.currentStepIndex) {
+                  _onStepChanged(provider.currentStepIndex);
+                }
 
-              if (provider.errorMessage != null) {
-                AppToast.error(context, provider.errorMessage!);
-                provider.clearError();
-              }
+                if (provider.errorMessage != null) {
+                  AppToast.error(context, provider.errorMessage!);
+                  provider.clearError();
+                }
 
-              if (provider.pollingState == PollingState.ready) {
-                final fullName = '${provider.firstName} ${provider.lastName}'.trim();
-                SharedPreferences.getInstance().then((prefs) {
-                  prefs.setBool('has_seen_onboarding', true);
-                });
-                context.read<AuthProvider>().setAuthenticated(
-                  role: provider.role ?? 'admin',
-                  tenantSlug: provider.tenantSlugResult ?? '',
-                  fullName: fullName.isNotEmpty ? fullName : null,
-                );
-                context.go(RouteNames.authGate);
-              }
-            });
+                if (provider.pollingState == PollingState.ready) {
+                  final fullName = '${provider.firstName} ${provider.lastName}'
+                      .trim();
+                  SharedPreferences.getInstance().then((prefs) {
+                    prefs.setBool('has_seen_onboarding', true);
+                  });
+                  context.read<AuthProvider>().setAuthenticated(
+                    role: provider.role ?? 'admin',
+                    tenantSlug: provider.tenantSlugResult ?? '',
+                    fullName: fullName.isNotEmpty ? fullName : null,
+                  );
+                  context.go(RouteNames.authGate);
+                }
+              });
 
-            return Column(
-              children: [
-                const SizedBox(height: 12),
-                Text(
-                  AppLocalizations.of(context)!
-                      .stepXofY(provider.currentStepIndex + 1, 3),
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontFamily,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
+              return Column(
+                children: [
+                  const SizedBox(height: 12),
+                  Text(
+                    AppLocalizations.of(
+                      context,
+                    )!.stepXofY(provider.currentStepIndex + 1, 3),
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontFamily,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.mobileHorizontalMargin,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 440),
-                      child: AppProgressBar(
-                        totalSteps: 3,
-                        currentStep: provider.currentStepIndex,
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.mobileHorizontalMargin,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: AppProgressBar(
+                          totalSteps: 3,
+                          currentStep: provider.currentStepIndex,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      _buildStep1(provider),
-                      _buildStep2(provider),
-                      _buildStep3(provider),
-                    ],
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        _buildStep1(provider),
+                        _buildStep2(provider),
+                        _buildStep3(provider),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildStep1(SignupProvider provider) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Center(
       child: SingleChildScrollView(
@@ -233,9 +238,7 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                 const SizedBox(height: 8),
                 Text(
                   AppLocalizations.of(context)!.signupSubtitle,
-                  style: AppTypography.bodyMd.copyWith(
-                    color: textSecondary,
-                  ),
+                  style: AppTypography.bodyMd.copyWith(color: textSecondary),
                 ),
                 const SizedBox(height: 28),
                 AppTextField(
@@ -245,7 +248,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                   prefixIcon: Icons.domain_outlined,
                   validator: FormBuilderValidators.compose([
                     FormBuilderValidators.required(
-                      errorText: AppLocalizations.of(context)!.validationRequired,
+                      errorText: AppLocalizations.of(
+                        context,
+                      )!.validationRequired,
                     ),
                     (value) {
                       if (value == null || value.isEmpty) return null;
@@ -266,7 +271,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                   prefixIcon: Icons.person_outline,
                   validator: FormBuilderValidators.compose([
                     FormBuilderValidators.required(
-                      errorText: AppLocalizations.of(context)!.validationRequired,
+                      errorText: AppLocalizations.of(
+                        context,
+                      )!.validationRequired,
                     ),
                   ]),
                 ),
@@ -278,7 +285,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                   prefixIcon: Icons.person_outline,
                   validator: FormBuilderValidators.compose([
                     FormBuilderValidators.required(
-                      errorText: AppLocalizations.of(context)!.validationRequired,
+                      errorText: AppLocalizations.of(
+                        context,
+                      )!.validationRequired,
                     ),
                   ]),
                 ),
@@ -286,7 +295,8 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                 AppButton(
                   label: AppLocalizations.of(context)!.nextBtn,
                   onPressed: () {
-                    if (_step1FormKey.currentState?.saveAndValidate() ?? false) {
+                    if (_step1FormKey.currentState?.saveAndValidate() ??
+                        false) {
                       final values = _step1FormKey.currentState!.value;
                       provider.firstName =
                           values['first_name']?.toString().trim() ?? '';
@@ -317,9 +327,15 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Center(
       child: SingleChildScrollView(
@@ -358,9 +374,7 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                 const SizedBox(height: 8),
                 Text(
                   AppLocalizations.of(context)!.accountDetailsSubtitle,
-                  style: AppTypography.bodyMd.copyWith(
-                    color: textSecondary,
-                  ),
+                  style: AppTypography.bodyMd.copyWith(color: textSecondary),
                 ),
                 const SizedBox(height: 28),
                 AppSegmentedControl(
@@ -393,7 +407,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                       : TextInputType.emailAddress,
                   validator: FormBuilderValidators.compose([
                     FormBuilderValidators.required(
-                      errorText: AppLocalizations.of(context)!.validationRequired,
+                      errorText: AppLocalizations.of(
+                        context,
+                      )!.validationRequired,
                     ),
                     if (_selectedSegmentIndex == 0)
                       FormBuilderValidators.email(
@@ -422,7 +438,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                   hintText: AppLocalizations.of(context)!.passwordHint,
                   validator: FormBuilderValidators.compose([
                     FormBuilderValidators.required(
-                      errorText: AppLocalizations.of(context)!.validationRequired,
+                      errorText: AppLocalizations.of(
+                        context,
+                      )!.validationRequired,
                     ),
                     FormBuilderValidators.minLength(
                       8,
@@ -470,8 +488,9 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                             final values = _step2FormKey.currentState!.value;
                             provider.identifier =
                                 values['identifier']?.toString().trim() ?? '';
-                            provider.identifierType =
-                                _selectedSegmentIndex == 1 ? 'phone' : 'email';
+                            provider.identifierType = _selectedSegmentIndex == 1
+                                ? 'phone'
+                                : 'email';
                             provider.password =
                                 values['password']?.toString().trim() ?? '';
 
@@ -507,9 +526,15 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Center(
       child: SingleChildScrollView(
@@ -550,9 +575,7 @@ class _SignupWizardScreenState extends State<SignupWizardScreen> {
                       ? provider.identifier
                       : AppLocalizations.of(context)!.yourDevice,
                 ),
-                style: AppTypography.bodyMd.copyWith(
-                  color: textSecondary,
-                ),
+                style: AppTypography.bodyMd.copyWith(color: textSecondary),
               ),
               const SizedBox(height: 36),
               Center(

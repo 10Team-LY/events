@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../providers/guests_provider.dart';
 
@@ -19,8 +19,12 @@ class GuestFilterBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final facets = provider.facets;
     final peopleTotals = provider.peopleTotals;
@@ -39,7 +43,10 @@ class GuestFilterBar extends StatelessWidget {
                 Icon(Icons.groups_rounded, size: 16, color: textSecondary),
                 const SizedBox(width: 6),
                 Text(
-                  l10n.peopleTotalsSummary(peopleTotals.totalInvited, peopleTotals.confirmedTotal),
+                  l10n.peopleTotalsSummary(
+                    peopleTotals.totalInvited,
+                    peopleTotals.confirmedTotal,
+                  ),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -52,7 +59,10 @@ class GuestFilterBar extends StatelessWidget {
                     onTap: onOpenFilterSheet,
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       child: Row(
                         children: [
                           Icon(
@@ -133,7 +143,9 @@ class GuestFilterBar extends StatelessWidget {
                   key: 'checked_in',
                   label: l10n.filterCheckedIn,
                   count: facets.checkedIn,
-                  activeFilter: provider.isCheckedInFilter == true ? 'checked_in' : '',
+                  activeFilter: provider.isCheckedInFilter == true
+                      ? 'checked_in'
+                      : '',
                   cardBorder: cardBorder,
                   textSecondary: textSecondary,
                   onTap: () {
@@ -160,16 +172,25 @@ class GuestFilterBar extends StatelessWidget {
                     onTap: provider.clearAllFilters,
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFEF4444).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: const Color(0xFFEF4444).withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.close_rounded, size: 12, color: Color(0xFFEF4444)),
+                          const Icon(
+                            Icons.close_rounded,
+                            size: 12,
+                            color: Color(0xFFEF4444),
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             l10n.resetFiltersBtn,
@@ -195,7 +216,8 @@ class GuestFilterBar extends StatelessWidget {
                   if (provider.inviteStatusFilter != null) ...[
                     const SizedBox(width: 6),
                     _buildActiveFilterTag(
-                      label: '${l10n.inviteStatusLabel}: ${provider.inviteStatusFilter}',
+                      label:
+                          '${l10n.inviteStatusLabel}: ${provider.inviteStatusFilter}',
                       onRemove: () => provider.setInviteStatusFilter(null),
                     ),
                   ],
@@ -240,7 +262,9 @@ class GuestFilterBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF8B6BF7) : cardBorder.withValues(alpha: 0.3),
+          color: isSelected
+              ? const Color(0xFF8B6BF7)
+              : cardBorder.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? const Color(0xFF8B6BF7) : cardBorder,
@@ -281,13 +305,18 @@ class GuestFilterBar extends StatelessWidget {
     );
   }
 
-  Widget _buildActiveFilterTag({required String label, required VoidCallback onRemove}) {
+  Widget _buildActiveFilterTag({
+    required String label,
+    required VoidCallback onRemove,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: const Color(0xFF8B6BF7).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF8B6BF7).withValues(alpha: 0.3)),
+        border: Border.all(
+          color: const Color(0xFF8B6BF7).withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -303,11 +332,14 @@ class GuestFilterBar extends StatelessWidget {
           const SizedBox(width: 4),
           InkWell(
             onTap: onRemove,
-            child: const Icon(Icons.close_rounded, size: 12, color: Color(0xFF8B6BF7)),
+            child: const Icon(
+              Icons.close_rounded,
+              size: 12,
+              color: Color(0xFF8B6BF7),
+            ),
           ),
         ],
       ),
     );
   }
 }
-

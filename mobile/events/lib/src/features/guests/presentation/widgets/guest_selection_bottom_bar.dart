@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/widgets/app_toast.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -32,7 +32,9 @@ class GuestSelectionBottomBar extends StatelessWidget {
         );
         provider.clearSelection();
         onActionCompleted?.call();
-        if (context.mounted) AppToast.success(context, l10n.tableAssignedSuccess);
+        if (context.mounted) {
+          AppToast.success(context, l10n.tableAssignedSuccess);
+        }
       } catch (e) {
         if (context.mounted) AppToast.error(context, ApiErrorParser.parse(e));
       }
@@ -55,21 +57,33 @@ class GuestSelectionBottomBar extends StatelessWidget {
             children: [
               Text(
                 l10n.setRsvpManually,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981)),
+                leading: const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF10B981),
+                ),
                 title: Text(l10n.filterAccepted),
                 onTap: () => Navigator.of(ctx).pop('accepted'),
               ),
               ListTile(
-                leading: const Icon(Icons.cancel_rounded, color: Color(0xFFEF4444)),
+                leading: const Icon(
+                  Icons.cancel_rounded,
+                  color: Color(0xFFEF4444),
+                ),
                 title: Text(l10n.filterDeclined),
                 onTap: () => Navigator.of(ctx).pop('declined'),
               ),
               ListTile(
-                leading: const Icon(Icons.help_outline_rounded, color: Color(0xFF94A3B8)),
+                leading: const Icon(
+                  Icons.help_outline_rounded,
+                  color: Color(0xFF94A3B8),
+                ),
                 title: Text(l10n.filterNoReply),
                 onTap: () => Navigator.of(ctx).pop('pending'),
               ),
@@ -109,7 +123,9 @@ class GuestSelectionBottomBar extends StatelessWidget {
             child: Text(l10n.cancelBtn),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.deleteBtn),
           ),
@@ -152,7 +168,9 @@ class GuestSelectionBottomBar extends StatelessWidget {
 
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final border = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
 
     final allSelected = provider.selectedCount >= provider.guests.length;
 
@@ -168,7 +186,12 @@ class GuestSelectionBottomBar extends StatelessWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        10 + MediaQuery.of(context).padding.bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -192,7 +215,9 @@ class GuestSelectionBottomBar extends StatelessWidget {
               ),
               const Spacer(),
               TextButton(
-                onPressed: allSelected ? provider.clearSelection : provider.selectAll,
+                onPressed: allSelected
+                    ? provider.clearSelection
+                    : provider.selectAll,
                 child: Text(
                   allSelected ? l10n.deselectAllBtn : l10n.selectAllBtn,
                   style: const TextStyle(
@@ -288,4 +313,3 @@ class GuestSelectionBottomBar extends StatelessWidget {
     );
   }
 }
-

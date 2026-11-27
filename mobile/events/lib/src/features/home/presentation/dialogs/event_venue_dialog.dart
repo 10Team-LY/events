@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -164,7 +164,8 @@ class EventVenueDialog extends StatelessWidget {
                     },
                   ),
                 ),
-                if (mapsUrl.isNotEmpty || (venue?.latitude != null && venue?.longitude != null)) ...[
+                if (mapsUrl.isNotEmpty ||
+                    (venue?.latitude != null && venue?.longitude != null)) ...[
                   const SizedBox(width: 10),
                   Expanded(
                     child: AppButton(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_error_parser.dart';
@@ -136,7 +136,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
     final ev = widget.initialEvent;
     if (ev != null) {
       final match = _venues.where(
-        (v) => (ev.venue != null && v.id == ev.venue!.id) || v.name == ev.venueName,
+        (v) =>
+            (ev.venue != null && v.id == ev.venue!.id) ||
+            v.name == ev.venueName,
       );
       if (match.isNotEmpty) {
         _selectedVenue = match.first;
@@ -227,14 +229,20 @@ class _EventFormScreenState extends State<EventFormScreen> {
     }
 
     // Validation: Start date in the past for new events
-    if (!isEdit && startCombined.isBefore(DateTime.now().subtract(const Duration(minutes: 5)))) {
+    if (!isEdit &&
+        startCombined.isBefore(
+          DateTime.now().subtract(const Duration(minutes: 5)),
+        )) {
       AppToast.error(context, l10n.eventTitleValidation);
       return;
     }
 
     DateTime? endCombined;
     if (_endDate != null || _endTime != null) {
-      endCombined = _buildDateTime(_endDate ?? _startDate, _endTime ?? const TimeOfDay(hour: 23, minute: 59));
+      endCombined = _buildDateTime(
+        _endDate ?? _startDate,
+        _endTime ?? const TimeOfDay(hour: 23, minute: 59),
+      );
       if (endCombined != null && endCombined.isBefore(startCombined)) {
         AppToast.error(context, 'End time cannot be before start time');
         return;
@@ -250,9 +258,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
     final ev = widget.initialEvent;
     if (isEdit && ev != null && ev.guestCount > 0) {
       final dateChanged = !startCombined.isAtSameMomentAs(ev.date);
-      final endsChanged = (endCombined == null && ev.endsAt != null) ||
+      final endsChanged =
+          (endCombined == null && ev.endsAt != null) ||
           (endCombined != null && ev.endsAt == null) ||
-          (endCombined != null && ev.endsAt != null && !endCombined.isAtSameMomentAs(ev.endsAt!));
+          (endCombined != null &&
+              ev.endsAt != null &&
+              !endCombined.isAtSameMomentAs(ev.endsAt!));
       final venueChanged = _selectedVenue?.id != ev.venue?.id;
 
       if (dateChanged || endsChanged || venueChanged) {
@@ -267,7 +278,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
       final eventsRepo = context.read<EventsRepository>();
       final eventsProv = context.read<EventsProvider>();
 
-      final int expectedGuests = int.tryParse(_expectedGuestsCtrl.text.trim()) ?? 0;
+      final int expectedGuests =
+          int.tryParse(_expectedGuestsCtrl.text.trim()) ?? 0;
 
       final payload = <String, dynamic>{
         'title': _titleCtrl.text.trim(),
@@ -349,11 +361,19 @@ class _EventFormScreenState extends State<EventFormScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final scaffoldBg = isDark ? AppColors.darkScaffold : AppColors.lightScaffold;
+    final scaffoldBg = isDark
+        ? AppColors.darkScaffold
+        : AppColors.lightScaffold;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final title = isEdit ? l10n.editEventAction : l10n.createNewEventTitle;
 
@@ -363,7 +383,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
         leading: const AppBackButton(),
         title: Text(
           title,
-          style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(
+            color: textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
         ),
         backgroundColor: cardBg,
         foregroundColor: textPrimary,
@@ -379,7 +403,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
               // Title Field
               Text(
                 l10n.eventTitleLabel,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: textPrimary,
+                ),
               ),
               const SizedBox(height: 8),
               AppTextField(
@@ -401,11 +429,19 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 children: [
                   Text(
                     l10n.venueHallLabel,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textPrimary,
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: _openCreateVenue,
-                    icon: const Icon(Icons.add_business_rounded, size: 16, color: Color(0xFF8B6BF7)),
+                    icon: const Icon(
+                      Icons.add_business_rounded,
+                      size: 16,
+                      color: Color(0xFF8B6BF7),
+                    ),
                     label: Text(
                       l10n.addNewVenueAction,
                       style: const TextStyle(
@@ -422,7 +458,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 const LinearProgressIndicator(color: Color(0xFF8B6BF7))
               else
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: cardBg,
                     borderRadius: BorderRadius.circular(12),
@@ -434,12 +473,17 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       value: _selectedVenue,
                       dropdownColor: cardBg,
                       icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      hint: Text(l10n.venueHallNameHint, style: TextStyle(color: textSecondary)),
+                      hint: Text(
+                        l10n.venueHallNameHint,
+                        style: TextStyle(color: textSecondary),
+                      ),
                       items: _venues.map((v) {
                         return DropdownMenuItem<VenueModel>(
                           value: v,
                           child: Text(
-                            v.city.isNotEmpty ? '${v.name} (${v.city})' : v.name,
+                            v.city.isNotEmpty
+                                ? '${v.name} (${v.city})'
+                                : v.name,
                             style: TextStyle(color: textPrimary, fontSize: 14),
                           ),
                         );
@@ -455,7 +499,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
               // Start Date & Time
               Text(
                 l10n.selectDateLabel,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: textPrimary,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -466,7 +514,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       onTap: _pickStartDate,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: cardBg,
                           borderRadius: BorderRadius.circular(12),
@@ -474,13 +525,20 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.calendar_month_rounded, size: 18, color: textSecondary),
+                            Icon(
+                              Icons.calendar_month_rounded,
+                              size: 18,
+                              color: textSecondary,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               _startDate != null
                                   ? '${_startDate!.year}-${_startDate!.month.toString().padLeft(2, '0')}-${_startDate!.day.toString().padLeft(2, '0')}'
                                   : l10n.selectDateLabel,
-                              style: TextStyle(color: textPrimary, fontSize: 13),
+                              style: TextStyle(
+                                color: textPrimary,
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -494,7 +552,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       onTap: _pickStartTime,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: cardBg,
                           borderRadius: BorderRadius.circular(12),
@@ -502,11 +563,20 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.access_time_rounded, size: 18, color: textSecondary),
+                            Icon(
+                              Icons.access_time_rounded,
+                              size: 18,
+                              color: textSecondary,
+                            ),
                             const SizedBox(width: 8),
                             Text(
-                              _startTime != null ? _startTime!.format(context) : l10n.selectTimeLabel,
-                              style: TextStyle(color: textPrimary, fontSize: 13),
+                              _startTime != null
+                                  ? _startTime!.format(context)
+                                  : l10n.selectTimeLabel,
+                              style: TextStyle(
+                                color: textPrimary,
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -523,7 +593,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 children: [
                   Text(
                     'End Date & Time (Optional)',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textPrimary,
+                    ),
                   ),
                   if (_endDate != null || _endTime != null)
                     TextButton(
@@ -531,7 +605,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         _endDate = null;
                         _endTime = null;
                       }),
-                      child: const Text('Clear', style: TextStyle(fontSize: 12, color: Color(0xFFEF4444))),
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFEF4444),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -544,7 +624,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       onTap: _pickEndDate,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: cardBg,
                           borderRadius: BorderRadius.circular(12),
@@ -552,14 +635,20 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.calendar_month_rounded, size: 18, color: textSecondary),
+                            Icon(
+                              Icons.calendar_month_rounded,
+                              size: 18,
+                              color: textSecondary,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               _endDate != null
                                   ? '${_endDate!.year}-${_endDate!.month.toString().padLeft(2, '0')}-${_endDate!.day.toString().padLeft(2, '0')}'
                                   : 'Pick end date',
                               style: TextStyle(
-                                color: _endDate != null ? textPrimary : textSecondary,
+                                color: _endDate != null
+                                    ? textPrimary
+                                    : textSecondary,
                                 fontSize: 13,
                               ),
                             ),
@@ -575,7 +664,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       onTap: _pickEndTime,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: cardBg,
                           borderRadius: BorderRadius.circular(12),
@@ -583,12 +675,20 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.access_time_rounded, size: 18, color: textSecondary),
+                            Icon(
+                              Icons.access_time_rounded,
+                              size: 18,
+                              color: textSecondary,
+                            ),
                             const SizedBox(width: 8),
                             Text(
-                              _endTime != null ? _endTime!.format(context) : 'Pick time',
+                              _endTime != null
+                                  ? _endTime!.format(context)
+                                  : 'Pick time',
                               style: TextStyle(
-                                color: _endTime != null ? textPrimary : textSecondary,
+                                color: _endTime != null
+                                    ? textPrimary
+                                    : textSecondary,
                                 fontSize: 13,
                               ),
                             ),
@@ -604,7 +704,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
               // Expected Guests Field (Optional)
               Text(
                 l10n.expectedGuestsLabel,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: textPrimary,
+                ),
               ),
               const SizedBox(height: 8),
               AppTextField(
@@ -619,7 +723,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
               // Description Field (Optional)
               Text(
                 'Description (Optional)',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: textPrimary,
+                ),
               ),
               const SizedBox(height: 8),
               AppTextField(

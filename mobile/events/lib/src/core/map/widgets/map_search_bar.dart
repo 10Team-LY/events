@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
 import '../../utils/arabic_text_utils.dart';
@@ -327,7 +327,7 @@ class _MapSearchBarState extends State<MapSearchBar> {
                   // Section 1: My Venues
                   if (_venueResults.isNotEmpty) ...[
                     Padding(
-                       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
                       child: Row(
                         children: [
                           Icon(

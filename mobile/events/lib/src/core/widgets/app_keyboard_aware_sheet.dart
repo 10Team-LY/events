@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -96,9 +96,7 @@ class AppKeyboardAwareSheet extends StatelessWidget {
       curve: Curves.easeOutCubic,
       padding: EdgeInsets.only(bottom: keyboardInset),
       child: Container(
-        constraints: BoxConstraints(
-          maxHeight: screenHeight * maxHeightRatio,
-        ),
+        constraints: BoxConstraints(maxHeight: screenHeight * maxHeightRatio),
         decoration: BoxDecoration(
           color: sheetBg,
           borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
@@ -167,7 +165,9 @@ class AppKeyboardAwareSheet extends StatelessWidget {
                         icon: const Icon(Icons.close_rounded),
                         onPressed: onClose ?? () => Navigator.of(context).pop(),
                         color: textSecondary,
-                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).closeButtonTooltip,
                       ),
                   ],
                 ),
@@ -176,18 +176,14 @@ class AppKeyboardAwareSheet extends StatelessWidget {
             ],
 
             // 3. Scrollable Viewport / Content
-            Flexible(
-              child: content,
-            ),
+            Flexible(child: content),
 
             // 4. Fixed Action Footer (Anchored above keyboard & respecting SafeArea)
             if (footer != null) ...[
               Container(
                 decoration: BoxDecoration(
                   color: sheetBg,
-                  border: Border(
-                    top: BorderSide(color: borderCol, width: 1.0),
-                  ),
+                  border: Border(top: BorderSide(color: borderCol, width: 1.0)),
                 ),
                 child: SafeArea(
                   top: false,

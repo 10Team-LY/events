@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 
@@ -60,7 +60,10 @@ class DurationPickerChips extends StatelessWidget {
           runSpacing: 8,
           children: [
             ...presetHours.map((hours) {
-              final isSelected = !isCustom && currentHours == hours && selectedDuration.inMinutes % 60 == 0;
+              final isSelected =
+                  !isCustom &&
+                  currentHours == hours &&
+                  selectedDuration.inMinutes % 60 == 0;
               final hourLabel = isRtl ? '$hours ساعات' : '${hours}h';
               return ChoiceChip(
                 label: Text(hourLabel),
@@ -89,8 +92,8 @@ class DurationPickerChips extends StatelessWidget {
               label: Text(
                 isCustom
                     ? (isRtl
-                        ? '${selectedDuration.inHours}س ${selectedDuration.inMinutes % 60}د (مخصص)'
-                        : '${selectedDuration.inHours}h ${selectedDuration.inMinutes % 60}m (Custom)')
+                          ? '${selectedDuration.inHours}س ${selectedDuration.inMinutes % 60}د (مخصص)'
+                          : '${selectedDuration.inHours}h ${selectedDuration.inMinutes % 60}m (Custom)')
                     : (isRtl ? 'مخصص' : 'Custom'),
               ),
               selected: isCustom,
@@ -122,11 +125,7 @@ class DurationPickerChips extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.schedule,
-                  size: 16,
-                  color: colors.accent,
-                ),
+                Icon(Icons.schedule, size: 16, color: colors.accent),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -140,7 +139,10 @@ class DurationPickerChips extends StatelessWidget {
                 ),
                 if (isNextDay)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.warning.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
@@ -163,10 +165,14 @@ class DurationPickerChips extends StatelessWidget {
   }
 
   String _formatEndTime(DateTime end, bool isNextDay, bool isRtl) {
-    final hour = end.hour == 0 ? 12 : (end.hour > 12 ? end.hour - 12 : end.hour);
+    final hour = end.hour == 0
+        ? 12
+        : (end.hour > 12 ? end.hour - 12 : end.hour);
     final minute = end.minute.toString().padLeft(2, '0');
     final period = end.hour >= 12 ? (isRtl ? 'م' : 'PM') : (isRtl ? 'ص' : 'AM');
-    final timeStr = isRtl ? 'ينتهي في $hour:$minute $period' : 'Ends at $hour:$minute $period';
+    final timeStr = isRtl
+        ? 'ينتهي في $hour:$minute $period'
+        : 'Ends at $hour:$minute $period';
     if (isNextDay) {
       return isRtl ? '$timeStr (اليوم التالي)' : '$timeStr (next day)';
     }

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -26,9 +26,7 @@ class StaffDetailsScreen extends StatefulWidget {
 
   static Future<void> push(BuildContext context, int staffId) {
     return Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => StaffDetailsScreen(staffId: staffId),
-      ),
+      MaterialPageRoute(builder: (_) => StaffDetailsScreen(staffId: staffId)),
     );
   }
 
@@ -112,7 +110,10 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     final syncService = context.read<SyncService?>();
     if (syncService != null) {
       try {
-        await syncService.syncDelta(source: 'staff_details_pull_to_refresh', force: true);
+        await syncService.syncDelta(
+          source: 'staff_details_pull_to_refresh',
+          force: true,
+        );
       } catch (e) {
         if (mounted) {
           AppToast.error(context, e.toString());
@@ -158,7 +159,8 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     final confirmed = await AppConfirmationDialog.show(
       context,
       title: l10n?.resetPasswordConfirmTitle ?? 'Reset Staff Password?',
-      message: l10n?.resetPasswordConfirmBody(staff.fullName) ??
+      message:
+          l10n?.resetPasswordConfirmBody(staff.fullName) ??
           'This will generate a new 10-character temporary password and immediately revoke all active sessions for ${staff.fullName}.',
       confirmLabel: l10n?.resetPassword ?? 'Reset Password',
       cancelLabel: l10n?.cancelBtn ?? 'Cancel',
@@ -198,15 +200,17 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
           : (l10n?.activateStaff ?? 'Activate Staff Member?'),
       message: isDeactivating
           ? (l10n?.deactivateStaffConfirmBody(staff.fullName) ??
-              '${staff.fullName} will immediately be logged out and unable to scan tickets until reactivated.')
+                '${staff.fullName} will immediately be logged out and unable to scan tickets until reactivated.')
           : (l10n?.activateStaffConfirmBody(staff.fullName) ??
-              '${staff.fullName} will regain access to their account and assigned events.'),
+                '${staff.fullName} will regain access to their account and assigned events.'),
       confirmLabel: isDeactivating
           ? (l10n?.deactivateStaff ?? 'Deactivate')
           : (l10n?.activateStaff ?? 'Activate'),
       cancelLabel: l10n?.cancelBtn ?? 'Cancel',
       isDestructive: isDeactivating,
-      icon: isDeactivating ? Icons.pause_circle_outline_rounded : Icons.play_circle_outline_rounded,
+      icon: isDeactivating
+          ? Icons.pause_circle_outline_rounded
+          : Icons.play_circle_outline_rounded,
     );
 
     if (confirmed == true && mounted) {
@@ -215,11 +219,21 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
         if (isDeactivating) {
           final updated = await staffProv.deactivateStaff(staff.id);
           setState(() => _staff = updated);
-          if (mounted) AppToast.success(context, l10n?.staffDeactivatedSuccess ?? 'Staff member deactivated');
+          if (mounted) {
+            AppToast.success(
+              context,
+              l10n?.staffDeactivatedSuccess ?? 'Staff member deactivated',
+            );
+          }
         } else {
           final updated = await staffProv.activateStaff(staff.id);
           setState(() => _staff = updated);
-          if (mounted) AppToast.success(context, l10n?.staffActivatedSuccess ?? 'Staff member activated');
+          if (mounted) {
+            AppToast.success(
+              context,
+              l10n?.staffActivatedSuccess ?? 'Staff member activated',
+            );
+          }
         }
       } catch (e) {
         if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
@@ -235,7 +249,8 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     final confirmed = await AppConfirmationDialog.show(
       context,
       title: l10n?.deleteStaffConfirmTitle ?? 'Delete Staff Account?',
-      message: l10n?.deleteStaffConfirmBody(staff.fullName) ??
+      message:
+          l10n?.deleteStaffConfirmBody(staff.fullName) ??
           'Are you sure you want to delete ${staff.fullName}? Accounts with check-in history cannot be deleted and must be deactivated instead.',
       confirmLabel: l10n?.deleteStaff ?? 'Delete',
       cancelLabel: l10n?.cancelBtn ?? 'Cancel',
@@ -248,7 +263,10 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
         final staffProv = context.read<StaffProvider>();
         await staffProv.deleteStaff(staff.id);
         if (mounted) {
-          AppToast.success(context, l10n?.staffDeletedSuccess ?? 'Staff member deleted');
+          AppToast.success(
+            context,
+            l10n?.staffDeletedSuccess ?? 'Staff member deleted',
+          );
           Navigator.of(context).pop();
         }
       } on StaffHasHistoryException catch (e) {
@@ -324,7 +342,8 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     } else if (staff.isInvited) {
       statusBg = colors.warningContainer;
       statusFg = colors.warning;
-      statusLabel = l10n?.invitedPendingLogin ?? 'Invited (Pending First Login)';
+      statusLabel =
+          l10n?.invitedPendingLogin ?? 'Invited (Pending First Login)';
     } else {
       statusBg = colors.successContainer;
       statusFg = colors.success;
@@ -351,7 +370,10 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
             icon: const Icon(Icons.edit_outlined),
             tooltip: l10n?.editStaff ?? 'Edit Staff Member',
             onPressed: () async {
-              final updated = await StaffFormSheet.show(context, initialStaff: staff);
+              final updated = await StaffFormSheet.show(
+                context,
+                initialStaff: staff,
+              );
               if (updated == true && mounted) {
                 _loadStaffDetail();
               }
@@ -402,11 +424,17 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                             const SizedBox(height: 4),
                             Text(
                               staff.phoneNumber,
-                              style: TextStyle(fontSize: 14, color: textSecondary),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: textSecondary,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: statusBg,
                                 borderRadius: BorderRadius.circular(12),
@@ -491,10 +519,16 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                         ),
                       ),
                       TextButton.icon(
-                        icon: const Icon(Icons.edit_calendar_outlined, size: 16),
+                        icon: const Icon(
+                          Icons.edit_calendar_outlined,
+                          size: 16,
+                        ),
                         label: Text(l10n?.editBtn ?? 'Edit'),
                         onPressed: () async {
-                          final updated = await StaffFormSheet.show(context, initialStaff: staff);
+                          final updated = await StaffFormSheet.show(
+                            context,
+                            initialStaff: staff,
+                          );
                           if (updated == true && mounted) _loadStaffDetail();
                         },
                       ),
@@ -522,7 +556,11 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                             color: colors.accentContainer,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(Icons.event_rounded, size: 20, color: colors.accent),
+                          child: Icon(
+                            Icons.event_rounded,
+                            size: 20,
+                            color: colors.accent,
+                          ),
                         ),
                         title: Text(
                           ev.title,
@@ -566,7 +604,9 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
-                      staff.isActive ? Icons.block_flipped : Icons.check_circle_outline_rounded,
+                      staff.isActive
+                          ? Icons.block_flipped
+                          : Icons.check_circle_outline_rounded,
                       color: staff.isActive ? colors.warning : colors.success,
                     ),
                     title: Text(
@@ -582,9 +622,9 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                     subtitle: Text(
                       staff.isActive
                           ? (l10n?.deactivateStaffSubtitle ??
-                              'Revokes active sessions and prevents check-in scanning')
+                                'Revokes active sessions and prevents check-in scanning')
                           : (l10n?.activateStaffSubtitle ??
-                              'Restores staff login and scanning capabilities'),
+                                'Restores staff login and scanning capabilities'),
                       style: TextStyle(fontSize: 12, color: textSecondary),
                     ),
                     onTap: _toggleActivation,
@@ -594,7 +634,10 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
                   // Delete Account Tile
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.delete_outline_rounded, color: colors.danger),
+                    leading: Icon(
+                      Icons.delete_outline_rounded,
+                      color: colors.danger,
+                    ),
                     title: Text(
                       l10n?.deleteStaff ?? 'Delete Staff Account',
                       style: TextStyle(
@@ -638,16 +681,17 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: bg,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
               child: Icon(icon, size: 20, color: fg),
             ),
             const SizedBox(height: 6),
             Text(
               label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: fg),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: fg,
+              ),
             ),
           ],
         ),
@@ -655,4 +699,3 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     );
   }
 }
-

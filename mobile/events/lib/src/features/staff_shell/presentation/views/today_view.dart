@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
@@ -29,6 +29,7 @@ import '../widgets/decline_assignment_sheet.dart';
 import '../widgets/manual_lookup_sheet.dart';
 
 enum CockpitStage { before, live, after }
+
 enum CockpitSection { overview, guests, tasks, team }
 
 class TodayView extends StatefulWidget {
@@ -85,7 +86,9 @@ class _TodayViewState extends State<TodayView> {
 
     final eligibleEvents = events.where((e) {
       if (e.status == 'cancelled') return false;
-      if (activeEventIds.isNotEmpty && !activeEventIds.contains(e.id)) return false;
+      if (activeEventIds.isNotEmpty && !activeEventIds.contains(e.id)) {
+        return false;
+      }
       return true;
     }).toList();
 
@@ -116,8 +119,7 @@ class _TodayViewState extends State<TodayView> {
           e.date.month == now.month &&
           e.date.day == now.day &&
           e.date.isAfter(now);
-    }).toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    }).toList()..sort((a, b) => a.date.compareTo(b.date));
     if (todayUpcoming.isNotEmpty) return todayUpcoming.first;
 
     // 3. Nearest upcoming overall
@@ -194,7 +196,10 @@ class _TodayViewState extends State<TodayView> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2.5,
+                  ),
                   decoration: BoxDecoration(
                     color: isSupervisor
                         ? colors.success.withValues(alpha: 0.15)
@@ -221,7 +226,11 @@ class _TodayViewState extends State<TodayView> {
                     icon: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Icon(Icons.notifications_outlined, size: 22, color: colors.textPrimary),
+                        Icon(
+                          Icons.notifications_outlined,
+                          size: 22,
+                          color: colors.textPrimary,
+                        ),
                         if (unread > 0)
                           Positioned(
                             top: -3,
@@ -271,7 +280,10 @@ class _TodayViewState extends State<TodayView> {
               children: [
                 // Workspace & Sync status banner
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.surfaceRaised,
                     borderRadius: BorderRadius.circular(10),
@@ -279,7 +291,11 @@ class _TodayViewState extends State<TodayView> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.business_rounded, size: 14, color: colors.accent),
+                      Icon(
+                        Icons.business_rounded,
+                        size: 14,
+                        color: colors.accent,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         authProvider.getLocalizedWorkspace(context),
@@ -290,7 +306,13 @@ class _TodayViewState extends State<TodayView> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('•', style: TextStyle(color: colors.textSecondary.withValues(alpha: 0.5), fontSize: 11)),
+                      Text(
+                        '•',
+                        style: TextStyle(
+                          color: colors.textSecondary.withValues(alpha: 0.5),
+                          fontSize: 11,
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       const Expanded(child: SyncFreshnessSubtitle()),
                     ],
@@ -319,11 +341,25 @@ class _TodayViewState extends State<TodayView> {
                   ],
 
                   // 1. Cockpit Header Card (Status, Directions, Venue, Freshness)
-                  _buildCockpitHeader(context, activeEvent, colors, isRtl, l10n),
+                  _buildCockpitHeader(
+                    context,
+                    activeEvent,
+                    colors,
+                    isRtl,
+                    l10n,
+                  ),
                   const SizedBox(height: 14),
 
                   // 2. My Assignment Card
-                  _buildAssignmentCard(context, db, activeEvent, colors, isRtl, l10n, authProvider),
+                  _buildAssignmentCard(
+                    context,
+                    db,
+                    activeEvent,
+                    colors,
+                    isRtl,
+                    l10n,
+                    authProvider,
+                  ),
                   const SizedBox(height: 16),
 
                   // 3. Sticky Segmented Control Bar (Overview | Guests | Tasks | Team)
@@ -416,7 +452,9 @@ class _TodayViewState extends State<TodayView> {
                 if (val) {
                   HapticFeedback.selectionClick();
                   setState(() => _selectedEventId = ev.id);
-                  context.read<StaffCapabilitiesProvider>().setActiveEventId(ev.id);
+                  context.read<StaffCapabilitiesProvider>().setActiveEventId(
+                    ev.id,
+                  );
                 }
               },
               selectedColor: colors.accent.withValues(alpha: 0.18),
@@ -479,11 +517,16 @@ class _TodayViewState extends State<TodayView> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     statusLabel,
@@ -520,12 +563,19 @@ class _TodayViewState extends State<TodayView> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Icon(Icons.location_on_outlined, size: 15, color: colors.textSecondary),
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 15,
+                    color: colors.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       event.venueName,
-                      style: TextStyle(fontSize: 13, color: colors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -559,11 +609,18 @@ class _TodayViewState extends State<TodayView> {
                     },
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.directions_outlined, size: 16, color: colors.accent),
+                          Icon(
+                            Icons.directions_outlined,
+                            size: 16,
+                            color: colors.accent,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             isRtl ? 'الاتجاهات' : 'Directions',
@@ -619,7 +676,11 @@ class _TodayViewState extends State<TodayView> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.door_sliding_rounded, size: 18, color: colors.accent),
+                    Icon(
+                      Icons.door_sliding_rounded,
+                      size: 18,
+                      color: colors.accent,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -633,7 +694,10 @@ class _TodayViewState extends State<TodayView> {
                     ),
                     if (shiftStatus.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
@@ -661,12 +725,20 @@ class _TodayViewState extends State<TodayView> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.info_outline_rounded, size: 15, color: colors.textSecondary),
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 15,
+                          color: colors.textSecondary,
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             assignment!.instructions,
-                            style: TextStyle(fontSize: 12, color: colors.textSecondary, height: 1.3),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                              height: 1.3,
+                            ),
                           ),
                         ),
                       ],
@@ -695,7 +767,11 @@ class _TodayViewState extends State<TodayView> {
                       children: [
                         Text(
                           isRtl ? 'زملاء البوابة:' : 'Gate Teammates:',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.textSecondary),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: colors.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Wrap(
@@ -703,7 +779,10 @@ class _TodayViewState extends State<TodayView> {
                           runSpacing: 6,
                           children: gateMates.map((mate) {
                             return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: colors.surface,
                                 borderRadius: BorderRadius.circular(8),
@@ -714,27 +793,55 @@ class _TodayViewState extends State<TodayView> {
                                 children: [
                                   CircleAvatar(
                                     radius: 9,
-                                    backgroundColor: colors.accent.withValues(alpha: 0.2),
+                                    backgroundColor: colors.accent.withValues(
+                                      alpha: 0.2,
+                                    ),
                                     child: Text(
-                                      mate.staffName.isNotEmpty ? mate.staffName[0] : 'S',
-                                      style: TextStyle(fontSize: 9, color: colors.accent, fontWeight: FontWeight.bold),
+                                      mate.staffName.isNotEmpty
+                                          ? mate.staffName[0]
+                                          : 'S',
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        color: colors.accent,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     mate.staffName,
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textPrimary,
+                                    ),
                                   ),
                                   if (mate.staffPhone.isNotEmpty) ...[
                                     const SizedBox(width: 6),
                                     InkWell(
-                                      onTap: () => ExternalLauncher.openPhone(mate.staffPhone, context: context),
-                                      child: Icon(Icons.phone_outlined, size: 14, color: colors.accent),
+                                      onTap: () => ExternalLauncher.openPhone(
+                                        mate.staffPhone,
+                                        context: context,
+                                      ),
+                                      child: Icon(
+                                        Icons.phone_outlined,
+                                        size: 14,
+                                        color: colors.accent,
+                                      ),
                                     ),
                                     const SizedBox(width: 4),
                                     InkWell(
-                                      onTap: () => ExternalLauncher.openWhatsAppChat(mate.staffPhone, '', context: context),
-                                      child: const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: Color(0xFF25D366)),
+                                      onTap: () =>
+                                          ExternalLauncher.openWhatsAppChat(
+                                            mate.staffPhone,
+                                            '',
+                                            context: context,
+                                          ),
+                                      child: const Icon(
+                                        Icons.chat_bubble_outline_rounded,
+                                        size: 14,
+                                        color: Color(0xFF25D366),
+                                      ),
                                     ),
                                   ],
                                 ],
@@ -754,13 +861,22 @@ class _TodayViewState extends State<TodayView> {
                   children: [
                     TextButton(
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         visualDensity: VisualDensity.compact,
                       ),
                       onPressed: () {
                         HapticFeedback.lightImpact();
                         if (isDeclineBlocked) {
-                          _showDeclineBlockedDialog(context, event, colors, isRtl, l10n);
+                          _showDeclineBlockedDialog(
+                            context,
+                            event,
+                            colors,
+                            isRtl,
+                            l10n,
+                          );
                         } else {
                           DeclineAssignmentSheet.show(
                             context,
@@ -800,7 +916,9 @@ class _TodayViewState extends State<TodayView> {
       builder: (ctx) {
         return AlertDialog(
           backgroundColor: colors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: Row(
             children: [
               Icon(Icons.block_rounded, color: colors.warning, size: 22),
@@ -808,29 +926,47 @@ class _TodayViewState extends State<TodayView> {
               Expanded(
                 child: Text(
                   l10n.declineBlockedLiveTitle,
-                  style: TextStyle(color: colors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: colors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
           content: Text(
             l10n.declineBlockedLiveBody,
-            style: TextStyle(color: colors.textSecondary, fontSize: 13, height: 1.4),
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: 13,
+              height: 1.4,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(isRtl ? 'إغلاق' : 'Close', style: TextStyle(color: colors.textSecondary)),
+              child: Text(
+                isRtl ? 'إغلاق' : 'Close',
+                style: TextStyle(color: colors.textSecondary),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: colors.accent,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               onPressed: () {
                 Navigator.pop(ctx);
-                AppToast.info(context, isRtl ? 'تواصل مع مشرفك أو منظم الفعالية' : 'Contact your event supervisor');
+                AppToast.info(
+                  context,
+                  isRtl
+                      ? 'تواصل مع مشرفك أو منظم الفعالية'
+                      : 'Contact your event supervisor',
+                );
               },
               child: Text(l10n.contactOrganizer),
             ),
@@ -840,7 +976,11 @@ class _TodayViewState extends State<TodayView> {
     );
   }
 
-  Widget _buildSegmentedControl(AppColors colors, bool isRtl, AppLocalizations l10n) {
+  Widget _buildSegmentedControl(
+    AppColors colors,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
     final sections = [
       (CockpitSection.overview, l10n.tabOverview, Icons.dashboard_outlined),
       (CockpitSection.guests, l10n.tabGuests, Icons.people_outline_rounded),
@@ -896,11 +1036,35 @@ class _TodayViewState extends State<TodayView> {
           auth,
         );
       case CockpitSection.guests:
-        return _buildGuestsSection(context, db, event, colors, isRtl, l10n, capProvider);
+        return _buildGuestsSection(
+          context,
+          db,
+          event,
+          colors,
+          isRtl,
+          l10n,
+          capProvider,
+        );
       case CockpitSection.tasks:
-        return _buildTasksSection(context, db, event, colors, isRtl, l10n, auth);
+        return _buildTasksSection(
+          context,
+          db,
+          event,
+          colors,
+          isRtl,
+          l10n,
+          auth,
+        );
       case CockpitSection.team:
-        return _buildTeamSection(context, db, event, colors, isRtl, l10n, isSupervisor);
+        return _buildTeamSection(
+          context,
+          db,
+          event,
+          colors,
+          isRtl,
+          l10n,
+          isSupervisor,
+        );
     }
   }
 
@@ -930,7 +1094,13 @@ class _TodayViewState extends State<TodayView> {
           const SizedBox(height: 14),
 
           // Big Primary Scan Button (Disabled until live or supervisor override)
-          _buildBeforeStageScanButton(context, isSupervisor, colors, isRtl, l10n),
+          _buildBeforeStageScanButton(
+            context,
+            isSupervisor,
+            colors,
+            isRtl,
+            l10n,
+          ),
           const SizedBox(height: 14),
         ] else if (stage == CockpitStage.live) ...[
           // LIVE: Big Primary Scan Button
@@ -938,7 +1108,15 @@ class _TodayViewState extends State<TodayView> {
           const SizedBox(height: 14),
 
           // Attendance KPIs (Checked in, Remaining, Rate / 15m, Pending)
-          _buildLiveAttendanceKpis(context, db, event, checkInSync, colors, isRtl, l10n),
+          _buildLiveAttendanceKpis(
+            context,
+            db,
+            event,
+            checkInSync,
+            colors,
+            isRtl,
+            l10n,
+          ),
           const SizedBox(height: 16),
 
           // Recent Arrivals Feed (Last 10)
@@ -946,7 +1124,15 @@ class _TodayViewState extends State<TodayView> {
           const SizedBox(height: 14),
         ] else ...[
           // AFTER: Summary Wrap-Up
-          _buildAfterStageSummary(context, db, event, colors, isRtl, l10n, auth),
+          _buildAfterStageSummary(
+            context,
+            db,
+            event,
+            colors,
+            isRtl,
+            l10n,
+            auth,
+          ),
           const SizedBox(height: 14),
         ],
 
@@ -976,7 +1162,11 @@ class _TodayViewState extends State<TodayView> {
                 const SizedBox(width: 8),
                 Text(
                   l10n.readinessChecklist,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
                 ),
               ],
             ),
@@ -985,12 +1175,20 @@ class _TodayViewState extends State<TodayView> {
             // 1. Camera permission
             Row(
               children: [
-                Icon(Icons.check_circle_rounded, size: 18, color: colors.success),
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: colors.success,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.cameraAccessReady,
-                    style: TextStyle(fontSize: 13, color: colors.textPrimary, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -1005,7 +1203,9 @@ class _TodayViewState extends State<TodayView> {
                 return Row(
                   children: [
                     Icon(
-                      count > 0 ? Icons.check_circle_rounded : Icons.sync_rounded,
+                      count > 0
+                          ? Icons.check_circle_rounded
+                          : Icons.sync_rounded,
                       size: 18,
                       color: count > 0 ? colors.success : colors.warning,
                     ),
@@ -1013,7 +1213,11 @@ class _TodayViewState extends State<TodayView> {
                     Expanded(
                       child: Text(
                         l10n.guestDataDownloaded(count),
-                        style: TextStyle(fontSize: 13, color: colors.textPrimary, fontWeight: FontWeight.w500),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -1030,7 +1234,9 @@ class _TodayViewState extends State<TodayView> {
                 return Row(
                   children: [
                     Icon(
-                      count > 0 ? Icons.check_circle_rounded : Icons.table_bar_outlined,
+                      count > 0
+                          ? Icons.check_circle_rounded
+                          : Icons.table_bar_outlined,
                       size: 18,
                       color: count > 0 ? colors.success : colors.textSecondary,
                     ),
@@ -1038,7 +1244,11 @@ class _TodayViewState extends State<TodayView> {
                     Expanded(
                       child: Text(
                         l10n.tablesDataLoaded(count),
-                        style: TextStyle(fontSize: 13, color: colors.textPrimary, fontWeight: FontWeight.w500),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -1059,9 +1269,13 @@ class _TodayViewState extends State<TodayView> {
                 child: Row(
                   children: [
                     Icon(
-                      _instructionsRead ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                      _instructionsRead
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
                       size: 20,
-                      color: _instructionsRead ? colors.accent : colors.textSecondary,
+                      color: _instructionsRead
+                          ? colors.accent
+                          : colors.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1070,7 +1284,9 @@ class _TodayViewState extends State<TodayView> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: _instructionsRead ? colors.textPrimary : colors.textSecondary,
+                          color: _instructionsRead
+                              ? colors.textPrimary
+                              : colors.textSecondary,
                         ),
                       ),
                     ),
@@ -1099,7 +1315,9 @@ class _TodayViewState extends State<TodayView> {
           style: ElevatedButton.styleFrom(
             backgroundColor: colors.accent,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             elevation: 2,
           ),
           icon: const Icon(Icons.qr_code_scanner_rounded, size: 22),
@@ -1127,11 +1345,19 @@ class _TodayViewState extends State<TodayView> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock_clock_rounded, size: 18, color: colors.textSecondary),
+            Icon(
+              Icons.lock_clock_rounded,
+              size: 18,
+              color: colors.textSecondary,
+            ),
             const SizedBox(width: 8),
             Text(
               l10n.scanningOpensAtStart,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textSecondary),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -1157,13 +1383,19 @@ class _TodayViewState extends State<TodayView> {
             style: ElevatedButton.styleFrom(
               backgroundColor: canScan ? colors.accent : colors.surfaceRaised,
               foregroundColor: canScan ? Colors.white : colors.textSecondary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
               elevation: canScan ? 3 : 0,
             ),
             icon: const Icon(Icons.qr_code_scanner_rounded, size: 24),
             label: Text(
               isRtl ? 'مسح تذاكر QR' : 'Scan QR Ticket',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.2),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.2,
+              ),
             ),
             onPressed: canScan
                 ? () {
@@ -1181,13 +1413,23 @@ class _TodayViewState extends State<TodayView> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   side: BorderSide(color: colors.border),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   backgroundColor: colors.surface,
                 ),
-                icon: Icon(Icons.search_rounded, size: 18, color: colors.textPrimary),
+                icon: Icon(
+                  Icons.search_rounded,
+                  size: 18,
+                  color: colors.textPrimary,
+                ),
                 label: Text(
                   isRtl ? 'بحث يدوي' : 'Manual Lookup',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
                 ),
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -1228,7 +1470,9 @@ class _TodayViewState extends State<TodayView> {
           stream: db.watchCheckInLogsForEvent(event.id),
           builder: (context, logSnapshot) {
             final logs = logSnapshot.data ?? [];
-            final fifteenMinsAgo = DateTime.now().subtract(const Duration(minutes: 15));
+            final fifteenMinsAgo = DateTime.now().subtract(
+              const Duration(minutes: 15),
+            );
             final recentScans15m = logs
                 .where((l) => l.timestamp.isAfter(fifteenMinsAgo))
                 .fold<int>(0, (sum, l) => sum + 1 + l.companionsCount);
@@ -1282,7 +1526,11 @@ class _TodayViewState extends State<TodayView> {
           children: [
             Text(
               value,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -1322,24 +1570,39 @@ class _TodayViewState extends State<TodayView> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.history_rounded, size: 18, color: colors.accent),
+                        Icon(
+                          Icons.history_rounded,
+                          size: 18,
+                          color: colors.accent,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           l10n.recentArrivals,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: colors.textPrimary,
+                          ),
                         ),
                       ],
                     ),
                     if (logs.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.success.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '${logs.length}',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.success),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: colors.success,
+                          ),
                         ),
                       ),
                   ],
@@ -1351,15 +1614,22 @@ class _TodayViewState extends State<TodayView> {
                     child: Center(
                       child: Text(
                         l10n.noRecentArrivals,
-                        style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
                       ),
                     ),
                   )
                 else
                   Column(
                     children: logs.map((log) {
-                      final timeStr = DateFormat('h:mm a').format(log.timestamp);
-                      final gateStr = log.gateName.isNotEmpty ? log.gateName : (isRtl ? 'البوابة' : 'Gate');
+                      final timeStr = DateFormat(
+                        'h:mm a',
+                      ).format(log.timestamp);
+                      final gateStr = log.gateName.isNotEmpty
+                          ? log.gateName
+                          : (isRtl ? 'البوابة' : 'Gate');
 
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1367,8 +1637,14 @@ class _TodayViewState extends State<TodayView> {
                           children: [
                             CircleAvatar(
                               radius: 14,
-                              backgroundColor: colors.success.withValues(alpha: 0.15),
-                              child: Icon(Icons.check, size: 14, color: colors.success),
+                              backgroundColor: colors.success.withValues(
+                                alpha: 0.15,
+                              ),
+                              child: Icon(
+                                Icons.check,
+                                size: 14,
+                                color: colors.success,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -1377,25 +1653,39 @@ class _TodayViewState extends State<TodayView> {
                                 children: [
                                   Text(
                                     '${isRtl ? "ضيف" : "Guest"} #${log.guestId}',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textPrimary,
+                                    ),
                                   ),
                                   Text(
                                     '$gateStr • $timeStr',
-                                    style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: colors.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                             if (log.companionsCount > 0)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: colors.accent.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   '+${log.companionsCount}',
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: colors.accent),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: colors.accent,
+                                  ),
                                 ),
                               ),
                           ],
@@ -1425,8 +1715,13 @@ class _TodayViewState extends State<TodayView> {
       builder: (context, guestSnapshot) {
         final guests = guestSnapshot.data ?? [];
         final arrivedCount = guests.where((g) => g.isCheckedIn).length;
-        final totalConfirmed = guests.where((g) => g.rsvpStatus == 'confirmed').length;
-        final noShowCount = (totalConfirmed - arrivedCount).clamp(0, totalConfirmed);
+        final totalConfirmed = guests
+            .where((g) => g.rsvpStatus == 'confirmed')
+            .length;
+        final noShowCount = (totalConfirmed - arrivedCount).clamp(
+          0,
+          totalConfirmed,
+        );
 
         return StreamBuilder<List<LocalTask>>(
           stream: db.watchTasksForEvent(event.id),
@@ -1443,10 +1738,13 @@ class _TodayViewState extends State<TodayView> {
                   builder: (context, logSnapshot) {
                     final logs = logSnapshot.data ?? [];
                     final myName = auth.fullName ?? auth.username ?? '';
-                    final scansByMe = logs.where((l) =>
-                      (myStaffId != null && l.staffId == myStaffId) ||
-                      (myName.isNotEmpty && l.staffName == myName)
-                    ).length;
+                    final scansByMe = logs
+                        .where(
+                          (l) =>
+                              (myStaffId != null && l.staffId == myStaffId) ||
+                              (myName.isNotEmpty && l.staffName == myName),
+                        )
+                        .length;
 
                     return ElevatedFieldCard(
                       child: Padding(
@@ -1456,61 +1754,71 @@ class _TodayViewState extends State<TodayView> {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.summarize_rounded, size: 20, color: colors.accent),
-                            const SizedBox(width: 8),
-                            Text(
-                              l10n.summaryWrapUp,
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                                Icon(
+                                  Icons.summarize_rounded,
+                                  size: 20,
+                                  color: colors.accent,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  l10n.summaryWrapUp,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildKpiBox(
+                                    label: l10n.totalArrived,
+                                    value: '$arrivedCount',
+                                    color: colors.success,
+                                    colors: colors,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _buildKpiBox(
+                                    label: l10n.noShows,
+                                    value: '$noShowCount',
+                                    color: colors.warning,
+                                    colors: colors,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildKpiBox(
+                                    label: l10n.scansByMe,
+                                    value: '$scansByMe',
+                                    color: colors.accent,
+                                    colors: colors,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _buildKpiBox(
+                                    label: l10n.tasksDone,
+                                    value: '$doneTasks/${tasks.length}',
+                                    color: const Color(0xFF00B894),
+                                    colors: colors,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildKpiBox(
-                                label: l10n.totalArrived,
-                                value: '$arrivedCount',
-                                color: colors.success,
-                                colors: colors,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildKpiBox(
-                                label: l10n.noShows,
-                                value: '$noShowCount',
-                                color: colors.warning,
-                                colors: colors,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildKpiBox(
-                                label: l10n.scansByMe,
-                                value: '$scansByMe',
-                                color: colors.accent,
-                                colors: colors,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildKpiBox(
-                                label: l10n.tasksDone,
-                                value: '$doneTasks/${tasks.length}',
-                                color: const Color(0xFF00B894),
-                                colors: colors,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 );
               },
             );
@@ -1518,8 +1826,6 @@ class _TodayViewState extends State<TodayView> {
         );
       },
     );
-  },
-);
   }
 
   // -------------------------------------------------------------
@@ -1548,7 +1854,8 @@ class _TodayViewState extends State<TodayView> {
     }
 
     final canViewPhones = capProvider.can('view_phone_numbers', event.id);
-    final canCheckIn = capProvider.can('scan_tickets', event.id) ||
+    final canCheckIn =
+        capProvider.can('scan_tickets', event.id) ||
         capProvider.can('manual_checkin', event.id);
 
     return Column(
@@ -1611,7 +1918,9 @@ class _TodayViewState extends State<TodayView> {
               }
               if (_guestFilter == 'arrived' && !g.isCheckedIn) return false;
               if (_guestFilter == 'not_arrived' && g.isCheckedIn) return false;
-              if (_guestFilter == 'confirmed' && g.rsvpStatus != 'confirmed') return false;
+              if (_guestFilter == 'confirmed' && g.rsvpStatus != 'confirmed') {
+                return false;
+              }
               return true;
             }).toList();
 
@@ -1638,8 +1947,8 @@ class _TodayViewState extends State<TodayView> {
                   final displayPhone = canViewPhones
                       ? guest.phone
                       : (guest.phone.length > 6
-                          ? '${guest.phone.substring(0, 3)}****${guest.phone.substring(guest.phone.length - 3)}'
-                          : '••••••••');
+                            ? '${guest.phone.substring(0, 3)}****${guest.phone.substring(guest.phone.length - 3)}'
+                            : '••••••••');
 
                   return ElevatedFieldCard(
                     child: Padding(
@@ -1652,9 +1961,13 @@ class _TodayViewState extends State<TodayView> {
                                 ? colors.success.withValues(alpha: 0.15)
                                 : colors.surfaceRaised,
                             child: Icon(
-                              guest.isCheckedIn ? Icons.check_circle_rounded : Icons.person_outline_rounded,
+                              guest.isCheckedIn
+                                  ? Icons.check_circle_rounded
+                                  : Icons.person_outline_rounded,
                               size: 18,
-                              color: guest.isCheckedIn ? colors.success : colors.textSecondary,
+                              color: guest.isCheckedIn
+                                  ? colors.success
+                                  : colors.textSecondary,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -1664,18 +1977,29 @@ class _TodayViewState extends State<TodayView> {
                               children: [
                                 Text(
                                   guest.name,
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: colors.textPrimary,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   displayPhone,
-                                  style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: colors.textSecondary,
+                                  ),
                                 ),
                                 if (guest.tableNumber?.isNotEmpty == true) ...[
                                   const SizedBox(height: 2),
                                   Text(
                                     '${isRtl ? "طاولة:" : "Table:"} ${guest.tableNumber}',
-                                    style: TextStyle(fontSize: 11, color: colors.accent, fontWeight: FontWeight.w600),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: colors.accent,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ],
                               ],
@@ -1684,10 +2008,16 @@ class _TodayViewState extends State<TodayView> {
                           if (canCheckIn)
                             IconButton(
                               icon: Icon(
-                                guest.isCheckedIn ? Icons.undo_rounded : Icons.check_circle_outline_rounded,
-                                color: guest.isCheckedIn ? colors.warning : colors.success,
+                                guest.isCheckedIn
+                                    ? Icons.undo_rounded
+                                    : Icons.check_circle_outline_rounded,
+                                color: guest.isCheckedIn
+                                    ? colors.warning
+                                    : colors.success,
                               ),
-                              tooltip: guest.isCheckedIn ? l10n.undoCheckIn : 'Check-In',
+                              tooltip: guest.isCheckedIn
+                                  ? l10n.undoCheckIn
+                                  : 'Check-In',
                               onPressed: () async {
                                 HapticFeedback.lightImpact();
                                 if (guest.isCheckedIn) {
@@ -1762,100 +2092,134 @@ class _TodayViewState extends State<TodayView> {
                 final tasks = snapshot.data ?? [];
 
                 final filtered = tasks.where((t) {
-                  if (_taskFilter == 'mine' && (myStaffId == null || t.assignedToId != myStaffId)) return false;
-                  if (_taskFilter == 'unassigned' && t.assignedToId != null) return false;
+                  if (_taskFilter == 'mine' &&
+                      (myStaffId == null || t.assignedToId != myStaffId)) {
+                    return false;
+                  }
+                  if (_taskFilter == 'unassigned' && t.assignedToId != null) {
+                    return false;
+                  }
                   return true;
                 }).toList();
 
-            if (filtered.isEmpty) {
-              return Padding(
-                padding: const EdgeInsets.only(top: 24),
-                child: Center(
-                  child: Text(
-                    l10n.noAssignedTasks,
-                    style: TextStyle(color: colors.textSecondary, fontSize: 13),
-                  ),
-                ),
-              );
-            }
-
-            return RepaintBoundary(
-              child: ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: filtered.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final task = filtered[index];
-
-                  return ElevatedFieldCard(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              task.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                              color: task.isCompleted ? colors.success : colors.textSecondary,
-                            ),
-                            onPressed: () async {
-                              HapticFeedback.lightImpact();
-                              await (db.update(db.tasksTable)..where((t) => t.id.equals(task.id))).write(
-                                TasksTableCompanion(
-                                  isCompleted: Value(!task.isCompleted),
-                                  completedAt: Value(!task.isCompleted ? DateTime.now() : null),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  task.title,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: task.isCompleted ? colors.textSecondary : colors.textPrimary,
-                                    decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-                                  ),
-                                ),
-                                if (task.dueDate != null) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    DateFormat('MMM d, h:mm a').format(task.dueDate!),
-                                    style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: colors.accent.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              task.priority.toUpperCase(),
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: colors.accent),
-                            ),
-                          ),
-                        ],
+                if (filtered.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: Center(
+                      child: Text(
+                        l10n.noAssignedTasks,
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   );
-                },
-              ),
+                }
+
+                return RepaintBoundary(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final task = filtered[index];
+
+                      return ElevatedFieldCard(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: Icon(
+                                  task.isCompleted
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  color: task.isCompleted
+                                      ? colors.success
+                                      : colors.textSecondary,
+                                ),
+                                onPressed: () async {
+                                  HapticFeedback.lightImpact();
+                                  await (db.update(
+                                    db.tasksTable,
+                                  )..where((t) => t.id.equals(task.id))).write(
+                                    TasksTableCompanion(
+                                      isCompleted: Value(!task.isCompleted),
+                                      completedAt: Value(
+                                        !task.isCompleted
+                                            ? DateTime.now()
+                                            : null,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      task.title,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        color: task.isCompleted
+                                            ? colors.textSecondary
+                                            : colors.textPrimary,
+                                        decoration: task.isCompleted
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
+                                    ),
+                                    if (task.dueDate != null) ...[
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        DateFormat(
+                                          'MMM d, h:mm a',
+                                        ).format(task.dueDate!),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: colors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  task.priority.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: colors.accent,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
             );
           },
-        );
-      },
-    ),
-  ],
-);
+        ),
+      ],
+    );
   }
 
   // -------------------------------------------------------------
@@ -1880,7 +2244,11 @@ class _TodayViewState extends State<TodayView> {
 
         Text(
           isRtl ? 'جميع موظفي الفعالية' : 'All Event Staff',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: colors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
 
@@ -1893,7 +2261,9 @@ class _TodayViewState extends State<TodayView> {
                 padding: const EdgeInsets.only(top: 24),
                 child: Center(
                   child: Text(
-                    isRtl ? 'لا يوجد موظفون مسجلون لهذه الفعالية' : 'No staff registered for this event',
+                    isRtl
+                        ? 'لا يوجد موظفون مسجلون لهذه الفعالية'
+                        : 'No staff registered for this event',
                     style: TextStyle(color: colors.textSecondary, fontSize: 13),
                   ),
                 ),
@@ -1903,7 +2273,9 @@ class _TodayViewState extends State<TodayView> {
             // Group by gate
             final grouped = <String, List<LocalEventAssignment>>{};
             for (final a in assignments) {
-              final gate = a.gateName.isNotEmpty ? a.gateName : (isRtl ? 'البوابة الرئيسية' : 'Main Gate');
+              final gate = a.gateName.isNotEmpty
+                  ? a.gateName
+                  : (isRtl ? 'البوابة الرئيسية' : 'Main Gate');
               grouped.putIfAbsent(gate, () => []).add(a);
             }
 
@@ -1920,33 +2292,52 @@ class _TodayViewState extends State<TodayView> {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.meeting_room_outlined, size: 16, color: colors.accent),
+                                Icon(
+                                  Icons.meeting_room_outlined,
+                                  size: 16,
+                                  color: colors.accent,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   entry.key,
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: colors.textPrimary,
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 10),
                             ...entry.value.map((staff) {
-                              final isDeclined = staff.responseStatus == 'declined';
+                              final isDeclined =
+                                  staff.responseStatus == 'declined';
 
                               return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
                                 child: Row(
                                   children: [
                                     CircleAvatar(
                                       radius: 13,
                                       backgroundColor: isDeclined
-                                          ? const Color(0xFFE74C3C).withValues(alpha: 0.15)
-                                          : colors.accent.withValues(alpha: 0.15),
+                                          ? const Color(
+                                              0xFFE74C3C,
+                                            ).withValues(alpha: 0.15)
+                                          : colors.accent.withValues(
+                                              alpha: 0.15,
+                                            ),
                                       child: Text(
-                                        staff.staffName.isNotEmpty ? staff.staffName[0] : 'S',
+                                        staff.staffName.isNotEmpty
+                                            ? staff.staffName[0]
+                                            : 'S',
                                         style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
-                                          color: isDeclined ? const Color(0xFFE74C3C) : colors.accent,
+                                          color: isDeclined
+                                              ? const Color(0xFFE74C3C)
+                                              : colors.accent,
                                         ),
                                       ),
                                     ),
@@ -1957,32 +2348,64 @@ class _TodayViewState extends State<TodayView> {
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: isDeclined ? colors.textSecondary : colors.textPrimary,
-                                          decoration: isDeclined ? TextDecoration.lineThrough : null,
+                                          color: isDeclined
+                                              ? colors.textSecondary
+                                              : colors.textPrimary,
+                                          decoration: isDeclined
+                                              ? TextDecoration.lineThrough
+                                              : null,
                                         ),
                                       ),
                                     ),
                                     if (isDeclined)
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFE74C3C).withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(4),
+                                          color: const Color(
+                                            0xFFE74C3C,
+                                          ).withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
                                         ),
                                         child: Text(
                                           isRtl ? 'معتذر' : 'Declined',
-                                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFE74C3C)),
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFFE74C3C),
+                                          ),
                                         ),
                                       )
                                     else if (staff.staffPhone.isNotEmpty) ...[
                                       IconButton(
-                                        icon: Icon(Icons.phone_outlined, size: 16, color: colors.accent),
-                                        onPressed: () => ExternalLauncher.openPhone(staff.staffPhone, context: context),
+                                        icon: Icon(
+                                          Icons.phone_outlined,
+                                          size: 16,
+                                          color: colors.accent,
+                                        ),
+                                        onPressed: () =>
+                                            ExternalLauncher.openPhone(
+                                              staff.staffPhone,
+                                              context: context,
+                                            ),
                                         visualDensity: VisualDensity.compact,
                                       ),
                                       IconButton(
-                                        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16, color: Color(0xFF25D366)),
-                                        onPressed: () => ExternalLauncher.openWhatsAppChat(staff.staffPhone, '', context: context),
+                                        icon: const Icon(
+                                          Icons.chat_bubble_outline_rounded,
+                                          size: 16,
+                                          color: Color(0xFF25D366),
+                                        ),
+                                        onPressed: () =>
+                                            ExternalLauncher.openWhatsAppChat(
+                                              staff.staffPhone,
+                                              '',
+                                              context: context,
+                                            ),
                                         visualDensity: VisualDensity.compact,
                                       ),
                                     ],
@@ -2025,11 +2448,19 @@ class _TodayViewState extends State<TodayView> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.shield_outlined, size: 18, color: colors.success),
+                    Icon(
+                      Icons.shield_outlined,
+                      size: 18,
+                      color: colors.success,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       isRtl ? 'نظرة عامة على البوابات' : 'Gates Overview',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ],
                 ),
@@ -2040,20 +2471,37 @@ class _TodayViewState extends State<TodayView> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          Icon(Icons.meeting_room_outlined, size: 16, color: colors.textSecondary),
+                          Icon(
+                            Icons.meeting_room_outlined,
+                            size: 16,
+                            color: colors.textSecondary,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(e.key, style: TextStyle(fontSize: 13, color: colors.textPrimary)),
+                            child: Text(
+                              e.key,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: colors.textPrimary,
+                              ),
+                            ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.accent.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               '${e.value} ${isRtl ? "ضيف" : "guests"}',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors.accent),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: colors.accent,
+                              ),
                             ),
                           ),
                         ],
@@ -2096,19 +2544,31 @@ class _TodayViewState extends State<TodayView> {
             ),
             child: Row(
               children: [
-                Icon(Icons.cloud_upload_outlined, size: 18, color: colors.warning),
+                Icon(
+                  Icons.cloud_upload_outlined,
+                  size: 18,
+                  color: colors.warning,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     isRtl
                         ? 'يوجد $count عمليات مسح بانتظار الرفع'
                         : '$count scans waiting to upload',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.warning),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: colors.warning,
+                    ),
                   ),
                 ),
                 Text(
                   isRtl ? 'اضغط للمزامنة' : 'Tap to sync',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.warning),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: colors.warning,
+                  ),
                 ),
               ],
             ),

@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
@@ -200,7 +200,8 @@ class _VenueMapPickerState extends State<VenueMapPicker> {
                 AppMapView(
                   initialTarget: _currentLatLng,
                   initialZoom: 15.0,
-                  showAttribution: false, // Attribution is placed under the container
+                  showAttribution:
+                      false, // Attribution is placed under the container
                   onMapCreated: (controller) => _mapController = controller,
                   onCameraIdle: () {
                     if (!mounted) return;
@@ -307,20 +308,27 @@ class _VenueMapPickerState extends State<VenueMapPicker> {
                               mode: LocationPickerMode.edit,
                               initialLatitude: _currentLatLng.latitude,
                               initialLongitude: _currentLatLng.longitude,
-                              onFetchVenuesGeoJson: repo != null ? ({bbox}) => repo!.fetchVenuesGeoJson(bbox: bbox) : null,
+                              onFetchVenuesGeoJson: repo != null
+                                  ? ({bbox}) =>
+                                        repo!.fetchVenuesGeoJson(bbox: bbox)
+                                  : null,
                               onSearchPlaces: repo != null
-                                  ? (q, {lat, lng, cancelToken}) => repo!.searchPlaces(
-                                        q,
-                                        lat: lat,
-                                        lng: lng,
-                                        cancelToken: cancelToken,
-                                      )
+                                  ? (q, {lat, lng, cancelToken}) =>
+                                        repo!.searchPlaces(
+                                          q,
+                                          lat: lat,
+                                          lng: lng,
+                                          cancelToken: cancelToken,
+                                        )
                                   : null,
                             ),
                           ),
                         );
                         if (result != null) {
-                          final newLatLng = LatLng(result.latitude, result.longitude);
+                          final newLatLng = LatLng(
+                            result.latitude,
+                            result.longitude,
+                          );
                           _currentLatLng = newLatLng;
                           _currentSource = result.source;
                           _placeId = result.placeId;
@@ -399,7 +407,9 @@ class _VenueMapPickerState extends State<VenueMapPicker> {
             MapConfig.attributionText,
             style: TextStyle(
               fontSize: 9,
-              color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
             ),
             textAlign: TextAlign.end,
           ),

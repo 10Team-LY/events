@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// Reusable animated dropdown search bar that smoothly slides down from the top.
@@ -87,11 +87,7 @@ class AppDropdownSearchBar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.search_rounded,
-                    size: 20,
-                    color: activeAccent,
-                  ),
+                  Icon(Icons.search_rounded, size: 20, color: activeAccent),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
@@ -105,7 +101,10 @@ class AppDropdownSearchBar extends StatelessWidget {
                       ),
                       decoration: InputDecoration(
                         hintText: hintText,
-                        hintStyle: TextStyle(fontSize: 12.5, color: textSecondary),
+                        hintStyle: TextStyle(
+                          fontSize: 12.5,
+                          color: textSecondary,
+                        ),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -136,4 +135,3 @@ class AppDropdownSearchBar extends StatelessWidget {
     );
   }
 }
-

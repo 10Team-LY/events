@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// A reusable, keyboard-safe confirmation dialog styled according to
@@ -61,7 +61,8 @@ class AppConfirmationDialog extends StatelessWidget {
     final textPrimary = colors.textPrimary;
     final textSecondary = colors.textSecondary;
 
-    final primaryActionColor = confirmColor ?? (isDestructive ? colors.danger : colors.accent);
+    final primaryActionColor =
+        confirmColor ?? (isDestructive ? colors.danger : colors.accent);
 
     return Dialog(
       backgroundColor: colors.surface,
@@ -87,11 +88,7 @@ class AppConfirmationDialog extends StatelessWidget {
                       color: primaryActionColor.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      color: primaryActionColor,
-                      size: 28,
-                    ),
+                    child: Icon(icon, color: primaryActionColor, size: 28),
                   ),
                 ),
                 const SizedBox(height: 16),

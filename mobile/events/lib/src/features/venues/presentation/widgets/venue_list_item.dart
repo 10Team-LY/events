@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../home/data/models/venue_model.dart';
@@ -75,7 +75,9 @@ class VenueListItem extends StatelessWidget {
                     child: Checkbox(
                       value: isSelected,
                       activeColor: colors.venueAccent,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                       onChanged: (_) => onTap(),
                     ),
                   )
@@ -84,13 +86,18 @@ class VenueListItem extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: (venue.hasLocation ? colors.venueAccent : colors.textDisabled)
-                          .withValues(alpha: 0.14),
+                      color:
+                          (venue.hasLocation
+                                  ? colors.venueAccent
+                                  : colors.textDisabled)
+                              .withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       Icons.apartment_rounded,
-                      color: venue.hasLocation ? colors.venueAccent : colors.textDisabled,
+                      color: venue.hasLocation
+                          ? colors.venueAccent
+                          : colors.textDisabled,
                       size: 20,
                     ),
                   ),
@@ -123,12 +130,16 @@ class VenueListItem extends StatelessWidget {
                               width: 8,
                               height: 8,
                               decoration: BoxDecoration(
-                                color: venue.isLive ? const Color(0xFF10B981) : const Color(0xFF34D399),
+                                color: venue.isLive
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFF34D399),
                                 shape: BoxShape.circle,
                                 boxShadow: venue.isLive
                                     ? [
                                         BoxShadow(
-                                          color: const Color(0xFF10B981).withValues(alpha: 0.6),
+                                          color: const Color(
+                                            0xFF10B981,
+                                          ).withValues(alpha: 0.6),
                                           blurRadius: 4,
                                           spreadRadius: 1,
                                         ),
@@ -140,7 +151,10 @@ class VenueListItem extends StatelessWidget {
                           if (!venue.isActive) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.grey.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(4),
@@ -174,7 +188,8 @@ class VenueListItem extends StatelessWidget {
                       // Metric Pills Row
                       Row(
                         children: [
-                          if (venue.capacity != null && venue.capacity! > 0) ...[
+                          if (venue.capacity != null &&
+                              venue.capacity! > 0) ...[
                             _buildMiniPill(
                               icon: Icons.groups_rounded,
                               label: '${venue.capacity}',
@@ -193,13 +208,16 @@ class VenueListItem extends StatelessWidget {
                           if (venue.eventsSummary.upcomingCount > 0) ...[
                             _buildMiniPill(
                               icon: Icons.event_available_rounded,
-                              label: '${venue.eventsSummary.upcomingCount} ${l10n.legendUpcoming}',
+                              label:
+                                  '${venue.eventsSummary.upcomingCount} ${l10n.legendUpcoming}',
                               color: colors.statusUpcoming,
                             ),
-                          ] else if (venue.eventsCount > 0 && !venue.isLive) ...[
+                          ] else if (venue.eventsCount > 0 &&
+                              !venue.isLive) ...[
                             _buildMiniPill(
                               icon: Icons.event_rounded,
-                              label: '${venue.eventsCount} ${l10n.eventsCountLabel}',
+                              label:
+                                  '${venue.eventsCount} ${l10n.eventsCountLabel}',
                               color: textSecondary,
                             ),
                           ],
@@ -220,71 +238,104 @@ class VenueListItem extends StatelessWidget {
                 // Trailing 3-Dots Popup Menu (hidden during multi-select)
                 if (!isMultiSelectMode)
                   PopupMenuButton<String>(
-                  icon: Icon(Icons.more_vert_rounded, size: 20, color: textSecondary),
-                  tooltip: l10n.optionsTooltip,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  onSelected: (val) {
-                    switch (val) {
-                      case 'share':
-                        VenueShareSheet.show(context, venue);
-                        break;
-                      case 'edit':
-                        onEdit();
-                        break;
-                      case 'archive':
-                        onArchiveToggle();
-                        break;
-                      case 'delete':
-                        onDelete();
-                        break;
-                    }
-                  },
-                  itemBuilder: (ctx) => [
-                    PopupMenuItem(
-                      value: 'share',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.share_rounded, size: 18, color: AppColors.accentVenue),
-                          const SizedBox(width: 10),
-                          Text(l10n.shareDirections, style: const TextStyle(fontSize: 13)),
-                        ],
-                      ),
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      size: 20,
+                      color: textSecondary,
                     ),
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.edit_outlined, size: 18),
-                          const SizedBox(width: 10),
-                          Text(l10n.editVenue, style: const TextStyle(fontSize: 13)),
-                        ],
-                      ),
+                    tooltip: l10n.optionsTooltip,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    PopupMenuItem(
-                      value: 'archive',
-                      child: Row(
-                        children: [
-                          Icon(
-                            venue.isActive ? Icons.archive_outlined : Icons.unarchive_outlined,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(venue.isActive ? l10n.archiveVenue : l10n.restoreVenue, style: const TextStyle(fontSize: 13)),
-                        ],
+                    onSelected: (val) {
+                      switch (val) {
+                        case 'share':
+                          VenueShareSheet.show(context, venue);
+                          break;
+                        case 'edit':
+                          onEdit();
+                          break;
+                        case 'archive':
+                          onArchiveToggle();
+                          break;
+                        case 'delete':
+                          onDelete();
+                          break;
+                      }
+                    },
+                    itemBuilder: (ctx) => [
+                      PopupMenuItem(
+                        value: 'share',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.share_rounded,
+                              size: 18,
+                              color: AppColors.accentVenue,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              l10n.shareDirections,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.redAccent),
-                          const SizedBox(width: 10),
-                          Text(l10n.deleteBtn, style: const TextStyle(fontSize: 13, color: Colors.redAccent)),
-                        ],
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.edit_outlined, size: 18),
+                            const SizedBox(width: 10),
+                            Text(
+                              l10n.editVenue,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                      PopupMenuItem(
+                        value: 'archive',
+                        child: Row(
+                          children: [
+                            Icon(
+                              venue.isActive
+                                  ? Icons.archive_outlined
+                                  : Icons.unarchive_outlined,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              venue.isActive
+                                  ? l10n.archiveVenue
+                                  : l10n.restoreVenue,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                              color: Colors.redAccent,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              l10n.deleteBtn,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

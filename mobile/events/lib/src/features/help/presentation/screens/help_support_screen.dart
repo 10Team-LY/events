@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/constants/app_support_constants.dart';
@@ -30,8 +30,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
     final cardBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final cardBorder = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return MoreTabScaffold(
       title: l10n.navHelp,
@@ -112,7 +116,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         icon: Icons.chat_bubble_outline_rounded,
                         label: l10n.contactViaWhatsApp,
                         color: const Color(0xFF10B981), // Emerald/WhatsApp
-                        onTap: () => _launchUrlSafe(AppSupportConstants.supportWhatsAppUrl),
+                        onTap: () => _launchUrlSafe(
+                          AppSupportConstants.supportWhatsAppUrl,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -122,7 +128,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         icon: Icons.phone_outlined,
                         label: l10n.contactViaPhone,
                         color: const Color(0xFF0284C7), // Sky Blue
-                        onTap: () => _launchUrlSafe('tel:${AppSupportConstants.supportPhone}'),
+                        onTap: () => _launchUrlSafe(
+                          'tel:${AppSupportConstants.supportPhone}',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -132,7 +140,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         icon: Icons.mail_outline_rounded,
                         label: l10n.contactViaEmail,
                         color: const Color(0xFF6C4CE8), // Brand Purple
-                        onTap: () => _launchUrlSafe('mailto:${AppSupportConstants.supportEmail}'),
+                        onTap: () => _launchUrlSafe(
+                          'mailto:${AppSupportConstants.supportEmail}',
+                        ),
                       ),
                     ),
                   ],
@@ -234,27 +244,32 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: cardBorder, width: 1),
             ),
-            child: Column(
-              children: [
-                _buildLegalTile(
-                  icon: Icons.privacy_tip_outlined,
-                  title: l10n.privacyPolicy,
-                  url: AppSupportConstants.privacyPolicyUrl,
-                  textPrimary: textPrimary,
-                  textSecondary: textSecondary,
-                  showDivider: true,
-                  dividerColor: cardBorder,
-                ),
-                _buildLegalTile(
-                  icon: Icons.description_outlined,
-                  title: l10n.termsOfService,
-                  url: AppSupportConstants.termsOfServiceUrl,
-                  textPrimary: textPrimary,
-                  textSecondary: textSecondary,
-                  showDivider: false,
-                  dividerColor: cardBorder,
-                ),
-              ],
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  _buildLegalTile(
+                    icon: Icons.privacy_tip_outlined,
+                    title: l10n.privacyPolicy,
+                    url: AppSupportConstants.privacyPolicyUrl,
+                    textPrimary: textPrimary,
+                    textSecondary: textSecondary,
+                    showDivider: true,
+                    dividerColor: cardBorder,
+                  ),
+                  _buildLegalTile(
+                    icon: Icons.description_outlined,
+                    title: l10n.termsOfService,
+                    url: AppSupportConstants.termsOfServiceUrl,
+                    textPrimary: textPrimary,
+                    textSecondary: textSecondary,
+                    showDivider: false,
+                    dividerColor: cardBorder,
+                  ),
+                ],
+              ),
             ),
           ),
 
@@ -265,10 +280,16 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: (isDark ? const Color(0xFF383A40) : Colors.grey.shade200)
-                        .withValues(alpha: 0.6),
+                    color:
+                        (isDark
+                                ? const Color(0xFF383A40)
+                                : Colors.grey.shade200)
+                            .withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -294,10 +315,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 const SizedBox(height: 6),
                 Text(
                   l10n.appVersionBuild,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 11, color: textSecondary),
                 ),
               ],
             ),
@@ -414,7 +432,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     return Column(
       children: [
         ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 2,
+          ),
           leading: Icon(icon, color: textSecondary, size: 22),
           title: Text(
             title,
@@ -431,8 +452,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           ),
           onTap: () => _launchUrlSafe(url),
         ),
-        if (showDivider)
-          Divider(height: 1, thickness: 1, color: dividerColor),
+        if (showDivider) Divider(height: 1, thickness: 1, color: dividerColor),
       ],
     );
   }
@@ -463,10 +483,7 @@ class _ContactActionButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: color.withValues(alpha: 0.25),
-              width: 1,
-            ),
+            border: Border.all(color: color.withValues(alpha: 0.25), width: 1),
           ),
           child: Column(
             children: [

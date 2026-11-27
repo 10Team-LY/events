@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/core/widgets/elevated_card.dart';
@@ -51,11 +51,19 @@ void main() {
     status: 'active',
     assignedEventsCount: 1,
     assignedEvents: [
-      const StaffAssignedEventModel(id: 1, title: 'Annual Gala 2026', venueName: 'Al-Safwah Hall'),
+      const StaffAssignedEventModel(
+        id: 1,
+        title: 'Annual Gala 2026',
+        venueName: 'Al-Safwah Hall',
+      ),
     ],
   );
 
-  Widget createSubject({required TextDirection direction, double width = 375, double textScale = 1.0}) {
+  Widget createSubject({
+    required TextDirection direction,
+    double width = 375,
+    double textScale = 1.0,
+  }) {
     return MediaQuery(
       data: MediaQueryData(
         size: Size(width, 800),
@@ -74,26 +82,41 @@ void main() {
   }
 
   group('StaffDetailsScreen Card Padding & Inset Tests', () {
-    testWidgets('all ElevatedFieldCards have padding of at least 16dp on all sides', (tester) async {
-      await tester.pumpWidget(createSubject(direction: TextDirection.ltr));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'all ElevatedFieldCards have padding of at least 16dp on all sides',
+      (tester) async {
+        await tester.pumpWidget(createSubject(direction: TextDirection.ltr));
+        await tester.pumpAndSettle();
 
-      final cardFinder = find.byType(ElevatedFieldCard);
-      expect(cardFinder, findsNWidgets(3)); // Profile Header, Assigned Events, Account Management
+        final cardFinder = find.byType(ElevatedFieldCard);
+        expect(
+          cardFinder,
+          findsNWidgets(3),
+        ); // Profile Header, Assigned Events, Account Management
 
-      for (final element in cardFinder.evaluate()) {
-        final card = element.widget as ElevatedFieldCard;
-        expect(card.padding, equals(const EdgeInsets.all(16.0)),
-            reason: 'All container cards in Staff Details must have 16dp uniform padding');
-      }
-    });
+        for (final element in cardFinder.evaluate()) {
+          final card = element.widget as ElevatedFieldCard;
+          expect(
+            card.padding,
+            equals(const EdgeInsets.all(16.0)),
+            reason:
+                'All container cards in Staff Details must have 16dp uniform padding',
+          );
+        }
+      },
+    );
 
-    testWidgets('title text has at least 16dp inset from card edge in LTR', (tester) async {
+    testWidgets('title text has at least 16dp inset from card edge in LTR', (
+      tester,
+    ) async {
       await tester.pumpWidget(createSubject(direction: TextDirection.ltr));
       await tester.pumpAndSettle();
 
       final firstCardFinder = find.byType(ElevatedFieldCard).first;
-      final nameFinder = find.descendant(of: firstCardFinder, matching: find.text('Ali Mansour'));
+      final nameFinder = find.descendant(
+        of: firstCardFinder,
+        matching: find.text('Ali Mansour'),
+      );
 
       final cardTopLeft = tester.getTopLeft(firstCardFinder);
       final textTopLeft = tester.getTopLeft(nameFinder);
@@ -103,32 +126,54 @@ void main() {
       expect(textTopLeft.dy - cardTopLeft.dy, greaterThanOrEqualTo(16.0));
     });
 
-    testWidgets('title text has at least 16dp inset from card edge in RTL (Arabic)', (tester) async {
-      await tester.pumpWidget(createSubject(direction: TextDirection.rtl));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'title text has at least 16dp inset from card edge in RTL (Arabic)',
+      (tester) async {
+        await tester.pumpWidget(createSubject(direction: TextDirection.rtl));
+        await tester.pumpAndSettle();
 
-      final firstCardFinder = find.byType(ElevatedFieldCard).first;
-      final nameFinder = find.descendant(of: firstCardFinder, matching: find.text('Ali Mansour'));
+        final firstCardFinder = find.byType(ElevatedFieldCard).first;
+        final nameFinder = find.descendant(
+          of: firstCardFinder,
+          matching: find.text('Ali Mansour'),
+        );
 
-      final cardTopRight = tester.getTopRight(firstCardFinder);
-      final textTopRight = tester.getTopRight(nameFinder);
+        final cardTopRight = tester.getTopRight(firstCardFinder);
+        final textTopRight = tester.getTopRight(nameFinder);
 
-      // In RTL, text should be offset from the right card edge by at least 16dp
-      expect(cardTopRight.dx - textTopRight.dx, greaterThanOrEqualTo(16.0));
-      expect(textTopRight.dy - cardTopRight.dy, greaterThanOrEqualTo(16.0));
-    });
+        // In RTL, text should be offset from the right card edge by at least 16dp
+        expect(cardTopRight.dx - textTopRight.dx, greaterThanOrEqualTo(16.0));
+        expect(textTopRight.dy - cardTopRight.dy, greaterThanOrEqualTo(16.0));
+      },
+    );
 
-    testWidgets('renders cleanly on narrow 320px screen with 200% text scale without overflow', (tester) async {
-      await tester.pumpWidget(createSubject(
-        direction: TextDirection.rtl,
-        width: 320,
-        textScale: 2.0,
-      ));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'renders cleanly on narrow 320px screen with 200% text scale without overflow',
+      (tester) async {
+        await tester.pumpWidget(
+          createSubject(
+            direction: TextDirection.rtl,
+            width: 320,
+            textScale: 2.0,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull, reason: 'Must not trigger RenderFlex overflow on narrow 320px with high font scale');
-      final firstCardFinder = find.byType(ElevatedFieldCard).first;
-      expect(find.descendant(of: firstCardFinder, matching: find.text('Ali Mansour')), findsOneWidget);
-    });
+        expect(
+          tester.takeException(),
+          isNull,
+          reason:
+              'Must not trigger RenderFlex overflow on narrow 320px with high font scale',
+        );
+        final firstCardFinder = find.byType(ElevatedFieldCard).first;
+        expect(
+          find.descendant(
+            of: firstCardFinder,
+            matching: find.text('Ali Mansour'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

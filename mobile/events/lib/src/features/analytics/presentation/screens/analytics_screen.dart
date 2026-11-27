@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -20,16 +20,22 @@ class AnalyticsScreen extends StatelessWidget {
 
     final cardBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final cardBorder = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     final data = dashboard.dashboardData;
     final counts = data?.counts;
     final percentages = data?.percentages;
     final hubSummary = data?.hubSummary;
 
-    final totalEvents = hubSummary?.events.totalCount ?? dashboard.events.length;
-    final upcomingEvents = hubSummary?.events.upcomingCount ??
+    final totalEvents =
+        hubSummary?.events.totalCount ?? dashboard.events.length;
+    final upcomingEvents =
+        hubSummary?.events.upcomingCount ??
         dashboard.events.where((e) => e.status == 'upcoming').length;
     final activeVenues = hubSummary?.venues?.totalActive ?? 0;
 
@@ -39,9 +45,11 @@ class AnalyticsScreen extends StatelessWidget {
     final pendingGuests = counts?.awaiting ?? 0;
     final declinedGuests = counts?.declined ?? 0;
 
-    final attendanceRate = percentages?.checkedInPct ??
+    final attendanceRate =
+        percentages?.checkedInPct ??
         (totalGuests > 0 ? (attendedGuests / totalGuests * 100) : 0.0);
-    final confirmedRate = percentages?.confirmedPct ??
+    final confirmedRate =
+        percentages?.confirmedPct ??
         (totalGuests > 0 ? (confirmedGuests / totalGuests * 100) : 0.0);
 
     return MoreTabScaffold(
@@ -100,7 +108,8 @@ class AnalyticsScreen extends StatelessWidget {
                       iconColor: const Color(0xFF0284C7),
                       title: l10n.totalInvitedGuests,
                       value: '$totalGuests',
-                      subtitle: '${confirmedRate.toStringAsFixed(0)}% ${l10n.confirmedGuests}',
+                      subtitle:
+                          '${confirmedRate.toStringAsFixed(0)}% ${l10n.confirmedGuests}',
                       cardBg: cardBg,
                       cardBorder: cardBorder,
                       textPrimary: textPrimary,
@@ -114,7 +123,8 @@ class AnalyticsScreen extends StatelessWidget {
                       iconColor: const Color(0xFF10B981),
                       title: l10n.totalAttendedGuests,
                       value: '$attendedGuests',
-                      subtitle: '${attendanceRate.toStringAsFixed(0)}% ${l10n.checkInRate}',
+                      subtitle:
+                          '${attendanceRate.toStringAsFixed(0)}% ${l10n.checkInRate}',
                       cardBg: cardBg,
                       cardBorder: cardBorder,
                       textPrimary: textPrimary,
@@ -143,7 +153,9 @@ class AnalyticsScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF06B6D4).withValues(alpha: 0.12),
+                            color: const Color(
+                              0xFF06B6D4,
+                            ).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
@@ -248,7 +260,9 @@ class AnalyticsScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
@@ -273,9 +287,14 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 14),
 
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
-                        color: (isDark ? const Color(0xFF1E1F22) : const Color(0xFFF8F9FA)),
+                        color: (isDark
+                            ? const Color(0xFF1E1F22)
+                            : const Color(0xFFF8F9FA)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: cardBorder, width: 1),
                       ),
@@ -366,10 +385,7 @@ class AnalyticsScreen extends StatelessWidget {
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              color: textSecondary,
-            ),
+            style: TextStyle(fontSize: 11, color: textSecondary),
           ),
         ],
       ),
@@ -397,10 +413,7 @@ class AnalyticsScreen extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color,
-                ),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
               ),
               const SizedBox(width: 5),
               Text(

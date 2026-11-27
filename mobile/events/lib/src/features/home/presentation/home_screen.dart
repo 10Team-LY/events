@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -50,7 +50,8 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     final now = DateTime.now();
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    if (_lastBackPressTime == null || now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
+    if (_lastBackPressTime == null ||
+        now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
       _lastBackPressTime = now;
       AppToast.info(
         context,
@@ -110,7 +111,10 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                 if (showIncompleteBanner)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.warning.withValues(alpha: 0.15),
                       border: Border(
@@ -159,10 +163,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                     ),
                   ),
                 Expanded(
-                  child: IndexedStack(
-                    index: clampedIndex,
-                    children: views,
-                  ),
+                  child: IndexedStack(index: clampedIndex, children: views),
                 ),
               ],
             ),

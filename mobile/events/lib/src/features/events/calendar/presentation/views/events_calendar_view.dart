@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_models.dart';
 import 'package:events/src/features/events/calendar/presentation/providers/events_calendar_provider.dart';
@@ -9,10 +9,7 @@ import 'package:events/src/features/events/presentation/wizard/event_wizard_scre
 class EventsCalendarView extends StatelessWidget {
   final bool isOwner;
 
-  const EventsCalendarView({
-    super.key,
-    required this.isOwner,
-  });
+  const EventsCalendarView({super.key, required this.isOwner});
 
   void _openWizardWithSlot(BuildContext context, CalendarSlotSelection slot) {
     Navigator.of(context).push(

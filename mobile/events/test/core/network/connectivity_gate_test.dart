@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -11,11 +11,13 @@ import 'package:events/src/core/network/connectivity/connectivity_monitor.dart';
 import 'package:events/src/core/network/connectivity/connectivity_state.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 
-class MockConnectivityMonitor extends ChangeNotifier with WidgetsBindingObserver implements ConnectivityMonitor {
+class MockConnectivityMonitor extends ChangeNotifier
+    with WidgetsBindingObserver
+    implements ConnectivityMonitor {
   ConnectivityState _state;
 
   MockConnectivityMonitor([ConnectivityState? state])
-      : _state = state ?? ConnectivityState.initial();
+    : _state = state ?? ConnectivityState.initial();
 
   @override
   ConnectivityState get state => _state;
@@ -76,11 +78,7 @@ Widget createTestApp({
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: Builder(
-          builder: (context) => child,
-        ),
-      ),
+      home: Scaffold(body: Builder(builder: (context) => child)),
     ),
   );
 }
@@ -102,8 +100,11 @@ void main() {
       ];
 
       for (final action in offlineActions) {
-        expect(action.policy, ActionPolicy.offlineCapable,
-            reason: '${action.name} should be offlineCapable');
+        expect(
+          action.policy,
+          ActionPolicy.offlineCapable,
+          reason: '${action.name} should be offlineCapable',
+        );
       }
     });
 
@@ -126,8 +127,11 @@ void main() {
       ];
 
       for (final action in onlineActions) {
-        expect(action.policy, ActionPolicy.onlineOnly,
-            reason: '${action.name} should be onlineOnly');
+        expect(
+          action.policy,
+          ActionPolicy.onlineOnly,
+          reason: '${action.name} should be onlineOnly',
+        );
       }
     });
 
@@ -147,119 +151,139 @@ void main() {
       AppToast.dismiss();
     });
 
-    testWidgets('Offline-capable action allowed immediately when offline with 0 network calls',
-        (tester) async {
-      bool? result;
+    testWidgets(
+      'Offline-capable action allowed immediately when offline with 0 network calls',
+      (tester) async {
+        bool? result;
 
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: ElevatedButton(
-            onPressed: () async {
-              result = await ConnectivityGate.ensureActionAllowed(
-                tester.element(find.byType(ElevatedButton)),
-                action: AppAction.editEvent,
-                monitorOverride: monitor,
-              );
-            },
-            child: const Text('Edit Event'),
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: ElevatedButton(
+              onPressed: () async {
+                result = await ConnectivityGate.ensureActionAllowed(
+                  tester.element(find.byType(ElevatedButton)),
+                  action: AppAction.editEvent,
+                  monitorOverride: monitor,
+                );
+              },
+              child: const Text('Edit Event'),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Edit Event'));
-      await tester.pump();
+        await tester.tap(find.text('Edit Event'));
+        await tester.pump();
 
-      expect(result, isTrue);
-      expect(find.byType(BottomSheet), findsNothing);
-    });
+        expect(result, isTrue);
+        expect(find.byType(BottomSheet), findsNothing);
+      },
+    );
 
-    testWidgets('Online-only action allowed immediately when monitor is online', (tester) async {
-      monitor.setState(ConnectivityState.online());
+    testWidgets(
+      'Online-only action allowed immediately when monitor is online',
+      (tester) async {
+        monitor.setState(ConnectivityState.online());
 
-      bool? result;
+        bool? result;
 
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: ElevatedButton(
-            onPressed: () async {
-              result = await ConnectivityGate.ensureActionAllowed(
-                tester.element(find.byType(ElevatedButton)),
-                action: AppAction.createEvent,
-                monitorOverride: monitor,
-              );
-            },
-            child: const Text('Create Event'),
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: ElevatedButton(
+              onPressed: () async {
+                result = await ConnectivityGate.ensureActionAllowed(
+                  tester.element(find.byType(ElevatedButton)),
+                  action: AppAction.createEvent,
+                  monitorOverride: monitor,
+                );
+              },
+              child: const Text('Create Event'),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Create Event'));
-      await tester.pump();
+        await tester.tap(find.text('Create Event'));
+        await tester.pump();
 
-      expect(result, isTrue);
-      expect(find.byType(BottomSheet), findsNothing);
-    });
+        expect(result, isTrue);
+        expect(find.byType(BottomSheet), findsNothing);
+      },
+    );
 
-    testWidgets('Online-only action blocked when offline, triggers AppToast warning and returns false',
-        (tester) async {
-      bool? result;
+    testWidgets(
+      'Online-only action blocked when offline, triggers AppToast warning and returns false',
+      (tester) async {
+        bool? result;
 
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: ElevatedButton(
-            onPressed: () async {
-              result = await ConnectivityGate.ensureActionAllowed(
-                tester.element(find.byType(ElevatedButton)),
-                action: AppAction.createEvent,
-                monitorOverride: monitor,
-              );
-            },
-            child: const Text('Create Event'),
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: ElevatedButton(
+              onPressed: () async {
+                result = await ConnectivityGate.ensureActionAllowed(
+                  tester.element(find.byType(ElevatedButton)),
+                  action: AppAction.createEvent,
+                  monitorOverride: monitor,
+                );
+              },
+              child: const Text('Create Event'),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Create Event'));
-      await tester.pump();
+        await tester.tap(find.text('Create Event'));
+        await tester.pump();
 
-      expect(result, isFalse);
-      // Zero bottom sheets or modal dialogs opened
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byType(Dialog), findsNothing);
-      // Toast notification is displayed in overlay
-      expect(find.text('No internet connection. Please check your connection and try again.'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5));
-    });
-
-    testWidgets('Prompt-offline allows local outbox write and shows confirmation toast', (tester) async {
-      bool? result;
-
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: ElevatedButton(
-            onPressed: () async {
-              result = await ConnectivityGate.ensureActionAllowed(
-                tester.element(find.byType(ElevatedButton)),
-                action: AppAction.bulkImport,
-                monitorOverride: monitor,
-              );
-            },
-            child: const Text('Bulk Import'),
+        expect(result, isFalse);
+        // Zero bottom sheets or modal dialogs opened
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(Dialog), findsNothing);
+        // Toast notification is displayed in overlay
+        expect(
+          find.text(
+            'No internet connection. Please check your connection and try again.',
           ),
-        ),
-      );
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
 
-      await tester.tap(find.text('Bulk Import'));
-      await tester.pump();
+    testWidgets(
+      'Prompt-offline allows local outbox write and shows confirmation toast',
+      (tester) async {
+        bool? result;
 
-      expect(result, isTrue);
-      expect(find.text('Changes saved locally and will sync when internet is available.'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5));
-    });
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: ElevatedButton(
+              onPressed: () async {
+                result = await ConnectivityGate.ensureActionAllowed(
+                  tester.element(find.byType(ElevatedButton)),
+                  action: AppAction.bulkImport,
+                  monitorOverride: monitor,
+                );
+              },
+              child: const Text('Bulk Import'),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Bulk Import'));
+        await tester.pump();
+
+        expect(result, isTrue);
+        expect(
+          find.text(
+            'Changes saved locally and will sync when internet is available.',
+          ),
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
   });
 
   group('OnlineOnlyButton Widget', () {
@@ -273,58 +297,69 @@ void main() {
       AppToast.dismiss();
     });
 
-    testWidgets('Renders offline cloud badge when offline and blocks action on tap', (tester) async {
-      var wasPressed = false;
+    testWidgets(
+      'Renders offline cloud badge when offline and blocks action on tap',
+      (tester) async {
+        var wasPressed = false;
 
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: OnlineOnlyButton(
-            action: AppAction.createEvent,
-            label: 'New Event',
-            onPressed: () => wasPressed = true,
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: OnlineOnlyButton(
+              action: AppAction.createEvent,
+              label: 'New Event',
+              onPressed: () => wasPressed = true,
+            ),
           ),
-        ),
-      );
+        );
 
-      // Offline badge is displayed
-      expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
-      expect(find.text('New Event'), findsOneWidget);
+        // Offline badge is displayed
+        expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
+        expect(find.text('New Event'), findsOneWidget);
 
-      // Tapping blocks action and shows non-blocking toast
-      await tester.tap(find.text('New Event'));
-      await tester.pump();
+        // Tapping blocks action and shows non-blocking toast
+        await tester.tap(find.text('New Event'));
+        await tester.pump();
 
-      expect(wasPressed, isFalse);
-      expect(find.text('No internet connection. Please check your connection and try again.'), findsOneWidget);
-      expect(find.byType(BottomSheet), findsNothing);
-      await tester.pump(const Duration(seconds: 5));
-    });
-
-    testWidgets('Invokes onPressed immediately when online without badge or sheet', (tester) async {
-      monitor.setState(ConnectivityState.online());
-
-      var wasPressed = false;
-
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: OnlineOnlyButton(
-            action: AppAction.createEvent,
-            label: 'New Event',
-            onPressed: () => wasPressed = true,
+        expect(wasPressed, isFalse);
+        expect(
+          find.text(
+            'No internet connection. Please check your connection and try again.',
           ),
-        ),
-      );
+          findsOneWidget,
+        );
+        expect(find.byType(BottomSheet), findsNothing);
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
 
-      expect(find.byIcon(Icons.cloud_off_rounded), findsNothing);
+    testWidgets(
+      'Invokes onPressed immediately when online without badge or sheet',
+      (tester) async {
+        monitor.setState(ConnectivityState.online());
 
-      await tester.tap(find.text('New Event'));
-      await tester.pump();
+        var wasPressed = false;
 
-      expect(wasPressed, isTrue);
-      expect(find.byType(BottomSheet), findsNothing);
-    });
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: OnlineOnlyButton(
+              action: AppAction.createEvent,
+              label: 'New Event',
+              onPressed: () => wasPressed = true,
+            ),
+          ),
+        );
+
+        expect(find.byIcon(Icons.cloud_off_rounded), findsNothing);
+
+        await tester.tap(find.text('New Event'));
+        await tester.pump();
+
+        expect(wasPressed, isTrue);
+        expect(find.byType(BottomSheet), findsNothing);
+      },
+    );
   });
 
   group('ConnectivityGate.runAction', () {
@@ -338,32 +373,37 @@ void main() {
       AppToast.dismiss();
     });
 
-    testWidgets('Executes successfully and returns result when within timeout', (tester) async {
-      String? result;
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                result = await ConnectivityGate.runAction<String>(
-                  context,
-                  onRequest: () async => 'success_data',
-                );
-              },
-              child: const Text('Execute'),
+    testWidgets(
+      'Executes successfully and returns result when within timeout',
+      (tester) async {
+        String? result;
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  result = await ConnectivityGate.runAction<String>(
+                    context,
+                    onRequest: () async => 'success_data',
+                  );
+                },
+                child: const Text('Execute'),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Execute'));
-      await tester.pump();
+        await tester.tap(find.text('Execute'));
+        await tester.pump();
 
-      expect(result, 'success_data');
-    });
+        expect(result, 'success_data');
+      },
+    );
 
-    testWidgets('Handles TimeoutException by showing unreachable toast', (tester) async {
+    testWidgets('Handles TimeoutException by showing unreachable toast', (
+      tester,
+    ) async {
       String? result;
       Object? capturedError;
 
@@ -394,80 +434,99 @@ void main() {
 
       expect(result, isNull);
       expect(capturedError, isA<TimeoutException>());
-      expect(find.text('Unable to reach the server. Please try again later.'), findsOneWidget);
-
-      await tester.pump(const Duration(seconds: 5));
-    });
-
-    testWidgets('Handles Dio connectionError by showing unreachable toast in Arabic', (tester) async {
-      String? result;
-      Object? capturedError;
-
-      await tester.pumpWidget(
-        createTestApp(
-          locale: const Locale('ar'),
-          monitor: monitor,
-          child: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                result = await ConnectivityGate.runAction<String>(
-                  context,
-                  onRequest: () async {
-                    throw DioException(
-                      requestOptions: RequestOptions(path: '/api/test/'),
-                      type: DioExceptionType.connectionError,
-                    );
-                  },
-                  onError: (e) => capturedError = e,
-                );
-              },
-              child: const Text('Execute ConnectionError'),
-            ),
-          ),
-        ),
+      expect(
+        find.text('Unable to reach the server. Please try again later.'),
+        findsOneWidget,
       );
 
-      await tester.tap(find.text('Execute ConnectionError'));
-      await tester.pump();
-
-      expect(result, isNull);
-      expect(capturedError, isA<DioException>());
-      expect(find.text('لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.'), findsOneWidget);
-
       await tester.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('Blocks onlineOnly action if offline without executing onRequest', (tester) async {
-      monitor.setState(ConnectivityState.offline());
-      var executed = false;
+    testWidgets(
+      'Handles Dio connectionError by showing unreachable toast in Arabic',
+      (tester) async {
+        String? result;
+        Object? capturedError;
 
-      await tester.pumpWidget(
-        createTestApp(
-          monitor: monitor,
-          child: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                await ConnectivityGate.runAction<void>(
-                  context,
-                  action: AppAction.createEvent,
-                  onRequest: () async {
-                    executed = true;
-                  },
-                );
-              },
-              child: const Text('Execute Offline OnlineOnly'),
+        await tester.pumpWidget(
+          createTestApp(
+            locale: const Locale('ar'),
+            monitor: monitor,
+            child: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  result = await ConnectivityGate.runAction<String>(
+                    context,
+                    onRequest: () async {
+                      throw DioException(
+                        requestOptions: RequestOptions(path: '/api/test/'),
+                        type: DioExceptionType.connectionError,
+                      );
+                    },
+                    onError: (e) => capturedError = e,
+                  );
+                },
+                child: const Text('Execute ConnectionError'),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Execute Offline OnlineOnly'));
-      await tester.pump();
+        await tester.tap(find.text('Execute ConnectionError'));
+        await tester.pump();
 
-      expect(executed, isFalse);
-      expect(find.text('No internet connection. Please check your connection and try again.'), findsOneWidget);
+        expect(result, isNull);
+        expect(capturedError, isA<DioException>());
+        expect(
+          find.text(
+            'لا نستطيع الوصول إلى السيرفر. الرجاء إعادة المحاولة لاحقاً.',
+          ),
+          findsOneWidget,
+        );
 
-      await tester.pump(const Duration(seconds: 5));
-    });
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
+
+    testWidgets(
+      'Blocks onlineOnly action if offline without executing onRequest',
+      (tester) async {
+        monitor.setState(ConnectivityState.offline());
+        var executed = false;
+
+        await tester.pumpWidget(
+          createTestApp(
+            monitor: monitor,
+            child: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  await ConnectivityGate.runAction<void>(
+                    context,
+                    action: AppAction.createEvent,
+                    onRequest: () async {
+                      executed = true;
+                    },
+                  );
+                },
+                child: const Text('Execute Offline OnlineOnly'),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Execute Offline OnlineOnly'));
+        await tester.pump();
+
+        expect(executed, isFalse);
+        expect(
+          find.text(
+            'No internet connection. Please check your connection and try again.',
+          ),
+          findsOneWidget,
+        );
+
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
   });
 }

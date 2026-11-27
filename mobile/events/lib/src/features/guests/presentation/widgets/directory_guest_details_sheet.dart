@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -24,10 +24,12 @@ class DirectoryGuestDetailsSheet extends StatefulWidget {
   }
 
   @override
-  State<DirectoryGuestDetailsSheet> createState() => _DirectoryGuestDetailsSheetState();
+  State<DirectoryGuestDetailsSheet> createState() =>
+      _DirectoryGuestDetailsSheetState();
 }
 
-class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet> {
+class _DirectoryGuestDetailsSheetState
+    extends State<DirectoryGuestDetailsSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _notesController;
@@ -58,11 +60,18 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
   }
 
   Future<void> _whatsApp() async {
-    await ExternalLauncher.openWhatsAppChat(widget.guest.phone, '', context: context);
+    await ExternalLauncher.openWhatsAppChat(
+      widget.guest.phone,
+      '',
+      context: context,
+    );
   }
 
   Future<void> _whatsAppCall() async {
-    await ExternalLauncher.openWhatsAppCall(widget.guest.phone, context: context);
+    await ExternalLauncher.openWhatsAppCall(
+      widget.guest.phone,
+      context: context,
+    );
   }
 
   @override
@@ -76,9 +85,7 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
     final borderColor = colors.border;
 
     return Container(
-      padding: EdgeInsets.only(
-        bottom: mediaQuery.viewInsets.bottom,
-      ),
+      padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -132,7 +139,9 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
                         const SizedBox(height: 4),
                         Text(
                           widget.guest.phone,
-                          style: AppTypography.bodySm.copyWith(color: mutedColor),
+                          style: AppTypography.bodySm.copyWith(
+                            color: mutedColor,
+                          ),
                         ),
                       ],
                     ),
@@ -144,13 +153,19 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
                   ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
-                    icon: const Icon(Icons.chat_outlined, color: Color(0xFF25D366)),
+                    icon: const Icon(
+                      Icons.chat_outlined,
+                      color: Color(0xFF25D366),
+                    ),
                     tooltip: l10n?.whatsAppGuestTooltip ?? 'WhatsApp',
                     onPressed: _whatsApp,
                   ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
-                    icon: const Icon(Icons.phone_in_talk_outlined, color: Color(0xFF25D366)),
+                    icon: const Icon(
+                      Icons.phone_in_talk_outlined,
+                      color: Color(0xFF25D366),
+                    ),
                     tooltip: l10n?.whatsAppCallGuestTooltip ?? 'WhatsApp Call',
                     onPressed: _whatsAppCall,
                   ),
@@ -160,7 +175,10 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
 
               // Events attendance badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(12),
@@ -211,10 +229,13 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
                     children: [
                       Text(
                         l10n?.defaultCompanions ?? 'المرافقون الافتراضيون',
-                        style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.bold),
+                        style: AppTypography.bodyMd.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Text(
-                        l10n?.defaultCompanionsDesc ?? 'العدد المعتاد للمرافقين عند دعوة هذا الضيف',
+                        l10n?.defaultCompanionsDesc ??
+                            'العدد المعتاد للمرافقين عند دعوة هذا الضيف',
                         style: AppTypography.bodySm.copyWith(color: mutedColor),
                       ),
                     ],
@@ -231,7 +252,9 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
                           '$_defaultCompanions',
-                          style: AppTypography.bodyLg.copyWith(fontWeight: FontWeight.bold),
+                          style: AppTypography.bodyLg.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       IconButton.outlined(
@@ -247,12 +270,15 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
               // Group selection chips
               Text(
                 l10n?.assignGroups ?? 'التصنيفات والمجموعات',
-                style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.bold),
+                style: AppTypography.bodyMd.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               if (dirProv.groups.isEmpty)
                 Text(
-                  l10n?.noGroupsCreatedYet ?? 'لا توجد مجموعات. أنشئ مجموعة من الشاشة الرئيسية.',
+                  l10n?.noGroupsCreatedYet ??
+                      'لا توجد مجموعات. أنشئ مجموعة من الشاشة الرئيسية.',
                   style: AppTypography.bodySm.copyWith(color: mutedColor),
                 )
               else
@@ -303,7 +329,10 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.error,
                       side: const BorderSide(color: AppColors.error),
-                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                        horizontal: 16,
+                      ),
                     ),
                     icon: const Icon(Icons.delete_outline),
                     label: Text(l10n?.deleteBtn ?? 'حذف'),
@@ -346,7 +375,11 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
       setState(() => _isSaving = false);
       if (success) {
         Navigator.of(context).pop();
-        AppToast.success(context, AppLocalizations.of(context)?.guestUpdatedSuccess ?? 'تم تحديث بيانات الضيف');
+        AppToast.success(
+          context,
+          AppLocalizations.of(context)?.guestUpdatedSuccess ??
+              'تم تحديث بيانات الضيف',
+        );
       } else {
         AppToast.error(context, dirProv.errorMessage ?? 'فشل التحديث');
       }
@@ -377,7 +410,10 @@ class _DirectoryGuestDetailsSheetState extends State<DirectoryGuestDetailsSheet>
               if (mounted) {
                 if (success) {
                   Navigator.of(context).pop();
-                  AppToast.success(context, l10n?.guestDeletedSuccess ?? 'تم حذف الضيف');
+                  AppToast.success(
+                    context,
+                    l10n?.guestDeletedSuccess ?? 'تم حذف الضيف',
+                  );
                 } else {
                   AppToast.error(context, dirProv.errorMessage ?? 'فشل الحذف');
                 }

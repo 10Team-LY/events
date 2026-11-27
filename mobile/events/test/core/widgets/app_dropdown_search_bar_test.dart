@@ -1,6 +1,6 @@
 import 'package:events/src/core/widgets/always_right_fab_location.dart';
 import 'package:events/src/core/widgets/app_dropdown_search_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,7 +14,9 @@ void main() {
               onPressed: null,
               child: Icon(Icons.add),
             ),
-            floatingActionButtonLocation: const AlwaysRightFloatFabLocation(offsetY: 70),
+            floatingActionButtonLocation: const AlwaysRightFloatFabLocation(
+              offsetY: 70,
+            ),
           ),
         ),
       );
@@ -34,7 +36,9 @@ void main() {
                 onPressed: null,
                 child: Icon(Icons.add),
               ),
-              floatingActionButtonLocation: const AlwaysRightFloatFabLocation(offsetY: 70),
+              floatingActionButtonLocation: const AlwaysRightFloatFabLocation(
+                offsetY: 70,
+              ),
             ),
           ),
         ),
@@ -47,7 +51,9 @@ void main() {
   });
 
   group('AppDropdownSearchBar', () {
-    testWidgets('renders search field, hint text and fires callbacks', (tester) async {
+    testWidgets('renders search field, hint text and fires callbacks', (
+      tester,
+    ) async {
       final controller = TextEditingController();
       final focusNode = FocusNode();
       String changedText = '';

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -41,13 +43,16 @@ class _FakeSecureStorageService implements SecureStorageService {
   Future<String?> readTenantSlug() async => _storage['tenant_slug'];
 
   @override
-  Future<void> writeTenantSlug(String value) async => _storage['tenant_slug'] = value;
+  Future<void> writeTenantSlug(String value) async =>
+      _storage['tenant_slug'] = value;
 
   @override
-  Future<void> writeAccessToken(String token) async => _storage['access_token'] = token;
+  Future<void> writeAccessToken(String token) async =>
+      _storage['access_token'] = token;
 
   @override
-  Future<void> writeRefreshToken(String token) async => _storage['refresh_token'] = token;
+  Future<void> writeRefreshToken(String token) async =>
+      _storage['refresh_token'] = token;
 
   @override
   Future<void> writeUserRole(String role) async => _storage['role'] = role;
@@ -56,10 +61,12 @@ class _FakeSecureStorageService implements SecureStorageService {
   Future<void> writeFullName(String name) async => _storage['full_name'] = name;
 
   @override
-  Future<void> writeUsername(String username) async => _storage['username'] = username;
+  Future<void> writeUsername(String username) async =>
+      _storage['username'] = username;
 
   @override
-  Future<void> writeOrganizationName(String org) async => _storage['organization_name'] = org;
+  Future<void> writeOrganizationName(String org) async =>
+      _storage['organization_name'] = org;
 
   @override
   Future<void> writePermissions(Set<String> permissions) async {}
@@ -88,37 +95,40 @@ void main() {
       );
     });
 
-    testWidgets('GoogleSignInButton renders with correct label and Google icon', (tester) async {
-      final fakeAuth = _FakeAuthRepository();
-      final fakeStorage = _FakeSecureStorageService();
-      final loginProvider = LoginProvider(
-        authRepository: fakeAuth,
-        secureStorage: fakeStorage,
-      );
+    testWidgets(
+      'GoogleSignInButton renders with correct label and Google icon',
+      (tester) async {
+        final fakeAuth = _FakeAuthRepository();
+        final fakeStorage = _FakeSecureStorageService();
+        final loginProvider = LoginProvider(
+          authRepository: fakeAuth,
+          secureStorage: fakeStorage,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          locale: const Locale('ar'),
-          home: Scaffold(
-            body: ChangeNotifierProvider<LoginProvider>.value(
-              value: loginProvider,
-              child: const GoogleSignInButton(),
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            locale: const Locale('ar'),
+            home: Scaffold(
+              body: ChangeNotifierProvider<LoginProvider>.value(
+                value: loginProvider,
+                child: const GoogleSignInButton(),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.byType(GoogleSignInButton), findsOneWidget);
-      expect(find.text('المتابعة باستخدام جوجل'), findsOneWidget);
-    });
+        expect(find.byType(GoogleSignInButton), findsOneWidget);
+        expect(find.text('المتابعة باستخدام جوجل'), findsOneWidget);
+      },
+    );
   });
 }

@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/features/events/presentation/widgets/event_card.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';
 import 'package:events/src/features/home/data/models/venue_model.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget createTestWidget(Widget child) {
   return MaterialApp(
@@ -31,7 +33,9 @@ void main() {
       longitude: 46.6753,
     );
 
-    testWidgets('renders event title, venue, status, and expected guests', (tester) async {
+    testWidgets('renders event title, venue, status, and expected guests', (
+      tester,
+    ) async {
       final event = EventSummaryModel(
         id: 1,
         title: 'Tech Gala 2026',
@@ -50,9 +54,9 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(createTestWidget(
-        EventCard(event: event, isOwner: true),
-      ));
+      await tester.pumpWidget(
+        createTestWidget(EventCard(event: event, isOwner: true)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Tech Gala 2026'), findsOneWidget);
@@ -65,7 +69,9 @@ void main() {
       expect(find.text('2'), findsOneWidget);
     });
 
-    testWidgets('hides overflow menu when isOwner is false (staff mode)', (tester) async {
+    testWidgets('hides overflow menu when isOwner is false (staff mode)', (
+      tester,
+    ) async {
       final event = EventSummaryModel(
         id: 2,
         title: 'Staff Only View',
@@ -75,16 +81,18 @@ void main() {
         guestCount: 0,
       );
 
-      await tester.pumpWidget(createTestWidget(
-        EventCard(event: event, isOwner: false),
-      ));
+      await tester.pumpWidget(
+        createTestWidget(EventCard(event: event, isOwner: false)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
       expect(find.text('Live'), findsOneWidget);
     });
 
-    testWidgets('displays warning tag when detailsChangedAfterInvite is true', (tester) async {
+    testWidgets('displays warning tag when detailsChangedAfterInvite is true', (
+      tester,
+    ) async {
       final event = EventSummaryModel(
         id: 3,
         title: 'Rescheduled Gala',
@@ -95,13 +103,12 @@ void main() {
         detailsChangedAfterInvite: true,
       );
 
-      await tester.pumpWidget(createTestWidget(
-        EventCard(event: event, isOwner: true),
-      ));
+      await tester.pumpWidget(
+        createTestWidget(EventCard(event: event, isOwner: true)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Guests need an update'), findsOneWidget);
     });
   });
 }
-

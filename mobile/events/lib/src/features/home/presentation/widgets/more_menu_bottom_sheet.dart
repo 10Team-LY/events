@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -120,250 +120,255 @@ class MoreMenuBottomSheet extends StatelessWidget {
               ),
             ),
 
-          // User header card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: cardBorder, width: 1),
+            // User header card
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: cardBorder, width: 1),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: colors.accent,
+                    child: Text(
+                      authProvider.getLocalizedInitial(context),
+                      style: TextStyle(
+                        color: colors.textOnAccent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          authProvider.getLocalizedDisplayName(context),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.accentContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            authProvider.getLocalizedRole(context),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: colors.accent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: colors.accent,
-                  child: Text(
-                    authProvider.getLocalizedInitial(context),
-                    style: TextStyle(
-                      color: colors.textOnAccent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+            const SizedBox(height: 16),
+
+            // Secondary destinations list
+            ...items.map((item) {
+              final localizedLabel = item.getLocalizedLabel(context);
+              final itemColor = _getItemColor(item.id);
+              final subtitle = _getItemSubtitle(context, item.id);
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.of(context).pop();
+                      if (item.id == 'tasks') {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const TasksView()),
+                        );
+                      } else if (item.id == 'settings') {
+                        AppRouter.pushSettings(context);
+                      } else if (item.id == 'venues') {
+                        context.push('/venues');
+                      } else if (item.id == 'staff') {
+                        context.push('/staff');
+                      } else if (item.id == 'profile') {
+                        context.push('/profile');
+                      } else if (item.id == 'help') {
+                        context.push('/help');
+                      } else if (item.id == 'analytics') {
+                        context.push('/analytics');
+                      } else if (item.id == 'notifications') {
+                        context.push('/notifications');
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(localizedLabel),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: cardBorder, width: 1),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: itemColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(item.icon, color: itemColor, size: 22),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  localizedLabel,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: textPrimary,
+                                  ),
+                                ),
+                                if (subtitle.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    subtitle,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Directionality.of(context) == TextDirection.rtl
+                                ? Icons.chevron_left_rounded
+                                : Icons.chevron_right_rounded,
+                            color: textSecondary,
+                            size: 20,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              );
+            }),
+
+            Divider(height: 20, color: dividerColor),
+
+            // Logout option
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final db = context.read<AppDatabase>();
+                  final pendingScans = await db.getPendingScans();
+                  if (context.mounted && pendingScans.isNotEmpty) {
+                    final isRtl =
+                        Directionality.of(context) == TextDirection.rtl;
+                    final confirm = await AppConfirmationDialog.show(
+                      context,
+                      title: isRtl
+                          ? 'تنبيه: عمليات مسح معلقة'
+                          : 'Warning: Pending Scans',
+                      message: isRtl
+                          ? 'يوجد ${pendingScans.length} عمليات مسح لم تُرفع بعد. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'
+                          : 'You have ${pendingScans.length} scans waiting to upload. Logging out now may cause data loss.',
+                      confirmLabel: isRtl
+                          ? 'تسجيل الخروج على أي حال'
+                          : 'Logout Anyway',
+                      cancelLabel: isRtl ? 'إلغاء' : 'Cancel',
+                      isDestructive: true,
+                    );
+                    if (confirm != true) return;
+                  }
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    authProvider.logout();
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.dangerContainer,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: colors.danger.withValues(alpha: 0.25),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
                     children: [
-                      Text(
-                        authProvider.getLocalizedDisplayName(context),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: textPrimary,
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: colors.danger.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.logout_rounded,
+                          color: colors.danger,
+                          size: 22,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.accentContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                      const SizedBox(width: 14),
+                      Expanded(
                         child: Text(
-                          authProvider.getLocalizedRole(context),
+                          l10n.logOut,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: colors.accent,
+                            color: colors.danger,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Secondary destinations list
-          ...items.map((item) {
-            final localizedLabel = item.getLocalizedLabel(context);
-            final itemColor = _getItemColor(item.id);
-            final subtitle = _getItemSubtitle(context, item.id);
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    Navigator.of(context).pop();
-                    if (item.id == 'tasks') {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const TasksView()),
-                      );
-                    } else if (item.id == 'settings') {
-                      AppRouter.pushSettings(context);
-                    } else if (item.id == 'venues') {
-                      context.push('/venues');
-                    } else if (item.id == 'staff') {
-                      context.push('/staff');
-                    } else if (item.id == 'profile') {
-                      context.push('/profile');
-                    } else if (item.id == 'help') {
-                      context.push('/help');
-                    } else if (item.id == 'analytics') {
-                      context.push('/analytics');
-                    } else if (item.id == 'notifications') {
-                      context.push('/notifications');
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(localizedLabel),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: cardBg,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: cardBorder, width: 1),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: itemColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(item.icon, color: itemColor, size: 22),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                localizedLabel,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: textPrimary,
-                                ),
-                              ),
-                              if (subtitle.isNotEmpty) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  subtitle,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Directionality.of(context) == TextDirection.rtl
-                              ? Icons.chevron_left_rounded
-                              : Icons.chevron_right_rounded,
-                          color: textSecondary,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }),
-
-          Divider(height: 20, color: dividerColor),
-
-          // Logout option
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () async {
-                HapticFeedback.lightImpact();
-                final db = context.read<AppDatabase>();
-                final pendingScans = await db.getPendingScans();
-                if (context.mounted && pendingScans.isNotEmpty) {
-                  final isRtl = Directionality.of(context) == TextDirection.rtl;
-                  final confirm = await AppConfirmationDialog.show(
-                    context,
-                    title: isRtl ? 'تنبيه: عمليات مسح معلقة' : 'Warning: Pending Scans',
-                    message: isRtl
-                        ? 'يوجد ${pendingScans.length} عمليات مسح لم تُرفع بعد. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'
-                        : 'You have ${pendingScans.length} scans waiting to upload. Logging out now may cause data loss.',
-                    confirmLabel: isRtl ? 'تسجيل الخروج على أي حال' : 'Logout Anyway',
-                    cancelLabel: isRtl ? 'إلغاء' : 'Cancel',
-                    isDestructive: true,
-                  );
-                  if (confirm != true) return;
-                }
-                if (context.mounted) {
-                  Navigator.of(context).pop();
-                  authProvider.logout();
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.dangerContainer,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: colors.danger.withValues(alpha: 0.25),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: colors.danger.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.logout_rounded,
-                        color: colors.danger,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        l10n.logOut,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: colors.danger,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

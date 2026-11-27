@@ -1,8 +1,12 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show ThemeData;
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'l10n/app_localizations.dart';
@@ -17,6 +21,7 @@ import 'src/core/sync/outbox_service.dart';
 import 'src/core/sync/sync_service.dart';
 import 'src/core/utils/secure_storage_service.dart';
 import 'src/core/widgets/global_connectivity_banner.dart';
+import 'src/core/widgets/legacy_material_bridge.dart';
 import 'src/features/home/data/repositories/dashboard_repository.dart';
 import 'src/features/home/data/services/check_in_sync_service.dart';
 import 'src/features/home/presentation/providers/dashboard_provider.dart';
@@ -212,75 +217,116 @@ class _AppState extends State<App> {
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
         ChangeNotifierProvider.value(value: _authProvider),
-        ChangeNotifierProvider<NavigationProvider>.value(value: _navigationProvider),
-        ChangeNotifierProvider<ConnectivityMonitor>.value(value: _connectivityMonitor),
+        ChangeNotifierProvider<NavigationProvider>.value(
+          value: _navigationProvider,
+        ),
+        ChangeNotifierProvider<ConnectivityMonitor>.value(
+          value: _connectivityMonitor,
+        ),
         Provider<AppDatabase>.value(value: _database),
         ChangeNotifierProvider<SyncService>.value(value: _syncService),
         ChangeNotifierProvider<OutboxService>.value(value: _outboxService),
         Provider<DashboardRepository>.value(value: _dashboardRepository),
-        ChangeNotifierProvider<CheckInSyncService>.value(value: _checkInSyncService),
-        ChangeNotifierProvider<DashboardProvider>.value(value: _dashboardProvider),
+        ChangeNotifierProvider<CheckInSyncService>.value(
+          value: _checkInSyncService,
+        ),
+        ChangeNotifierProvider<DashboardProvider>.value(
+          value: _dashboardProvider,
+        ),
         Provider<EventsRepository>.value(value: _eventsRepository),
         ChangeNotifierProvider<EventsProvider>.value(value: _eventsProvider),
-        ChangeNotifierProvider<EventsCalendarProvider>.value(value: _eventsCalendarProvider),
+        ChangeNotifierProvider<EventsCalendarProvider>.value(
+          value: _eventsCalendarProvider,
+        ),
         Provider<GuestRepository>.value(value: _guestRepository),
         ChangeNotifierProvider<GuestsProvider>.value(value: _guestsProvider),
-        Provider<DirectoryGuestRepository>.value(value: _directoryGuestRepository),
-        ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: _directoryGuestsProvider),
+        Provider<DirectoryGuestRepository>.value(
+          value: _directoryGuestRepository,
+        ),
+        ChangeNotifierProvider<DirectoryGuestsProvider>.value(
+          value: _directoryGuestsProvider,
+        ),
         Provider<StaffRepository>.value(value: _staffRepository),
         ChangeNotifierProvider<StaffProvider>.value(value: _staffProvider),
         Provider<VenuesRepository>.value(value: _venuesRepository),
         ChangeNotifierProvider<VenuesProvider>.value(value: _venuesProvider),
-        Provider<NotificationsRepository>.value(value: _notificationsRepository),
-        ChangeNotifierProvider<NotificationsProvider>.value(value: _notificationsProvider),
-        ChangeNotifierProvider<StaffCapabilitiesProvider>.value(value: _staffCapabilitiesProvider),
+        Provider<NotificationsRepository>.value(
+          value: _notificationsRepository,
+        ),
+        ChangeNotifierProvider<NotificationsProvider>.value(
+          value: _notificationsProvider,
+        ),
+        ChangeNotifierProvider<StaffCapabilitiesProvider>.value(
+          value: _staffCapabilitiesProvider,
+        ),
         Provider<ILiveUpdateService>.value(value: LiveUpdateService.instance),
       ],
-      child: AdaptiveTheme(
-        light: AppTheme.buildLightTheme(),
-        dark: AppTheme.buildDarkTheme(),
-        initial: widget.initialThemeMode ?? AdaptiveThemeMode.system,
-        builder: (theme, darkTheme) {
-          final isDark = theme.brightness == Brightness.dark;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-              systemNavigationBarColor: theme.scaffoldBackgroundColor,
-              systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-            ),
-            child: Builder(
-              builder: (context) {
-                return MaterialApp.router(
-                  onGenerateTitle: (context) {
-                    return AppLocalizations.of(context)?.appTitle ?? 'MARASEM';
-                  },
-                  debugShowCheckedModeBanner: false,
-                  locale: context.watch<LocaleProvider>().locale,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  localizationsDelegates: const [
-                    AppLocalizations.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
-                  localeResolutionCallback: (deviceLocale, supportedLocales) {
-                    final activeLocale = context.read<LocaleProvider>().locale;
-                    return activeLocale;
-                  },
-                  theme: theme,
-                  darkTheme: darkTheme,
-                  routerConfig: AppRouter.createRouter(_authProvider),
-                  builder: (context, child) {
-                    return AppDirectionality(
-                      child: GlobalConnectivityBanner(
-                        child: child,
-                      ),
+      child: Builder(
+        builder: (context) {
+          final lightTheme = AppTheme.buildLightTheme();
+          final darkTheme = AppTheme.buildDarkTheme();
+          return AdaptiveTheme(
+            // ignore: deprecated_member_use
+            light: legacy.ThemeData.light(),
+            // ignore: deprecated_member_use
+            dark: legacy.ThemeData.dark(),
+            initial: widget.initialThemeMode ?? AdaptiveThemeMode.system,
+            builder: (legacyTheme, legacyDarkTheme) {
+              final isDark = legacyTheme.brightness == Brightness.dark;
+              final activeTheme = isDark ? darkTheme : lightTheme;
+              final activeDarkTheme =
+                  legacyDarkTheme.brightness == Brightness.dark
+                  ? darkTheme
+                  : lightTheme;
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle(
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: isDark
+                      ? Brightness.light
+                      : Brightness.dark,
+                  systemNavigationBarColor: activeTheme.scaffoldBackgroundColor,
+                  systemNavigationBarIconBrightness: isDark
+                      ? Brightness.light
+                      : Brightness.dark,
+                ),
+                child: Builder(
+                  builder: (context) {
+                    return MaterialApp.router(
+                      onGenerateTitle: (context) {
+                        return AppLocalizations.of(context)?.appTitle ??
+                            'MARASEM';
+                      },
+                      debugShowCheckedModeBanner: false,
+                      locale: context.watch<LocaleProvider>().locale,
+                      supportedLocales: AppLocalizations.supportedLocales,
+                      localizationsDelegates: const [
+                        AppLocalizations.delegate,
+                        GlobalMaterialLocalizations.delegate,
+                        GlobalWidgetsLocalizations.delegate,
+                        GlobalCupertinoLocalizations.delegate,
+                      ],
+                      localeResolutionCallback:
+                          (deviceLocale, supportedLocales) {
+                            final activeLocale = context
+                                .read<LocaleProvider>()
+                                .locale;
+                            return activeLocale;
+                          },
+                      theme: activeTheme,
+                      darkTheme: activeDarkTheme,
+                      routerConfig: AppRouter.createRouter(_authProvider),
+                      builder: (context, child) {
+                        return LegacyMaterialBridge(
+                          child: AppDirectionality(
+                            child: GlobalConnectivityBanner(child: child),
+                          ),
+                        );
+                      },
                     );
                   },
-                );
-              },
-            ),
+                ),
+              );
+            },
           );
         },
       ),

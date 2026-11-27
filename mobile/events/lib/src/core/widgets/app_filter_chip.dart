@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// A global, YouTube-style filter chip with high-contrast inverted active states.
@@ -62,11 +62,19 @@ class AppFilterChip extends StatelessWidget {
     final Color defaultTextColor;
 
     if (isSelected) {
-      defaultBgColor = activeBackgroundColor ?? (isDark ? const Color(0xFFF1F1F1) : const Color(0xFF0F0F0F));
-      defaultTextColor = activeTextColor ?? (isDark ? const Color(0xFF0F0F0F) : const Color(0xFFFFFFFF));
+      defaultBgColor =
+          activeBackgroundColor ??
+          (isDark ? const Color(0xFFF1F1F1) : const Color(0xFF0F0F0F));
+      defaultTextColor =
+          activeTextColor ??
+          (isDark ? const Color(0xFF0F0F0F) : const Color(0xFFFFFFFF));
     } else {
-      defaultBgColor = isDark ? const Color(0xFF272727) : const Color(0xFFF2F2F2);
-      defaultTextColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF0F0F0F);
+      defaultBgColor = isDark
+          ? const Color(0xFF272727)
+          : const Color(0xFFF2F2F2);
+      defaultTextColor = isDark
+          ? AppColors.darkTextPrimary
+          : const Color(0xFF0F0F0F);
     }
 
     final displayText = count != null ? '$label ($count)' : label;
@@ -97,11 +105,7 @@ class AppFilterChip extends StatelessWidget {
                   avatar!,
                   const SizedBox(width: 6),
                 ] else if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: defaultTextColor,
-                  ),
+                  Icon(icon, size: 16, color: defaultTextColor),
                   const SizedBox(width: 6),
                 ],
                 Text(
@@ -113,10 +117,7 @@ class AppFilterChip extends StatelessWidget {
                     letterSpacing: -0.1,
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 6),
-                  trailing!,
-                ],
+                if (trailing != null) ...[const SizedBox(width: 6), trailing!],
               ],
             ),
           ),
@@ -136,10 +137,7 @@ class _AppActionFilterChip extends AppFilterChip {
     super.onTap,
     super.borderRadius,
     super.height = 34.0,
-  }) : super(
-          isSelected: false,
-          isAction: true,
-        );
+  }) : super(isSelected: false, isAction: true);
 }
 
 /// A horizontally scrolling bar for hosting [AppFilterChip]s with consistent padding and spacing.
@@ -164,7 +162,9 @@ class AppFilterBar extends StatelessWidget {
       child: ListView.separated(
         padding: padding,
         scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         itemCount: children.length,
         separatorBuilder: (_, _) => SizedBox(width: spacing),
         itemBuilder: (context, index) => Center(child: children[index]),
@@ -172,4 +172,3 @@ class AppFilterBar extends StatelessWidget {
     );
   }
 }
-

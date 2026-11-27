@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/core/layout/shell_insets.dart';
 import 'package:events/src/core/widgets/app_pull_to_refresh.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -30,13 +30,21 @@ class SettingsScreen extends StatelessWidget {
     final isArabic = currentLocale.languageCode == 'ar';
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF0F0F0F);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF0F0F0F);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return MoreTabScaffold(
       title: l10n?.settingsTitle ?? 'Settings',
-      subtitle: l10n?.settingsSubtitle ?? 'App preferences and workspace configuration',
+      subtitle:
+          l10n?.settingsSubtitle ??
+          'App preferences and workspace configuration',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -106,7 +114,10 @@ class SettingsScreen extends StatelessWidget {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2.5,
+                            ),
                             decoration: BoxDecoration(
                               color: authProvider.isOwner
                                   ? colors.accentContainer
@@ -169,7 +180,9 @@ class SettingsScreen extends StatelessWidget {
           _buildSectionHeader(
             icon: Icons.translate_rounded,
             title: l10n?.languageSection ?? 'Language',
-            subtitle: l10n?.languageSubtitle ?? 'Choose your preferred display language',
+            subtitle:
+                l10n?.languageSubtitle ??
+                'Choose your preferred display language',
             iconColor: const Color(0xFF0284C7),
             isDark: isDark,
           ),
@@ -220,7 +233,9 @@ class SettingsScreen extends StatelessWidget {
           _buildSectionHeader(
             icon: Icons.palette_outlined,
             title: l10n?.appearanceSection ?? 'Appearance',
-            subtitle: l10n?.appearanceSubtitle ?? 'Customize how GuestFlow looks on your device',
+            subtitle:
+                l10n?.appearanceSubtitle ??
+                'Customize how GuestFlow looks on your device',
             iconColor: const Color(0xFFF59E0B),
             isDark: isDark,
           ),
@@ -296,7 +311,9 @@ class SettingsScreen extends StatelessWidget {
           _buildSectionHeader(
             icon: Icons.shield_outlined,
             title: l10n?.workspaceSection ?? 'Workspace & Security',
-            subtitle: isArabic ? 'حالة التخزين والأمان للنظام' : 'System storage & security status',
+            subtitle: isArabic
+                ? 'حالة التخزين والأمان للنظام'
+                : 'System storage & security status',
             iconColor: const Color(0xFF10B981),
             isDark: isDark,
           ),
@@ -411,7 +428,9 @@ class SettingsScreen extends StatelessWidget {
                 subtitle,
                 style: TextStyle(
                   fontSize: 11.5,
-                  color: isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B),
+                  color: isDark
+                      ? const Color(0xFFB0B3B8)
+                      : const Color(0xFF65676B),
                 ),
               ),
             ],
@@ -454,7 +473,9 @@ class SettingsScreen extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: isDark ? 0.25 : 0.10),
+                    color: AppColors.primary.withValues(
+                      alpha: isDark ? 0.25 : 0.10,
+                    ),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -468,11 +489,16 @@ class SettingsScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppColors.primary
-                        : (isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF0F2F5)),
+                        : (isDark
+                              ? const Color(0xFF3A3B3C)
+                              : const Color(0xFFF0F2F5)),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -482,16 +508,22 @@ class SettingsScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: isSelected
                           ? Colors.white
-                          : (isDark ? const Color(0xFFE4E6EB) : const Color(0xFF65676B)),
+                          : (isDark
+                                ? const Color(0xFFE4E6EB)
+                                : const Color(0xFF65676B)),
                     ),
                   ),
                 ),
                 Icon(
-                  isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
                   size: 20,
                   color: isSelected
                       ? AppColors.primary
-                      : (isDark ? const Color(0xFF777985) : const Color(0xFFA0A3BD)),
+                      : (isDark
+                            ? const Color(0xFF777985)
+                            : const Color(0xFFA0A3BD)),
                 ),
               ],
             ),
@@ -507,10 +539,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 11.5,
-                color: textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: textSecondary),
             ),
           ],
         ),
@@ -527,7 +556,9 @@ class SettingsScreen extends StatelessWidget {
   }) {
     final activeBg = isSelected
         ? AppColors.primary.withValues(alpha: isDark ? 0.25 : 0.10)
-        : (isDark ? const Color(0xFF3A3B3C).withValues(alpha: 0.4) : const Color(0xFFF0F2F5));
+        : (isDark
+              ? const Color(0xFF3A3B3C).withValues(alpha: 0.4)
+              : const Color(0xFFF0F2F5));
     final activeBorder = isSelected
         ? AppColors.primary
         : (isDark ? const Color(0xFF3E4042) : Colors.transparent);
@@ -548,7 +579,9 @@ class SettingsScreen extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: isDark ? 0.20 : 0.08),
+                    color: AppColors.primary.withValues(
+                      alpha: isDark ? 0.20 : 0.08,
+                    ),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -563,7 +596,9 @@ class SettingsScreen extends StatelessWidget {
               size: 22,
               color: isSelected
                   ? AppColors.primary
-                  : (isDark ? const Color(0xFFE4E6EB) : const Color(0xFF1E2022)),
+                  : (isDark
+                        ? const Color(0xFFE4E6EB)
+                        : const Color(0xFF1E2022)),
             ),
             const SizedBox(height: 6),
             Text(
@@ -573,7 +608,9 @@ class SettingsScreen extends StatelessWidget {
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected
                     ? AppColors.primary
-                    : (isDark ? const Color(0xFFE4E6EB) : const Color(0xFF1E2022)),
+                    : (isDark
+                          ? const Color(0xFFE4E6EB)
+                          : const Color(0xFF1E2022)),
               ),
             ),
           ],
@@ -648,4 +685,3 @@ class SettingsScreen extends StatelessWidget {
     return rowContent;
   }
 }
-

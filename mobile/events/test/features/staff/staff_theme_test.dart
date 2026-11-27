@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -122,7 +122,9 @@ void main() {
   );
 
   group('StaffFormScreen Theme & Contrast Tests', () {
-    testWidgets('renders Create mode in Dark Mode without blinding white cards', (tester) async {
+    testWidgets('renders Create mode in Dark Mode without blinding white cards', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -152,38 +154,48 @@ void main() {
       expect(scaffold.backgroundColor, equals(AppColors.dark.background));
     });
 
-    testWidgets('renders Edit mode in Dark Mode with read-only phone and high text contrast', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(400, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'renders Edit mode in Dark Mode with read-only phone and high text contrast',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(400, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(
-        buildTestableApp(
-          child: StaffFormScreen(initialStaff: sampleStaff),
-          theme: AppTheme.darkTheme,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          buildTestableApp(
+            child: StaffFormScreen(initialStaff: sampleStaff),
+            theme: AppTheme.darkTheme,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Edit Staff'), findsOneWidget);
-      expect(find.text('Turki Al-Otaibi'), findsOneWidget);
-      expect(find.textContaining('+966'), findsOneWidget);
-      expect(find.text('555123456'), findsOneWidget);
+        expect(find.text('Edit Staff'), findsOneWidget);
+        expect(find.text('Turki Al-Otaibi'), findsOneWidget);
+        expect(find.textContaining('+966'), findsOneWidget);
+        expect(find.text('555123456'), findsOneWidget);
 
-      // Phone field helper text indicates phone cannot be changed in edit mode
-      expect(find.text('Phone number cannot be modified after account creation.'), findsOneWidget);
+        // Phone field helper text indicates phone cannot be changed in edit mode
+        expect(
+          find.text('Phone number cannot be modified after account creation.'),
+          findsOneWidget,
+        );
 
-      // Verify that phone AppPhoneField has readOnly set to true
-      final phoneAppField = tester.widget<AppPhoneField>(
-        find.byType(AppPhoneField),
-      );
-      expect(phoneAppField.readOnly, isTrue);
+        // Verify that phone AppPhoneField has readOnly set to true
+        final phoneAppField = tester.widget<AppPhoneField>(
+          find.byType(AppPhoneField),
+        );
+        expect(phoneAppField.readOnly, isTrue);
 
-      // Verify that underlying EditableText also has readOnly = true
-      final editableTexts = tester.widgetList<EditableText>(find.byType(EditableText)).toList();
-      expect(editableTexts[1].readOnly, isTrue);
-    });
+        // Verify that underlying EditableText also has readOnly = true
+        final editableTexts = tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .toList();
+        expect(editableTexts[1].readOnly, isTrue);
+      },
+    );
 
-    testWidgets('renders in Light Mode with proper light surface tokens', (tester) async {
+    testWidgets('renders in Light Mode with proper light surface tokens', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -201,7 +213,9 @@ void main() {
   });
 
   group('StaffDetailsScreen Theme Tests', () {
-    testWidgets('renders in Dark Mode with tokenized badges and cards', (tester) async {
+    testWidgets('renders in Dark Mode with tokenized badges and cards', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -226,7 +240,9 @@ void main() {
   });
 
   group('CredentialsSheet Theme Tests', () {
-    testWidgets('renders credentials sheet in Dark Mode with dark surface', (tester) async {
+    testWidgets('renders credentials sheet in Dark Mode with dark surface', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -274,51 +290,54 @@ void main() {
   });
 
   group('StaffPickerSheet Theme Tests', () {
-    testWidgets('renders in Dark Mode with tokenized surface and accent selections', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(400, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'renders in Dark Mode with tokenized surface and accent selections',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(400, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final repo = FakeStaffRepository();
-      repo.staffList = [sampleStaff];
+        final repo = FakeStaffRepository();
+        repo.staffList = [sampleStaff];
 
-      await tester.pumpWidget(
-        buildTestableApp(
-          child: Scaffold(
-            body: Builder(
-              builder: (ctx) => Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: ctx,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => StaffPickerSheet(
-                        isMultiSelect: true,
-                        initialSelectedIds: {42},
-                      ),
-                    );
-                  },
-                  child: const Text('Open Picker'),
+        await tester.pumpWidget(
+          buildTestableApp(
+            child: Scaffold(
+              body: Builder(
+                builder: (ctx) => Center(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: ctx,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => StaffPickerSheet(
+                          isMultiSelect: true,
+                          initialSelectedIds: {42},
+                        ),
+                      );
+                    },
+                    child: const Text('Open Picker'),
+                  ),
                 ),
               ),
             ),
+            theme: AppTheme.darkTheme,
+            staffRepo: repo,
           ),
-          theme: AppTheme.darkTheme,
-          staffRepo: repo,
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Open the picker
-      await tester.tap(find.text('Open Picker'));
-      await tester.pumpAndSettle();
+        // Open the picker
+        await tester.tap(find.text('Open Picker'));
+        await tester.pumpAndSettle();
 
-      // Verify picker title and staff item exist
-      expect(find.text('Assign Staff'), findsOneWidget);
-      expect(find.text('Turki Al-Otaibi'), findsOneWidget);
-      expect(find.text('+966555123456'), findsOneWidget);
+        // Verify picker title and staff item exist
+        expect(find.text('Assign Staff'), findsOneWidget);
+        expect(find.text('Turki Al-Otaibi'), findsOneWidget);
+        expect(find.text('+966555123456'), findsOneWidget);
 
-      // Verify selected count badge
-      expect(find.text('1'), findsOneWidget);
-    });
+        // Verify selected count badge
+        expect(find.text('1'), findsOneWidget);
+      },
+    );
   });
 }

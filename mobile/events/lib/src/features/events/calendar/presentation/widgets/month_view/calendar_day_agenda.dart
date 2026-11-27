@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -28,13 +28,23 @@ class CalendarDayAgenda extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final events = provider.eventsForSelectedDay;
-    final dateFormatted = DateFormat.yMMMMEEEEd(locale).format(provider.selectedDate);
+    final dateFormatted = DateFormat.yMMMMEEEEd(
+      locale,
+    ).format(provider.selectedDate);
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final primaryAccent = isDark ? const Color(0xFF8B6BF7) : const Color(0xFF6C4CE8);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final primaryAccent = isDark
+        ? const Color(0xFF8B6BF7)
+        : const Color(0xFF6C4CE8);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -72,11 +82,17 @@ class CalendarDayAgenda extends StatelessWidget {
                 icon: const Icon(Icons.view_timeline_outlined, size: 18),
                 label: Text(
                   l10n.openDayTimeline,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 style: TextButton.styleFrom(
                   foregroundColor: primaryAccent,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                 ),
                 onPressed: () {
                   provider.setViewMode(CalendarViewMode.day);
@@ -141,7 +157,14 @@ class CalendarDayAgenda extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (ctx, idx) {
                 final event = events[idx];
-                return _buildEventItem(context, event, cardBg, cardBorder, textPrimary, textSecondary);
+                return _buildEventItem(
+                  context,
+                  event,
+                  cardBg,
+                  cardBorder,
+                  textPrimary,
+                  textSecondary,
+                );
               },
             ),
         ],
@@ -160,7 +183,9 @@ class CalendarDayAgenda extends StatelessWidget {
     final venueColor = context.venueColor(event.effectiveVenueId);
     final timeFormat = DateFormat.jm();
     final startTimeStr = timeFormat.format(event.date);
-    final endTimeStr = event.endsAt != null ? timeFormat.format(event.endsAt!) : '';
+    final endTimeStr = event.endsAt != null
+        ? timeFormat.format(event.endsAt!)
+        : '';
 
     return InkWell(
       onTap: () {
@@ -184,7 +209,9 @@ class CalendarDayAgenda extends StatelessWidget {
           color: cardBg,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: event.isDraft ? cardBorder.withValues(alpha: 0.8) : cardBorder,
+            color: event.isDraft
+                ? cardBorder.withValues(alpha: 0.8)
+                : cardBorder,
             style: event.isDraft ? BorderStyle.solid : BorderStyle.solid,
           ),
         ),
@@ -198,7 +225,10 @@ class CalendarDayAgenda extends StatelessWidget {
 
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -224,15 +254,28 @@ class CalendarDayAgenda extends StatelessWidget {
 
                       Row(
                         children: [
-                          Icon(Icons.access_time_rounded, size: 13, color: textSecondary),
+                          Icon(
+                            Icons.access_time_rounded,
+                            size: 13,
+                            color: textSecondary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
-                            endTimeStr.isNotEmpty ? '$startTimeStr - $endTimeStr' : startTimeStr,
-                            style: TextStyle(fontSize: 12, color: textSecondary),
+                            endTimeStr.isNotEmpty
+                                ? '$startTimeStr - $endTimeStr'
+                                : startTimeStr,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: textSecondary,
+                            ),
                           ),
                           if (event.effectiveVenueName.isNotEmpty) ...[
                             const SizedBox(width: 10),
-                            Icon(Icons.location_on_outlined, size: 13, color: venueColor),
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 13,
+                              color: venueColor,
+                            ),
                             const SizedBox(width: 3),
                             Expanded(
                               child: Text(
@@ -271,7 +314,11 @@ class CalendarDayAgenda extends StatelessWidget {
         ),
         child: const Text(
           'DRAFT',
-          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF64748B),
+          ),
         ),
       );
     }
@@ -284,7 +331,11 @@ class CalendarDayAgenda extends StatelessWidget {
         ),
         child: const Text(
           'LIVE',
-          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF45BD62)),
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF45BD62),
+          ),
         ),
       );
     }

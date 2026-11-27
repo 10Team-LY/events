@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_models.dart';
@@ -36,11 +36,7 @@ class CalendarDayView extends StatelessWidget {
             _buildDayStrip(context, provider),
 
             // 2D Timeline with venue lanes
-            Expanded(
-              child: CalendarDayTimeline(
-                isOwner: isOwner,
-              ),
-            ),
+            Expanded(child: CalendarDayTimeline(isOwner: isOwner)),
           ],
         ),
 
@@ -71,8 +67,12 @@ class CalendarDayView extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
 
     final stripBg = isDark ? const Color(0xFF18191A) : const Color(0xFFF0F2F5);
-    final borderCol = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final primaryAccent = isDark ? const Color(0xFF8B6BF7) : const Color(0xFF6C4CE8);
+    final borderCol = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final primaryAccent = isDark
+        ? const Color(0xFF8B6BF7)
+        : const Color(0xFF6C4CE8);
 
     // Show 7 days centered on selectedDate: -3 to +3
     final days = List.generate(7, (i) {
@@ -89,7 +89,10 @@ class CalendarDayView extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: days.map((day) {
-          final isSelected = WorkspaceTimezone.isSameDay(day, provider.selectedDate);
+          final isSelected = WorkspaceTimezone.isSameDay(
+            day,
+            provider.selectedDate,
+          );
           final isToday = WorkspaceTimezone.isSameDay(day, DateTime.now());
           final weekdayStr = DateFormat.E(locale).format(day);
 
@@ -116,7 +119,9 @@ class CalendarDayView extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: isSelected
                           ? Colors.white
-                          : (isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B)),
+                          : (isDark
+                                ? const Color(0xFFB0B3B8)
+                                : const Color(0xFF65676B)),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -124,10 +129,14 @@ class CalendarDayView extends StatelessWidget {
                     '${day.day}',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: isSelected || isToday ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: isSelected || isToday
+                          ? FontWeight.bold
+                          : FontWeight.w500,
                       color: isSelected
                           ? Colors.white
-                          : (isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505)),
+                          : (isDark
+                                ? const Color(0xFFE4E6EB)
+                                : const Color(0xFF050505)),
                     ),
                   ),
                 ],

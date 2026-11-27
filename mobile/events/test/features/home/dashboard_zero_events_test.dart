@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/providers/auth_provider.dart';
 import 'package:events/src/core/widgets/app_pull_to_refresh.dart';
@@ -10,9 +11,10 @@ import 'package:events/src/features/home/presentation/providers/dashboard_provid
 import 'package:events/src/features/home/presentation/providers/navigation_provider.dart';
 import 'package:events/src/features/home/presentation/views/dashboard_view.dart';
 import 'package:events/src/features/home/presentation/widgets/hub_tiles_grid.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class FakeDashboardRepository implements DashboardRepository {
@@ -208,120 +210,131 @@ void main() {
       dashProvider.dispose();
     });
 
-    testWidgets('Organizer accounts NEVER display FloatingActionButton on Dashboard even with live event', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+    testWidgets(
+      'Organizer accounts NEVER display FloatingActionButton on Dashboard even with live event',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      final fakeRepo = FakeDashboardRepository();
-      fakeRepo.eventsList = [
-        EventSummaryModel(
-          id: 1,
-          title: 'Live Gala Night',
-          date: DateTime.now(),
-          status: 'live',
-          venueName: 'Grand Royal Hall',
-        ),
-      ];
-      final dashProvider = DashboardProvider(fakeRepo);
-      final fakeSync = FakeCheckInSyncService();
-      final fakeAuth = FakeAuthProvider(); // Organizer (isOwner = true, isStaff = false)
-      final navProvider = NavigationProvider();
-
-      await dashProvider.loadDashboard();
-
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<AuthProvider>.value(value: fakeAuth),
-            ChangeNotifierProvider<DashboardProvider>.value(value: dashProvider),
-            ChangeNotifierProvider<CheckInSyncService>.value(value: fakeSync),
-            ChangeNotifierProvider<NavigationProvider>.value(value: navProvider),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: [Locale('en'), Locale('ar')],
-            locale: Locale('en'),
-            home: DashboardView(),
+        final fakeRepo = FakeDashboardRepository();
+        fakeRepo.eventsList = [
+          EventSummaryModel(
+            id: 1,
+            title: 'Live Gala Night',
+            date: DateTime.now(),
+            status: 'live',
+            venueName: 'Grand Royal Hall',
           ),
-        ),
-      );
+        ];
+        final dashProvider = DashboardProvider(fakeRepo);
+        final fakeSync = FakeCheckInSyncService();
+        final fakeAuth =
+            FakeAuthProvider(); // Organizer (isOwner = true, isStaff = false)
+        final navProvider = NavigationProvider();
 
-      await tester.pumpAndSettle();
+        await dashProvider.loadDashboard();
 
-      // Floating Action Button MUST be absent for organizer accounts
-      expect(find.byType(FloatingActionButton), findsNothing);
-
-      await tester.pumpWidget(const SizedBox());
-      dashProvider.dispose();
-    });
-
-    testWidgets('Staff accounts DO display FloatingActionButton when assigned event exists', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final fakeRepo = FakeDashboardRepository();
-      fakeRepo.eventsList = [
-        EventSummaryModel(
-          id: 2,
-          title: 'Live Wedding',
-          date: DateTime.now(),
-          status: 'live',
-          venueName: 'Grand Royal Hall',
-        ),
-      ];
-      final dashProvider = DashboardProvider(fakeRepo);
-      final fakeSync = FakeCheckInSyncService();
-      final fakeStaffAuth = FakeStaffAuthProvider();
-      final navProvider = NavigationProvider();
-
-      await dashProvider.loadDashboard();
-
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<AuthProvider>.value(value: fakeStaffAuth),
-            ChangeNotifierProvider<DashboardProvider>.value(value: dashProvider),
-            ChangeNotifierProvider<CheckInSyncService>.value(value: fakeSync),
-            ChangeNotifierProvider<NavigationProvider>.value(value: navProvider),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: fakeAuth),
+              ChangeNotifierProvider<DashboardProvider>.value(
+                value: dashProvider,
+              ),
+              ChangeNotifierProvider<CheckInSyncService>.value(value: fakeSync),
+              ChangeNotifierProvider<NavigationProvider>.value(
+                value: navProvider,
+              ),
             ],
-            supportedLocales: [Locale('en'), Locale('ar')],
-            locale: Locale('en'),
-            home: DashboardView(),
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en'), Locale('ar')],
+              locale: Locale('en'),
+              home: DashboardView(),
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // For staff accounts with an event, the scan ticket FAB is present
-      expect(find.text('Scan Ticket'), findsAtLeastNWidgets(1));
+        // Floating Action Button MUST be absent for organizer accounts
+        expect(find.byType(FloatingActionButton), findsNothing);
 
-      await tester.pumpWidget(const SizedBox());
-      dashProvider.dispose();
-    });
+        await tester.pumpWidget(const SizedBox());
+        dashProvider.dispose();
+      },
+    );
+
+    testWidgets(
+      'Staff accounts DO display FloatingActionButton when assigned event exists',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final fakeRepo = FakeDashboardRepository();
+        fakeRepo.eventsList = [
+          EventSummaryModel(
+            id: 2,
+            title: 'Live Wedding',
+            date: DateTime.now(),
+            status: 'live',
+            venueName: 'Grand Royal Hall',
+          ),
+        ];
+        final dashProvider = DashboardProvider(fakeRepo);
+        final fakeSync = FakeCheckInSyncService();
+        final fakeStaffAuth = FakeStaffAuthProvider();
+        final navProvider = NavigationProvider();
+
+        await dashProvider.loadDashboard();
+
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: fakeStaffAuth),
+              ChangeNotifierProvider<DashboardProvider>.value(
+                value: dashProvider,
+              ),
+              ChangeNotifierProvider<CheckInSyncService>.value(value: fakeSync),
+              ChangeNotifierProvider<NavigationProvider>.value(
+                value: navProvider,
+              ),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en'), Locale('ar')],
+              locale: Locale('en'),
+              home: DashboardView(),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // For staff accounts with an event, the scan ticket FAB is present
+        expect(find.text('Scan Ticket'), findsAtLeastNWidgets(1));
+
+        await tester.pumpWidget(const SizedBox());
+        dashProvider.dispose();
+      },
+    );
   });
 }

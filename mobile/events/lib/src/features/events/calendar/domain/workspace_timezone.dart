@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import 'calendar_models.dart';
 
@@ -106,7 +106,9 @@ class WorkspaceTimezone {
           : const TimeOfDay(hour: 23, minute: 59);
 
       // Only add slice if duration > 0 minutes
-      final durationMins = (sliceEnd.hour * 60 + sliceEnd.minute) - (sliceStart.hour * 60 + sliceStart.minute);
+      final durationMins =
+          (sliceEnd.hour * 60 + sliceEnd.minute) -
+          (sliceStart.hour * 60 + sliceStart.minute);
       if (durationMins > 0) {
         slices.add(
           CalendarEventSlice(

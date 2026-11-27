@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../home/presentation/home_screen.dart';
@@ -87,7 +87,10 @@ class _DataReadyGateState extends State<_DataReadyGate> {
     // Tenant Isolation Check: verify whether cached data matches the authenticated tenant
     final currentTenant = authProvider.tenantSlug;
     final cachedTenant = await db.getActiveTenantSlug();
-    if (currentTenant != null && cachedTenant != null && cachedTenant.isNotEmpty && cachedTenant != currentTenant) {
+    if (currentTenant != null &&
+        cachedTenant != null &&
+        cachedTenant.isNotEmpty &&
+        cachedTenant != currentTenant) {
       await syncService.wipeAllAndReset();
     }
 
@@ -117,7 +120,10 @@ class _DataReadyGateState extends State<_DataReadyGate> {
         await syncService.bootstrap();
         final isBootstrappedAfter = await db.isBootstrapComplete();
         final hasDataAfter = await db.hasTier1Data();
-        final success = syncService.status == SyncStateStatus.success || isBootstrappedAfter || hasDataAfter;
+        final success =
+            syncService.status == SyncStateStatus.success ||
+            isBootstrappedAfter ||
+            hasDataAfter;
         if (mounted) {
           setState(() {
             _isDataReady = success;
@@ -145,9 +151,7 @@ class _DataReadyGateState extends State<_DataReadyGate> {
     }
 
     if (!_isDataReady) {
-      return SetupRequiredScreen(
-        onRetrySuccess: () => _checkData(),
-      );
+      return SetupRequiredScreen(onRetrySuccess: () => _checkData());
     }
 
     return widget.child;
@@ -158,7 +162,8 @@ class _OrganizerOnboardingGate extends StatefulWidget {
   const _OrganizerOnboardingGate();
 
   @override
-  State<_OrganizerOnboardingGate> createState() => _OrganizerOnboardingGateState();
+  State<_OrganizerOnboardingGate> createState() =>
+      _OrganizerOnboardingGateState();
 }
 
 class _OrganizerOnboardingGateState extends State<_OrganizerOnboardingGate> {
@@ -171,7 +176,10 @@ class _OrganizerOnboardingGateState extends State<_OrganizerOnboardingGate> {
     super.initState();
     final authProvider = context.read<AuthProvider>();
     final db = context.read<AppDatabase>();
-    final dioClient = DioClient.getInstance(SecureStorageService(), () => authProvider.logout());
+    final dioClient = DioClient.getInstance(
+      SecureStorageService(),
+      () => authProvider.logout(),
+    );
     _onboardingRepo = OnboardingRepository(dioClient, db);
     _checkStatus();
   }
@@ -184,7 +192,10 @@ class _OrganizerOnboardingGateState extends State<_OrganizerOnboardingGate> {
     final currentTenant = authProvider.tenantSlug;
     final cachedTenant = await db.getActiveTenantSlug();
     if (!mounted) return;
-    if (currentTenant != null && cachedTenant != null && cachedTenant.isNotEmpty && cachedTenant != currentTenant) {
+    if (currentTenant != null &&
+        cachedTenant != null &&
+        cachedTenant.isNotEmpty &&
+        cachedTenant != currentTenant) {
       await context.read<SyncService>().wipeAllAndReset();
     }
 

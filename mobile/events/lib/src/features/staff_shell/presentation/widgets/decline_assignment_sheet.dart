@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -33,10 +33,8 @@ class DeclineAssignmentSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => DeclineAssignmentSheet(
-        event: event,
-        assignment: assignment,
-      ),
+      builder: (_) =>
+          DeclineAssignmentSheet(event: event, assignment: assignment),
     );
   }
 
@@ -73,7 +71,9 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
     // Destructive confirmation dialog
     final confirmed = await AppConfirmationDialog.show(
       context,
-      title: isArabic ? 'تأكيد الاعتذار عن الحضور' : 'Confirm Decline Assignment',
+      title: isArabic
+          ? 'تأكيد الاعتذار عن الحضور'
+          : 'Confirm Decline Assignment',
       message: isArabic
           ? 'هل أنت متأكد من الاعتذار؟ ستتم إزالة الفعالية من جدولك وسيتم إشعار المنظم فوراً.'
           : 'Are you sure you want to decline? The event will be removed from your cockpit and your organizer will be notified.',
@@ -99,10 +99,7 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
       await outbox.enqueueMutation(
         endpoint: ApiConstants.eventMyAssignmentDecline(widget.event.id),
         httpMethod: 'POST',
-        payload: {
-          'reason_code': reasonCode,
-          'note': note,
-        },
+        payload: {'reason_code': reasonCode, 'note': note},
       );
 
       // 2. Optimistic local update in Drift SQLite
@@ -164,11 +161,17 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
                 decoration: BoxDecoration(
                   color: colors.warning.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: colors.warning.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: colors.warning.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: colors.warning, size: 22),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: colors.warning,
+                      size: 22,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -223,7 +226,9 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
 
             // Optional note input
             Text(
-              isArabic ? 'ملاحظة إضافية (اختياري)' : 'Additional Note (Optional)',
+              isArabic
+                  ? 'ملاحظة إضافية (اختياري)'
+                  : 'Additional Note (Optional)',
               style: TextStyle(
                 color: colors.textPrimary,
                 fontSize: 13,
@@ -249,15 +254,22 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
           children: [
             Expanded(
               child: OutlinedButton(
-                onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => Navigator.of(context).pop(),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
                   side: BorderSide(color: colors.border),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: Text(
                   isArabic ? 'إلغاء' : 'Cancel',
-                  style: TextStyle(color: colors.textSecondary, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: colors.textSecondary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -268,7 +280,9 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
                 label: isArabic ? 'تأكيد الاعتذار' : 'Submit Decline',
                 variant: AppButtonVariant.destructive,
                 isLoading: _isSubmitting,
-                onPressed: _selectedReason != null && !_isSubmitting ? _handleSubmit : null,
+                onPressed: _selectedReason != null && !_isSubmitting
+                    ? _handleSubmit
+                    : null,
               ),
             ),
           ],
@@ -277,7 +291,11 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
     );
   }
 
-  Widget _buildBlockedSheet(BuildContext context, AppColors colors, bool isArabic) {
+  Widget _buildBlockedSheet(
+    BuildContext context,
+    AppColors colors,
+    bool isArabic,
+  ) {
     return AppKeyboardAwareSheet(
       title: isArabic ? 'تعذر الاعتذار عبر التطبيق' : 'Decline Not Available',
       content: Padding(
@@ -292,7 +310,11 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
                 color: colors.warning.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.info_outline_rounded, color: colors.warning, size: 30),
+              child: Icon(
+                Icons.info_outline_rounded,
+                color: colors.warning,
+                size: 30,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -315,21 +337,33 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
                     label: Text(isArabic ? 'اتصال بالمنظم' : 'Call Organizer'),
                     onPressed: () {
                       Navigator.of(context).pop();
-                      ExternalLauncher.openPhone('0910000000', context: context);
+                      ExternalLauncher.openPhone(
+                        '0910000000',
+                        context: context,
+                      );
                     },
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton.icon(
-                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Colors.white),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                     label: Text(
                       isArabic ? 'واتساب' : 'WhatsApp',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     onPressed: () {
                       Navigator.of(context).pop();
@@ -344,7 +378,9 @@ class _DeclineAssignmentSheetState extends State<DeclineAssignmentSheet> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF25D366),
                       minimumSize: const Size(0, 48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),

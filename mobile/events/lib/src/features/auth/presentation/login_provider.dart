@@ -105,10 +105,12 @@ class LoginProvider extends ChangeNotifier {
       final response = await _authRepository.googleLogin(idToken);
       await _processSuccessfulLogin(response);
     } on AuthException catch (e) {
+      debugPrint('[GOOGLE_SIGN_IN_AUTH_EXCEPTION] ${e.message}');
       _state = LoginState.failure;
       _errorMessage = e.message;
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('[GOOGLE_SIGN_IN_ERROR] $e\n$stackTrace');
       _state = LoginState.failure;
       _errorMessage = "حدث خطأ أثناء تسجيل الدخول عبر Google. يرجى المحاولة لاحقاً.";
       notifyListeners();

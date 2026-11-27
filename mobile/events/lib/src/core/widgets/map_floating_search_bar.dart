@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_back_button.dart';
 import '../theme/app_colors.dart';
@@ -23,7 +23,8 @@ class MapFloatingSearchBar extends StatefulWidget {
     double? lat,
     double? lng,
     CancelToken? cancelToken,
-  })? onSearchPlaces;
+  })?
+  onSearchPlaces;
   final double? biasLatitude;
   final double? biasLongitude;
   final String? placeholder;
@@ -158,8 +159,10 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
         final lng = (coords[0] as num).toDouble();
         final lat = (coords[1] as num).toDouble();
 
-        final name = (props['name'] as String?) ?? (props['street'] as String?) ?? query;
-        final city = (props['city'] as String?) ?? (props['state'] as String?) ?? '';
+        final name =
+            (props['name'] as String?) ?? (props['street'] as String?) ?? query;
+        final city =
+            (props['city'] as String?) ?? (props['state'] as String?) ?? '';
         final country = (props['country'] as String?) ?? '';
 
         final subtitleParts = [
@@ -209,10 +212,15 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = isDark ? AppColors.darkSurface : Colors.white;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
-    final placeholderText = widget.placeholder ??
+    final placeholderText =
+        widget.placeholder ??
         (l10n?.searchVenuesOrPlaces ?? 'Search venues, places or addresses...');
 
     return Padding(
@@ -244,13 +252,20 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
               children: [
                 if (_isExpanded)
                   AppBackButton(
-                    margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
                     onPressed: _collapseSearch,
                   )
                 else
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Icon(Icons.search_rounded, size: 22, color: AppColors.primary),
+                    child: Icon(
+                      Icons.search_rounded,
+                      size: 22,
+                      color: AppColors.primary,
+                    ),
                   ),
 
                 Expanded(
@@ -259,13 +274,22 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
                           controller: _searchCtrl,
                           focusNode: _focusNode,
                           onChanged: _onQueryChanged,
-                          style: TextStyle(fontSize: 14, color: textPrimary, fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: textPrimary,
+                            fontWeight: FontWeight.w500,
+                          ),
                           decoration: InputDecoration(
                             hintText: placeholderText,
-                            hintStyle: TextStyle(fontSize: 13, color: textSecondary),
+                            hintStyle: TextStyle(
+                              fontSize: 13,
+                              color: textSecondary,
+                            ),
                             border: InputBorder.none,
                             isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
                           ),
                         )
                       : InkWell(
@@ -276,7 +300,10 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
                             height: double.infinity,
                             child: Text(
                               placeholderText,
-                              style: TextStyle(fontSize: 13, color: textSecondary),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: textSecondary,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -302,7 +329,11 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
                         color: AppColors.accentVenue.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.location_on_rounded, size: 16, color: AppColors.accentVenue),
+                      child: Icon(
+                        Icons.location_on_rounded,
+                        size: 16,
+                        color: AppColors.accentVenue,
+                      ),
                     ),
                   ),
               ],
@@ -351,30 +382,55 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
                               AppColors.accentVenue,
                               textSecondary,
                             ),
-                            ..._venueResults.map((v) => _buildVenueTile(v, isDark, textPrimary, textSecondary)),
+                            ..._venueResults.map(
+                              (v) => _buildVenueTile(
+                                v,
+                                isDark,
+                                textPrimary,
+                                textSecondary,
+                              ),
+                            ),
                           ],
 
                           // Section: Places & Addresses
                           if (_placeResults.isNotEmpty) ...[
                             _buildSectionHeader(
-                              l10n?.placesAndAddressesSection ?? 'PLACES & ADDRESSES',
+                              l10n?.placesAndAddressesSection ??
+                                  'PLACES & ADDRESSES',
                               Icons.place_rounded,
                               AppColors.primary,
                               textSecondary,
                             ),
-                            ..._placeResults.map((p) => _buildPlaceTile(p, isDark, textPrimary, textSecondary)),
+                            ..._placeResults.map(
+                              (p) => _buildPlaceTile(
+                                p,
+                                isDark,
+                                textPrimary,
+                                textSecondary,
+                              ),
+                            ),
                           ],
 
                           // Empty State
-                          if (_venueResults.isEmpty && _placeResults.isEmpty && !_isLoadingPlaces)
+                          if (_venueResults.isEmpty &&
+                              _placeResults.isEmpty &&
+                              !_isLoadingPlaces)
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 24,
+                                horizontal: 16,
+                              ),
                               child: Center(
                                 child: Text(
                                   _searchCtrl.text.isEmpty
-                                      ? (l10n?.startTypingToSearch ?? 'Start typing to search venues or places')
-                                      : (l10n?.noMatchingPlacesFound ?? 'No matching venues or places found'),
-                                  style: TextStyle(fontSize: 12.5, color: textSecondary),
+                                      ? (l10n?.startTypingToSearch ??
+                                            'Start typing to search venues or places')
+                                      : (l10n?.noMatchingPlacesFound ??
+                                            'No matching venues or places found'),
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -390,7 +446,12 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
     );
   }
 
-  Widget _buildSectionHeader(String title, IconData icon, Color iconColor, Color textColor) {
+  Widget _buildSectionHeader(
+    String title,
+    IconData icon,
+    Color iconColor,
+    Color textColor,
+  ) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
       child: Row(
@@ -411,7 +472,12 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
     );
   }
 
-  Widget _buildVenueTile(VenueModel venue, bool isDark, Color textPrimary, Color textSecondary) {
+  Widget _buildVenueTile(
+    VenueModel venue,
+    bool isDark,
+    Color textPrimary,
+    Color textSecondary,
+  ) {
     final hasLoc = venue.hasLocation;
 
     return ListTile(
@@ -420,7 +486,9 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
       leading: Container(
         padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
-          color: (hasLoc ? AppColors.accentVenue : Colors.grey).withValues(alpha: 0.15),
+          color: (hasLoc ? AppColors.accentVenue : Colors.grey).withValues(
+            alpha: 0.15,
+          ),
           shape: BoxShape.circle,
         ),
         child: Icon(
@@ -431,7 +499,11 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
       ),
       title: Text(
         venue.name,
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+        ),
       ),
       subtitle: Text(
         [
@@ -463,7 +535,12 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
     );
   }
 
-  Widget _buildPlaceTile(MapSearchResultItem place, bool isDark, Color textPrimary, Color textSecondary) {
+  Widget _buildPlaceTile(
+    MapSearchResultItem place,
+    bool isDark,
+    Color textPrimary,
+    Color textSecondary,
+  ) {
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
@@ -473,11 +550,19 @@ class _MapFloatingSearchBarState extends State<MapFloatingSearchBar> {
           color: AppColors.primary.withValues(alpha: 0.12),
           shape: BoxShape.circle,
         ),
-        child: Icon(Icons.location_on_rounded, size: 16, color: AppColors.primary),
+        child: Icon(
+          Icons.location_on_rounded,
+          size: 16,
+          color: AppColors.primary,
+        ),
       ),
       title: Text(
         place.title,
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textPrimary),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+        ),
       ),
       subtitle: Text(
         place.subtitle,

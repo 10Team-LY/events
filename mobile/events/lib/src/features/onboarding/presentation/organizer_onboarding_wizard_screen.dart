@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -119,33 +119,34 @@ class _OrganizerOnboardingWizardScreenState
       isWizardStep: true,
       wizardCurrentStep: 0,
       wizardTotalSteps: provider.totalSteps,
-      onCustomCreate: ({
-        required String name,
-        required String address,
-        required double latitude,
-        required double longitude,
-        String? city,
-        int? capacity,
-        String? contactPhone,
-        String? placeId,
-        String? mapsSourceUrl,
-        String locationSource = 'pin',
-        String? description,
-      }) {
-        return provider.submitVenue(
-          name: name,
-          address: address,
-          latitude: latitude,
-          longitude: longitude,
-          city: city,
-          capacity: capacity,
-          contactPhone: contactPhone,
-          placeId: placeId,
-          mapsSourceUrl: mapsSourceUrl,
-          locationSource: locationSource,
-          description: description,
-        );
-      },
+      onCustomCreate:
+          ({
+            required String name,
+            required String address,
+            required double latitude,
+            required double longitude,
+            String? city,
+            int? capacity,
+            String? contactPhone,
+            String? placeId,
+            String? mapsSourceUrl,
+            String locationSource = 'pin',
+            String? description,
+          }) {
+            return provider.submitVenue(
+              name: name,
+              address: address,
+              latitude: latitude,
+              longitude: longitude,
+              city: city,
+              capacity: capacity,
+              contactPhone: contactPhone,
+              placeId: placeId,
+              mapsSourceUrl: mapsSourceUrl,
+              locationSource: locationSource,
+              description: description,
+            );
+          },
     );
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/providers/auth_provider.dart';
@@ -8,10 +8,7 @@ import 'package:events/src/features/home/data/models/venue_model.dart';
 class VenueScheduleDialog extends StatelessWidget {
   final VenueModel venue;
 
-  const VenueScheduleDialog({
-    super.key,
-    required this.venue,
-  });
+  const VenueScheduleDialog({super.key, required this.venue});
 
   static Future<void> show(BuildContext context, VenueModel venue) {
     return showModalBottomSheet(
@@ -30,8 +27,12 @@ class VenueScheduleDialog extends StatelessWidget {
     final isOwner = context.read<AuthProvider>().isOwner;
 
     final sheetBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
     final venueColor = context.venueColor(venue.id);
 
     return Container(
@@ -61,7 +62,10 @@ class VenueScheduleDialog extends StatelessWidget {
                 Container(
                   width: 10,
                   height: 10,
-                  decoration: BoxDecoration(color: venueColor, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: venueColor,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -78,7 +78,9 @@ class WizardStepScaffold extends StatelessWidget {
             const SizedBox(height: 8),
             // Step counter
             Text(
-              isRtl ? 'الخطوة ${currentStep + 1} من $totalSteps' : 'Step ${currentStep + 1} of $totalSteps',
+              isRtl
+                  ? 'الخطوة ${currentStep + 1} من $totalSteps'
+                  : 'Step ${currentStep + 1} of $totalSteps',
               style: TextStyle(
                 fontFamily: AppTypography.fontFamily,
                 fontSize: 14,
@@ -123,7 +125,10 @@ class WizardStepScaffold extends StatelessWidget {
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(
-                            alpha: Theme.of(context).brightness == Brightness.dark ? 0.35 : 0.05,
+                            alpha:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? 0.35
+                                : 0.05,
                           ),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
@@ -156,7 +161,9 @@ class WizardStepScaffold extends StatelessWidget {
                           AppButton(
                             label: primaryButtonLabel,
                             isLoading: isPrimaryLoading,
-                            onPressed: isPrimaryDisabled ? null : onPrimaryPressed,
+                            onPressed: isPrimaryDisabled
+                                ? null
+                                : onPrimaryPressed,
                           ),
                         ],
 
@@ -165,9 +172,12 @@ class WizardStepScaffold extends StatelessWidget {
                           const SizedBox(height: 10),
                           Center(
                             child: TextButton(
-                              onPressed: isPrimaryLoading ? null : onSkipPressed,
+                              onPressed: isPrimaryLoading
+                                  ? null
+                                  : onSkipPressed,
                               child: Text(
-                                skipButtonLabel ?? (isRtl ? 'تخطي الآن' : 'Skip for now'),
+                                skipButtonLabel ??
+                                    (isRtl ? 'تخطي الآن' : 'Skip for now'),
                                 style: TextStyle(
                                   color: colors.textSecondary,
                                   fontSize: 14,
@@ -183,9 +193,14 @@ class WizardStepScaffold extends StatelessWidget {
                           const SizedBox(height: 6),
                           Center(
                             child: TextButton(
-                              onPressed: isPrimaryLoading ? null : onSaveDraftAndExit,
+                              onPressed: isPrimaryLoading
+                                  ? null
+                                  : onSaveDraftAndExit,
                               child: Text(
-                                saveDraftLabel ?? (isRtl ? 'حفظ كمسودة وخروج' : 'Save draft and exit'),
+                                saveDraftLabel ??
+                                    (isRtl
+                                        ? 'حفظ كمسودة وخروج'
+                                        : 'Save draft and exit'),
                                 style: TextStyle(
                                   color: colors.textSecondary,
                                   fontSize: 13,

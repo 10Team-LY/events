@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class EventoBackground extends StatelessWidget {
@@ -11,18 +11,26 @@ class EventoBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0F172A) : Colors.white;
-    
-    final pinkColors = isDark 
-        ? [const Color(0xFF4C1D95), const Color(0x004C1D95)] 
+
+    final pinkColors = isDark
+        ? [const Color(0xFF4C1D95), const Color(0x004C1D95)]
         : [const Color(0xFFFFCCD5), const Color(0x00FFCCD5)];
 
-    final blueColors = isDark 
-        ? [const Color(0xFF0369A1), const Color(0x000369A1)] 
+    final blueColors = isDark
+        ? [const Color(0xFF0369A1), const Color(0x000369A1)]
         : [const Color(0xFFBAE6FD), const Color(0x00BAE6FD)];
 
-    final peachColors = isDark 
-        ? [const Color(0xFF831843), const Color(0xFF581C87), const Color(0x00831843)] 
-        : [const Color(0xFFFFE4A0), const Color(0xFFFFC5B2), const Color(0x00FFE4A0)];
+    final peachColors = isDark
+        ? [
+            const Color(0xFF831843),
+            const Color(0xFF581C87),
+            const Color(0x00831843),
+          ]
+        : [
+            const Color(0xFFFFE4A0),
+            const Color(0xFFFFC5B2),
+            const Color(0x00FFE4A0),
+          ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -43,9 +51,7 @@ class EventoBackground extends StatelessWidget {
                 height: 320,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: pinkColors,
-                  ),
+                  gradient: RadialGradient(colors: pinkColors),
                 ),
               ),
             ),
@@ -59,9 +65,7 @@ class EventoBackground extends StatelessWidget {
                 height: 250,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: blueColors,
-                  ),
+                  gradient: RadialGradient(colors: blueColors),
                 ),
               ),
             ),

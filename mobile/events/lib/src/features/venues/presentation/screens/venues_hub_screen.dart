@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -43,7 +43,8 @@ class _VenuesHubContent extends StatefulWidget {
 
 class _VenuesHubContentState extends State<_VenuesHubContent> {
   final MapVenuesLayerController _layerController = MapVenuesLayerController();
-  final DraggableScrollableController _sheetController = DraggableScrollableController();
+  final DraggableScrollableController _sheetController =
+      DraggableScrollableController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
 
@@ -118,7 +119,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
     await venuesProv.loadVenues();
     if (!mounted) return;
 
-    await _layerController.updateVenues(venuesProv.filteredVenues, forceRecreate: true);
+    await _layerController.updateVenues(
+      venuesProv.filteredVenues,
+      forceRecreate: true,
+    );
 
     if (created.hasLocation && _mapController != null && mounted) {
       _layerController.selectVenue(created.id, animateCamera: true);
@@ -139,7 +143,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
     await venuesProv.loadVenues();
     if (!mounted) return;
 
-    await _layerController.updateVenues(venuesProv.filteredVenues, forceRecreate: true);
+    await _layerController.updateVenues(
+      venuesProv.filteredVenues,
+      forceRecreate: true,
+    );
 
     if (updated.hasLocation && _mapController != null && mounted) {
       _layerController.selectVenue(updated.id, animateCamera: true);
@@ -163,7 +170,9 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
       }
 
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
 
       if (_mapController != null && mounted) {
@@ -191,9 +200,7 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(l10n.venueInUseTitle),
-          content: Text(
-            l10n.venueInUseDesc(venue.name, venue.eventsCount),
-          ),
+          content: Text(l10n.venueInUseDesc(venue.name, venue.eventsCount)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -244,7 +251,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
       if (success && mounted) {
         AppToast.success(context, l10n.venueDeletedToast);
       } else if (mounted) {
-        AppToast.error(context, venuesProvider.errorMessage ?? l10n.deleteVenueFailed);
+        AppToast.error(
+          context,
+          venuesProvider.errorMessage ?? l10n.deleteVenueFailed,
+        );
       }
     }
   }
@@ -253,7 +263,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
     final venuesProvider = context.read<VenuesProvider>();
     final l10n = AppLocalizations.of(context)!;
     final newActiveState = !venue.isActive;
-    final success = await venuesProvider.setVenueActive(venue.id, newActiveState);
+    final success = await venuesProvider.setVenueActive(
+      venue.id,
+      newActiveState,
+    );
     if (success && mounted) {
       AppToast.success(
         context,
@@ -297,7 +310,9 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
         color: _isSearchOpen ? AppColors.accentVenue : textPrimary,
         size: 24,
       ),
-      tooltip: _isSearchOpen ? l10n.closeSearchTooltip : l10n.searchVenuesTooltip,
+      tooltip: _isSearchOpen
+          ? l10n.closeSearchTooltip
+          : l10n.searchVenuesTooltip,
       onPressed: () {
         setState(() {
           _isSearchOpen = !_isSearchOpen;
@@ -326,9 +341,7 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             const SyncFreshnessSubtitle(),
           ],
         ),
-        actions: [
-          searchButton,
-        ],
+        actions: [searchButton],
       ),
       body: Stack(
         children: [
@@ -337,7 +350,8 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             behavior: HitTestBehavior.translucent,
             onPointerDown: (_) => _minimizeSheet(),
             child: AppMapView(
-              initialTarget: (selectedVenue != null && selectedVenue.hasLocation)
+              initialTarget:
+                  (selectedVenue != null && selectedVenue.hasLocation)
                   ? LatLng(selectedVenue.latitude!, selectedVenue.longitude!)
                   : MapConfig.defaultCenter,
               initialZoom: 11.0,
@@ -391,7 +405,8 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                   child: AppFilterBar(
                     children: [
                       _buildFilterChip(
-                        label: '${l10n.allFilter} (${venuesProvider.allVenues.length})',
+                        label:
+                            '${l10n.allFilter} (${venuesProvider.allVenues.length})',
                         filter: VenuesFilter.all,
                         current: venuesProvider.currentFilter,
                         onSelected: venuesProvider.setFilter,
@@ -437,19 +452,34 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                 ),
 
                 // Missing Location Banner inside dropdown
-                if (unlocatedCount > 0 && venuesProvider.currentFilter != VenuesFilter.needsLocation)
+                if (unlocatedCount > 0 &&
+                    venuesProvider.currentFilter != VenuesFilter.needsLocation)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
-                        color: (isDark ? Colors.amber.shade900 : Colors.amber.shade50).withValues(alpha: 0.90),
+                        color:
+                            (isDark
+                                    ? Colors.amber.shade900
+                                    : Colors.amber.shade50)
+                                .withValues(alpha: 0.90),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.amber.shade600, width: 0.8),
+                        border: Border.all(
+                          color: Colors.amber.shade600,
+                          width: 0.8,
+                        ),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.warning_amber_rounded, size: 16, color: Colors.amber.shade700),
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            size: 16,
+                            color: Colors.amber.shade700,
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -457,12 +487,16 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
+                                color: isDark
+                                    ? Colors.amber.shade200
+                                    : Colors.amber.shade900,
                               ),
                             ),
                           ),
                           InkWell(
-                            onTap: () => venuesProvider.setFilter(VenuesFilter.needsLocation),
+                            onTap: () => venuesProvider.setFilter(
+                              VenuesFilter.needsLocation,
+                            ),
                             child: Text(
                               l10n.showMoreBtn,
                               style: TextStyle(
@@ -494,7 +528,8 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildQuickChip(
-                        label: '${l10n.allFilter} (${venuesProvider.allVenues.length})',
+                        label:
+                            '${l10n.allFilter} (${venuesProvider.allVenues.length})',
                         filter: VenuesFilter.all,
                         current: venuesProvider.currentFilter,
                         onSelected: venuesProvider.setFilter,
@@ -539,7 +574,9 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                   return Container(
                     decoration: BoxDecoration(
                       color: sheetBg,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
                       border: Border(top: BorderSide(color: borderCol)),
                       boxShadow: [
                         BoxShadow(
@@ -556,10 +593,13 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                           behavior: HitTestBehavior.opaque,
                           onVerticalDragUpdate: (details) {
                             if (!_sheetController.isAttached) return;
-                            final screenHeight = MediaQuery.of(context).size.height;
+                            final screenHeight = MediaQuery.of(
+                              context,
+                            ).size.height;
                             if (screenHeight <= 0) return;
                             final delta = -details.primaryDelta! / screenHeight;
-                            final newSize = (_sheetController.size + delta).clamp(0.10, 0.85);
+                            final newSize = (_sheetController.size + delta)
+                                .clamp(0.10, 0.85);
                             _sheetController.jumpTo(newSize);
                           },
                           onVerticalDragEnd: (details) {
@@ -637,7 +677,8 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                                   vertical: isVeryCompact ? 1 : 2,
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Row(
                                       children: [
@@ -661,21 +702,28 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                                     Row(
                                       children: [
                                         Text(
-                                          _sheetController.isAttached && _sheetController.size > 0.3
+                                          _sheetController.isAttached &&
+                                                  _sheetController.size > 0.3
                                               ? l10n.dragDownToViewMap
                                               : l10n.dragUpForList,
                                           style: TextStyle(
                                             fontSize: 10.5,
-                                            color: textSecondary.withValues(alpha: 0.7),
+                                            color: textSecondary.withValues(
+                                              alpha: 0.7,
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 4),
                                         Icon(
-                                          _sheetController.isAttached && _sheetController.size > 0.3
-                                              ? Icons.keyboard_arrow_down_rounded
+                                          _sheetController.isAttached &&
+                                                  _sheetController.size > 0.3
+                                              ? Icons
+                                                    .keyboard_arrow_down_rounded
                                               : Icons.keyboard_arrow_up_rounded,
                                           size: 15,
-                                          color: textSecondary.withValues(alpha: 0.7),
+                                          color: textSecondary.withValues(
+                                            alpha: 0.7,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -688,7 +736,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                         if (!isVeryCompact) ...[
                           Divider(height: 1, thickness: 1, color: borderCol),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 7,
+                            ),
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
@@ -716,82 +767,117 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                               ),
                             ),
                           ),
-                          Divider(height: 1, thickness: 0.5, color: borderCol.withValues(alpha: 0.4)),
+                          Divider(
+                            height: 1,
+                            thickness: 0.5,
+                            color: borderCol.withValues(alpha: 0.4),
+                          ),
                         ],
 
                         // Scrollable Venues ListView or Resilient Empty State
                         Expanded(
-                      child: filteredVenues.isEmpty
-                          ? ListView(
-                              controller: scrollController,
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                              children: [
-                                AppEmptyState(
-                                  icon: Icons.apartment_rounded,
-                                  title: l10n.noVenuesFoundTitle,
-                                  description: venuesProvider.allVenues.isEmpty
-                                      ? l10n.createFirstVenueDesc
-                                      : l10n.noVenuesFoundDesc,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  actionLabel: venuesProvider.allVenues.isEmpty
-                                      ? l10n.newVenue
-                                      : l10n.clearFilter,
-                                  onAction: venuesProvider.allVenues.isEmpty
-                                      ? () async {
-                                          final created = await VenueFormScreen.push(context);
-                                          await _handleVenueCreated(created);
+                          child: filteredVenues.isEmpty
+                              ? ListView(
+                                  controller: scrollController,
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    24,
+                                  ),
+                                  children: [
+                                    AppEmptyState(
+                                      icon: Icons.apartment_rounded,
+                                      title: l10n.noVenuesFoundTitle,
+                                      description:
+                                          venuesProvider.allVenues.isEmpty
+                                          ? l10n.createFirstVenueDesc
+                                          : l10n.noVenuesFoundDesc,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 8,
+                                      ),
+                                      actionLabel:
+                                          venuesProvider.allVenues.isEmpty
+                                          ? l10n.newVenue
+                                          : l10n.clearFilter,
+                                      onAction: venuesProvider.allVenues.isEmpty
+                                          ? () async {
+                                              final created =
+                                                  await VenueFormScreen.push(
+                                                    context,
+                                                  );
+                                              await _handleVenueCreated(
+                                                created,
+                                              );
+                                            }
+                                          : () {
+                                              _searchController.clear();
+                                              venuesProvider.setSearchQuery('');
+                                              venuesProvider.setFilter(
+                                                VenuesFilter.all,
+                                              );
+                                            },
+                                    ),
+                                  ],
+                                )
+                              : ListView.separated(
+                                  controller: scrollController,
+                                  padding: EdgeInsets.fromLTRB(
+                                    12,
+                                    0,
+                                    12,
+                                    venuesProvider.isMultiSelectMode ? 80 : 24,
+                                  ),
+                                  itemCount: filteredVenues.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 4),
+                                  itemBuilder: (ctx, index) {
+                                    final v = filteredVenues[index];
+                                    final isVenueSelected =
+                                        venuesProvider.isMultiSelectMode
+                                        ? venuesProvider.isVenueSelected(v.id)
+                                        : selectedVenue?.id == v.id;
+                                    return VenueListItem(
+                                      venue: v,
+                                      isSelected: isVenueSelected,
+                                      isMultiSelectMode:
+                                          venuesProvider.isMultiSelectMode,
+                                      onTap: () {
+                                        if (venuesProvider.isMultiSelectMode) {
+                                          venuesProvider.toggleSelection(v.id);
+                                        } else {
+                                          _onVenueSelected(v);
                                         }
-                                      : () {
-                                          _searchController.clear();
-                                          venuesProvider.setSearchQuery('');
-                                          venuesProvider.setFilter(VenuesFilter.all);
-                                        },
+                                      },
+                                      onLongPress: () {
+                                        HapticFeedback.mediumImpact();
+                                        if (venuesProvider.isMultiSelectMode) {
+                                          venuesProvider.toggleSelection(v.id);
+                                        } else {
+                                          venuesProvider.startSelection(v.id);
+                                        }
+                                      },
+                                      onEdit: () async {
+                                        final updated =
+                                            await VenueFormScreen.push(
+                                              context,
+                                              venue: v,
+                                            );
+                                        await _handleVenueUpdated(updated);
+                                      },
+                                      onArchiveToggle: () =>
+                                          _handleArchiveToggle(v),
+                                      onDelete: () => _handleDeleteVenue(v),
+                                    );
+                                  },
                                 ),
-                              ],
-                            )
-                          : ListView.separated(
-                              controller: scrollController,
-                              padding: EdgeInsets.fromLTRB(12, 0, 12, venuesProvider.isMultiSelectMode ? 80 : 24),
-                              itemCount: filteredVenues.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: 4),
-                              itemBuilder: (ctx, index) {
-                                final v = filteredVenues[index];
-                                final isVenueSelected = venuesProvider.isMultiSelectMode
-                                    ? venuesProvider.isVenueSelected(v.id)
-                                    : selectedVenue?.id == v.id;
-                                return VenueListItem(
-                                  venue: v,
-                                  isSelected: isVenueSelected,
-                                  isMultiSelectMode: venuesProvider.isMultiSelectMode,
-                                  onTap: () {
-                                    if (venuesProvider.isMultiSelectMode) {
-                                      venuesProvider.toggleSelection(v.id);
-                                    } else {
-                                      _onVenueSelected(v);
-                                    }
-                                  },
-                                  onLongPress: () {
-                                    HapticFeedback.mediumImpact();
-                                    if (venuesProvider.isMultiSelectMode) {
-                                      venuesProvider.toggleSelection(v.id);
-                                    } else {
-                                      venuesProvider.startSelection(v.id);
-                                    }
-                                  },
-                                  onEdit: () async {
-                                    final updated = await VenueFormScreen.push(context, venue: v);
-                                    await _handleVenueUpdated(updated);
-                                  },
-                                  onArchiveToggle: () => _handleArchiveToggle(v),
-                                  onDelete: () => _handleDeleteVenue(v),
-                                );
-                              },
-                            ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              );
+                  );
                 },
               );
             },
@@ -802,7 +888,9 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
             right: 16,
-            bottom: (_isFabVisible && filteredVenues.isNotEmpty) ? fabBottom + 65.0 : fabBottom,
+            bottom: (_isFabVisible && filteredVenues.isNotEmpty)
+                ? fabBottom + 65.0
+                : fabBottom,
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 200),
               opacity: (_isFabVisible && !isKeyboardOpen) ? 1.0 : 0.0,
@@ -813,7 +901,9 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                   children: [
                     // My Location (GPS)
                     _buildMapFab(
-                      icon: _isLocating ? Icons.hourglass_top_rounded : Icons.my_location_rounded,
+                      icon: _isLocating
+                          ? Icons.hourglass_top_rounded
+                          : Icons.my_location_rounded,
                       tooltip: l10n.myLocationTooltip,
                       onPressed: _locateUser,
                       isDark: isDark,
@@ -873,7 +963,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
                     icon: const Icon(Icons.add_location_alt_rounded, size: 20),
                     label: Text(
                       l10n.newVenue,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ),
@@ -886,7 +979,12 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
               left: 16,
               right: 16,
               bottom: MediaQuery.of(context).padding.bottom + 16,
-              child: _buildVenuesMultiSelectBar(context, venuesProvider, colors, l10n),
+              child: _buildVenuesMultiSelectBar(
+                context,
+                venuesProvider,
+                colors,
+                l10n,
+              ),
             ),
         ],
       ),
@@ -924,7 +1022,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
             onPressed: venuesProv.selectAll,
             child: Text(
               l10n.selectAllBtn,
-              style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: colors.accent,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(width: 4),
@@ -994,7 +1095,10 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
       _layerController.updateVenues(venuesProv.filteredVenues);
       AppToast.success(context, l10n.venuesDeletedSuccess);
     } else {
-      AppToast.error(context, venuesProv.errorMessage ?? l10n.deleteVenueFailed);
+      AppToast.error(
+        context,
+        venuesProv.errorMessage ?? l10n.deleteVenueFailed,
+      );
     }
   }
 
@@ -1005,7 +1109,9 @@ class _VenuesHubContentState extends State<_VenuesHubContent> {
     required bool isDark,
   }) {
     final bgColor = isDark ? AppColors.darkSurface : Colors.white;
-    final fgColor = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final fgColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
 
     return Material(
       color: bgColor,

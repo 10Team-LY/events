@@ -50,7 +50,7 @@ dependencies:
   flutter_svg: ^2.3.0
   drift: ^2.24.0
   drift_flutter: ^0.2.0
-  mobile_scanner: ^6.0.4
+  mobile_scanner: ^7.5.0
   connectivity_plus: ^6.1.1
   url_launcher: ^6.3.1
   maplibre_gl: ^0.27.1
@@ -66,6 +66,8 @@ dependencies:
   uuid: ^4.5.1
 
 
+  cupertino_ui: any
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -26,7 +26,8 @@ COPY ./app /app
 COPY .env /app/.env
 COPY entrypoint.sh /entrypoint.sh
 COPY migrate_entrypoint.sh /migrate_entrypoint.sh
-RUN chmod +x /entrypoint.sh /migrate_entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh /migrate_entrypoint.sh && \
+    chmod +x /entrypoint.sh /migrate_entrypoint.sh
 
 EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../theme/app_colors.dart';
@@ -40,7 +40,9 @@ class ConnectivityGate {
       return true;
     }
 
-    final monitor = monitorOverride ?? Provider.of<ConnectivityMonitor>(context, listen: false);
+    final monitor =
+        monitorOverride ??
+        Provider.of<ConnectivityMonitor>(context, listen: false);
 
     // 2. Online-only actions
     if (policy == ActionPolicy.onlineOnly) {
@@ -191,10 +193,7 @@ class OnlineOnlyButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.warning,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: colors.surface,
-                  width: 2,
-                ),
+                border: Border.all(color: colors.surface, width: 2),
                 boxShadow: [
                   BoxShadow(
                     color: colors.scrim.withValues(alpha: 0.15),

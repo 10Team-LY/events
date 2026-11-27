@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/features/guests/data/models/guest_model.dart';
 
@@ -26,7 +26,9 @@ class GuestDragChip extends StatelessWidget {
         color: isLocked ? colors.surfaceSunken : colors.surfaceRaised,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isLocked ? colors.accent.withValues(alpha: 0.6) : colors.border,
+          color: isLocked
+              ? colors.accent.withValues(alpha: 0.6)
+              : colors.border,
           width: isLocked ? 1.5 : 1,
         ),
       ),
@@ -38,7 +40,11 @@ class GuestDragChip extends StatelessWidget {
             backgroundColor: colors.accent.withValues(alpha: 0.2),
             child: Text(
               guest.initials,
-              style: TextStyle(color: colors.accent, fontSize: 9, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: colors.accent,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(width: 6),
@@ -59,7 +65,11 @@ class GuestDragChip extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               '+${guest.isAccepted ? guest.confirmedCompanions : guest.allowedCompanions}',
-              style: TextStyle(color: colors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
           const SizedBox(width: 4),
@@ -70,7 +80,9 @@ class GuestDragChip extends StatelessWidget {
               child: Icon(
                 isLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
                 size: 13,
-                color: isLocked ? colors.accent : colors.textSecondary.withValues(alpha: 0.5),
+                color: isLocked
+                    ? colors.accent
+                    : colors.textSecondary.withValues(alpha: 0.5),
               ),
             ),
           ),
@@ -85,7 +97,11 @@ class GuestDragChip extends StatelessWidget {
                 value: 'move',
                 child: Row(
                   children: [
-                    Icon(Icons.drive_file_move_outlined, size: 16, color: colors.textPrimary),
+                    Icon(
+                      Icons.drive_file_move_outlined,
+                      size: 16,
+                      color: colors.textPrimary,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       isRtl ? 'نقل إلى طاولة...' : 'Move to table...',
@@ -98,7 +114,11 @@ class GuestDragChip extends StatelessWidget {
                 value: 'toggle_lock',
                 child: Row(
                   children: [
-                    Icon(isLocked ? Icons.lock_open_rounded : Icons.lock_rounded, size: 16, color: colors.textPrimary),
+                    Icon(
+                      isLocked ? Icons.lock_open_rounded : Icons.lock_rounded,
+                      size: 16,
+                      color: colors.textPrimary,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       isLocked
@@ -152,10 +172,7 @@ class GuestDragChip extends StatelessWidget {
           ),
         ),
       ),
-      childWhenDragging: Opacity(
-        opacity: 0.3,
-        child: chipContent,
-      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: chipContent),
       child: chipContent,
     );
   }

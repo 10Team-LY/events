@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/constants/app_navigation_constants.dart';
@@ -75,7 +75,8 @@ class _GuestsViewState extends State<GuestsView> {
     }
 
     // Pagination trigger
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       context.read<DirectoryGuestsProvider>().loadMore();
     }
   }
@@ -90,11 +91,7 @@ class _GuestsViewState extends State<GuestsView> {
 
     // Staff accounts are completely restricted from global directory
     if (authProvider.isStaff) {
-      return const Scaffold(
-        body: Center(
-          child: Text('Access Denied'),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text('Access Denied')));
     }
 
     final scaffoldBg = context.colors.background;
@@ -108,144 +105,154 @@ class _GuestsViewState extends State<GuestsView> {
     return ShellInsets(
       data: insets,
       child: Scaffold(
-      backgroundColor: scaffoldBg,
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n?.guestsTitle ?? 'قائمة الضيوف',
-              style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
-            ),
-            const SyncFreshnessSubtitle(),
-          ],
-        ),
-        backgroundColor: cardBg,
-        foregroundColor: textPrimary,
-        elevation: 0,
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: Icon(
-              _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
-              color: _isSearchOpen ? const Color(0xFF8B6BF7) : textPrimary,
-              size: 24,
-            ),
-            tooltip: l10n?.searchGuestsHint ?? 'بحث في الضيوف',
-            onPressed: () {
-              setState(() {
-                _isSearchOpen = !_isSearchOpen;
-                if (_isSearchOpen) {
-                  _searchFocusNode.requestFocus();
-                } else {
-                  _searchController.clear();
-                  dirProv.setSearchQuery('');
-                }
-              });
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.folder_shared_outlined),
-            tooltip: l10n?.groupsTitle ?? 'المجموعات',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const GroupsScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.file_download_outlined),
-            tooltip: l10n?.exportCsvAction ?? 'تصدير CSV',
-            onPressed: () async {
-              try {
-                await dirProv.exportCsv();
-                if (context.mounted) {
-                  AppToast.success(
-                    context,
-                    l10n?.exportCsvSuccess ?? 'تم تصدير ملف الضيوف بنجاح',
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  AppToast.error(context, ApiErrorParser.parse(e));
-                }
-              }
-            },
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Column(
+        backgroundColor: scaffoldBg,
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // 1. Group Filter Pills
-              _buildGroupPills(context, dirProv),
-
-              // 2. Contact List
-              Expanded(
-                child: AppPullToRefresh(
-                  onRefresh: dirProv.refresh,
-                  child: _buildBody(context, dirProv, isDark),
+              Text(
+                l10n?.guestsTitle ?? 'قائمة الضيوف',
+                style: TextStyle(
+                  color: textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
                 ),
               ),
+              const SyncFreshnessSubtitle(),
             ],
           ),
-
-          // 3. Animated Search Bar (identical to Venues page)
-          AppDropdownSearchBar(
-            controller: _searchController,
-            focusNode: _searchFocusNode,
-            isOpen: _isSearchOpen,
-            hintText: l10n?.searchGuestsHint ?? 'البحث بالاسم أو رقم الجوال...',
-            onChanged: (val) {
-              dirProv.setSearchQuery(val);
-            },
-            onClear: () {
-              _searchController.clear();
-              dirProv.setSearchQuery('');
-            },
-            onCollapse: () {
-              setState(() {
-                _isSearchOpen = false;
-                _searchFocusNode.unfocus();
-              });
-            },
-          ),
-
-          // 5. Multi-Select Bottom Action Bar
-          if (dirProv.isMultiSelectMode)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: AppNavigationConstants.getFloatingBottomOffset(
-                context,
-                hasBottomNav: true,
+          backgroundColor: cardBg,
+          foregroundColor: textPrimary,
+          elevation: 0,
+          centerTitle: false,
+          actions: [
+            IconButton(
+              icon: Icon(
+                _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
+                color: _isSearchOpen ? const Color(0xFF8B6BF7) : textPrimary,
+                size: 24,
               ),
-              child: _buildMultiSelectBar(context, dirProv),
-            ),
-        ],
-      ),
-      floatingActionButton: (!dirProv.isMultiSelectMode && dirProv.guests.isNotEmpty)
-          ? AppFloatingActionButton.extended(
-              heroTag: 'guests_view_fab',
-              label: l10n?.addGuestsBtn ?? 'إضافة ضيوف',
-              icon: const Icon(Icons.person_add_rounded),
-              isExtended: _isFabExpanded,
+              tooltip: l10n?.searchGuestsHint ?? 'بحث في الضيوف',
               onPressed: () {
-                AddGuestsSheet.show(
-                  context,
-                  onGuestsAdded: () => context.read<DirectoryGuestsProvider>().refresh(),
-                );
+                setState(() {
+                  _isSearchOpen = !_isSearchOpen;
+                  if (_isSearchOpen) {
+                    _searchFocusNode.requestFocus();
+                  } else {
+                    _searchController.clear();
+                    dirProv.setSearchQuery('');
+                  }
+                });
               },
-            )
-          : null,
-      floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
+            ),
+            IconButton(
+              icon: const Icon(Icons.folder_shared_outlined),
+              tooltip: l10n?.groupsTitle ?? 'المجموعات',
+              onPressed: () {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const GroupsScreen()));
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.file_download_outlined),
+              tooltip: l10n?.exportCsvAction ?? 'تصدير CSV',
+              onPressed: () async {
+                try {
+                  await dirProv.exportCsv();
+                  if (context.mounted) {
+                    AppToast.success(
+                      context,
+                      l10n?.exportCsvSuccess ?? 'تم تصدير ملف الضيوف بنجاح',
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    AppToast.error(context, ApiErrorParser.parse(e));
+                  }
+                }
+              },
+            ),
+          ],
+        ),
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                // 1. Group Filter Pills
+                _buildGroupPills(context, dirProv),
+
+                // 2. Contact List
+                Expanded(
+                  child: AppPullToRefresh(
+                    onRefresh: dirProv.refresh,
+                    child: _buildBody(context, dirProv, isDark),
+                  ),
+                ),
+              ],
+            ),
+
+            // 3. Animated Search Bar (identical to Venues page)
+            AppDropdownSearchBar(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              isOpen: _isSearchOpen,
+              hintText:
+                  l10n?.searchGuestsHint ?? 'البحث بالاسم أو رقم الجوال...',
+              onChanged: (val) {
+                dirProv.setSearchQuery(val);
+              },
+              onClear: () {
+                _searchController.clear();
+                dirProv.setSearchQuery('');
+              },
+              onCollapse: () {
+                setState(() {
+                  _isSearchOpen = false;
+                  _searchFocusNode.unfocus();
+                });
+              },
+            ),
+
+            // 5. Multi-Select Bottom Action Bar
+            if (dirProv.isMultiSelectMode)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: AppNavigationConstants.getFloatingBottomOffset(
+                  context,
+                  hasBottomNav: true,
+                ),
+                child: _buildMultiSelectBar(context, dirProv),
+              ),
+          ],
+        ),
+        floatingActionButton:
+            (!dirProv.isMultiSelectMode && dirProv.guests.isNotEmpty)
+            ? AppFloatingActionButton.extended(
+                heroTag: 'guests_view_fab',
+                label: l10n?.addGuestsBtn ?? 'إضافة ضيوف',
+                icon: const Icon(Icons.person_add_rounded),
+                isExtended: _isFabExpanded,
+                onPressed: () {
+                  AddGuestsSheet.show(
+                    context,
+                    onGuestsAdded: () =>
+                        context.read<DirectoryGuestsProvider>().refresh(),
+                  );
+                },
+              )
+            : null,
+        floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
       ),
     );
   }
 
-  Widget _buildGroupPills(BuildContext context, DirectoryGuestsProvider dirProv) {
+  Widget _buildGroupPills(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+  ) {
     final l10n = AppLocalizations.of(context);
 
     final chips = <Widget>[
@@ -262,10 +269,7 @@ class _GuestsViewState extends State<GuestsView> {
         AppFilterChip(
           label: group.name,
           count: group.memberCount,
-          avatar: CircleAvatar(
-            radius: 4,
-            backgroundColor: group.displayColor,
-          ),
+          avatar: CircleAvatar(radius: 4, backgroundColor: group.displayColor),
           isSelected: dirProv.selectedGroupId == group.id,
           onTap: () => dirProv.setSelectedGroup(
             dirProv.selectedGroupId == group.id ? null : group.id,
@@ -277,9 +281,9 @@ class _GuestsViewState extends State<GuestsView> {
         label: l10n?.addGroup ?? 'مجموعة جديدة',
         icon: Icons.add_rounded,
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const GroupsScreen()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const GroupsScreen()));
         },
       ),
     ];
@@ -290,24 +294,33 @@ class _GuestsViewState extends State<GuestsView> {
     );
   }
 
-  Widget _buildBody(BuildContext context, DirectoryGuestsProvider dirProv, bool isDark) {
+  Widget _buildBody(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+    bool isDark,
+  ) {
     final l10n = AppLocalizations.of(context);
 
     if (dirProv.isLoading && dirProv.guests.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     if (dirProv.guests.isEmpty) {
-      final isFiltered = dirProv.searchQuery.isNotEmpty || dirProv.selectedGroupId != null;
+      final isFiltered =
+          dirProv.searchQuery.isNotEmpty || dirProv.selectedGroupId != null;
       return AppEmptyState(
-        icon: isFiltered ? Icons.filter_alt_off_rounded : Icons.contacts_outlined,
+        icon: isFiltered
+            ? Icons.filter_alt_off_rounded
+            : Icons.contacts_outlined,
         title: isFiltered
             ? (l10n?.clearFilter ?? 'لا توجد نتائج بحث')
             : (l10n?.noGuestsYet ?? 'لا يوجد ضيوف في الدليل'),
         description: isFiltered
             ? (l10n?.clearFilter ?? 'إعادة تعيين الفلتر والبحث')
             : (l10n?.addGuestsToDirectoryHint ??
-                'أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة'),
+                  'أضف جهات الاتصال للدليل العام لتتمكن من دعوتهم لأي فعالية بسهولة'),
         actionLabel: isFiltered
             ? (l10n?.clearFilter ?? 'مسح الفلتر')
             : (l10n?.addGuestsSheetTitle ?? 'إضافة ضيف جديد'),
@@ -366,10 +379,7 @@ class _GuestsViewState extends State<GuestsView> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: borderColor,
-          width: isSelected ? 2 : 1,
-        ),
+        side: BorderSide(color: borderColor, width: isSelected ? 2 : 1),
       ),
       color: isSelected
           ? colors.accent.withValues(alpha: 0.08)
@@ -431,7 +441,10 @@ class _GuestsViewState extends State<GuestsView> {
                         ),
                         if (guest.defaultCompanions > 0)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.surfaceRaised,
                               borderRadius: BorderRadius.circular(6),
@@ -457,7 +470,10 @@ class _GuestsViewState extends State<GuestsView> {
                         runSpacing: 4,
                         children: guest.groups.map((grp) {
                           return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: grp.displayColor.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
@@ -495,7 +511,10 @@ class _GuestsViewState extends State<GuestsView> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.accentContainer,
                       borderRadius: BorderRadius.circular(8),
@@ -516,23 +535,39 @@ class _GuestsViewState extends State<GuestsView> {
                         Tooltip(
                           message: l10n?.whatsAppGuestTooltip ?? 'WhatsApp',
                           child: InkWell(
-                            onTap: () => ExternalLauncher.openWhatsAppChat(guest.phone, '', context: context),
+                            onTap: () => ExternalLauncher.openWhatsAppChat(
+                              guest.phone,
+                              '',
+                              context: context,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             child: const Padding(
                               padding: EdgeInsets.all(4),
-                              child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                              child: Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: 18,
+                                color: Color(0xFF25D366),
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 4),
                         Tooltip(
-                          message: l10n?.whatsAppCallGuestTooltip ?? 'WhatsApp Call',
+                          message:
+                              l10n?.whatsAppCallGuestTooltip ?? 'WhatsApp Call',
                           child: InkWell(
-                            onTap: () => ExternalLauncher.openWhatsAppCall(guest.phone, context: context),
+                            onTap: () => ExternalLauncher.openWhatsAppCall(
+                              guest.phone,
+                              context: context,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             child: const Padding(
                               padding: EdgeInsets.all(4),
-                              child: Icon(Icons.phone_in_talk_rounded, size: 18, color: Color(0xFF25D366)),
+                              child: Icon(
+                                Icons.phone_in_talk_rounded,
+                                size: 18,
+                                color: Color(0xFF25D366),
+                              ),
                             ),
                           ),
                         ),
@@ -540,11 +575,18 @@ class _GuestsViewState extends State<GuestsView> {
                         Tooltip(
                           message: l10n?.callGuestTooltip ?? 'Call',
                           child: InkWell(
-                            onTap: () => ExternalLauncher.openPhone(guest.phone, context: context),
+                            onTap: () => ExternalLauncher.openPhone(
+                              guest.phone,
+                              context: context,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             child: Padding(
                               padding: const EdgeInsets.all(4),
-                              child: Icon(Icons.call_outlined, size: 18, color: colors.accent),
+                              child: Icon(
+                                Icons.call_outlined,
+                                size: 18,
+                                color: colors.accent,
+                              ),
                             ),
                           ),
                         ),
@@ -560,7 +602,10 @@ class _GuestsViewState extends State<GuestsView> {
     );
   }
 
-  Widget _buildMultiSelectBar(BuildContext context, DirectoryGuestsProvider dirProv) {
+  Widget _buildMultiSelectBar(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+  ) {
     final colors = context.colors;
     final l10n = AppLocalizations.of(context);
 
@@ -593,7 +638,10 @@ class _GuestsViewState extends State<GuestsView> {
             onPressed: dirProv.selectAll,
             child: Text(
               l10n?.selectAllBtn ?? 'تحديد الكل',
-              style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: colors.accent,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           IconButton.filledTonal(
@@ -623,7 +671,10 @@ class _GuestsViewState extends State<GuestsView> {
     );
   }
 
-  void _showAddToGroupDialog(BuildContext context, DirectoryGuestsProvider dirProv) {
+  void _showAddToGroupDialog(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+  ) {
     final l10n = AppLocalizations.of(context);
     if (dirProv.groups.isEmpty) {
       AppToast.info(context, l10n?.noGroupsYet ?? 'يرجى إنشاء مجموعة أولاً');
@@ -650,7 +701,8 @@ class _GuestsViewState extends State<GuestsView> {
                   if (context.mounted && success) {
                     AppToast.success(
                       context,
-                      l10n?.addedToGroupSuccess ?? 'تمت إضافة الضيوف للمجموعة بنجاح',
+                      l10n?.addedToGroupSuccess ??
+                          'تمت إضافة الضيوف للمجموعة بنجاح',
                     );
                   }
                 },
@@ -662,14 +714,18 @@ class _GuestsViewState extends State<GuestsView> {
     );
   }
 
-  Future<void> _confirmBulkDelete(BuildContext context, DirectoryGuestsProvider dirProv) async {
+  Future<void> _confirmBulkDelete(
+    BuildContext context,
+    DirectoryGuestsProvider dirProv,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final count = dirProv.selectedCount;
 
     final confirm = await AppConfirmationDialog.show(
       context,
       title: l10n?.bulkDeleteTitle ?? 'Delete Selected Guests?',
-      message: l10n?.bulkDeleteConfirm(count) ??
+      message:
+          l10n?.bulkDeleteConfirm(count) ??
           'Are you sure you want to delete $count selected guests? This action cannot be undone.',
       confirmLabel: l10n?.deleteBtn ?? 'Delete',
       cancelLabel: l10n?.cancelBtn ?? 'Cancel',

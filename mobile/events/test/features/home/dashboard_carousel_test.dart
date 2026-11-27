@@ -1,33 +1,37 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Dashboard Carousel Infinite Loop Logic Tests', () {
     const int realItemCount = 2;
     const int virtualItemCount = 10000;
-    const int initialPage = (virtualItemCount ~/ 2) - ((virtualItemCount ~/ 2) % realItemCount);
+    const int initialPage =
+        (virtualItemCount ~/ 2) - ((virtualItemCount ~/ 2) % realItemCount);
 
     test('Initial page is centered and cleanly divisible by realItemCount', () {
       expect(initialPage, 5000);
       expect(initialPage % realItemCount, 0);
     });
 
-    test('Forward advancement strictly increments page and never decreases', () {
-      int currentPage = initialPage;
-      final pagesVisited = <int>[currentPage];
+    test(
+      'Forward advancement strictly increments page and never decreases',
+      () {
+        int currentPage = initialPage;
+        final pagesVisited = <int>[currentPage];
 
-      for (int i = 0; i < 10; i++) {
-        final nextPage = currentPage + 1;
-        expect(nextPage, greaterThan(currentPage));
-        currentPage = nextPage;
-        pagesVisited.add(currentPage);
-      }
+        for (int i = 0; i < 10; i++) {
+          final nextPage = currentPage + 1;
+          expect(nextPage, greaterThan(currentPage));
+          currentPage = nextPage;
+          pagesVisited.add(currentPage);
+        }
 
-      // Verify monotonically increasing sequence
-      for (int i = 0; i < pagesVisited.length - 1; i++) {
-        expect(pagesVisited[i + 1] - pagesVisited[i], 1);
-      }
-    });
+        // Verify monotonically increasing sequence
+        for (int i = 0; i < pagesVisited.length - 1; i++) {
+          expect(pagesVisited[i + 1] - pagesVisited[i], 1);
+        }
+      },
+    );
 
     test('Indicator index wraps between 0 and 1 consistently', () {
       expect(5000 % realItemCount, 0);
@@ -41,9 +45,12 @@ void main() {
   group('Dashboard Carousel Widget Rendering & Interaction Tests', () {
     const int realCount = 2;
     const int virtualCount = 10000;
-    const int startPage = (virtualCount ~/ 2) - ((virtualCount ~/ 2) % realCount);
+    const int startPage =
+        (virtualCount ~/ 2) - ((virtualCount ~/ 2) % realCount);
 
-    testWidgets('Renders PageView.builder at initial page without reverse snap', (tester) async {
+    testWidgets('Renders PageView.builder at initial page without reverse snap', (
+      tester,
+    ) async {
       final controller = PageController(initialPage: startPage);
       final activeIndex = ValueNotifier<int>(0);
 

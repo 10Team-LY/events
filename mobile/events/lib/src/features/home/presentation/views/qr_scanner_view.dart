@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
@@ -123,8 +123,7 @@ class _QRScannerViewState extends State<QRScannerView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              outcome.guestName ??
-                                  l10n.guestCheckedInTitle,
+                              outcome.guestName ?? l10n.guestCheckedInTitle,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,
@@ -207,17 +206,26 @@ class _QRScannerViewState extends State<QRScannerView> {
                         const SizedBox(width: 8),
                         IconButton(
                           tooltip: 'تراجع عن تسجيل الحضور',
-                          icon: const Icon(Icons.undo_rounded, color: Colors.orangeAccent),
+                          icon: const Icon(
+                            Icons.undo_rounded,
+                            color: Colors.orangeAccent,
+                          ),
                           style: IconButton.styleFrom(
                             backgroundColor: const Color(0xFF3A3B3C),
                             padding: const EdgeInsets.all(12),
                           ),
                           onPressed: () async {
                             Navigator.pop(ctx);
-                            final syncService = context.read<CheckInSyncService>();
-                            await syncService.undoCheckIn(guestId: outcome.guestId!);
+                            final syncService = context
+                                .read<CheckInSyncService>();
+                            await syncService.undoCheckIn(
+                              guestId: outcome.guestId!,
+                            );
                             if (context.mounted) {
-                              AppToast.info(context, 'تم التراجع عن تسجيل الحضور');
+                              AppToast.info(
+                                context,
+                                'تم التراجع عن تسجيل الحضور',
+                              );
                             }
                           },
                         ),
@@ -271,7 +279,9 @@ class _QRScannerViewState extends State<QRScannerView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isRtl ? 'التذكرة مستخدمة مسبقاً!' : 'Ticket Already Scanned!',
+                          isRtl
+                              ? 'التذكرة مستخدمة مسبقاً!'
+                              : 'Ticket Already Scanned!',
                           style: const TextStyle(
                             color: Colors.redAccent,
                             fontSize: 18,
@@ -292,7 +302,8 @@ class _QRScannerViewState extends State<QRScannerView> {
                 ],
               ),
               const SizedBox(height: 16),
-              if (outcome.originalGateName != null || outcome.originalStaffName != null) ...[
+              if (outcome.originalGateName != null ||
+                  outcome.originalStaffName != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -302,15 +313,27 @@ class _QRScannerViewState extends State<QRScannerView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (outcome.originalGateName != null && outcome.originalGateName!.isNotEmpty)
+                      if (outcome.originalGateName != null &&
+                          outcome.originalGateName!.isNotEmpty)
                         Text(
-                          isRtl ? 'البوابة: ${outcome.originalGateName}' : 'Gate: ${outcome.originalGateName}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 13),
+                          isRtl
+                              ? 'البوابة: ${outcome.originalGateName}'
+                              : 'Gate: ${outcome.originalGateName}',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                          ),
                         ),
-                      if (outcome.originalStaffName != null && outcome.originalStaffName!.isNotEmpty)
+                      if (outcome.originalStaffName != null &&
+                          outcome.originalStaffName!.isNotEmpty)
                         Text(
-                          isRtl ? 'الموظف: ${outcome.originalStaffName}' : 'Staff: ${outcome.originalStaffName}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 13),
+                          isRtl
+                              ? 'الموظف: ${outcome.originalStaffName}'
+                              : 'Staff: ${outcome.originalStaffName}',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                          ),
                         ),
                     ],
                   ),

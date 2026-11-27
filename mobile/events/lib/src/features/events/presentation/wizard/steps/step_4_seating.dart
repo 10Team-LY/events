@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/src/core/theme/app_colors.dart';
@@ -16,10 +16,7 @@ import 'package:events/src/features/seating/presentation/widgets/table_generator
 class Step4SeatingView extends StatefulWidget {
   final VoidCallback onSaveDraftAndExit;
 
-  const Step4SeatingView({
-    super.key,
-    required this.onSaveDraftAndExit,
-  });
+  const Step4SeatingView({super.key, required this.onSaveDraftAndExit});
 
   @override
   State<Step4SeatingView> createState() => _Step4SeatingViewState();
@@ -108,12 +105,16 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
 
   void _handleMoveGuest(int guestId, int? tableId) {
     final prov = context.read<EventWizardProvider>();
-    final guest = prov.payload.guests.where((g) => g.clientKey.hashCode == guestId).firstOrNull;
+    final guest = prov.payload.guests
+        .where((g) => g.clientKey.hashCode == guestId)
+        .firstOrNull;
     if (guest == null) return;
 
     String? targetTableNumber;
     if (tableId != null) {
-      final targetTable = prov.payload.tables.where((t) => t.tableNumber.hashCode == tableId).firstOrNull;
+      final targetTable = prov.payload.tables
+          .where((t) => t.tableNumber.hashCode == tableId)
+          .firstOrNull;
       targetTableNumber = targetTable?.tableNumber;
     }
 
@@ -122,7 +123,9 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
 
   void _handleToggleLock(int guestId) {
     final prov = context.read<EventWizardProvider>();
-    final guest = prov.payload.guests.where((g) => g.clientKey.hashCode == guestId).firstOrNull;
+    final guest = prov.payload.guests
+        .where((g) => g.clientKey.hashCode == guestId)
+        .firstOrNull;
     if (guest != null) {
       prov.updateGuest(guest.copyWith(seatLocked: !guest.seatLocked));
     }
@@ -139,7 +142,9 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
 
     // Convert draft models to UI view models
     final uiTables = draftTables.map((dt) {
-      final seatedGuests = draftGuests.where((g) => g.tableNumber == dt.tableNumber).toList();
+      final seatedGuests = draftGuests
+          .where((g) => g.tableNumber == dt.tableNumber)
+          .toList();
       final totalHeads = seatedGuests.fold<int>(
         0,
         (sum, g) => sum + (1 + g.allowedCompanions),
@@ -162,7 +167,9 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
 
     final uiGuests = draftGuests.map((dg) {
       final tableObj = dg.tableNumber != null
-          ? draftTables.where((t) => t.tableNumber == dg.tableNumber).firstOrNull
+          ? draftTables
+                .where((t) => t.tableNumber == dg.tableNumber)
+                .firstOrNull
           : null;
 
       return GuestItemModel(
@@ -210,7 +217,9 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
             ),
             const SizedBox(height: 20),
             AppButton(
-              label: isRtl ? 'الرجوع للخطوة 3: إضافة ضيوف' : 'Go to Step 3: Add Guests',
+              label: isRtl
+                  ? 'الرجوع للخطوة 3: إضافة ضيوف'
+                  : 'Go to Step 3: Add Guests',
               onPressed: () => prov.setStep(2),
             ),
             const SizedBox(height: 10),
@@ -240,23 +249,27 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
               child: OutlinedButton.icon(
                 onPressed: () => TableGeneratorSheet.show(
                   context,
-                  totalGuests: uiGuests.fold<int>(0, (sum, g) => sum + g.totalPartySize),
+                  totalGuests: uiGuests.fold<int>(
+                    0,
+                    (sum, g) => sum + g.totalPartySize,
+                  ),
                   existingTablesCount: uiTables.length,
-                  onGenerate: ({
-                    required int count,
-                    required int capacity,
-                    required int startNumber,
-                    required String shape,
-                    required String zone,
-                  }) async {
-                    _handleGenerateTables(
-                      count: count,
-                      capacity: capacity,
-                      startNumber: startNumber,
-                      shape: shape,
-                      zone: zone,
-                    );
-                  },
+                  onGenerate:
+                      ({
+                        required int count,
+                        required int capacity,
+                        required int startNumber,
+                        required String shape,
+                        required String zone,
+                      }) async {
+                        _handleGenerateTables(
+                          count: count,
+                          capacity: capacity,
+                          startNumber: startNumber,
+                          shape: shape,
+                          zone: zone,
+                        );
+                      },
                 ),
                 icon: const Icon(Icons.table_restaurant_outlined, size: 16),
                 label: Text(isRtl ? 'توليد طاولات' : 'Generate'),
@@ -264,7 +277,9 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
                   foregroundColor: colors.textPrimary,
                   side: BorderSide(color: colors.border),
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -275,16 +290,18 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
                 onPressed: uiTables.isEmpty
                     ? null
                     : () => AutoSeatDialog.show(
-                          context,
-                          onRunAutoSeat: _handleAutoSeat,
-                        ),
+                        context,
+                        onRunAutoSeat: _handleAutoSeat,
+                      ),
                 icon: const Icon(Icons.auto_awesome, size: 16),
                 label: Text(isRtl ? 'توزيع تلقائي' : 'Auto-Seat'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.accent,
                   side: BorderSide(color: colors.accent.withValues(alpha: 0.5)),
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
@@ -298,9 +315,12 @@ class _Step4SeatingViewState extends State<Step4SeatingView> {
             ),
 
             IconButton(
-              onPressed: () => setState(() => _isOverviewMode = !_isOverviewMode),
+              onPressed: () =>
+                  setState(() => _isOverviewMode = !_isOverviewMode),
               icon: Icon(
-                _isOverviewMode ? Icons.view_column_outlined : Icons.grid_view_outlined,
+                _isOverviewMode
+                    ? Icons.view_column_outlined
+                    : Icons.grid_view_outlined,
                 size: 20,
               ),
               tooltip: _isOverviewMode

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/features/home/data/models/event_summary_model.dart';
 import 'package:events/src/features/home/data/models/venue_model.dart';
@@ -100,14 +100,16 @@ class EventsCalendarProvider extends ChangeNotifier {
     final curFrom = startOfCurrentMonth.subtract(const Duration(days: 7));
     final curTo = endOfCurrentMonth.add(const Duration(days: 7));
 
-    _currentMonthEventsSub = _db.watchEventsInRange(from: curFrom, to: curTo).listen((localEvents) {
-      _rawCurrentMonthEvents = localEvents;
-      _currentMonthEvents = localEvents.map((e) {
-        final venue = _venuesMap[e.venueId];
-        return EventSummaryModel.fromLocal(e, venue);
-      }).toList();
-      notifyListeners();
-    });
+    _currentMonthEventsSub = _db
+        .watchEventsInRange(from: curFrom, to: curTo)
+        .listen((localEvents) {
+          _rawCurrentMonthEvents = localEvents;
+          _currentMonthEvents = localEvents.map((e) {
+            final venue = _venuesMap[e.venueId];
+            return EventSummaryModel.fromLocal(e, venue);
+          }).toList();
+          notifyListeners();
+        });
 
     // 3. Watch focused month events for calendar view
     _updateEventsSubscription();
@@ -123,7 +125,9 @@ class EventsCalendarProvider extends ChangeNotifier {
     final from = startOfMonth.subtract(const Duration(days: 7));
     final to = endOfMonth.add(const Duration(days: 7));
 
-    _eventsSub = _db.watchEventsInRange(from: from, to: to).listen((localEvents) {
+    _eventsSub = _db.watchEventsInRange(from: from, to: to).listen((
+      localEvents,
+    ) {
       _rawFocusedEvents = localEvents;
       _allEvents = localEvents.map((e) {
         final venue = _venuesMap[e.venueId];
@@ -201,12 +205,15 @@ class EventsCalendarProvider extends ChangeNotifier {
     return list;
   }
 
-  List<EventSummaryModel> get eventsForSelectedDay => eventsForDay(_selectedDate);
+  List<EventSummaryModel> get eventsForSelectedDay =>
+      eventsForDay(_selectedDate);
 
   List<EventSummaryModel> get eventsInFocusedMonth {
     final year = _focusedDate.year;
     final month = _focusedDate.month;
-    return _allEvents.where((e) => e.date.year == year && e.date.month == month).toList();
+    return _allEvents
+        .where((e) => e.date.year == year && e.date.month == month)
+        .toList();
   }
 
   /// Events for the real-time present month (DateTime.now()), decoupled from calendar navigation.
@@ -215,14 +222,18 @@ class EventsCalendarProvider extends ChangeNotifier {
     final source = (_db != null || _currentMonthEvents.isNotEmpty)
         ? _currentMonthEvents
         : _allEvents;
-    return source.where((e) => e.date.year == now.year && e.date.month == now.month).toList();
+    return source
+        .where((e) => e.date.year == now.year && e.date.month == now.month)
+        .toList();
   }
 
   /// Upcoming events scheduled in the current month (from today onward).
   List<EventSummaryModel> get upcomingEventsInCurrentMonth {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final list = eventsInCurrentMonth.where((e) => !e.date.isBefore(today)).toList();
+    final list = eventsInCurrentMonth
+        .where((e) => !e.date.isBefore(today))
+        .toList();
     list.sort((a, b) => a.date.compareTo(b.date));
     return list;
   }
@@ -253,7 +264,10 @@ class EventsCalendarProvider extends ChangeNotifier {
   }
 
   @visibleForTesting
-  void setEventsForTesting(List<EventSummaryModel> events, {List<EventSummaryModel>? currentMonthEvents}) {
+  void setEventsForTesting(
+    List<EventSummaryModel> events, {
+    List<EventSummaryModel>? currentMonthEvents,
+  }) {
     _allEvents = events;
     _currentMonthEvents = currentMonthEvents ?? events;
     _rebuildEventBuckets();
@@ -275,7 +289,8 @@ class EventsCalendarProvider extends ChangeNotifier {
   }
 
   void setFocusedDate(DateTime date) {
-    final monthChanged = _focusedDate.year != date.year || _focusedDate.month != date.month;
+    final monthChanged =
+        _focusedDate.year != date.year || _focusedDate.month != date.month;
     _focusedDate = date;
     _selectedDate = date;
     _activeSlot = null;

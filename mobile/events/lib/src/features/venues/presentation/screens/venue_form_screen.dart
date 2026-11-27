@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/network/api_error_parser.dart';
@@ -39,7 +39,8 @@ class VenueFormScreen extends StatefulWidget {
     String? mapsSourceUrl,
     String locationSource,
     String? description,
-  })? onCustomCreate;
+  })?
+  onCustomCreate;
 
   const VenueFormScreen({
     super.key,
@@ -153,8 +154,10 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
     final coordError = Validators.validateCoordinates(
       latitude: _selectedLat,
       longitude: _selectedLng,
-      missingMessage: l10n?.locationValidation ?? 'Location coordinates are required',
-      invalidCoordinatesMessage: l10n?.venueCoordinatesValidation ?? 'Invalid coordinates',
+      missingMessage:
+          l10n?.locationValidation ?? 'Location coordinates are required',
+      invalidCoordinatesMessage:
+          l10n?.venueCoordinatesValidation ?? 'Invalid coordinates',
     );
     if (coordError != null) {
       AppToast.error(context, coordError);
@@ -220,22 +223,20 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       } else {
         final dashProvider = context.read<DashboardProvider>();
         if (isEdit) {
-          saved = await dashProvider.repository.updateVenue(
-            widget.initialVenue!.id,
-            {
-              'name': name,
-              'address': address,
-              'city': city,
-              'latitude': _selectedLat,
-              'longitude': _selectedLng,
-              'capacity': cap,
-              'contact_phone': cleanedPhone,
-              'description': _descriptionCtrl.text.trim(),
-              'location_source': _locationSource,
-              if (_placeId != null) 'place_id': _placeId,
-              if (_mapsSourceUrl != null) 'maps_source_url': _mapsSourceUrl,
-            },
-          );
+          saved = await dashProvider.repository
+              .updateVenue(widget.initialVenue!.id, {
+                'name': name,
+                'address': address,
+                'city': city,
+                'latitude': _selectedLat,
+                'longitude': _selectedLng,
+                'capacity': cap,
+                'contact_phone': cleanedPhone,
+                'description': _descriptionCtrl.text.trim(),
+                'location_source': _locationSource,
+                if (_placeId != null) 'place_id': _placeId,
+                if (_mapsSourceUrl != null) 'maps_source_url': _mapsSourceUrl,
+              });
         } else {
           saved = await dashProvider.createVenue(
             name: name,
@@ -258,7 +259,8 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       if (mounted) {
         AppToast.success(
           context,
-          l10n?.venueSaveSuccess(saved.name) ?? 'Venue ${saved.name} saved successfully',
+          l10n?.venueSaveSuccess(saved.name) ??
+              'Venue ${saved.name} saved successfully',
         );
         widget.onVenueSaved?.call(saved);
         if (!widget.isWizardStep) {
@@ -288,19 +290,20 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       descriptionController: _descriptionCtrl,
       initialLatitude: _selectedLat,
       initialLongitude: _selectedLng,
-      onLocationSelected: ({
-        required double latitude,
-        required double longitude,
-        required String source,
-        String? placeId,
-        String? mapsSourceUrl,
-      }) {
-        _selectedLat = latitude;
-        _selectedLng = longitude;
-        _locationSource = source;
-        _placeId = placeId;
-        _mapsSourceUrl = mapsSourceUrl;
-      },
+      onLocationSelected:
+          ({
+            required double latitude,
+            required double longitude,
+            required String source,
+            String? placeId,
+            String? mapsSourceUrl,
+          }) {
+            _selectedLat = latitude;
+            _selectedLng = longitude;
+            _locationSource = source;
+            _placeId = placeId;
+            _mapsSourceUrl = mapsSourceUrl;
+          },
     );
   }
 
@@ -320,12 +323,19 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       return WizardStepScaffold(
         currentStep: widget.wizardCurrentStep,
         totalSteps: widget.wizardTotalSteps,
-        title: widget.wizardTitle ?? (l10n?.onboardingAddVenueTitle ?? 'Add Your First Venue'),
-        subtitle: widget.wizardSubtitle ?? (l10n?.onboardingAddVenueSubtitle ?? 'Enter venue location and basic capacity.'),
+        title:
+            widget.wizardTitle ??
+            (l10n?.onboardingAddVenueTitle ?? 'Add Your First Venue'),
+        subtitle:
+            widget.wizardSubtitle ??
+            (l10n?.onboardingAddVenueSubtitle ??
+                'Enter venue location and basic capacity.'),
         isSkippable: widget.isSkippable,
         onSkipPressed: widget.onWizardSkip,
         onBackPressed: widget.onWizardBack,
-        primaryButtonLabel: widget.submitButtonLabel ?? (l10n?.saveVenueAndContinue ?? 'Save Venue & Continue'),
+        primaryButtonLabel:
+            widget.submitButtonLabel ??
+            (l10n?.saveVenueAndContinue ?? 'Save Venue & Continue'),
         isPrimaryLoading: _isSubmitting,
         onPrimaryPressed: _submit,
         content: _buildFormContent(),
@@ -338,7 +348,9 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(
-          isEdit ? (l10n?.editVenue ?? 'Edit Venue') : (l10n?.newVenue ?? 'New Venue'),
+          isEdit
+              ? (l10n?.editVenue ?? 'Edit Venue')
+              : (l10n?.newVenue ?? 'New Venue'),
           style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary),
         ),
         elevation: 0,
@@ -351,8 +363,11 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
             _buildFormContent(),
             const SizedBox(height: 24),
             AppButton(
-              label: widget.submitButtonLabel ??
-                  (isEdit ? (l10n?.updateVenueBtn ?? 'Update Venue') : (l10n?.saveVenueBtn ?? 'Save Venue')),
+              label:
+                  widget.submitButtonLabel ??
+                  (isEdit
+                      ? (l10n?.updateVenueBtn ?? 'Update Venue')
+                      : (l10n?.saveVenueBtn ?? 'Save Venue')),
               icon: Icons.check_circle_rounded,
               isLoading: _isSubmitting,
               onPressed: _submit,

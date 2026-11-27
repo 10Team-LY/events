@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:events/src/features/guests/data/models/guest_model.dart';
 import 'package:events/src/features/guests/data/models/guest_facet_counts.dart';
 import 'package:events/src/features/guests/data/models/table_model.dart';
 import 'package:events/src/features/guests/presentation/widgets/guest_list_item.dart';
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('GuestModel Tests', () {
@@ -134,7 +136,9 @@ void main() {
   });
 
   group('GuestListItem Widget Tests', () {
-    testWidgets('Renders guest name, phone, table, and companions badge', (tester) async {
+    testWidgets('Renders guest name, phone, table, and companions badge', (
+      tester,
+    ) async {
       final guest = GuestItemModel(
         id: 1,
         eventId: 1,
@@ -159,9 +163,7 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
-          home: Scaffold(
-            body: GuestListItem(guest: guest),
-          ),
+          home: Scaffold(body: GuestListItem(guest: guest)),
         ),
       );
       await tester.pumpAndSettle();

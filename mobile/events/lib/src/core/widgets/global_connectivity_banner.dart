@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -23,7 +23,8 @@ class GlobalConnectivityBanner extends StatefulWidget {
   const GlobalConnectivityBanner({super.key, this.child});
 
   @override
-  State<GlobalConnectivityBanner> createState() => _GlobalConnectivityBannerState();
+  State<GlobalConnectivityBanner> createState() =>
+      _GlobalConnectivityBannerState();
 }
 
 class _GlobalConnectivityBannerState extends State<GlobalConnectivityBanner> {
@@ -49,7 +50,8 @@ class _GlobalConnectivityBannerState extends State<GlobalConnectivityBanner> {
       return;
     }
 
-    final wasDisconnected = _previousStatus == ConnectivityStatus.offline ||
+    final wasDisconnected =
+        _previousStatus == ConnectivityStatus.offline ||
         _previousStatus == ConnectivityStatus.reconnecting;
     final isNowOnline = currentStatus == ConnectivityStatus.online;
 
@@ -73,7 +75,8 @@ class _GlobalConnectivityBannerState extends State<GlobalConnectivityBanner> {
       _showRecovered = false;
 
       if (_previousStatus != currentStatus) {
-        final message = l10n?.connectivityOffline ??
+        final message =
+            l10n?.connectivityOffline ??
             "You're offline. Your changes are saved locally.";
         // ignore: deprecated_member_use
         SemanticsService.announce(message, textDirection);
@@ -89,13 +92,19 @@ class _GlobalConnectivityBannerState extends State<GlobalConnectivityBanner> {
     bool isDark,
   ) {
     if (showRecovered) {
-      return isDark ? const Color(0xFF047857) : const Color(0xFF059669); // Emerald
+      return isDark
+          ? const Color(0xFF047857)
+          : const Color(0xFF059669); // Emerald
     }
     if (state.isOffline) {
-      return isDark ? const Color(0xFFB45309) : const Color(0xFFD97706); // Amber
+      return isDark
+          ? const Color(0xFFB45309)
+          : const Color(0xFFD97706); // Amber
     }
     if (state.isReconnecting) {
-      return isDark ? const Color(0xFF1D4ED8) : const Color(0xFF2563EB); // Royal Blue
+      return isDark
+          ? const Color(0xFF1D4ED8)
+          : const Color(0xFF2563EB); // Royal Blue
     }
     return Colors.transparent;
   }
@@ -189,7 +198,9 @@ class _GlobalConnectivityBannerState extends State<GlobalConnectivityBanner> {
 
     if (isOffline) {
       icon = Icons.wifi_off_rounded;
-      text = l10n?.connectivityOffline ?? "You're offline. Your changes are saved locally.";
+      text =
+          l10n?.connectivityOffline ??
+          "You're offline. Your changes are saved locally.";
     } else if (isReconnecting) {
       icon = Icons.sync_rounded;
       text = l10n?.connectivityReconnecting ?? 'Reconnecting to network...';
@@ -212,7 +223,9 @@ class _GlobalConnectivityBannerState extends State<GlobalConnectivityBanner> {
           )
         : SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
-            statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+            statusBarIconBrightness: isDark
+                ? Brightness.light
+                : Brightness.dark,
             statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
           );
 

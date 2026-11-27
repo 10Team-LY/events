@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/table_model.dart';
 
@@ -40,11 +40,17 @@ class TablePickerSheet extends StatelessWidget {
 
     final sheetBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final border = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.75,
+      ),
       decoration: BoxDecoration(
         color: sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -100,24 +106,35 @@ class TablePickerSheet extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                     side: BorderSide(
-                      color: currentTableId == null ? const Color(0xFF8B6BF7) : border,
+                      color: currentTableId == null
+                          ? const Color(0xFF8B6BF7)
+                          : border,
                     ),
                   ),
                   tileColor: currentTableId == null
                       ? const Color(0xFF8B6BF7).withValues(alpha: 0.1)
                       : null,
-                  leading: const Icon(Icons.table_restaurant_outlined, color: Color(0xFF94A3B8)),
+                  leading: const Icon(
+                    Icons.table_restaurant_outlined,
+                    color: Color(0xFF94A3B8),
+                  ),
                   title: Text(
                     l10n.unassignedTable,
                     style: TextStyle(
-                      fontWeight: currentTableId == null ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: currentTableId == null
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color: textPrimary,
                     ),
                   ),
                   trailing: currentTableId == null
-                      ? const Icon(Icons.check_circle_rounded, color: Color(0xFF8B6BF7))
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: Color(0xFF8B6BF7),
+                        )
                       : null,
-                  onTap: () => Navigator.of(context).pop(-1), // -1 means unassign
+                  onTap: () =>
+                      Navigator.of(context).pop(-1), // -1 means unassign
                 ),
                 const SizedBox(height: 8),
 
@@ -135,7 +152,8 @@ class TablePickerSheet extends StatelessWidget {
                 else
                   ...tables.map((table) {
                     final isCurrent = currentTableId == table.id;
-                    final canFit = isCurrent || (table.availableSeats >= partySize);
+                    final canFit =
+                        isCurrent || (table.availableSeats >= partySize);
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -146,39 +164,48 @@ class TablePickerSheet extends StatelessWidget {
                             color: isCurrent
                                 ? const Color(0xFF8B6BF7)
                                 : canFit
-                                    ? border
-                                    : border.withValues(alpha: 0.4),
+                                ? border
+                                : border.withValues(alpha: 0.4),
                           ),
                         ),
                         tileColor: isCurrent
                             ? const Color(0xFF8B6BF7).withValues(alpha: 0.1)
                             : !canFit
-                                ? (isDark ? Colors.black26 : const Color(0xFFF9FAFB))
-                                : null,
+                            ? (isDark
+                                  ? Colors.black26
+                                  : const Color(0xFFF9FAFB))
+                            : null,
                         enabled: canFit,
                         leading: Icon(
                           Icons.table_restaurant_rounded,
                           color: isCurrent
                               ? const Color(0xFF8B6BF7)
                               : canFit
-                                  ? textPrimary
-                                  : textSecondary.withValues(alpha: 0.5),
+                              ? textPrimary
+                              : textSecondary.withValues(alpha: 0.5),
                         ),
                         title: Row(
                           children: [
                             Text(
                               table.tableNumber,
                               style: TextStyle(
-                                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
+                                fontWeight: isCurrent
+                                    ? FontWeight.bold
+                                    : FontWeight.w600,
                                 color: canFit ? textPrimary : textSecondary,
                               ),
                             ),
                             if (table.isFull) ...[
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 1,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                                  color: const Color(
+                                    0xFFEF4444,
+                                  ).withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
@@ -199,7 +226,10 @@ class TablePickerSheet extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               '${table.seatedCount} / ${table.capacity} ${l10n.capacityLabel.toLowerCase()}',
-                              style: TextStyle(fontSize: 12, color: textSecondary),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: textSecondary,
+                              ),
                             ),
                             if (!canFit && !isCurrent) ...[
                               const SizedBox(height: 2),
@@ -215,18 +245,27 @@ class TablePickerSheet extends StatelessWidget {
                           ],
                         ),
                         trailing: isCurrent
-                            ? const Icon(Icons.check_circle_rounded, color: Color(0xFF8B6BF7))
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                color: Color(0xFF8B6BF7),
+                              )
                             : canFit
-                                ? Text(
-                                    l10n.availableSeatsLabel(table.availableSeats),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: textSecondary,
-                                    ),
-                                  )
-                                : const Icon(Icons.block_rounded, size: 18, color: Color(0xFFEF4444)),
-                        onTap: canFit ? () => Navigator.of(context).pop(table.id) : null,
+                            ? Text(
+                                l10n.availableSeatsLabel(table.availableSeats),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: textSecondary,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.block_rounded,
+                                size: 18,
+                                color: Color(0xFFEF4444),
+                              ),
+                        onTap: canFit
+                            ? () => Navigator.of(context).pop(table.id)
+                            : null,
                       ),
                     );
                   }),
@@ -238,4 +277,3 @@ class TablePickerSheet extends StatelessWidget {
     );
   }
 }
-

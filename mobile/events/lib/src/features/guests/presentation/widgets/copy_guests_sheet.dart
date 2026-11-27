@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -49,8 +49,12 @@ class _CopyGuestsSheetState extends State<CopyGuestsSheet> {
 
     final sheetBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final border = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final eventsProvider = context.watch<EventsProvider>();
     final availableSourceEvents = eventsProvider.events
@@ -58,7 +62,9 @@ class _CopyGuestsSheetState extends State<CopyGuestsSheet> {
         .toList();
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.75,
+      ),
       decoration: BoxDecoration(
         color: sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -124,7 +130,9 @@ class _CopyGuestsSheetState extends State<CopyGuestsSheet> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF3F4F6),
+                        color: isDark
+                            ? const Color(0xFF2C2C2E)
+                            : const Color(0xFFF3F4F6),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -140,23 +148,35 @@ class _CopyGuestsSheetState extends State<CopyGuestsSheet> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: border),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                       ),
-                      hint: Text(l10n.sourceEventLabel, style: TextStyle(color: textSecondary)),
+                      hint: Text(
+                        l10n.sourceEventLabel,
+                        style: TextStyle(color: textSecondary),
+                      ),
                       items: availableSourceEvents.map((ev) {
                         return DropdownMenuItem<int>(
                           value: ev.id,
-                          child: Text(ev.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            ev.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         );
                       }).toList(),
-                      onChanged: (val) => setState(() => _selectedSourceEventId = val),
+                      onChanged: (val) =>
+                          setState(() => _selectedSourceEventId = val),
                     ),
 
                   const SizedBox(height: 16),
 
                   CheckboxListTile(
                     value: _includeCompanions,
-                    onChanged: (val) => setState(() => _includeCompanions = val ?? true),
+                    onChanged: (val) =>
+                        setState(() => _includeCompanions = val ?? true),
                     title: Text(
                       l10n.includeCompanionsLabel,
                       style: TextStyle(fontSize: 14, color: textPrimary),
@@ -173,12 +193,18 @@ class _CopyGuestsSheetState extends State<CopyGuestsSheet> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
+                      ),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF3B82F6)),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 18,
+                          color: Color(0xFF3B82F6),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -214,10 +240,15 @@ class _CopyGuestsSheetState extends State<CopyGuestsSheet> {
                           Navigator.of(context).pop();
                           final copied = res.copiedCount;
                           final skipped = res.duplicatesCount;
-                          AppToast.success(context, l10n.copyGuestsSuccess(copied, skipped));
+                          AppToast.success(
+                            context,
+                            l10n.copyGuestsSuccess(copied, skipped),
+                          );
                         }
                       } catch (e) {
-                        if (context.mounted) AppToast.error(context, 'Failed to copy guests: $e');
+                        if (context.mounted) {
+                          AppToast.error(context, 'Failed to copy guests: $e');
+                        }
                       } finally {
                         if (mounted) setState(() => _isSubmitting = false);
                       }

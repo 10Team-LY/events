@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 
@@ -30,7 +30,9 @@ class StaffAssignmentItem {
   factory StaffAssignmentItem.fromSuggestion(Map<String, dynamic> json) {
     final caps = json['suggested_capabilities'] is List
         ? List<String>.from(json['suggested_capabilities'])
-        : (json['capabilities'] is List ? List<String>.from(json['capabilities']) : <String>[]);
+        : (json['capabilities'] is List
+              ? List<String>.from(json['capabilities'])
+              : <String>[]);
 
     return StaffAssignmentItem(
       staffId: json['staff_id'] as int? ?? (json['staff'] as int? ?? 0),
@@ -38,9 +40,12 @@ class StaffAssignmentItem {
       phone: json['phone']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       isIncluded: !(json['is_conflict'] as bool? ?? false),
-      role: json['suggested_role']?.toString() ?? (json['role']?.toString() ?? 'gate_scanner'),
+      role:
+          json['suggested_role']?.toString() ??
+          (json['role']?.toString() ?? 'gate_scanner'),
       capabilities: caps,
-      gateName: json['suggested_gate']?.toString() ?? json['gate_name']?.toString(),
+      gateName:
+          json['suggested_gate']?.toString() ?? json['gate_name']?.toString(),
       isConflict: json['is_conflict'] as bool? ?? false,
       conflictReason: json['conflict_reason']?.toString(),
     );
@@ -141,7 +146,9 @@ class StaffSuggestionCard extends StatelessWidget {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final roleOptions = isRtl ? roleOptionsAr : roleOptionsEn;
-    final availableCapabilities = isRtl ? availableCapabilitiesAr : availableCapabilitiesEn;
+    final availableCapabilities = isRtl
+        ? availableCapabilitiesAr
+        : availableCapabilitiesEn;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -152,7 +159,9 @@ class StaffSuggestionCard extends StatelessWidget {
         border: Border.all(
           color: item.isConflict
               ? colors.warning.withValues(alpha: 0.8)
-              : (item.isIncluded ? colors.border : colors.border.withValues(alpha: 0.5)),
+              : (item.isIncluded
+                    ? colors.border
+                    : colors.border.withValues(alpha: 0.5)),
           width: item.isConflict ? 1.5 : 1,
         ),
       ),
@@ -166,7 +175,9 @@ class StaffSuggestionCard extends StatelessWidget {
                 radius: 18,
                 backgroundColor: colors.accent.withValues(alpha: 0.15),
                 child: Text(
-                  item.fullName.isNotEmpty ? item.fullName[0].toUpperCase() : '?',
+                  item.fullName.isNotEmpty
+                      ? item.fullName[0].toUpperCase()
+                      : '?',
                   style: TextStyle(
                     color: colors.accent,
                     fontWeight: FontWeight.bold,
@@ -189,7 +200,10 @@ class StaffSuggestionCard extends StatelessWidget {
                     if (item.phone.isNotEmpty)
                       Text(
                         item.phone,
-                        style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                   ],
                 ),
@@ -213,12 +227,20 @@ class StaffSuggestionCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: colors.warning, size: 16),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: colors.warning,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       item.conflictReason!,
-                      style: TextStyle(color: colors.warning, fontSize: 12, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        color: colors.warning,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -243,15 +265,25 @@ class StaffSuggestionCard extends StatelessWidget {
                     style: TextStyle(color: colors.textPrimary, fontSize: 13),
                     decoration: InputDecoration(
                       labelText: isRtl ? 'الدور' : 'Role',
-                      labelStyle: TextStyle(color: colors.textSecondary, fontSize: 12),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      labelStyle: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     items: roleOptions
-                        .map((r) => DropdownMenuItem(
-                              value: r['value']!,
-                              child: Text(r['label']!),
-                            ))
+                        .map(
+                          (r) => DropdownMenuItem(
+                            value: r['value']!,
+                            child: Text(r['label']!),
+                          ),
+                        )
                         .toList(),
                     onChanged: (val) {
                       if (val != null) onRoleChanged(val);
@@ -269,13 +301,26 @@ class StaffSuggestionCard extends StatelessWidget {
                       style: TextStyle(color: colors.textPrimary, fontSize: 13),
                       decoration: InputDecoration(
                         labelText: isRtl ? 'البوابة' : 'Gate',
-                        labelStyle: TextStyle(color: colors.textSecondary, fontSize: 12),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        labelStyle: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 12,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       items: [
-                        DropdownMenuItem(value: null, child: Text(isRtl ? 'أي بوابة' : 'Any Gate')),
-                        ...venueGates.map((g) => DropdownMenuItem(value: g, child: Text(g))),
+                        DropdownMenuItem(
+                          value: null,
+                          child: Text(isRtl ? 'أي بوابة' : 'Any Gate'),
+                        ),
+                        ...venueGates.map(
+                          (g) => DropdownMenuItem(value: g, child: Text(g)),
+                        ),
                       ],
                       onChanged: onGateChanged,
                     ),
@@ -288,7 +333,11 @@ class StaffSuggestionCard extends StatelessWidget {
             // Capabilities chips
             Text(
               isRtl ? 'الصلاحيات:' : 'Capabilities:',
-              style: TextStyle(color: colors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: colors.textSecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             Wrap(
@@ -302,15 +351,22 @@ class StaffSuggestionCard extends StatelessWidget {
                     cap['label']!,
                     style: TextStyle(
                       fontSize: 11,
-                      color: isSelected ? colors.textOnAccent : colors.textPrimary,
+                      color: isSelected
+                          ? colors.textOnAccent
+                          : colors.textPrimary,
                     ),
                   ),
                   selected: isSelected,
                   selectedColor: colors.accent,
                   backgroundColor: colors.surface,
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 0,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
                   onSelected: (selected) {
                     final updated = List<String>.from(item.capabilities);
                     if (selected) {

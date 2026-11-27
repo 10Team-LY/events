@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -46,7 +48,10 @@ class _FakeStaffRepository extends Fake implements StaffRepository {
       assignedEventsCount: eventIds?.length ?? 0,
     );
     staffList.add(staff);
-    return CreateStaffResponse(staff: staff, temporaryPassword: 'TEMP_PASS_123');
+    return CreateStaffResponse(
+      staff: staff,
+      temporaryPassword: 'TEMP_PASS_123',
+    );
   }
 }
 
@@ -76,74 +81,83 @@ class _FakeEventsRepository extends Fake implements EventsRepository {
 }
 
 void main() {
-  testWidgets('StaffFormSheet renders header, scrollable fields, and sticky footer above keyboard', (tester) async {
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(400, 800);
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-      tester.view.resetViewInsets();
-    });
+  testWidgets(
+    'StaffFormSheet renders header, scrollable fields, and sticky footer above keyboard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetViewInsets();
+      });
 
-    final staffRepo = _FakeStaffRepository();
-    final eventsRepo = _FakeEventsRepository();
-    final staffProv = StaffProvider(staffRepo);
+      final staffRepo = _FakeStaffRepository();
+      final eventsRepo = _FakeEventsRepository();
+      final staffProv = StaffProvider(staffRepo);
 
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<StaffProvider>.value(value: staffProv),
-          Provider<EventsRepository>.value(value: eventsRepo),
-          Provider<StaffRepository>.value(value: staffRepo),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StaffProvider>.value(value: staffProv),
+            Provider<EventsRepository>.value(value: eventsRepo),
+            Provider<StaffRepository>.value(value: staffRepo),
           ],
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          locale: const Locale('en'),
-          home: Scaffold(
-            body: Builder(
-              builder: (ctx) => ElevatedButton(
-                onPressed: () => StaffFormSheet.show(ctx),
-                child: const Text('Open Staff Sheet'),
+          child: MaterialApp(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            locale: const Locale('en'),
+            home: Scaffold(
+              body: Builder(
+                builder: (ctx) => ElevatedButton(
+                  onPressed: () => StaffFormSheet.show(ctx),
+                  child: const Text('Open Staff Sheet'),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    // Open sheet
-    await tester.tap(find.text('Open Staff Sheet'));
-    await tester.pumpAndSettle();
+      // Open sheet
+      await tester.tap(find.text('Open Staff Sheet'));
+      await tester.pumpAndSettle();
 
-    // Verify sheet exists
-    expect(find.byType(StaffFormSheet), findsOneWidget);
-    expect(find.byType(AppKeyboardAwareSheet), findsOneWidget);
-    expect(find.widgetWithText(AppKeyboardAwareSheet, 'Add Staff'), findsOneWidget);
+      // Verify sheet exists
+      expect(find.byType(StaffFormSheet), findsOneWidget);
+      expect(find.byType(AppKeyboardAwareSheet), findsOneWidget);
+      expect(
+        find.widgetWithText(AppKeyboardAwareSheet, 'Add Staff'),
+        findsOneWidget,
+      );
 
-    // Find submit button
-    final submitBtnFinder = find.widgetWithText(AppButton, 'Create Staff & Generate Credentials');
-    expect(submitBtnFinder, findsOneWidget);
+      // Find submit button
+      final submitBtnFinder = find.widgetWithText(
+        AppButton,
+        'Create Staff & Generate Credentials',
+      );
+      expect(submitBtnFinder, findsOneWidget);
 
-    final initialBtnY = tester.getTopLeft(submitBtnFinder).dy;
+      final initialBtnY = tester.getTopLeft(submitBtnFinder).dy;
 
-    // Simulate software keyboard opening (300px inset)
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    await tester.pumpAndSettle();
+      // Simulate software keyboard opening (300px inset)
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
 
-    final keyboardBtnY = tester.getTopLeft(submitBtnFinder).dy;
+      final keyboardBtnY = tester.getTopLeft(submitBtnFinder).dy;
 
-    // Verify button moved UP to stay above the 300px keyboard
-    expect(keyboardBtnY, lessThan(initialBtnY));
-    expect(keyboardBtnY, lessThanOrEqualTo(500.0)); // 800 - 300 = 500
+      // Verify button moved UP to stay above the 300px keyboard
+      expect(keyboardBtnY, lessThan(initialBtnY));
+      expect(keyboardBtnY, lessThanOrEqualTo(500.0)); // 800 - 300 = 500
 
-    // Verify form fields can still be interacted with
-    expect(find.byType(AppTextField), findsWidgets);
-    expect(find.byType(AppPhoneField), findsOneWidget);
-  });
+      // Verify form fields can still be interacted with
+      expect(find.byType(AppTextField), findsWidgets);
+      expect(find.byType(AppPhoneField), findsOneWidget);
+    },
+  );
 }

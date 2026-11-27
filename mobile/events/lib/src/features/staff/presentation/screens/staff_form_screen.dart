@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -26,7 +26,10 @@ class StaffFormScreen extends StatefulWidget {
 
   const StaffFormScreen({super.key, this.initialStaff});
 
-  static Future<bool?> push(BuildContext context, {StaffMemberModel? initialStaff}) {
+  static Future<bool?> push(
+    BuildContext context, {
+    StaffMemberModel? initialStaff,
+  }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => StaffFormScreen(initialStaff: initialStaff),
@@ -124,7 +127,9 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
     final staffProv = context.read<StaffProvider>();
 
     final fullName = _nameCtrl.text.trim();
-    final phone = _fullPhoneNumber.isNotEmpty ? _fullPhoneNumber : _phoneCtrl.text.trim();
+    final phone = _fullPhoneNumber.isNotEmpty
+        ? _fullPhoneNumber
+        : _phoneCtrl.text.trim();
     final email = _emailCtrl.text.trim();
 
     try {
@@ -169,7 +174,10 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
         if (!mounted) return;
         setState(() => _isSaving = false);
         final l10n = AppLocalizations.of(context);
-        AppToast.success(context, l10n?.staffUpdatedSuccess ?? 'Staff details updated successfully');
+        AppToast.success(
+          context,
+          l10n?.staffUpdatedSuccess ?? 'Staff details updated successfully',
+        );
         Navigator.of(context).pop(true);
       }
     } on StaffLimitReachedException catch (e) {
@@ -203,7 +211,9 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(
-          isEdit ? (l10n?.editStaff ?? 'Edit Staff Member') : (l10n?.addStaff ?? 'Add Staff Member'),
+          isEdit
+              ? (l10n?.editStaff ?? 'Edit Staff Member')
+              : (l10n?.addStaff ?? 'Add Staff Member'),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -230,273 +240,337 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                     padding: const EdgeInsets.all(16),
                     children: [
                       // Staff Details Card
-              ElevatedFieldCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n?.staffInfoUpper ?? 'STAFF INFORMATION',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: textSecondary,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Full Name Field
-                      AppTextField(
-                        name: 'full_name',
-                        labelText: '${l10n?.staffName ?? 'Full Name'} *',
-                        controller: _nameCtrl,
-                        hintText: l10n?.staffNameHint ?? 'e.g. Ahmad Al-Mansoor',
-                        prefixIcon: Icons.person_outline_rounded,
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return l10n?.fullNameRequired ?? 'Full name is required';
-                          }
-                          if (val.trim().length < 2) {
-                            return l10n?.nameMinLength ?? 'Name must be at least 2 characters';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Phone Number Field with Country Prefix (Read-only in Edit Mode)
-                      AppPhoneField(
-                        initialValue: widget.initialStaff?.phoneNumber,
-                        labelText: '${l10n?.staffPhone ?? 'Phone Number'} *',
-                        readOnly: isEdit,
-                        helperText: isEdit
-                            ? 'Phone number cannot be modified after account creation.'
-                            : null,
-                        onChanged: (full) {
-                          _fullPhoneNumber = full;
-                          _phoneCtrl.text = full;
-                        },
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return l10n?.phoneRequired ?? 'Phone number is required';
-                          }
-                          final clean = val.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
-                          if (clean.length < 8) {
-                            return l10n?.invalidPhone ?? 'Please enter a valid phone number';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Email Field (Optional)
-                      AppTextField(
-                        name: 'email',
-                        labelText: l10n?.staffEmail ?? 'Email Address (Optional)',
-                        controller: _emailCtrl,
-                        hintText: l10n?.staffEmailHint ?? 'staff@example.com',
-                        prefixIcon: Icons.email_outlined,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (val) {
-                          if (val != null && val.trim().isNotEmpty) {
-                            final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                            if (!emailRegex.hasMatch(val.trim())) {
-                              return l10n?.invalidEmail ?? 'Invalid email address';
-                            }
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Role Selection
-                      Text(
-                        l10n?.localeName == 'ar' ? 'الدور الافتراضي والصلاحيات' : 'Default Role & Capabilities',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: textSecondary,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _buildRoleChip(
-                            roleKey: 'gate_scanner',
-                            label: l10n?.localeName == 'ar' ? 'ماسح البوابة' : 'Gate Scanner',
-                            icon: Icons.qr_code_scanner_rounded,
-                          ),
-                          _buildRoleChip(
-                            roleKey: 'reception',
-                            label: l10n?.localeName == 'ar' ? 'استقبال' : 'Reception',
-                            icon: Icons.how_to_reg_rounded,
-                          ),
-                          _buildRoleChip(
-                            roleKey: 'usher',
-                            label: l10n?.localeName == 'ar' ? 'مرشد' : 'Usher',
-                            icon: Icons.person_pin_circle_rounded,
-                          ),
-                          _buildRoleChip(
-                            roleKey: 'supervisor',
-                            label: l10n?.localeName == 'ar' ? 'مشرف ميداني' : 'Supervisor',
-                            icon: Icons.shield_rounded,
-                            isSupervisor: true,
-                          ),
-                        ],
-                      ),
-                      if (_selectedRole == 'supervisor') ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: colors.success.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: colors.success.withValues(alpha: 0.2)),
-                          ),
-                          child: Row(
+                      ElevatedFieldCard(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.stars_rounded, size: 18, color: colors.success),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l10n?.localeName == 'ar'
-                                      ? 'المشرف يمكنه إنشاء فعاليات خاصة به وإدارتها، وتوجيه ومتابعة بوابات الدخول والمهام.'
-                                      : 'Supervisors can create and manage their own events, supervise gate staff, seating and tasks.',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: colors.success,
-                                    height: 1.3,
-                                  ),
+                              Text(
+                                l10n?.staffInfoUpper ?? 'STAFF INFORMATION',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: textSecondary,
+                                  letterSpacing: 0.5,
                                 ),
                               ),
+                              const SizedBox(height: 14),
+
+                              // Full Name Field
+                              AppTextField(
+                                name: 'full_name',
+                                labelText:
+                                    '${l10n?.staffName ?? 'Full Name'} *',
+                                controller: _nameCtrl,
+                                hintText:
+                                    l10n?.staffNameHint ??
+                                    'e.g. Ahmad Al-Mansoor',
+                                prefixIcon: Icons.person_outline_rounded,
+                                validator: (val) {
+                                  if (val == null || val.trim().isEmpty) {
+                                    return l10n?.fullNameRequired ??
+                                        'Full name is required';
+                                  }
+                                  if (val.trim().length < 2) {
+                                    return l10n?.nameMinLength ??
+                                        'Name must be at least 2 characters';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 14),
+
+                              // Phone Number Field with Country Prefix (Read-only in Edit Mode)
+                              AppPhoneField(
+                                initialValue: widget.initialStaff?.phoneNumber,
+                                labelText:
+                                    '${l10n?.staffPhone ?? 'Phone Number'} *',
+                                readOnly: isEdit,
+                                helperText: isEdit
+                                    ? 'Phone number cannot be modified after account creation.'
+                                    : null,
+                                onChanged: (full) {
+                                  _fullPhoneNumber = full;
+                                  _phoneCtrl.text = full;
+                                },
+                                validator: (val) {
+                                  if (val == null || val.trim().isEmpty) {
+                                    return l10n?.phoneRequired ??
+                                        'Phone number is required';
+                                  }
+                                  final clean = val.replaceAll(
+                                    RegExp(r'[\s\-\(\)\+]'),
+                                    '',
+                                  );
+                                  if (clean.length < 8) {
+                                    return l10n?.invalidPhone ??
+                                        'Please enter a valid phone number';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 14),
+
+                              // Email Field (Optional)
+                              AppTextField(
+                                name: 'email',
+                                labelText:
+                                    l10n?.staffEmail ??
+                                    'Email Address (Optional)',
+                                controller: _emailCtrl,
+                                hintText:
+                                    l10n?.staffEmailHint ?? 'staff@example.com',
+                                prefixIcon: Icons.email_outlined,
+                                keyboardType: TextInputType.emailAddress,
+                                validator: (val) {
+                                  if (val != null && val.trim().isNotEmpty) {
+                                    final emailRegex = RegExp(
+                                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                    );
+                                    if (!emailRegex.hasMatch(val.trim())) {
+                                      return l10n?.invalidEmail ??
+                                          'Invalid email address';
+                                    }
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 16),
+
+                              // Role Selection
+                              Text(
+                                l10n?.localeName == 'ar'
+                                    ? 'الدور الافتراضي والصلاحيات'
+                                    : 'Default Role & Capabilities',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: textSecondary,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _buildRoleChip(
+                                    roleKey: 'gate_scanner',
+                                    label: l10n?.localeName == 'ar'
+                                        ? 'ماسح البوابة'
+                                        : 'Gate Scanner',
+                                    icon: Icons.qr_code_scanner_rounded,
+                                  ),
+                                  _buildRoleChip(
+                                    roleKey: 'reception',
+                                    label: l10n?.localeName == 'ar'
+                                        ? 'استقبال'
+                                        : 'Reception',
+                                    icon: Icons.how_to_reg_rounded,
+                                  ),
+                                  _buildRoleChip(
+                                    roleKey: 'usher',
+                                    label: l10n?.localeName == 'ar'
+                                        ? 'مرشد'
+                                        : 'Usher',
+                                    icon: Icons.person_pin_circle_rounded,
+                                  ),
+                                  _buildRoleChip(
+                                    roleKey: 'supervisor',
+                                    label: l10n?.localeName == 'ar'
+                                        ? 'مشرف ميداني'
+                                        : 'Supervisor',
+                                    icon: Icons.shield_rounded,
+                                    isSupervisor: true,
+                                  ),
+                                ],
+                              ),
+                              if (_selectedRole == 'supervisor') ...[
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: colors.success.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: colors.success.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(
+                                        Icons.stars_rounded,
+                                        size: 18,
+                                        color: colors.success,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          l10n?.localeName == 'ar'
+                                              ? 'المشرف يمكنه إنشاء فعاليات خاصة به وإدارتها، وتوجيه ومتابعة بوابات الدخول والمهام.'
+                                              : 'Supervisors can create and manage their own events, supervise gate staff, seating and tasks.',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: colors.success,
+                                            height: 1.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+                      ),
+                      const SizedBox(height: 16),
 
-              // Assign to Events Card
-              ElevatedFieldCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n?.assignToEventsUpper ?? 'ASSIGN TO EVENTS',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: textSecondary,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          if (_selectedEventIds.isNotEmpty)
-                            Text(
-                              l10n?.selectedEventsCount(_selectedEventIds.length) ??
-                                  '${_selectedEventIds.length} selected',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: colors.accent,
+                      // Assign to Events Card
+                      ElevatedFieldCard(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    l10n?.assignToEventsUpper ??
+                                        'ASSIGN TO EVENTS',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: textSecondary,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  if (_selectedEventIds.isNotEmpty)
+                                    Text(
+                                      l10n?.selectedEventsCount(
+                                            _selectedEventIds.length,
+                                          ) ??
+                                          '${_selectedEventIds.length} selected',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: colors.accent,
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n?.assignEventsDescription ??
-                            'Staff will only be able to scan tickets and view attendee lists for assigned events.',
-                        style: TextStyle(fontSize: 12, color: textSecondary),
-                      ),
-                      const SizedBox(height: 12),
-
-                      if (_isLoadingEvents)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Center(child: CircularProgressIndicator(color: colors.accent)),
-                        )
-                      else if (_availableEvents.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                            l10n?.noUpcomingEventsToAssign ?? 'No upcoming events available to assign.',
-                            style: TextStyle(fontSize: 13, color: textSecondary),
-                          ),
-                        )
-                      else
-                        Column(
-                          children: _availableEvents.map((event) {
-                            final isAssigned = _selectedEventIds.contains(event.id);
-                            final dateStr = DateFormat('yyyy-MM-dd').format(event.date);
-                            return CheckboxListTile(
-                              contentPadding: EdgeInsets.zero,
-                              activeColor: colors.accent,
-                              checkColor: colors.textOnAccent,
-                              value: isAssigned,
-                              title: Text(
-                                event.title,
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n?.assignEventsDescription ??
+                                    'Staff will only be able to scan tickets and view attendee lists for assigned events.',
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: textPrimary,
+                                  fontSize: 12,
+                                  color: textSecondary,
                                 ),
                               ),
-                              subtitle: Text(
-                                '$dateStr • ${event.effectiveVenueName}',
-                                style: TextStyle(fontSize: 12, color: textSecondary),
-                              ),
-                              onChanged: (val) {
-                                setState(() {
-                                  if (val == true) {
-                                    _selectedEventIds.add(event.id);
-                                  } else {
-                                    _selectedEventIds.remove(event.id);
-                                  }
-                                });
-                              },
-                            );
-                          }).toList(),
+                              const SizedBox(height: 12),
+
+                              if (_isLoadingEvents)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: colors.accent,
+                                    ),
+                                  ),
+                                )
+                              else if (_availableEvents.isEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  child: Text(
+                                    l10n?.noUpcomingEventsToAssign ??
+                                        'No upcoming events available to assign.',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: textSecondary,
+                                    ),
+                                  ),
+                                )
+                              else
+                                Column(
+                                  children: _availableEvents.map((event) {
+                                    final isAssigned = _selectedEventIds
+                                        .contains(event.id);
+                                    final dateStr = DateFormat(
+                                      'yyyy-MM-dd',
+                                    ).format(event.date);
+                                    return CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      activeColor: colors.accent,
+                                      checkColor: colors.textOnAccent,
+                                      value: isAssigned,
+                                      title: Text(
+                                        event.title,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: textPrimary,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        '$dateStr • ${event.effectiveVenueName}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: textSecondary,
+                                        ),
+                                      ),
+                                      onChanged: (val) {
+                                        setState(() {
+                                          if (val == true) {
+                                            _selectedEventIds.add(event.id);
+                                          } else {
+                                            _selectedEventIds.remove(event.id);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  }).toList(),
+                                ),
+                            ],
+                          ),
                         ),
+                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    border: Border(top: BorderSide(color: colors.border)),
+                  ),
+                  child: AppButton(
+                    label: isEdit
+                        ? (l10n?.saveChangesBtn ?? 'Save Changes')
+                        : (l10n?.createStaffSubmitBtn ??
+                              'Create Staff & Generate Credentials'),
+                    isLoading: _isSaving,
+                    onPressed: _isSaving ? null : _saveStaff,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: BoxDecoration(
-            color: cardBg,
-            border: Border(top: BorderSide(color: colors.border)),
-          ),
-          child: AppButton(
-            label: isEdit
-                ? (l10n?.saveChangesBtn ?? 'Save Changes')
-                : (l10n?.createStaffSubmitBtn ?? 'Create Staff & Generate Credentials'),
-            isLoading: _isSaving,
-            onPressed: _isSaving ? null : _saveStaff,
-          ),
-        ),
-      ],
-    ),
-  ),
-),
       ),
     );
   }
@@ -549,11 +623,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
             ),
             if (isSupervisor) ...[
               const SizedBox(width: 4),
-              Icon(
-                Icons.star_rounded,
-                size: 14,
-                color: colors.success,
-              ),
+              Icon(Icons.star_rounded, size: 14, color: colors.success),
             ],
           ],
         ),

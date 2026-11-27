@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:provider/provider.dart';
 
@@ -21,15 +21,9 @@ import 'venue_form_screen.dart';
 class VenuePickerScreen extends StatefulWidget {
   final int? initialVenueId;
 
-  const VenuePickerScreen({
-    super.key,
-    this.initialVenueId,
-  });
+  const VenuePickerScreen({super.key, this.initialVenueId});
 
-  static Future<VenueModel?> push(
-    BuildContext context, {
-    int? initialVenueId,
-  }) {
+  static Future<VenueModel?> push(BuildContext context, {int? initialVenueId}) {
     return Navigator.of(context).push<VenueModel>(
       MaterialPageRoute(
         builder: (_) => VenuePickerScreen(initialVenueId: initialVenueId),
@@ -43,7 +37,8 @@ class VenuePickerScreen extends StatefulWidget {
 
 class _VenuePickerScreenState extends State<VenuePickerScreen> {
   final MapVenuesLayerController _layerController = MapVenuesLayerController();
-  final DraggableScrollableController _sheetController = DraggableScrollableController();
+  final DraggableScrollableController _sheetController =
+      DraggableScrollableController();
   final TextEditingController _searchCtrl = TextEditingController();
 
   MapLibreMapController? _mapController;
@@ -65,7 +60,9 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
   void _resolveInitialSelection() {
     if (widget.initialVenueId != null) {
       final venuesProv = context.read<VenuesProvider>();
-      final match = venuesProv.allVenues.where((v) => v.id == widget.initialVenueId);
+      final match = venuesProv.allVenues.where(
+        (v) => v.id == widget.initialVenueId,
+      );
       if (match.isNotEmpty) {
         setState(() {
           _selectedVenue = match.first;
@@ -106,7 +103,9 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
       await venuesProv.loadVenues();
       if (!mounted) return;
 
-      final activeVenues = venuesProv.allVenues.where((v) => v.isActive).toList();
+      final activeVenues = venuesProv.allVenues
+          .where((v) => v.isActive)
+          .toList();
       await _layerController.updateVenues(activeVenues, forceRecreate: true);
 
       _onVenueSelected(created);
@@ -167,7 +166,10 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
             label: Text(isRtl ? 'قاعة جديدة' : 'New Venue'),
             style: TextButton.styleFrom(
               foregroundColor: colors.accent,
-              textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
             ),
           ),
         ],
@@ -178,9 +180,14 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
           Positioned.fill(
             child: AppMapView(
               initialTarget: _selectedVenue?.hasLocation == true
-                  ? LatLng(_selectedVenue!.latitude!, _selectedVenue!.longitude!)
+                  ? LatLng(
+                      _selectedVenue!.latitude!,
+                      _selectedVenue!.longitude!,
+                    )
                   : MapConfig.defaultCenter,
-              initialZoom: _selectedVenue?.hasLocation == true ? 15.0 : MapConfig.defaultZoom,
+              initialZoom: _selectedVenue?.hasLocation == true
+                  ? 15.0
+                  : MapConfig.defaultZoom,
               onMapCreated: (controller) {
                 _mapController = controller;
                 _layerController.attach(
@@ -197,7 +204,10 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                   initialVenues: activeVenues,
                 );
                 if (_selectedVenue != null && mounted) {
-                  _layerController.selectVenue(_selectedVenue!.id, animateCamera: true);
+                  _layerController.selectVenue(
+                    _selectedVenue!.id,
+                    animateCamera: true,
+                  );
                 }
               },
             ),
@@ -214,7 +224,10 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                 borderRadius: BorderRadius.circular(14),
                 color: colors.surface,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: colors.accent, width: 1.5),
@@ -227,7 +240,11 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                           color: colors.accent.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.location_on, color: colors.accent, size: 20),
+                        child: Icon(
+                          Icons.location_on,
+                          color: colors.accent,
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -262,13 +279,21 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: colors.accent,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         onPressed: _confirmSelection,
                         child: Text(
                           isRtl ? 'تأكيد الاختيار' : 'Confirm',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12.5,
+                          ),
                         ),
                       ),
                     ],
@@ -289,7 +314,9 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
               return Container(
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.15),
@@ -315,13 +342,20 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
 
                     // Sheet Header with Count & Search
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.location_city_rounded, size: 16, color: colors.accent),
+                              Icon(
+                                Icons.location_city_rounded,
+                                size: 16,
+                                color: colors.accent,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 isRtl
@@ -335,7 +369,9 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                             ],
                           ),
                           Text(
-                            isRtl ? 'اختر من القائمة أو الخريطة' : 'Tap pin or list item',
+                            isRtl
+                                ? 'اختر من القائمة أو الخريطة'
+                                : 'Tap pin or list item',
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -352,12 +388,25 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                         height: 38,
                         child: TextField(
                           controller: _searchCtrl,
-                          onChanged: (val) => setState(() => _searchQuery = val),
-                          style: TextStyle(color: colors.textPrimary, fontSize: 13),
+                          onChanged: (val) =>
+                              setState(() => _searchQuery = val),
+                          style: TextStyle(
+                            color: colors.textPrimary,
+                            fontSize: 13,
+                          ),
                           decoration: InputDecoration(
-                            hintText: isRtl ? 'بحث بالاسم أو المدينة...' : 'Search by name or city...',
-                            hintStyle: TextStyle(color: colors.textSecondary, fontSize: 12),
-                            prefixIcon: Icon(Icons.search, size: 18, color: colors.textSecondary),
+                            hintText: isRtl
+                                ? 'بحث بالاسم أو المدينة...'
+                                : 'Search by name or city...',
+                            hintStyle: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 12,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.search,
+                              size: 18,
+                              color: colors.textSecondary,
+                            ),
                             suffixIcon: _searchQuery.isNotEmpty
                                 ? IconButton(
                                     icon: const Icon(Icons.clear, size: 16),
@@ -391,7 +440,9 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                           ? Center(
                               child: AppEmptyState(
                                 icon: Icons.location_off_outlined,
-                                title: isRtl ? 'لا توجد قاعات مطابقة' : 'No matching venues',
+                                title: isRtl
+                                    ? 'لا توجد قاعات مطابقة'
+                                    : 'No matching venues',
                                 description: isRtl
                                     ? 'جرب البحث باسم آخر أو أضف قاعة جديدة'
                                     : 'Try another search term or add a new venue',
@@ -401,11 +452,15 @@ class _VenuePickerScreenState extends State<VenuePickerScreen> {
                             )
                           : ListView.builder(
                               controller: scrollController,
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
                               itemCount: displayVenues.length,
                               itemBuilder: (context, index) {
                                 final venue = displayVenues[index];
-                                final isSelected = _selectedVenue?.id == venue.id;
+                                final isSelected =
+                                    _selectedVenue?.id == venue.id;
 
                                 return _VenuePickerCard(
                                   venue: venue,
@@ -485,7 +540,9 @@ class _VenuePickerCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isSelected ? colors.accent : colors.textSecondary.withValues(alpha: 0.5),
+                      color: isSelected
+                          ? colors.accent
+                          : colors.textSecondary.withValues(alpha: 0.5),
                       width: 2,
                     ),
                     color: isSelected ? colors.accent : Colors.transparent,
@@ -517,7 +574,10 @@ class _VenuePickerCard extends StatelessWidget {
                           ),
                           if (venue.hasLocation)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: colors.accent.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(6),
@@ -525,7 +585,11 @@ class _VenuePickerCard extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.pin_drop, size: 11, color: colors.accent),
+                                  Icon(
+                                    Icons.pin_drop,
+                                    size: 11,
+                                    color: colors.accent,
+                                  ),
                                   const SizedBox(width: 2),
                                   Text(
                                     isRtl ? 'على الخريطة' : 'On map',
@@ -543,12 +607,19 @@ class _VenuePickerCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.location_on_outlined, size: 13, color: colors.textSecondary),
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 13,
+                            color: colors.textSecondary,
+                          ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               '${venue.city} • ${venue.address.isNotEmpty ? venue.address : (isRtl ? "بدون عنوان محدد" : "No address specified")}',
-                              style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.textSecondary,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -559,10 +630,16 @@ class _VenuePickerCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Icon(Icons.people_outline_rounded, size: 13, color: colors.textSecondary),
+                            Icon(
+                              Icons.people_outline_rounded,
+                              size: 13,
+                              color: colors.textSecondary,
+                            ),
                             const SizedBox(width: 4),
                             Text(
-                              isRtl ? 'السعة: ${venue.capacity} شخص' : 'Capacity: ${venue.capacity} guests',
+                              isRtl
+                                  ? 'السعة: ${venue.capacity} شخص'
+                                  : 'Capacity: ${venue.capacity} guests',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: colors.textSecondary,

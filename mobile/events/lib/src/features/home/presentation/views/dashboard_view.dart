@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -44,10 +44,12 @@ class DashboardView extends StatefulWidget {
   State<DashboardView> createState() => _DashboardViewState();
 }
 
-class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserver {
+class _DashboardViewState extends State<DashboardView>
+    with WidgetsBindingObserver {
   static const int _realItemCount = 2;
   static const int _virtualItemCount = 10000;
-  static const int _initialPage = (_virtualItemCount ~/ 2) - ((_virtualItemCount ~/ 2) % _realItemCount);
+  static const int _initialPage =
+      (_virtualItemCount ~/ 2) - ((_virtualItemCount ~/ 2) % _realItemCount);
 
   late final PageController _statusPageController;
   late final ValueNotifier<int> _statusPageIndexNotifier;
@@ -88,7 +90,11 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
   void _startStatusAutoScrollTimer() {
     _statusAutoScrollTimer?.cancel();
     _statusAutoScrollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || _isUserInteractingWithStatus || !_statusPageController.hasClients) return;
+      if (!mounted ||
+          _isUserInteractingWithStatus ||
+          !_statusPageController.hasClients) {
+        return;
+      }
       final nextPage = _currentVirtualPage + 1;
       _statusPageController.animateToPage(
         nextPage,
@@ -130,393 +136,408 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
       data: insets,
       child: Scaffold(
         backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: cardBg,
-        elevation: 0,
-        titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  l10n.appTitle,
-                  style: TextStyle(
-                    color: textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    authProvider.displayWorkspace,
-                    style: const TextStyle(
-                      color: Color(0xFF8B6BF7),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    (authProvider.role ?? 'Owner').toUpperCase(),
-                    style: TextStyle(
-                      color: textSecondary,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            GestureDetector(
-              onTap: () {
-                if (dashProvider.events.isNotEmpty) {
-                  EventSelectorDialog.show(
-                    context,
-                    events: dashProvider.events,
-                    selectedEvent: selectedEvent,
-                    onSelect: (ev) => dashProvider.selectEvent(ev),
-                    onCreateEvent: () => context.pushNewEvent(),
-                  );
-                } else if (authProvider.isOwner) {
-                  context.pushNewEvent();
-                }
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+        appBar: AppBar(
+          backgroundColor: cardBg,
+          elevation: 0,
+          titleSpacing: 16,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Flexible(
-                    child: Text(
-                      selectedEvent?.title ??
-                          (authProvider.isOwner
-                              ? l10n.step2CreateFirstEvent
-                              : l10n.noEventsTitle),
-                      style: TextStyle(color: textSecondary, fontSize: 12),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  Text(
+                    l10n.appTitle,
+                    style: TextStyle(
+                      color: textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    dashProvider.events.isNotEmpty
-                        ? Icons.keyboard_arrow_down_rounded
-                        : (authProvider.isOwner
-                            ? Icons.add_rounded
-                            : Icons.info_outline_rounded),
-                    size: 16,
-                    color: textSecondary,
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      authProvider.displayWorkspace,
+                      style: const TextStyle(
+                        color: Color(0xFF8B6BF7),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 6),
-                  Text('•', style: TextStyle(color: textSecondary.withValues(alpha: 0.5), fontSize: 11)),
-                  const SizedBox(width: 6),
-                  const Flexible(child: SyncFreshnessSubtitle()),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (isDark ? Colors.white : Colors.black).withValues(
+                        alpha: 0.08,
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      (authProvider.role ?? 'Owner').toUpperCase(),
+                      style: TextStyle(
+                        color: textSecondary,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
                 ],
               ),
+              GestureDetector(
+                onTap: () {
+                  if (dashProvider.events.isNotEmpty) {
+                    EventSelectorDialog.show(
+                      context,
+                      events: dashProvider.events,
+                      selectedEvent: selectedEvent,
+                      onSelect: (ev) => dashProvider.selectEvent(ev),
+                      onCreateEvent: () => context.pushNewEvent(),
+                    );
+                  } else if (authProvider.isOwner) {
+                    context.pushNewEvent();
+                  }
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        selectedEvent?.title ??
+                            (authProvider.isOwner
+                                ? l10n.step2CreateFirstEvent
+                                : l10n.noEventsTitle),
+                        style: TextStyle(color: textSecondary, fontSize: 12),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      dashProvider.events.isNotEmpty
+                          ? Icons.keyboard_arrow_down_rounded
+                          : (authProvider.isOwner
+                                ? Icons.add_rounded
+                                : Icons.info_outline_rounded),
+                      size: 16,
+                      color: textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '•',
+                      style: TextStyle(
+                        color: textSecondary.withValues(alpha: 0.5),
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Flexible(child: SyncFreshnessSubtitle()),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            // Notification bell with unread badge
+            Builder(
+              builder: (context) {
+                final notifProvider = Provider.of<NotificationsProvider?>(
+                  context,
+                  listen: true,
+                );
+                final unread = notifProvider?.unreadCount ?? 0;
+                return IconButton(
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(Icons.notifications_outlined, size: 22),
+                      if (unread > 0)
+                        Positioned(
+                          top: -3,
+                          right: -3,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFE74C3C),
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 15,
+                              minHeight: 15,
+                            ),
+                            child: Text(
+                              unread > 99 ? '99+' : '$unread',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  tooltip: 'Notifications',
+                  onPressed: () => context.push('/notifications'),
+                );
+              },
+            ),
+
+            // Connectivity pill: padded dot with expandable status, tap opens Settings
+            StreamBuilder<int>(
+              stream: syncService.watchPendingScansCount(),
+              builder: (context, snapshot) {
+                final pendingCount = snapshot.data ?? 0;
+                final isOnline = syncService.isOnline;
+                final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+                final statusText = !isOnline
+                    ? (isRtl ? 'غير متصل' : 'Offline')
+                    : (pendingCount > 0
+                          ? '$pendingCount pending'
+                          : (isRtl ? 'متصل' : 'Online'));
+
+                final statusColor = isOnline
+                    ? (pendingCount > 0
+                          ? const Color(0xFFF39C12)
+                          : const Color(0xFF00B894))
+                    : const Color(0xFFE74C3C);
+
+                return Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: Center(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => context.push('/settings'),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: statusColor.withValues(alpha: 0.28),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: statusColor,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              statusText,
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
-        actions: [
-          // Notification bell with unread badge
-          Builder(
-            builder: (context) {
-              final notifProvider = Provider.of<NotificationsProvider?>(context, listen: true);
-              final unread = notifProvider?.unreadCount ?? 0;
-              return IconButton(
-                icon: Stack(
-                  clipBehavior: Clip.none,
+        body: dashProvider.isLoading
+            ? _buildLoadingSkeleton(isDark)
+            : AppPullToRefresh(
+                onRefresh: () => dashProvider.refresh(),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                   children: [
-                    const Icon(Icons.notifications_outlined, size: 22),
-                    if (unread > 0)
-                      Positioned(
-                        top: -3,
-                        right: -3,
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE74C3C),
-                            shape: BoxShape.circle,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 15,
-                            minHeight: 15,
-                          ),
-                          child: Text(
-                            unread > 99 ? '99+' : '$unread',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                tooltip: 'Notifications',
-                onPressed: () => context.push('/notifications'),
-              );
-            },
-          ),
-
-          // Connectivity pill: padded dot with expandable status, tap opens Settings
-          StreamBuilder<int>(
-            stream: syncService.watchPendingScansCount(),
-            builder: (context, snapshot) {
-              final pendingCount = snapshot.data ?? 0;
-              final isOnline = syncService.isOnline;
-              final isRtl = Directionality.of(context) == TextDirection.rtl;
-
-              final statusText = !isOnline
-                  ? (isRtl ? 'غير متصل' : 'Offline')
-                  : (pendingCount > 0
-                      ? '$pendingCount pending'
-                      : (isRtl ? 'متصل' : 'Online'));
-
-              final statusColor = isOnline
-                  ? (pendingCount > 0
-                      ? const Color(0xFFF39C12)
-                      : const Color(0xFF00B894))
-                  : const Color(0xFFE74C3C);
-
-              return Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
-                child: Center(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => context.push('/settings'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: statusColor.withValues(alpha: 0.28),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: statusColor,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            statusText,
-                            style: TextStyle(
-                              color: statusColor,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                    // 0. Top Hub Tiles (Events & Venues)
+                    HubTilesGrid(
+                      hubSummary: data?.hubSummary,
+                      selectedEvent: selectedEvent,
+                      isOwner: authProvider.isOwner,
+                      onOpenEvents: () =>
+                          context.read<NavigationProvider>().setIndex(1),
+                      onOpenVenues: () => context.push('/venues'),
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: dashProvider.isLoading
-          ? _buildLoadingSkeleton(isDark)
-          : AppPullToRefresh(
-              onRefresh: () => dashProvider.refresh(),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                children: [
-                  // 0. Top Hub Tiles (Events & Venues)
-                  HubTilesGrid(
-                    hubSummary: data?.hubSummary,
-                    selectedEvent: selectedEvent,
-                    isOwner: authProvider.isOwner,
-                    onOpenEvents: () =>
-                        context.read<NavigationProvider>().setIndex(1),
-                    onOpenVenues: () => context.push('/venues'),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  // 1. Hero Welcome & Lifecycle Banner
-                  _buildHeroBanner(
-                    context,
-                    authProvider,
-                    selectedEvent,
-                    isDark,
-                  ),
-                  const SizedBox(height: 16),
+                    // 1. Hero Welcome & Lifecycle Banner
+                    _buildHeroBanner(
+                      context,
+                      authProvider,
+                      selectedEvent,
+                      isDark,
+                    ),
+                    const SizedBox(height: 16),
 
-                  if (_buildSetupChecklistCard(
+                    if (_buildSetupChecklistCard(
+                          context,
+                          authProvider.isOwner,
+                          selectedEvent,
+                          data,
+                          isDark,
+                        ) !=
+                        null)
+                      _buildSetupChecklistCard(
                         context,
                         authProvider.isOwner,
                         selectedEvent,
                         data,
                         isDark,
-                      ) !=
-                      null)
-                    _buildSetupChecklistCard(
+                      )!,
+
+                    // 2. Status Carousel (Responsive Metric Tiles & Calendar Overview Card)
+                    _buildStatusCarousel(
                       context,
-                      authProvider.isOwner,
                       selectedEvent,
                       data,
+                      cardBg,
+                      cardBorder,
+                      textPrimary,
+                      textSecondary,
                       isDark,
-                    )!,
+                    ),
+                    const SizedBox(height: 20),
 
-                  // 2. Status Carousel (Responsive Metric Tiles & Calendar Overview Card)
-                  _buildStatusCarousel(
-                    context,
-                    selectedEvent,
-                    data,
-                    cardBg,
-                    cardBorder,
-                    textPrimary,
-                    textSecondary,
-                    isDark,
-                  ),
-                  const SizedBox(height: 20),
-
-                  // 3. Quick Actions
-                  _buildQuickActions(
-                    context,
-                    authProvider,
-                    selectedEvent,
-                    isDark,
-                  ),
-                  const ShellScrollPadding(),
-                ],
+                    // 3. Quick Actions
+                    _buildQuickActions(
+                      context,
+                      authProvider,
+                      selectedEvent,
+                      isDark,
+                    ),
+                    const ShellScrollPadding(),
+                  ],
+                ),
               ),
-            ),
-      floatingActionButton: hasFab
-          ? AnimatedScale(
-              scale: MediaQuery.viewInsetsOf(context).bottom > 0 ? 0.0 : 1.0,
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOutCubic,
-              child: StreamBuilder<int>(
-                      stream: syncService.watchPendingScansCount(),
-                      builder: (context, snapshot) {
-                        final pendingCount = snapshot.data ?? 0;
+        floatingActionButton: hasFab
+            ? AnimatedScale(
+                scale: MediaQuery.viewInsetsOf(context).bottom > 0 ? 0.0 : 1.0,
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOutCubic,
+                child: StreamBuilder<int>(
+                  stream: syncService.watchPendingScansCount(),
+                  builder: (context, snapshot) {
+                    final pendingCount = snapshot.data ?? 0;
 
-                        return Tooltip(
-                          message: l10n.scanTicketTooltip,
-                          child: Material(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(30),
-                            child: InkWell(
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                QRScannerView.push(context, selectedEvent.id);
-                              },
-                              onLongPress: () {
-                                HapticFeedback.mediumImpact();
-                                ManualLookupDialog.show(context, selectedEvent.id);
-                              },
+                    return Tooltip(
+                      message: l10n.scanTicketTooltip,
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(30),
+                        child: InkWell(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            QRScannerView.push(context, selectedEvent.id);
+                          },
+                          onLongPress: () {
+                            HapticFeedback.mediumImpact();
+                            ManualLookupDialog.show(context, selectedEvent.id);
+                          },
+                          borderRadius: BorderRadius.circular(30),
+                          child: Ink(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF6C4CE8), Color(0xFF8B6BF7)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               borderRadius: BorderRadius.circular(30),
-                              child: Ink(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 14,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF6C4CE8,
+                                  ).withValues(alpha: 0.4),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6),
                                 ),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFF6C4CE8), Color(0xFF8B6BF7)],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.qr_code_scanner_rounded,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  l10n.scanTicket,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    letterSpacing: 0.2,
                                   ),
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF6C4CE8).withValues(alpha: 0.4),
-                                      blurRadius: 18,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.qr_code_scanner_rounded,
-                                      color: Colors.white,
-                                      size: 22,
+                                if (pendingCount > 0) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 3,
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      l10n.scanTicket,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE74C3C),
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.2,
+                                          ),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text(
+                                      '$pendingCount',
                                       style: const TextStyle(
                                         color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                        letterSpacing: 0.2,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                    if (pendingCount > 0) ...[
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 7,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFE74C3C),
-                                          borderRadius: BorderRadius.circular(10),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withValues(alpha: 0.2),
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Text(
-                                          '$pendingCount',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                        );
-                      },
-                    ),
-            )
-          : null,
-      floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              )
+            : null,
+        floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context),
       ),
     );
   }
@@ -530,9 +551,15 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     final l10n = AppLocalizations.of(context)!;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     if (event == null) {
       // Calm empty state when zero events
@@ -555,7 +582,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF8B6BF7).withValues(alpha: isDark ? 0.20 : 0.12),
+                color: const Color(
+                  0xFF8B6BF7,
+                ).withValues(alpha: isDark ? 0.20 : 0.12),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -580,7 +609,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    auth.isOwner ? l10n.step2CreateFirstEventDesc : l10n.noAssignedEventsStaff,
+                    auth.isOwner
+                        ? l10n.step2CreateFirstEventDesc
+                        : l10n.noAssignedEventsStaff,
                     style: TextStyle(color: textSecondary, fontSize: 11),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -592,7 +623,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
               const SizedBox(width: 8),
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                  backgroundColor: const Color(
+                    0xFF8B6BF7,
+                  ).withValues(alpha: 0.15),
                   foregroundColor: const Color(0xFF8B6BF7),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 20),
@@ -615,16 +648,17 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     final statusColor = event.isLive
         ? const Color(0xFF00B894)
         : event.isFinished
-            ? Colors.grey
-            : const Color(0xFF8B6BF7);
+        ? Colors.grey
+        : const Color(0xFF8B6BF7);
 
     final statusLabel = event.isLive
         ? (isRtl ? 'مباشر الآن' : 'Live Now')
         : event.isFinished
-            ? (isRtl ? 'منتهية' : 'Finished')
-            : (isRtl ? 'قادمة' : 'Upcoming');
+        ? (isRtl ? 'منتهية' : 'Finished')
+        : (isRtl ? 'قادمة' : 'Upcoming');
 
-    final dateStr = '${event.date.day}/${event.date.month} · ${event.date.hour.toString().padLeft(2, '0')}:${event.date.minute.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${event.date.day}/${event.date.month} · ${event.date.hour.toString().padLeft(2, '0')}:${event.date.minute.toString().padLeft(2, '0')}';
 
     return InkWell(
       borderRadius: BorderRadius.circular(18),
@@ -642,19 +676,25 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: event.isLive
-                ? const Color(0xFF00B894).withValues(alpha: isDark ? 0.45 : 0.35)
+                ? const Color(
+                    0xFF00B894,
+                  ).withValues(alpha: isDark ? 0.45 : 0.35)
                 : cardBorder,
             width: event.isLive ? 1.5 : 1,
           ),
           gradient: LinearGradient(
             colors: isDark
                 ? [
-                    (event.isLive ? const Color(0xFF00B894) : const Color(0xFF6C4CE8))
+                    (event.isLive
+                            ? const Color(0xFF00B894)
+                            : const Color(0xFF6C4CE8))
                         .withValues(alpha: 0.14),
                     cardBg,
                   ]
                 : [
-                    (event.isLive ? const Color(0xFF00B894) : const Color(0xFF6C4CE8))
+                    (event.isLive
+                            ? const Color(0xFF00B894)
+                            : const Color(0xFF6C4CE8))
                         .withValues(alpha: 0.08),
                     cardBg,
                   ],
@@ -677,7 +717,10 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
@@ -756,7 +799,11 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                 const SizedBox(width: 12),
 
                 // Venue
-                Icon(Icons.location_on_outlined, size: 14, color: textSecondary),
+                Icon(
+                  Icons.location_on_outlined,
+                  size: 14,
+                  color: textSecondary,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -771,7 +818,11 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                 const SizedBox(width: 8),
 
                 // Guests Count
-                Icon(Icons.people_outline_rounded, size: 14, color: textSecondary),
+                Icon(
+                  Icons.people_outline_rounded,
+                  size: 14,
+                  color: textSecondary,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   '${event.confirmedPeople}/${event.totalInvitedPeople}',
@@ -878,7 +929,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                   decoration: BoxDecoration(
                     color: isActive
                         ? const Color(0xFF8B6BF7)
-                        : (isDark ? const Color(0xFF3E4042) : const Color(0xFFCED0D4)),
+                        : (isDark
+                              ? const Color(0xFF3E4042)
+                              : const Color(0xFFCED0D4)),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 );
@@ -961,9 +1014,7 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              event != null
-                                  ? event.status.toUpperCase()
-                                  : '0',
+                              event != null ? event.status.toUpperCase() : '0',
                               style: TextStyle(
                                 color: (event?.isLive ?? false)
                                     ? const Color(0xFF00B894)
@@ -979,8 +1030,8 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                       Text(
                         event != null
                             ? (event.venueName.isNotEmpty
-                                ? event.venueName
-                                : l10n.venueTbd)
+                                  ? event.venueName
+                                  : l10n.venueTbd)
                             : l10n.noEventsTitle,
                         style: TextStyle(
                           color: textPrimary,
@@ -995,8 +1046,8 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                         event != null
                             ? '${event.date.day}/${event.date.month} • ${l10n.detailsArrow}'
                             : (isOwner
-                                ? l10n.createFirstEventBtn
-                                : l10n.noAssignedEventsStaff),
+                                  ? l10n.createFirstEventBtn
+                                  : l10n.noAssignedEventsStaff),
                         style: TextStyle(color: textSecondary, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1097,10 +1148,15 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                     stream: db.watchAssignmentsForEvent(event.id),
                     builder: (context, snapshot) {
                       final assignments = snapshot.data ?? [];
-                      final dynamicAlerts = List<AttentionItemModel>.from(attentionItems);
+                      final dynamicAlerts = List<AttentionItemModel>.from(
+                        attentionItems,
+                      );
 
-                      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-                      final declined = assignments.where((a) => a.responseStatus == 'declined').toList();
+                      final isArabic =
+                          Localizations.localeOf(context).languageCode == 'ar';
+                      final declined = assignments
+                          .where((a) => a.responseStatus == 'declined')
+                          .toList();
                       if (declined.isNotEmpty) {
                         dynamicAlerts.insert(
                           0,
@@ -1117,15 +1173,19 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
 
                       // Check for unstaffed gates
                       final gateStaffCounts = <String, int>{};
-                      for (final a in assignments.where((a) => a.responseStatus != 'declined')) {
+                      for (final a in assignments.where(
+                        (a) => a.responseStatus != 'declined',
+                      )) {
                         final gate = a.gateName.trim();
                         if (gate.isNotEmpty) {
-                          gateStaffCounts[gate] = (gateStaffCounts[gate] ?? 0) + 1;
+                          gateStaffCounts[gate] =
+                              (gateStaffCounts[gate] ?? 0) + 1;
                         }
                       }
                       for (final a in assignments) {
                         final gate = a.gateName.trim();
-                        if (gate.isNotEmpty && (gateStaffCounts[gate] ?? 0) == 0) {
+                        if (gate.isNotEmpty &&
+                            (gateStaffCounts[gate] ?? 0) == 0) {
                           dynamicAlerts.add(
                             AttentionItemModel(
                               type: 'gate_no_staff',
@@ -1206,9 +1266,7 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        shift != null
-                            ? l10n.activeShiftView
-                            : l10n.viewDuties,
+                        shift != null ? l10n.activeShiftView : l10n.viewDuties,
                         style: TextStyle(color: textSecondary, fontSize: 11),
                       ),
                     ],
@@ -1256,10 +1314,11 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: (items.isNotEmpty
-                            ? const Color(0xFFE67E22)
-                            : const Color(0xFF00B894))
-                        .withValues(alpha: 0.15),
+                    color:
+                        (items.isNotEmpty
+                                ? const Color(0xFFE67E22)
+                                : const Color(0xFF00B894))
+                            .withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -1306,7 +1365,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     bool isDark,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1419,7 +1480,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
     Color? accentColor,
   }) {
     final color = accentColor ?? const Color(0xFF8B6BF7);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
 
     return InkWell(
       onTap: () {
@@ -1554,15 +1617,23 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
       stepDesc = l10n.setupReadyToInviteDesc(totalGuests);
       stepActionLabel = l10n.sendInvitesBtn;
       stepIcon = Icons.send_rounded;
-      stepAction = () => EventDetailsScreen.push(context, eventId: event.id, initialEvent: event);
+      stepAction = () => EventDetailsScreen.push(
+        context,
+        eventId: event.id,
+        initialEvent: event,
+      );
     } else {
       // Step 5: Setup complete!
       return null;
     }
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1571,7 +1642,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
         color: cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF8B6BF7).withValues(alpha: isDark ? 0.35 : 0.22),
+          color: const Color(
+            0xFF8B6BF7,
+          ).withValues(alpha: isDark ? 0.35 : 0.22),
           width: 1,
         ),
         boxShadow: [
@@ -1594,7 +1667,9 @@ class _DashboardViewState extends State<DashboardView> with WidgetsBindingObserv
                 child: CircularProgressIndicator(
                   value: currentStep / 5,
                   strokeWidth: 3.2,
-                  backgroundColor: const Color(0xFF8B6BF7).withValues(alpha: 0.15),
+                  backgroundColor: const Color(
+                    0xFF8B6BF7,
+                  ).withValues(alpha: 0.15),
                   valueColor: const AlwaysStoppedAnimation(Color(0xFF8B6BF7)),
                 ),
               ),

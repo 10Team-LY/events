@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/database/app_database.dart';
@@ -31,9 +31,15 @@ class EventCard extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final statusConfig = _getStatusConfig(event.status, l10n);
     final countdownText = EventCountdownFormatter.format(
@@ -48,12 +54,15 @@ class EventCard extends StatelessWidget {
 
     final venueDisplay = event.venueName.isNotEmpty
         ? (event.venue?.city.isNotEmpty == true
-            ? '${event.venueName} · ${event.venue!.city}'
-            : event.venueName)
+              ? '${event.venueName} · ${event.venue!.city}'
+              : event.venueName)
         : (isArabic ? 'الموقع غير محدد' : 'Venue TBD');
 
     final guestsText = event.expectedGuests > 0
-        ? l10n.expectedGuestsFormat(event.totalInvitedPeople, event.expectedGuests)
+        ? l10n.expectedGuestsFormat(
+            event.totalInvitedPeople,
+            event.expectedGuests,
+          )
         : l10n.guestsSimpleCount(event.totalInvitedPeople);
 
     return InkWell(
@@ -91,9 +100,14 @@ class EventCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: statusConfig.color.withValues(alpha: isDark ? 0.2 : 0.12),
+                      color: statusConfig.color.withValues(
+                        alpha: isDark ? 0.2 : 0.12,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: statusConfig.color.withValues(alpha: 0.3),
@@ -122,7 +136,11 @@ class EventCard extends StatelessWidget {
               if (countdownText.isNotEmpty) ...[
                 Row(
                   children: [
-                    Icon(Icons.timer_outlined, size: 14, color: statusConfig.color),
+                    Icon(
+                      Icons.timer_outlined,
+                      size: 14,
+                      color: statusConfig.color,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       countdownText,
@@ -149,18 +167,29 @@ class EventCard extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE74C3C).withValues(alpha: 0.12),
+                            color: const Color(
+                              0xFFE74C3C,
+                            ).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: const Color(0xFFE74C3C).withValues(alpha: 0.3),
+                              color: const Color(
+                                0xFFE74C3C,
+                              ).withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.person_off_rounded, size: 13, color: Color(0xFFE74C3C)),
+                              const Icon(
+                                Icons.person_off_rounded,
+                                size: 13,
+                                color: Color(0xFFE74C3C),
+                              ),
                               const SizedBox(width: 5),
                               Text(
                                 isArabic
@@ -184,7 +213,11 @@ class EventCard extends StatelessWidget {
               // Date & Venue Row
               Row(
                 children: [
-                  Icon(Icons.calendar_today_rounded, size: 13, color: textSecondary),
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    size: 13,
+                    color: textSecondary,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     dateFormatted,
@@ -195,14 +228,21 @@ class EventCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.location_on_outlined, size: 14, color: textSecondary),
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
+                          color: textSecondary,
+                        ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             venueDisplay,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: textSecondary),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -221,7 +261,11 @@ class EventCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.people_alt_outlined, size: 15, color: textPrimary),
+                      Icon(
+                        Icons.people_alt_outlined,
+                        size: 15,
+                        color: textPrimary,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         guestsText,
@@ -235,7 +279,10 @@ class EventCard extends StatelessWidget {
                   ),
                   if (event.detailsChangedAfterInvite)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
@@ -317,7 +364,11 @@ class EventCard extends StatelessWidget {
             value: EventCardAction.cancel,
             child: Row(
               children: [
-                const Icon(Icons.cancel_outlined, size: 18, color: Color(0xFFEF4444)),
+                const Icon(
+                  Icons.cancel_outlined,
+                  size: 18,
+                  color: Color(0xFFEF4444),
+                ),
                 const SizedBox(width: 10),
                 Text(
                   l10n.cancelEventAction,
@@ -331,7 +382,11 @@ class EventCard extends StatelessWidget {
             value: EventCardAction.delete,
             child: Row(
               children: [
-                const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
+                const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 18,
+                  color: Color(0xFFEF4444),
+                ),
                 const SizedBox(width: 10),
                 Text(
                   l10n.deleteEventAction,
@@ -351,7 +406,10 @@ class EventCard extends StatelessWidget {
       case 'upcoming':
         return _StatusConfig(const Color(0xFF8B6BF7), l10n.statusUpcoming);
       case 'draft':
-        return _StatusConfig(const Color(0xFFF59E0B), 'Draft · Step ${event.wizardStep} of 5');
+        return _StatusConfig(
+          const Color(0xFFF59E0B),
+          'Draft · Step ${event.wizardStep} of 5',
+        );
       case 'finished':
         return _StatusConfig(const Color(0xFF64748B), l10n.statusFinished);
       case 'cancelled':

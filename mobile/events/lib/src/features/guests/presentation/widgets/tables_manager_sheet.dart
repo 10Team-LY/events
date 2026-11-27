@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -11,7 +11,10 @@ class TablesManagerSheet extends StatefulWidget {
 
   const TablesManagerSheet({super.key, required this.provider});
 
-  static Future<void> show(BuildContext context, {required GuestsProvider provider}) {
+  static Future<void> show(
+    BuildContext context, {
+    required GuestsProvider provider,
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -141,7 +144,11 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
       final name = nameCtrl.text.trim();
       final cap = int.tryParse(capCtrl.text.trim()) ?? table.capacity;
       try {
-        await widget.provider.updateTable(table.id, tableNumber: name, capacity: cap);
+        await widget.provider.updateTable(
+          table.id,
+          tableNumber: name,
+          capacity: cap,
+        );
         if (mounted) AppToast.success(context, 'Table updated');
       } catch (e) {
         if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
@@ -252,7 +259,9 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
         if (mounted) AppToast.success(context, 'Table deleted');
       } catch (e) {
         final err = e.toString();
-        if (err.contains('table_has_guests') || err.contains('409') || err.contains('guests')) {
+        if (err.contains('table_has_guests') ||
+            err.contains('409') ||
+            err.contains('guests')) {
           if (mounted) AppToast.error(context, l10n.tableHasGuestsConflict);
         } else {
           if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
@@ -269,15 +278,21 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
 
     final sheetBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final border = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final tables = widget.provider.tables;
     final totalCapacity = tables.fold<int>(0, (sum, t) => sum + t.capacity);
     final totalSeated = tables.fold<int>(0, (sum, t) => sum + t.seatedCount);
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       decoration: BoxDecoration(
         color: sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -314,7 +329,10 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
                 const Spacer(),
                 IconButton(
                   tooltip: l10n.generateTablesTitle,
-                  icon: const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8B6BF7)),
+                  icon: const Icon(
+                    Icons.auto_awesome_rounded,
+                    color: Color(0xFF8B6BF7),
+                  ),
                   onPressed: _openBatchGenerateDialog,
                 ),
                 IconButton(
@@ -342,9 +360,24 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildKpi('${tables.length}', l10n.tablesTitle, textPrimary, textSecondary),
-                _buildKpi('$totalCapacity', l10n.capacityLabel, textPrimary, textSecondary),
-                _buildKpi('$totalSeated', l10n.seatedCountLabel, const Color(0xFF8B6BF7), textSecondary),
+                _buildKpi(
+                  '${tables.length}',
+                  l10n.tablesTitle,
+                  textPrimary,
+                  textSecondary,
+                ),
+                _buildKpi(
+                  '$totalCapacity',
+                  l10n.capacityLabel,
+                  textPrimary,
+                  textSecondary,
+                ),
+                _buildKpi(
+                  '$totalSeated',
+                  l10n.seatedCountLabel,
+                  const Color(0xFF8B6BF7),
+                  textSecondary,
+                ),
               ],
             ),
           ),
@@ -357,132 +390,174 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
                 ? const Center(
                     child: Padding(
                       padding: EdgeInsets.all(32),
-                      child: CircularProgressIndicator(color: Color(0xFF8B6BF7)),
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF8B6BF7),
+                      ),
                     ),
                   )
                 : tables.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.table_restaurant_outlined, size: 48, color: textSecondary),
-                              const SizedBox(height: 12),
-                              Text(
-                                'No tables created yet',
-                                style: TextStyle(color: textSecondary, fontSize: 14),
-                              ),
-                              const SizedBox(height: 16),
-                              ElevatedButton.icon(
-                                onPressed: _openBatchGenerateDialog,
-                                icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                                label: Text(l10n.generateTablesTitle),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF8B6BF7),
-                                  foregroundColor: Colors.white,
-                                ),
-                              ),
-                            ],
+                ? Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.table_restaurant_outlined,
+                            size: 48,
+                            color: textSecondary,
                           ),
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        itemCount: tables.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (ctx, idx) {
-                          final table = tables[idx];
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF242526) : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: border),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No tables created yet',
+                            style: TextStyle(
+                              color: textSecondary,
+                              fontSize: 14,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: _openBatchGenerateDialog,
+                            icon: const Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 18,
+                            ),
+                            label: Text(l10n.generateTablesTitle),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF8B6BF7),
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    itemCount: tables.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (ctx, idx) {
+                      final table = tables[idx];
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF242526)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.table_restaurant_rounded, size: 20, color: const Color(0xFF8B6BF7)),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      table.tableNumber,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                        color: textPrimary,
-                                      ),
-                                    ),
-                                    if (table.isFull) ...[
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFEF4444).withValues(alpha: 0.15),
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          l10n.tableFullBadge,
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFFEF4444),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    const Spacer(),
-                                    IconButton(
-                                      icon: const Icon(Icons.edit_outlined, size: 18),
-                                      onPressed: () => _openEditTableDialog(table),
-                                      color: textSecondary,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                                      onPressed: () => _deleteTable(table),
-                                      color: const Color(0xFFEF4444),
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(),
-                                    ),
-                                  ],
+                                Icon(
+                                  Icons.table_restaurant_rounded,
+                                  size: 20,
+                                  color: const Color(0xFF8B6BF7),
                                 ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(4),
-                                        child: LinearProgressIndicator(
-                                          value: table.occupancyRatio.clamp(0.0, 1.0),
-                                          minHeight: 6,
-                                          backgroundColor: isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB),
-                                          valueColor: AlwaysStoppedAnimation<Color>(
-                                            table.isFull ? const Color(0xFFEF4444) : const Color(0xFF8B6BF7),
-                                          ),
-                                        ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  table.tableNumber,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: textPrimary,
+                                  ),
+                                ),
+                                if (table.isFull) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(
+                                        0xFFEF4444,
+                                      ).withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      l10n.tableFullBadge,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFFEF4444),
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      '${table.seatedCount} / ${table.capacity}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: textSecondary,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
+                                ],
+                                const Spacer(),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () => _openEditTableDialog(table),
+                                  color: textSecondary,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                                const SizedBox(width: 12),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 18,
+                                  ),
+                                  onPressed: () => _deleteTable(table),
+                                  color: const Color(0xFFEF4444),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
                                 ),
                               ],
                             ),
-                          );
-                        },
-                      ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: table.occupancyRatio.clamp(
+                                        0.0,
+                                        1.0,
+                                      ),
+                                      minHeight: 6,
+                                      backgroundColor: isDark
+                                          ? const Color(0xFF3E4042)
+                                          : const Color(0xFFE4E6EB),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        table.isFull
+                                            ? const Color(0xFFEF4444)
+                                            : const Color(0xFF8B6BF7),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  '${table.seatedCount} / ${table.capacity}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -501,13 +576,7 @@ class _TablesManagerSheetState extends State<TablesManagerSheet> {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: labelColor,
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: labelColor)),
       ],
     );
   }

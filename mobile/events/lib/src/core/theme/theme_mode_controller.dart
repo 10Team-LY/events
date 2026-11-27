@@ -1,5 +1,5 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Centralized controller that encapsulates [AdaptiveTheme].
@@ -83,4 +83,3 @@ class ThemeModeController {
     }
   }
 }
-

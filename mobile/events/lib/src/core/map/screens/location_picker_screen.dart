@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -74,7 +74,8 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   bool _isLocating = false;
   bool _isOfflineMode = false;
 
-  final MapVenuesLayerController _venuesLayerController = MapVenuesLayerController();
+  final MapVenuesLayerController _venuesLayerController =
+      MapVenuesLayerController();
   List<VenueModel> _loadedVenues = [];
 
   final _addressCtrl = TextEditingController();
@@ -194,12 +195,17 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         final geom = f['geometry'] as Map<String, dynamic>?;
         final props = f['properties'] as Map<String, dynamic>?;
         final coords = geom?['coordinates'] as List?;
-        final id = (f['id'] as num?)?.toInt() ?? (props?['id'] as num?)?.toInt() ?? 0;
+        final id =
+            (f['id'] as num?)?.toInt() ?? (props?['id'] as num?)?.toInt() ?? 0;
         final name = props?['name']?.toString() ?? '';
         final city = props?['city']?.toString() ?? '';
         final addr = props?['address']?.toString() ?? '';
-        double? lng = coords != null && coords.isNotEmpty ? (coords[0] as num).toDouble() : null;
-        double? lat = coords != null && coords.length > 1 ? (coords[1] as num).toDouble() : null;
+        double? lng = coords != null && coords.isNotEmpty
+            ? (coords[0] as num).toDouble()
+            : null;
+        double? lat = coords != null && coords.length > 1
+            ? (coords[1] as num).toDouble()
+            : null;
 
         venues.add(
           VenueModel(
@@ -504,10 +510,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         const SizedBox(height: 14),
 
         // Confirm Button
-        AppButton(
-          label: l10n.confirmLocationBtn,
-          onPressed: _confirmSelection,
-        ),
+        AppButton(label: l10n.confirmLocationBtn, onPressed: _confirmSelection),
       ],
     );
   }

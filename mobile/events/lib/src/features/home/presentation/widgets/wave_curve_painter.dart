@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Custom painter that draws a soft, static curved wave across the bottom of a card.
 /// Automatically mirrors when [isRtl] is true.

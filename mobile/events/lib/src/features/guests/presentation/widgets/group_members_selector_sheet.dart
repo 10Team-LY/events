@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart' show OrderingTerm, OrderingMode;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -70,19 +70,29 @@ class _GroupMembersSelectorSheetState extends State<GroupMembersSelectorSheet> {
 
     if (db != null) {
       try {
-        final localGuests = await (db.select(db.directoryGuestsTable)
-              ..where((t) => t.isActive.equals(true))
-              ..orderBy([(t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc)]))
-            .get();
+        final localGuests =
+            await (db.select(db.directoryGuestsTable)
+                  ..where((t) => t.isActive.equals(true))
+                  ..orderBy([
+                    (t) => OrderingTerm(
+                      expression: t.name,
+                      mode: OrderingMode.asc,
+                    ),
+                  ]))
+                .get();
 
-        final localMemberships = await db.select(db.guestGroupMembershipsTable).get();
+        final localMemberships = await db
+            .select(db.guestGroupMembershipsTable)
+            .get();
         final guestGroupIdsMap = <int, Set<int>>{};
         for (final m in localMemberships) {
           guestGroupIdsMap.putIfAbsent(m.guestId, () => <int>{}).add(m.groupId);
         }
 
         final localGroups = await db.select(db.guestGroupsTable).get();
-        final groupsMap = {for (final g in localGroups) g.id: GuestGroupModel.fromLocal(g)};
+        final groupsMap = {
+          for (final g in localGroups) g.id: GuestGroupModel.fromLocal(g),
+        };
 
         final guests = localGuests.map((raw) {
           final groupIds = <int>{};
@@ -238,321 +248,330 @@ class _GroupMembersSelectorSheetState extends State<GroupMembersSelectorSheet> {
       child: Container(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.88,
-      ),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // 1. Drag Handle
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: borderColor,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // 2. Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: group.displayColor.withValues(alpha: 0.18),
-                  child: Icon(Icons.group, color: group.displayColor, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n?.manageGroupMembers ?? 'تحديد ضيوف المجموعة',
-                        style: AppTypography.headlineSm.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n?.manageGroupMembersSubtitle(group.name) ??
-                            'اختر الضيوف لإضافتهم إلى ${group.name}',
-                        style: AppTypography.bodySm.copyWith(color: mutedColor),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // 3. Search Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (val) => setState(() => _searchQuery = val),
-              decoration: InputDecoration(
-                hintText:
-                    l10n?.searchGuestsHint ?? 'البحث بالاسم أو رقم الجوال...',
-                prefixIcon: const Icon(Icons.search, size: 20),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 14,
-                ),
-                filled: true,
-                fillColor: isDark
-                    ? AppColors.darkSurfaceElevated
-                    : AppColors.lightSurfaceElevated,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: borderColor),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: borderColor),
+        ),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // 1. Drag Handle
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: borderColor,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
-          // 4. Quick Selection Summary Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n?.selectedOfTotal(
-                        _selectedIds.length,
-                        _allGuests.length,
-                      ) ??
-                      'تم تحديد ${_selectedIds.length} من ${_allGuests.length}',
-                  style: AppTypography.labelMd.copyWith(
-                    color: group.displayColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                TextButton(
-                  onPressed: filtered.isEmpty ? null : _toggleSelectAll,
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: Text(
-                    allFilteredSelected
-                        ? (l10n?.deselectAll ?? 'إلغاء التحديد')
-                        : (l10n?.selectAllBtn ?? 'تحديد الكل'),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.primary,
+            // 2. Header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: group.displayColor.withValues(alpha: 0.18),
+                    child: Icon(
+                      Icons.group,
+                      color: group.displayColor,
+                      size: 20,
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 12),
-
-          // 5. Guests List
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : filtered.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.person_search_outlined,
-                            size: 48,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n?.manageGroupMembers ?? 'تحديد ضيوف المجموعة',
+                          style: AppTypography.headlineSm.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n?.manageGroupMembersSubtitle(group.name) ??
+                              'اختر الضيوف لإضافتهم إلى ${group.name}',
+                          style: AppTypography.bodySm.copyWith(
                             color: mutedColor,
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _searchQuery.isNotEmpty
-                                ? (l10n?.clearFilter ?? 'لا توجد نتائج بحث')
-                                : (l10n?.noGuestsInDirectory ??
-                                      'لا يوجد ضيوف في الدليل'),
-                            style: AppTypography.bodyMd.copyWith(
-                              color: mutedColor,
-                            ),
-                          ),
-                        ],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // 3. Search Bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (val) => setState(() => _searchQuery = val),
+                decoration: InputDecoration(
+                  hintText:
+                      l10n?.searchGuestsHint ?? 'البحث بالاسم أو رقم الجوال...',
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 14,
+                  ),
+                  filled: true,
+                  fillColor: isDark
+                      ? AppColors.darkSurfaceElevated
+                      : AppColors.lightSurfaceElevated,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: borderColor),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            // 4. Quick Selection Summary Bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n?.selectedOfTotal(
+                          _selectedIds.length,
+                          _allGuests.length,
+                        ) ??
+                        'تم تحديد ${_selectedIds.length} من ${_allGuests.length}',
+                    style: AppTypography.labelMd.copyWith(
+                      color: group.displayColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: filtered.isEmpty ? null : _toggleSelectAll,
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: Text(
+                      allFilteredSelected
+                          ? (l10n?.deselectAll ?? 'إلغاء التحديد')
+                          : (l10n?.selectAllBtn ?? 'تحديد الكل'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary,
                       ),
                     ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 4),
-                    itemBuilder: (context, idx) {
-                      final guest = filtered[idx];
-                      final isSelected = _selectedIds.contains(guest.id);
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 12),
 
-                      return InkWell(
-                        onTap: () {
-                          setState(() {
-                            if (isSelected) {
-                              _selectedIds.remove(guest.id);
-                            } else {
-                              _selectedIds.add(guest.id);
-                            }
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? group.displayColor.withValues(
-                                    alpha: isDark ? 0.12 : 0.08,
-                                  )
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected
-                                  ? group.displayColor.withValues(alpha: 0.4)
-                                  : Colors.transparent,
+            // 5. Guests List
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : filtered.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.person_search_outlined,
+                              size: 48,
+                              color: mutedColor,
                             ),
-                          ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 18,
-                                backgroundColor: isSelected
-                                    ? group.displayColor
-                                    : (isDark
-                                          ? AppColors.darkSurfaceElevated
-                                          : AppColors.lightSurfaceElevated),
-                                foregroundColor: isSelected
-                                    ? Colors.white
-                                    : null,
-                                child: Text(
-                                  guest.initials,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSelected ? Colors.white : null,
+                            const SizedBox(height: 12),
+                            Text(
+                              _searchQuery.isNotEmpty
+                                  ? (l10n?.clearFilter ?? 'لا توجد نتائج بحث')
+                                  : (l10n?.noGuestsInDirectory ??
+                                        'لا يوجد ضيوف في الدليل'),
+                              style: AppTypography.bodyMd.copyWith(
+                                color: mutedColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 4),
+                      itemBuilder: (context, idx) {
+                        final guest = filtered[idx];
+                        final isSelected = _selectedIds.contains(guest.id);
+
+                        return InkWell(
+                          onTap: () {
+                            setState(() {
+                              if (isSelected) {
+                                _selectedIds.remove(guest.id);
+                              } else {
+                                _selectedIds.add(guest.id);
+                              }
+                            });
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? group.displayColor.withValues(
+                                      alpha: isDark ? 0.12 : 0.08,
+                                    )
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isSelected
+                                    ? group.displayColor.withValues(alpha: 0.4)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: isSelected
+                                      ? group.displayColor
+                                      : (isDark
+                                            ? AppColors.darkSurfaceElevated
+                                            : AppColors.lightSurfaceElevated),
+                                  foregroundColor: isSelected
+                                      ? Colors.white
+                                      : null,
+                                  child: Text(
+                                    guest.initials,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: isSelected ? Colors.white : null,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      guest.name,
-                                      style: AppTypography.bodyMd.copyWith(
-                                        fontWeight: FontWeight.w600,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        guest.name,
+                                        style: AppTypography.bodyMd.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
+                                      Text(
+                                        guest.phone,
+                                        style: AppTypography.bodySm.copyWith(
+                                          color: mutedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (guest.defaultCompanions > 0)
+                                  Container(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 8,
                                     ),
-                                    Text(
-                                      guest.phone,
-                                      style: AppTypography.bodySm.copyWith(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? AppColors.darkSurfaceElevated
+                                          : AppColors.lightSurfaceElevated,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      '+${guest.defaultCompanions}',
+                                      style: AppTypography.labelSm.copyWith(
                                         color: mutedColor,
                                       ),
                                     ),
-                                  ],
+                                  ),
+                                Icon(
+                                  isSelected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  color: isSelected
+                                      ? group.displayColor
+                                      : mutedColor,
+                                  size: 22,
                                 ),
-                              ),
-                              if (guest.defaultCompanions > 0)
-                                Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppColors.darkSurfaceElevated
-                                        : AppColors.lightSurfaceElevated,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    '+${guest.defaultCompanions}',
-                                    style: AppTypography.labelSm.copyWith(
-                                      color: mutedColor,
-                                    ),
-                                  ),
-                                ),
-                              Icon(
-                                isSelected
-                                    ? Icons.check_circle_rounded
-                                    : Icons.radio_button_unchecked_rounded,
-                                color: isSelected
-                                    ? group.displayColor
-                                    : mutedColor,
-                                size: 22,
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
+                        );
+                      },
+                    ),
+            ),
 
-          // 6. Sticky Save Button
-          Container(
-            padding: EdgeInsets.only(
-              left: 20,
-              right: 20,
-              top: 12,
-              bottom: keyboardInset > 0 ? 12 : 12 + MediaQuery.of(context).padding.bottom,
+            // 6. Sticky Save Button
+            Container(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 12,
+                bottom: keyboardInset > 0
+                    ? 12
+                    : 12 + MediaQuery.of(context).padding.bottom,
+              ),
+              decoration: BoxDecoration(
+                color: bgColor,
+                border: Border(top: BorderSide(color: borderColor)),
+              ),
+              child: AppButton(
+                label:
+                    l10n?.saveMembersCount(_selectedIds.length) ??
+                    'حفظ (${_selectedIds.length})',
+                isLoading: _isSaving,
+                onPressed: _save,
+              ),
             ),
-            decoration: BoxDecoration(
-              color: bgColor,
-              border: Border(top: BorderSide(color: borderColor)),
-            ),
-            child: AppButton(
-              label:
-                  l10n?.saveMembersCount(_selectedIds.length) ??
-                  'حفظ (${_selectedIds.length})',
-              isLoading: _isSaving,
-              onPressed: _save,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 }

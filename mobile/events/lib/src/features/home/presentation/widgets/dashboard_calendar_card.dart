@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
@@ -82,10 +82,7 @@ class DashboardCalendarCard extends StatelessWidget {
                       ),
                       Text(
                         currentMonthLabel,
-                        style: TextStyle(
-                          color: textSecondary,
-                          fontSize: 11,
-                        ),
+                        style: TextStyle(color: textSecondary, fontSize: 11),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -96,7 +93,10 @@ class DashboardCalendarCard extends StatelessWidget {
                   onTap: () => _navigateToCalendar(context),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF8B6BF7).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
@@ -134,9 +134,14 @@ class DashboardCalendarCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF18191A) : const Color(0xFFF0F2F5),
+                    color: isDark
+                        ? const Color(0xFF18191A)
+                        : const Color(0xFFF0F2F5),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -151,7 +156,10 @@ class DashboardCalendarCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 if (upcoming.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF00B894).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
@@ -176,7 +184,9 @@ class DashboardCalendarCard extends StatelessWidget {
             if (upcoming.isNotEmpty)
               ...upcoming.take(2).map((event) {
                 final venueColor = context.venueColor(event.venueId);
-                final timeFormatted = DateFormat.MMMd(locale).add_jm().format(event.date);
+                final timeFormatted = DateFormat.MMMd(
+                  locale,
+                ).add_jm().format(event.date);
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -218,7 +228,10 @@ class DashboardCalendarCard extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: event.isLive
                               ? const Color(0xFF00B894).withValues(alpha: 0.15)
@@ -255,10 +268,7 @@ class DashboardCalendarCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         l10n.noUpcomingEventsScheduled,
-                        style: TextStyle(
-                          color: textSecondary,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: textSecondary, fontSize: 12),
                         textAlign: TextAlign.center,
                       ),
                     ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/network/connectivity/action_policy.dart';
@@ -33,7 +33,8 @@ class ParsedGuestRow {
     this.isSelected = true,
   });
 
-  bool get isValid => error == null && !isDuplicate && name.isNotEmpty && phone.isNotEmpty;
+  bool get isValid =>
+      error == null && !isDuplicate && name.isNotEmpty && phone.isNotEmpty;
 }
 
 class AddGuestsSheet extends StatefulWidget {
@@ -70,7 +71,8 @@ class AddGuestsSheet extends StatefulWidget {
   State<AddGuestsSheet> createState() => AddGuestsSheetState();
 }
 
-class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProviderStateMixin {
+class AddGuestsSheetState extends State<AddGuestsSheet>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   final Set<int> _selectedGroupIds = {};
 
@@ -115,7 +117,8 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
     }
 
     final phone = normalizePhone(rawPhone);
-    final isDup = widget.existingPhones.contains(phone) ||
+    final isDup =
+        widget.existingPhones.contains(phone) ||
         _quickQueued.any((r) => r.phone == phone);
 
     if (isDup) {
@@ -124,13 +127,15 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
     }
 
     setState(() {
-      _quickQueued.add(ParsedGuestRow(
-        name: name,
-        phone: phone,
-        companions: _quickCompanions,
-        isDuplicate: false,
-        isSelected: true,
-      ));
+      _quickQueued.add(
+        ParsedGuestRow(
+          name: name,
+          phone: phone,
+          companions: _quickCompanions,
+          isDuplicate: false,
+          isSelected: true,
+        ),
+      );
       _quickNameCtrl.clear();
       _quickPhoneCtrl.clear();
       _quickCompanions = 0;
@@ -156,7 +161,8 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
       }
 
       final phone = normalizePhone(rawPhone);
-      final isDup = widget.existingPhones.contains(phone) ||
+      final isDup =
+          widget.existingPhones.contains(phone) ||
           rowsToSubmit.any((r) => r.phone == phone);
 
       if (isDup) {
@@ -164,13 +170,15 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
         return;
       }
 
-      rowsToSubmit.add(ParsedGuestRow(
-        name: name,
-        phone: phone,
-        companions: _quickCompanions,
-        isDuplicate: false,
-        isSelected: true,
-      ));
+      rowsToSubmit.add(
+        ParsedGuestRow(
+          name: name,
+          phone: phone,
+          companions: _quickCompanions,
+          isDuplicate: false,
+          isSelected: true,
+        ),
+      );
     }
 
     if (rowsToSubmit.isEmpty) {
@@ -198,12 +206,16 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
     setState(() => _isSaving = true);
 
     try {
-      final payload = validRows.map((r) => {
-        'name': r.name,
-        'phone': r.phone,
-        'default_companions': r.companions,
-        'allowed_companions': r.companions,
-      }).toList();
+      final payload = validRows
+          .map(
+            (r) => {
+              'name': r.name,
+              'phone': r.phone,
+              'default_companions': r.companions,
+              'allowed_companions': r.companions,
+            },
+          )
+          .toList();
 
       if (widget.eventId != null && widget.eventId! > 0) {
         final repo = context.read<GuestRepository>();
@@ -235,7 +247,10 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
         }
 
         if (duplicates > 0) {
-          AppToast.info(context, l10n.guestsAddedWithDuplicates(created, duplicates));
+          AppToast.info(
+            context,
+            l10n.guestsAddedWithDuplicates(created, duplicates),
+          );
         } else {
           AppToast.success(context, l10n.guestsAddedSuccess(created));
         }
@@ -245,7 +260,9 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
         final dirRepo = context.read<DirectoryGuestRepository>();
         final result = await dirRepo.bulkCreate(
           guests: payload,
-          groupIds: _selectedGroupIds.isNotEmpty ? _selectedGroupIds.toList() : null,
+          groupIds: _selectedGroupIds.isNotEmpty
+              ? _selectedGroupIds.toList()
+              : null,
         );
 
         if (!mounted) return;
@@ -254,7 +271,8 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
         final updated = result['updated_count'] as int? ?? 0;
         final totalSuccessful = created + updated;
         final duplicatesList = result['duplicates'] as List? ?? [];
-        final duplicates = result['duplicates_count'] as int? ?? duplicatesList.length;
+        final duplicates =
+            result['duplicates_count'] as int? ?? duplicatesList.length;
         final errors = result['errors'] as List? ?? [];
 
         if (totalSuccessful == 0) {
@@ -274,7 +292,10 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
         }
 
         if (duplicates > 0) {
-          AppToast.info(context, l10n.guestsAddedWithDuplicates(totalSuccessful, duplicates));
+          AppToast.info(
+            context,
+            l10n.guestsAddedWithDuplicates(totalSuccessful, duplicates),
+          );
         } else {
           AppToast.success(context, l10n.guestsAddedSuccess(totalSuccessful));
         }
@@ -288,7 +309,10 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        AppToast.error(context, ApiErrorParser.parse(e, locale: l10n.localeName));
+        AppToast.error(
+          context,
+          ApiErrorParser.parse(e, locale: l10n.localeName),
+        );
       }
     }
   }
@@ -300,9 +324,15 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
     final isDark = theme.brightness == Brightness.dark;
 
     final sheetBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final cardBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -371,10 +401,19 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
               unselectedLabelColor: textSecondary,
               indicatorColor: const Color(0xFF8B6BF7),
               indicatorWeight: 3,
-              labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
               tabs: [
-                Tab(text: l10n.quickAdd, icon: const Icon(Icons.person_add_alt_rounded, size: 20)),
-                Tab(text: l10n.pickFromContacts, icon: const Icon(Icons.contacts_rounded, size: 20)),
+                Tab(
+                  text: l10n.quickAdd,
+                  icon: const Icon(Icons.person_add_alt_rounded, size: 20),
+                ),
+                Tab(
+                  text: l10n.pickFromContacts,
+                  icon: const Icon(Icons.contacts_rounded, size: 20),
+                ),
               ],
             ),
 
@@ -385,7 +424,13 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildQuickAddTab(l10n, textPrimary, textSecondary, cardBorder, keyboardInset),
+                  _buildQuickAddTab(
+                    l10n,
+                    textPrimary,
+                    textSecondary,
+                    cardBorder,
+                    keyboardInset,
+                  ),
                   _buildContactsTab(l10n, textPrimary, textSecondary),
                 ],
               ),
@@ -397,7 +442,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
   }
 
   // Method 1: Phone Contacts & VCF Picker
-  Widget _buildContactsTab(AppLocalizations l10n, Color textPrimary, Color textSecondary) {
+  Widget _buildContactsTab(
+    AppLocalizations l10n,
+    Color textPrimary,
+    Color textSecondary,
+  ) {
     final colors = context.colors;
 
     return Padding(
@@ -411,12 +460,20 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
               color: const Color(0xFF8B6BF7).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.contact_phone_rounded, size: 44, color: Color(0xFF8B6BF7)),
+            child: const Icon(
+              Icons.contact_phone_rounded,
+              size: 44,
+              color: Color(0xFF8B6BF7),
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             l10n.importContactsTitle,
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: textPrimary),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: textPrimary,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -455,7 +512,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       color: colors.accent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.contacts_rounded, color: colors.accent, size: 24),
+                    child: Icon(
+                      Icons.contacts_rounded,
+                      color: colors.accent,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -464,7 +525,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       children: [
                         Text(
                           l10n.importFromContacts,
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: textPrimary,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -474,7 +539,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       ],
                     ),
                   ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 14, color: textSecondary),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: textSecondary,
+                  ),
                 ],
               ),
             ),
@@ -510,7 +579,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       color: const Color(0xFF10B981).withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.upload_file_rounded, color: Color(0xFF10B981), size: 24),
+                    child: const Icon(
+                      Icons.upload_file_rounded,
+                      color: Color(0xFF10B981),
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -519,7 +592,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       children: [
                         Text(
                           l10n.importFromVcf,
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: textPrimary),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: textPrimary,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -529,7 +606,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       ],
                     ),
                   ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 14, color: textSecondary),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: textSecondary,
+                  ),
                 ],
               ),
             ),
@@ -549,7 +630,8 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
   ) {
     final hasQueued = _quickQueued.isNotEmpty;
     final hasCurrentDraft =
-        _quickNameCtrl.text.trim().isNotEmpty || _quickPhoneCtrl.text.trim().isNotEmpty;
+        _quickNameCtrl.text.trim().isNotEmpty ||
+        _quickPhoneCtrl.text.trim().isNotEmpty;
     final totalCount = _quickQueued.length + (hasCurrentDraft ? 1 : 0);
 
     return Column(
@@ -581,7 +663,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                   Expanded(
                     child: Text(
                       l10n.allowedCompanionsLabel,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: textPrimary,
+                      ),
                     ),
                   ),
                   Row(
@@ -594,7 +680,11 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                       ),
                       Text(
                         '$_quickCompanions',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textPrimary),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: textPrimary,
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.add_circle_outline_rounded),
@@ -608,33 +698,47 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                 const SizedBox(height: 16),
                 Text(
                   '${l10n.queuedGuestsCount} (${_quickQueued.length}):',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textSecondary),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 8),
-                ..._quickQueued.map((r) => Container(
-                      margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: cardBorder),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${r.name} (${r.phone}) +${r.companions}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                ..._quickQueued.map(
+                  (r) => Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: cardBorder),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${r.name} (${r.phone}) +${r.companions}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFEF4444)),
-                            onPressed: () => setState(() => _quickQueued.remove(r)),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: Color(0xFFEF4444),
                           ),
-                        ],
-                      ),
-                    )),
+                          onPressed: () =>
+                              setState(() => _quickQueued.remove(r)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
@@ -645,7 +749,10 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
           decoration: BoxDecoration(
             border: Border(
-              top: BorderSide(color: cardBorder.withValues(alpha: 0.8), width: 1.0),
+              top: BorderSide(
+                color: cardBorder.withValues(alpha: 0.8),
+                width: 1.0,
+              ),
             ),
           ),
           child: SafeArea(
@@ -668,14 +775,19 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     side: const BorderSide(color: Color(0xFF8B6BF7)),
                   ),
                   onPressed: _addQuickRow,
                   icon: const Icon(Icons.add_rounded, color: Color(0xFF8B6BF7)),
                   label: Text(
                     l10n.addAnotherBtn,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF8B6BF7)),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF8B6BF7),
+                    ),
                   ),
                 ),
               ],
@@ -686,4 +798,3 @@ class AddGuestsSheetState extends State<AddGuestsSheet> with SingleTickerProvide
     );
   }
 }
-

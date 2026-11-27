@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/features/guests/data/models/guest_model.dart';
@@ -59,14 +59,17 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
         // Unseated Guests Drawer / Tray
         DragTarget<int>(
           onWillAcceptWithDetails: (details) => true,
-          onAcceptWithDetails: (details) => widget.onMoveGuest(details.data, null),
+          onAcceptWithDetails: (details) =>
+              widget.onMoveGuest(details.data, null),
           builder: (context, candidateData, rejectedData) {
             final isHovered = candidateData.isNotEmpty;
 
             return Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isHovered ? colors.accent.withValues(alpha: 0.1) : colors.surfaceSunken,
+                color: isHovered
+                    ? colors.accent.withValues(alpha: 0.1)
+                    : colors.surfaceSunken,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isHovered ? colors.accent : colors.border,
@@ -81,10 +84,16 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.person_pin_outlined, size: 16, color: colors.textSecondary),
+                          Icon(
+                            Icons.person_pin_outlined,
+                            size: 16,
+                            color: colors.textSecondary,
+                          ),
                           const SizedBox(width: 6),
                           Text(
-                            isRtl ? 'ضيوف غير مسكنين (${unseated.length})' : 'Unseated Guests (${unseated.length})',
+                            isRtl
+                                ? 'ضيوف غير مسكنين (${unseated.length})'
+                                : 'Unseated Guests (${unseated.length})',
                             style: AppTypography.labelMd.copyWith(
                               color: colors.textPrimary,
                               fontWeight: FontWeight.bold,
@@ -93,8 +102,13 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
                         ],
                       ),
                       Text(
-                        isRtl ? 'اسحب هنا لإلغاء التسكين' : 'Drag here to unseat',
-                        style: TextStyle(color: colors.textSecondary, fontSize: 11),
+                        isRtl
+                            ? 'اسحب هنا لإلغاء التسكين'
+                            : 'Drag here to unseat',
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -105,13 +119,21 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(
                         children: [
-                          Icon(Icons.check_circle_outline, color: colors.success, size: 16),
+                          Icon(
+                            Icons.check_circle_outline,
+                            color: colors.success,
+                            size: 16,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             isRtl
                                 ? 'جميع الضيوف تم توزيعهم على الطاولات'
                                 : 'All guests are currently assigned to tables',
-                            style: TextStyle(color: colors.success, fontSize: 12, fontWeight: FontWeight.w500),
+                            style: TextStyle(
+                              color: colors.success,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ],
                       ),
@@ -148,12 +170,21 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
           controller: _searchCtrl,
           style: TextStyle(color: colors.textPrimary, fontSize: 13),
           decoration: InputDecoration(
-            hintText: isRtl ? 'البحث عن ضيوف أو طاولات...' : 'Search guests or tables...',
+            hintText: isRtl
+                ? 'البحث عن ضيوف أو طاولات...'
+                : 'Search guests or tables...',
             hintStyle: TextStyle(color: colors.textSecondary, fontSize: 13),
-            prefixIcon: Icon(Icons.search, size: 18, color: colors.textSecondary),
+            prefixIcon: Icon(
+              Icons.search,
+              size: 18,
+              color: colors.textSecondary,
+            ),
             filled: true,
             fillColor: colors.surfaceRaised,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 8,
+            ),
             isDense: true,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
@@ -164,7 +195,8 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
               borderSide: BorderSide(color: colors.border),
             ),
           ),
-          onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
+          onChanged: (val) =>
+              setState(() => _searchQuery = val.trim().toLowerCase()),
         ),
 
         const SizedBox(height: 14),
@@ -180,11 +212,20 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
             ),
             child: Column(
               children: [
-                Icon(Icons.table_restaurant_outlined, size: 40, color: colors.textSecondary),
+                Icon(
+                  Icons.table_restaurant_outlined,
+                  size: 40,
+                  color: colors.textSecondary,
+                ),
                 const SizedBox(height: 10),
                 Text(
-                  isRtl ? 'لم يتم إنشاء أي طاولات بعد' : 'No tables generated yet',
-                  style: AppTypography.bodyMd.copyWith(color: colors.textPrimary, fontWeight: FontWeight.bold),
+                  isRtl
+                      ? 'لم يتم إنشاء أي طاولات بعد'
+                      : 'No tables generated yet',
+                  style: AppTypography.bodyMd.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -211,7 +252,9 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
                     .where((g) {
                       if (_searchQuery.isEmpty) return true;
                       return g.name.toLowerCase().contains(_searchQuery) ||
-                          table.displayName.toLowerCase().contains(_searchQuery);
+                          table.displayName.toLowerCase().contains(
+                            _searchQuery,
+                          );
                     })
                     .toList();
 
@@ -219,7 +262,8 @@ class _SeatingBoardViewState extends State<SeatingBoardView> {
                   key: ValueKey(table.id),
                   table: table,
                   seatedGuests: seated,
-                  onGuestDropped: (guestId, tableId) => widget.onMoveGuest(guestId, tableId),
+                  onGuestDropped: (guestId, tableId) =>
+                      widget.onMoveGuest(guestId, tableId),
                   onToggleLock: widget.onToggleLock,
                   onMoveToTable: _openMovePicker,
                 );

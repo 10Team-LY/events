@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/providers/auth_provider.dart';
@@ -281,7 +283,7 @@ void main() {
             'description': 'Immediate family',
             'member_count': 12,
             'created_at': '2026-11-01T00:00:00Z',
-          }
+          },
         ],
       };
 
@@ -422,7 +424,9 @@ void main() {
   });
 
   group('CustomBottomNavBar Role Gating Tests', () {
-    testWidgets('Guests tab is completely hidden for staff users', (tester) async {
+    testWidgets('Guests tab is completely hidden for staff users', (
+      tester,
+    ) async {
       final mockAuth = MockAuthProvider()..isStaff = true;
       final navProvider = NavigationProvider();
 
@@ -430,7 +434,9 @@ void main() {
         MultiProvider(
           providers: [
             ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
-            ChangeNotifierProvider<NavigationProvider>.value(value: navProvider),
+            ChangeNotifierProvider<NavigationProvider>.value(
+              value: navProvider,
+            ),
           ],
           child: MaterialApp(
             localizationsDelegates: const [
@@ -441,9 +447,7 @@ void main() {
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('en'),
-            home: const Scaffold(
-              bottomNavigationBar: CustomBottomNavBar(),
-            ),
+            home: const Scaffold(bottomNavigationBar: CustomBottomNavBar()),
           ),
         ),
       );
@@ -460,7 +464,9 @@ void main() {
       expect(find.text('More'), findsOneWidget);
     });
 
-    testWidgets('Guests tab is visible for organizer/admin users', (tester) async {
+    testWidgets('Guests tab is visible for organizer/admin users', (
+      tester,
+    ) async {
       final mockAuth = MockAuthProvider()..isStaff = false;
       final navProvider = NavigationProvider();
 
@@ -468,7 +474,9 @@ void main() {
         MultiProvider(
           providers: [
             ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
-            ChangeNotifierProvider<NavigationProvider>.value(value: navProvider),
+            ChangeNotifierProvider<NavigationProvider>.value(
+              value: navProvider,
+            ),
           ],
           child: MaterialApp(
             localizationsDelegates: const [
@@ -479,9 +487,7 @@ void main() {
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('en'),
-            home: const Scaffold(
-              bottomNavigationBar: CustomBottomNavBar(),
-            ),
+            home: const Scaffold(bottomNavigationBar: CustomBottomNavBar()),
           ),
         ),
       );
@@ -494,7 +500,9 @@ void main() {
   });
 
   group('GuestsView FAB Tests', () {
-    testWidgets('Empty State displays AppEmptyState and hides FAB', (tester) async {
+    testWidgets('Empty State displays AppEmptyState and hides FAB', (
+      tester,
+    ) async {
       final fakeRepo = FakeDirectoryGuestRepository();
       fakeRepo.guestsToReturn = [];
       final dirProv = DirectoryGuestsProvider(fakeRepo);
@@ -504,7 +512,9 @@ void main() {
         MultiProvider(
           providers: [
             ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
-            ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: dirProv),
+            ChangeNotifierProvider<DirectoryGuestsProvider>.value(
+              value: dirProv,
+            ),
           ],
           child: const MaterialApp(
             localizationsDelegates: [
@@ -515,9 +525,7 @@ void main() {
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             locale: Locale('en'),
-            home: Scaffold(
-              body: GuestsView(),
-            ),
+            home: Scaffold(body: GuestsView()),
           ),
         ),
       );
@@ -528,191 +536,213 @@ void main() {
       expect(find.text('No guests yet'), findsOneWidget);
     });
 
-    testWidgets('Populated State renders FAB with AlwaysRightFloatFabLocation above navigation bar', (tester) async {
-      final fakeRepo = FakeDirectoryGuestRepository();
-      fakeRepo.guestsToReturn = [
-        DirectoryGuestModel(
-          id: 1,
-          name: 'Tariq Al-Mansoor',
-          phone: '+966512345678',
-          createdAt: DateTime.now(),
-        ),
-      ];
-      final dirProv = DirectoryGuestsProvider(fakeRepo);
-      final mockAuth = MockAuthProvider()..isStaff = false;
+    testWidgets(
+      'Populated State renders FAB with AlwaysRightFloatFabLocation above navigation bar',
+      (tester) async {
+        final fakeRepo = FakeDirectoryGuestRepository();
+        fakeRepo.guestsToReturn = [
+          DirectoryGuestModel(
+            id: 1,
+            name: 'Tariq Al-Mansoor',
+            phone: '+966512345678',
+            createdAt: DateTime.now(),
+          ),
+        ];
+        final dirProv = DirectoryGuestsProvider(fakeRepo);
+        final mockAuth = MockAuthProvider()..isStaff = false;
 
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
-            ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: dirProv),
-          ],
-          child: const MaterialApp(
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
+              ChangeNotifierProvider<DirectoryGuestsProvider>.value(
+                value: dirProv,
+              ),
             ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: Scaffold(
-              body: GuestsView(),
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('en'),
+              home: Scaffold(body: GuestsView()),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(FloatingActionButton), findsOneWidget);
-      final scaffold = tester.widget<Scaffold>(find.descendant(
-        of: find.byType(GuestsView),
-        matching: find.byType(Scaffold),
-      ));
-      expect(scaffold.floatingActionButtonLocation, isA<AlwaysRightFloatFabLocation>());
-      final fabLocation = scaffold.floatingActionButtonLocation as AlwaysRightFloatFabLocation;
-      expect(fabLocation.offsetY, 0.0);
-      expect(fabLocation.respectBottomNav, isTrue);
-    });
+        expect(find.byType(FloatingActionButton), findsOneWidget);
+        final scaffold = tester.widget<Scaffold>(
+          find.descendant(
+            of: find.byType(GuestsView),
+            matching: find.byType(Scaffold),
+          ),
+        );
+        expect(
+          scaffold.floatingActionButtonLocation,
+          isA<AlwaysRightFloatFabLocation>(),
+        );
+        final fabLocation =
+            scaffold.floatingActionButtonLocation
+                as AlwaysRightFloatFabLocation;
+        expect(fabLocation.offsetY, 0.0);
+        expect(fabLocation.respectBottomNav, isTrue);
+      },
+    );
   });
 
   group('GroupMembersSelectorSheet Tests', () {
-    testWidgets('Renders all guests, pre-selects current members, and supports selection', (tester) async {
-      final fakeRepo = FakeDirectoryGuestRepository();
-      final group = GuestGroupModel(
-        id: 1,
-        name: 'VIP Group',
-        color: 'emerald',
-        memberCount: 1,
-        createdAt: DateTime.now(),
-      );
-      fakeRepo.groupsToReturn = [group];
-      fakeRepo.guestsToReturn = [
-        DirectoryGuestModel(
-          id: 101,
-          name: 'Alice In Group',
-          phone: '+966501111111',
-          groups: [group],
+    testWidgets(
+      'Renders all guests, pre-selects current members, and supports selection',
+      (tester) async {
+        final fakeRepo = FakeDirectoryGuestRepository();
+        final group = GuestGroupModel(
+          id: 1,
+          name: 'VIP Group',
+          color: 'emerald',
+          memberCount: 1,
           createdAt: DateTime.now(),
-        ),
-        DirectoryGuestModel(
-          id: 102,
-          name: 'Bob Not In Group',
-          phone: '+966502222222',
-          groups: [],
-          createdAt: DateTime.now(),
-        ),
-      ];
-      final dirProv = DirectoryGuestsProvider(fakeRepo);
+        );
+        fakeRepo.groupsToReturn = [group];
+        fakeRepo.guestsToReturn = [
+          DirectoryGuestModel(
+            id: 101,
+            name: 'Alice In Group',
+            phone: '+966501111111',
+            groups: [group],
+            createdAt: DateTime.now(),
+          ),
+          DirectoryGuestModel(
+            id: 102,
+            name: 'Bob Not In Group',
+            phone: '+966502222222',
+            groups: [],
+            createdAt: DateTime.now(),
+          ),
+        ];
+        final dirProv = DirectoryGuestsProvider(fakeRepo);
 
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            Provider<DirectoryGuestRepository>.value(value: fakeRepo),
-            ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: dirProv),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              Provider<DirectoryGuestRepository>.value(value: fakeRepo),
+              ChangeNotifierProvider<DirectoryGuestsProvider>.value(
+                value: dirProv,
+              ),
             ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: Scaffold(
-              body: GroupMembersSelectorSheet(group: group),
+            child: MaterialApp(
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              home: Scaffold(body: GroupMembersSelectorSheet(group: group)),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Alice In Group'), findsOneWidget);
-      expect(find.text('Bob Not In Group'), findsOneWidget);
-      expect(find.text('Manage Group Guests'), findsOneWidget);
-      expect(find.text('Save (1)'), findsOneWidget);
+        expect(find.text('Alice In Group'), findsOneWidget);
+        expect(find.text('Bob Not In Group'), findsOneWidget);
+        expect(find.text('Manage Group Guests'), findsOneWidget);
+        expect(find.text('Save (1)'), findsOneWidget);
 
-      // Tap Bob to add him
-      await tester.tap(find.text('Bob Not In Group'));
-      await tester.pumpAndSettle();
+        // Tap Bob to add him
+        await tester.tap(find.text('Bob Not In Group'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Save (2)'), findsOneWidget);
-    });
+        expect(find.text('Save (2)'), findsOneWidget);
+      },
+    );
 
-    test('DirectoryGuestsProvider supports multi-select and deleteSelected', () async {
-      final fakeRepo = FakeDirectoryGuestRepository();
-      fakeRepo.guestsToReturn = [
-        DirectoryGuestModel(
-          id: 1,
-          name: 'Guest One',
-          phone: '+218911111111',
-          createdAt: DateTime.now(),
-        ),
-        DirectoryGuestModel(
-          id: 2,
-          name: 'Guest Two',
-          phone: '+218922222222',
-          createdAt: DateTime.now(),
-        ),
-        DirectoryGuestModel(
-          id: 3,
-          name: 'Guest Three',
-          phone: '+218933333333',
-          createdAt: DateTime.now(),
-        ),
-      ];
-      final provider = DirectoryGuestsProvider(fakeRepo);
-      await provider.loadInitialData();
+    test(
+      'DirectoryGuestsProvider supports multi-select and deleteSelected',
+      () async {
+        final fakeRepo = FakeDirectoryGuestRepository();
+        fakeRepo.guestsToReturn = [
+          DirectoryGuestModel(
+            id: 1,
+            name: 'Guest One',
+            phone: '+218911111111',
+            createdAt: DateTime.now(),
+          ),
+          DirectoryGuestModel(
+            id: 2,
+            name: 'Guest Two',
+            phone: '+218922222222',
+            createdAt: DateTime.now(),
+          ),
+          DirectoryGuestModel(
+            id: 3,
+            name: 'Guest Three',
+            phone: '+218933333333',
+            createdAt: DateTime.now(),
+          ),
+        ];
+        final provider = DirectoryGuestsProvider(fakeRepo);
+        await provider.loadInitialData();
 
-      expect(provider.isMultiSelectMode, isFalse);
-      expect(provider.selectedCount, 0);
+        expect(provider.isMultiSelectMode, isFalse);
+        expect(provider.selectedCount, 0);
 
-      provider.toggleSelection(1);
-      provider.toggleSelection(2);
-      expect(provider.isMultiSelectMode, isTrue);
-      expect(provider.selectedCount, 2);
-      expect(provider.isGuestSelected(1), isTrue);
-      expect(provider.isGuestSelected(2), isTrue);
-      expect(provider.isGuestSelected(3), isFalse);
+        provider.toggleSelection(1);
+        provider.toggleSelection(2);
+        expect(provider.isMultiSelectMode, isTrue);
+        expect(provider.selectedCount, 2);
+        expect(provider.isGuestSelected(1), isTrue);
+        expect(provider.isGuestSelected(2), isTrue);
+        expect(provider.isGuestSelected(3), isFalse);
 
-      final success = await provider.deleteSelected();
-      expect(success, isTrue);
-      expect(provider.isMultiSelectMode, isFalse);
-      expect(provider.selectedCount, 0);
-      expect(provider.guests.length, 1);
-      expect(provider.guests.first.id, 3);
-    });
+        final success = await provider.deleteSelected();
+        expect(success, isTrue);
+        expect(provider.isMultiSelectMode, isFalse);
+        expect(provider.selectedCount, 0);
+        expect(provider.guests.length, 1);
+        expect(provider.guests.first.id, 3);
+      },
+    );
 
-    test('DirectoryGuestsProvider allGuests exposes unfiltered list when search is active', () async {
-      final fakeRepo = FakeDirectoryGuestRepository();
-      fakeRepo.guestsToReturn = [
-        DirectoryGuestModel(
-          id: 1,
-          name: 'Ahmed Ali',
-          phone: '+218911111111',
-          createdAt: DateTime.now(),
-        ),
-        DirectoryGuestModel(
-          id: 2,
-          name: 'Mahmoud Omar',
-          phone: '+218922222222',
-          createdAt: DateTime.now(),
-        ),
-      ];
-      final provider = DirectoryGuestsProvider(fakeRepo);
-      await provider.loadInitialData();
+    test(
+      'DirectoryGuestsProvider allGuests exposes unfiltered list when search is active',
+      () async {
+        final fakeRepo = FakeDirectoryGuestRepository();
+        fakeRepo.guestsToReturn = [
+          DirectoryGuestModel(
+            id: 1,
+            name: 'Ahmed Ali',
+            phone: '+218911111111',
+            createdAt: DateTime.now(),
+          ),
+          DirectoryGuestModel(
+            id: 2,
+            name: 'Mahmoud Omar',
+            phone: '+218922222222',
+            createdAt: DateTime.now(),
+          ),
+        ];
+        final provider = DirectoryGuestsProvider(fakeRepo);
+        await provider.loadInitialData();
 
-      expect(provider.allGuests.length, 2);
-      expect(provider.guests.length, 2);
+        expect(provider.allGuests.length, 2);
+        expect(provider.guests.length, 2);
 
-      provider.setSearchQuery('Ahmed');
-      // Simulated filter
-      expect(provider.allGuests.length, 2); // Unfiltered for SelectGuestsSheet!
-      
-      provider.clear();
-      expect(provider.allGuests, isEmpty);
-      expect(provider.guests, isEmpty);
-    });
+        provider.setSearchQuery('Ahmed');
+        // Simulated filter
+        expect(
+          provider.allGuests.length,
+          2,
+        ); // Unfiltered for SelectGuestsSheet!
+
+        provider.clear();
+        expect(provider.allGuests, isEmpty);
+        expect(provider.guests, isEmpty);
+      },
+    );
   });
 }

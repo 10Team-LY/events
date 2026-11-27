@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -65,7 +65,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       authProv.clearMustChangePassword();
 
       final l10n = AppLocalizations.of(context);
-      AppToast.success(context, l10n?.passwordChangedSuccess ?? 'Password changed successfully!');
+      AppToast.success(
+        context,
+        l10n?.passwordChangedSuccess ?? 'Password changed successfully!',
+      );
 
       // Navigate to app home
       context.go('/');
@@ -89,7 +92,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         backgroundColor: colors.surface,
         foregroundColor: colors.textPrimary,
         elevation: 0,
-        automaticallyImplyLeading: false, // Prevent skipping first password change
+        automaticallyImplyLeading:
+            false, // Prevent skipping first password change
         actions: [
           IconButton(
             icon: Icon(Icons.logout_rounded, color: colors.danger),
@@ -113,7 +117,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     color: colors.accentContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.lock_reset_rounded, color: colors.accent, size: 36),
+                  child: Icon(
+                    Icons.lock_reset_rounded,
+                    color: colors.accent,
+                    size: 36,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -142,21 +150,28 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     // Old / Temporary Password
                     AppTextField(
                       name: 'old_password',
-                      labelText: '${l10n?.currentPassword ?? 'Temporary Password'} *',
+                      labelText:
+                          '${l10n?.currentPassword ?? 'Temporary Password'} *',
                       controller: _oldPasswordCtrl,
-                      hintText: l10n?.tempPasswordInputHint ?? 'Enter your 10-character temporary password',
+                      hintText:
+                          l10n?.tempPasswordInputHint ??
+                          'Enter your 10-character temporary password',
                       obscureText: _obscureOld,
                       prefixIcon: Icons.vpn_key_outlined,
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscureOld ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                          _obscureOld
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
                           size: 20,
                         ),
-                        onPressed: () => setState(() => _obscureOld = !_obscureOld),
+                        onPressed: () =>
+                            setState(() => _obscureOld = !_obscureOld),
                       ),
                       validator: (val) {
                         if (val == null || val.isEmpty) {
-                          return l10n?.tempPasswordRequired ?? 'Temporary password is required';
+                          return l10n?.tempPasswordRequired ??
+                              'Temporary password is required';
                         }
                         return null;
                       },
@@ -168,21 +183,30 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       name: 'new_password',
                       labelText: '${l10n?.newPassword ?? 'New Password'} *',
                       controller: _newPasswordCtrl,
-                      hintText: l10n?.newPasswordInputHint ?? 'Minimum 8 characters with letters & numbers',
+                      hintText:
+                          l10n?.newPasswordInputHint ??
+                          'Minimum 8 characters with letters & numbers',
                       obscureText: _obscureNew,
                       prefixIcon: Icons.lock_outline_rounded,
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscureNew ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                          _obscureNew
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
                           size: 20,
                         ),
-                        onPressed: () => setState(() => _obscureNew = !_obscureNew),
+                        onPressed: () =>
+                            setState(() => _obscureNew = !_obscureNew),
                       ),
                       validator: (val) {
                         if (val == null || val.isEmpty) {
-                          return l10n?.newPasswordRequired ?? 'New password is required';
+                          return l10n?.newPasswordRequired ??
+                              'New password is required';
                         }
-                        if (val.length < 8) return l10n?.passwordTooShort ?? 'Password must be at least 8 characters';
+                        if (val.length < 8) {
+                          return l10n?.passwordTooShort ??
+                              'Password must be at least 8 characters';
+                        }
                         return null;
                       },
                     ),
@@ -191,21 +215,28 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     // Confirm Password
                     AppTextField(
                       name: 'confirm_password',
-                      labelText: '${l10n?.confirmNewPassword ?? 'Confirm New Password'} *',
+                      labelText:
+                          '${l10n?.confirmNewPassword ?? 'Confirm New Password'} *',
                       controller: _confirmPasswordCtrl,
-                      hintText: l10n?.confirmPasswordInputHint ?? 'Re-enter your new password',
+                      hintText:
+                          l10n?.confirmPasswordInputHint ??
+                          'Re-enter your new password',
                       obscureText: _obscureConfirm,
                       prefixIcon: Icons.lock_outline_rounded,
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                          _obscureConfirm
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
                           size: 20,
                         ),
-                        onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                        onPressed: () =>
+                            setState(() => _obscureConfirm = !_obscureConfirm),
                       ),
                       validator: (val) {
                         if (val != _newPasswordCtrl.text) {
-                          return l10n?.passwordsDoNotMatch ?? 'Passwords do not match';
+                          return l10n?.passwordsDoNotMatch ??
+                              'Passwords do not match';
                         }
                         return null;
                       },
@@ -217,7 +248,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
               // Submit Button
               AppButton(
-                label: l10n?.setPasswordAndAccessGate ?? 'Set Password & Access Gate',
+                label:
+                    l10n?.setPasswordAndAccessGate ??
+                    'Set Password & Access Gate',
                 isLoading: _isSubmitting,
                 onPressed: _isSubmitting ? null : _submitChangePassword,
               ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:events/src/core/widgets/app_filter_chip.dart';
 
@@ -9,25 +9,24 @@ void main() {
   }) {
     return MaterialApp(
       theme: ThemeData(brightness: brightness),
-      home: Scaffold(
-        body: Center(child: child),
-      ),
+      home: Scaffold(body: Center(child: child)),
     );
   }
 
   group('AppFilterChip Light Mode', () {
-    testWidgets('unselected chip has subtle grey background and dark text', (tester) async {
+    testWidgets('unselected chip has subtle grey background and dark text', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildThemedWidget(
           brightness: Brightness.light,
-          child: const AppFilterChip(
-            label: 'All',
-            isSelected: false,
-          ),
+          child: const AppFilterChip(label: 'All', isSelected: false),
         ),
       );
 
-      final container = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
+      final container = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer),
+      );
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.color, const Color(0xFFF2F2F2));
 
@@ -36,67 +35,73 @@ void main() {
       expect(text.style?.fontWeight, FontWeight.w500);
     });
 
-    testWidgets('selected chip inverts to high-contrast black background and white text', (tester) async {
-      await tester.pumpWidget(
-        buildThemedWidget(
-          brightness: Brightness.light,
-          child: const AppFilterChip(
-            label: 'Music',
-            isSelected: true,
+    testWidgets(
+      'selected chip inverts to high-contrast black background and white text',
+      (tester) async {
+        await tester.pumpWidget(
+          buildThemedWidget(
+            brightness: Brightness.light,
+            child: const AppFilterChip(label: 'Music', isSelected: true),
           ),
-        ),
-      );
+        );
 
-      final container = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
-      final decoration = container.decoration as BoxDecoration;
-      expect(decoration.color, const Color(0xFF0F0F0F));
+        final container = tester.widget<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        );
+        final decoration = container.decoration as BoxDecoration;
+        expect(decoration.color, const Color(0xFF0F0F0F));
 
-      final text = tester.widget<Text>(find.text('Music'));
-      expect(text.style?.color, const Color(0xFFFFFFFF));
-      expect(text.style?.fontWeight, FontWeight.w600);
-    });
+        final text = tester.widget<Text>(find.text('Music'));
+        expect(text.style?.color, const Color(0xFFFFFFFF));
+        expect(text.style?.fontWeight, FontWeight.w600);
+      },
+    );
   });
 
   group('AppFilterChip Dark Mode', () {
-    testWidgets('unselected chip has translucent dark background and light text', (tester) async {
-      await tester.pumpWidget(
-        buildThemedWidget(
-          brightness: Brightness.dark,
-          child: const AppFilterChip(
-            label: 'Gaming',
-            isSelected: false,
+    testWidgets(
+      'unselected chip has translucent dark background and light text',
+      (tester) async {
+        await tester.pumpWidget(
+          buildThemedWidget(
+            brightness: Brightness.dark,
+            child: const AppFilterChip(label: 'Gaming', isSelected: false),
           ),
-        ),
-      );
+        );
 
-      final container = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
-      final decoration = container.decoration as BoxDecoration;
-      expect(decoration.color, const Color(0xFF272727));
+        final container = tester.widget<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        );
+        final decoration = container.decoration as BoxDecoration;
+        expect(decoration.color, const Color(0xFF272727));
 
-      final text = tester.widget<Text>(find.text('Gaming'));
-      expect(text.style?.color, isNotNull);
-      expect(text.style?.fontWeight, FontWeight.w500);
-    });
+        final text = tester.widget<Text>(find.text('Gaming'));
+        expect(text.style?.color, isNotNull);
+        expect(text.style?.fontWeight, FontWeight.w500);
+      },
+    );
 
-    testWidgets('selected chip inverts to high-contrast white background and black text', (tester) async {
-      await tester.pumpWidget(
-        buildThemedWidget(
-          brightness: Brightness.dark,
-          child: const AppFilterChip(
-            label: 'Podcasts',
-            isSelected: true,
+    testWidgets(
+      'selected chip inverts to high-contrast white background and black text',
+      (tester) async {
+        await tester.pumpWidget(
+          buildThemedWidget(
+            brightness: Brightness.dark,
+            child: const AppFilterChip(label: 'Podcasts', isSelected: true),
           ),
-        ),
-      );
+        );
 
-      final container = tester.widget<AnimatedContainer>(find.byType(AnimatedContainer));
-      final decoration = container.decoration as BoxDecoration;
-      expect(decoration.color, const Color(0xFFF1F1F1));
+        final container = tester.widget<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        );
+        final decoration = container.decoration as BoxDecoration;
+        expect(decoration.color, const Color(0xFFF1F1F1));
 
-      final text = tester.widget<Text>(find.text('Podcasts'));
-      expect(text.style?.color, const Color(0xFF0F0F0F));
-      expect(text.style?.fontWeight, FontWeight.w600);
-    });
+        final text = tester.widget<Text>(find.text('Podcasts'));
+        expect(text.style?.color, const Color(0xFF0F0F0F));
+        expect(text.style?.fontWeight, FontWeight.w600);
+      },
+    );
   });
 
   group('AppFilterChip Features', () {
@@ -144,7 +149,9 @@ void main() {
       expect(find.byType(CircleAvatar), findsOneWidget);
     });
 
-    testWidgets('AppFilterChip.action renders action icon and label', (tester) async {
+    testWidgets('AppFilterChip.action renders action icon and label', (
+      tester,
+    ) async {
       bool actionTapped = false;
       await tester.pumpWidget(
         buildThemedWidget(
@@ -184,4 +191,3 @@ void main() {
     });
   });
 }
-

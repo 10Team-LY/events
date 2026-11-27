@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_phone_field.dart';
@@ -28,7 +28,8 @@ class VenueFormContent extends StatelessWidget {
     required String source,
     String? placeId,
     String? mapsSourceUrl,
-  }) onLocationSelected;
+  })
+  onLocationSelected;
 
   const VenueFormContent({
     super.key,
@@ -154,7 +155,9 @@ class VenueFormContent extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         AppPhoneField(
-          initialValue: phoneController.text.isNotEmpty ? phoneController.text : null,
+          initialValue: phoneController.text.isNotEmpty
+              ? phoneController.text
+              : null,
           hintText: '09xxxxxxxx',
           onChanged: (full) {
             phoneController.text = full;
@@ -203,4 +206,3 @@ class VenueFormContent extends StatelessWidget {
     );
   }
 }
-

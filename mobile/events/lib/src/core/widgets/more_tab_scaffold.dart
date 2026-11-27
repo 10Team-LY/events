@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import 'always_right_fab_location.dart';
 import 'app_back_button.dart';
@@ -99,10 +99,7 @@ class MoreTabScaffold extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.accentContainer,
                     border: Border(
-                      bottom: BorderSide(
-                        color: colors.border,
-                        width: 1,
-                      ),
+                      bottom: BorderSide(color: colors.border, width: 1),
                     ),
                   ),
                   child: Row(
@@ -133,10 +130,7 @@ class MoreTabScaffold extends StatelessWidget {
                         padding: padding,
                         children: [body],
                       )
-                    : Padding(
-                        padding: padding,
-                        child: body,
-                      ),
+                    : Padding(padding: padding, child: body),
               ),
             ],
           ),

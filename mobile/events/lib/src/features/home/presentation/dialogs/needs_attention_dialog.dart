@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/models/attention_item_model.dart';
@@ -239,7 +239,9 @@ class NeedsAttentionDialog extends StatelessWidget {
           ),
           onPressed: () {
             Navigator.pop(context);
-            if ((item.type == 'staff_declined' || item.type == 'gate_no_staff') && item.eventId != null) {
+            if ((item.type == 'staff_declined' ||
+                    item.type == 'gate_no_staff') &&
+                item.eventId != null) {
               context.push('/events/${item.eventId}?tab=staff');
             } else {
               AppToast.info(context, 'Action "$actionLabel" dispatched');

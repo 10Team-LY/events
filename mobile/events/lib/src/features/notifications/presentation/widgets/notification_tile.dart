@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -61,11 +61,7 @@ class NotificationTile extends StatelessWidget {
                     color: typeInfo.color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    typeInfo.icon,
-                    size: 22,
-                    color: typeInfo.color,
-                  ),
+                  child: Icon(typeInfo.icon, size: 22, color: typeInfo.color),
                 ),
                 const SizedBox(width: 12),
 
@@ -150,15 +146,9 @@ class NotificationTile extends StatelessWidget {
           color: const Color(0xFF3B82F6),
         );
       case 'event_cancelled':
-        return _TypeInfo(
-          icon: Icons.event_busy_rounded,
-          color: colors.danger,
-        );
+        return _TypeInfo(icon: Icons.event_busy_rounded, color: colors.danger);
       case 'rsvp_digest':
-        return _TypeInfo(
-          icon: Icons.how_to_reg_rounded,
-          color: colors.success,
-        );
+        return _TypeInfo(icon: Icons.how_to_reg_rounded, color: colors.success);
       case 'system_alert':
         return _TypeInfo(
           icon: Icons.campaign_rounded,
@@ -173,7 +163,8 @@ class NotificationTile extends StatelessWidget {
   }
 
   String _renderTitle(NotificationItemModel item, AppLocalizations? l10n) {
-    final customTitle = item.params['custom_title']?.toString() ??
+    final customTitle =
+        item.params['custom_title']?.toString() ??
         item.params['title']?.toString();
     if (customTitle != null && customTitle.trim().isNotEmpty) {
       return customTitle.trim();
@@ -195,7 +186,8 @@ class NotificationTile extends StatelessWidget {
   }
 
   String _renderBody(NotificationItemModel item, AppLocalizations? l10n) {
-    final customBody = item.params['custom_body']?.toString() ??
+    final customBody =
+        item.params['custom_body']?.toString() ??
         item.params['body']?.toString() ??
         item.params['message']?.toString();
     final eventTitle = item.params['event_title']?.toString() ?? '';
@@ -212,7 +204,10 @@ class NotificationTile extends StatelessWidget {
       case 'event_cancelled':
         final reason = item.params['reason']?.toString();
         if (reason != null && reason.isNotEmpty) {
-          return l10n?.notificationEventCancelledWithReason(eventTitle, reason) ??
+          return l10n?.notificationEventCancelledWithReason(
+                eventTitle,
+                reason,
+              ) ??
               'Event $eventTitle was cancelled: $reason';
         }
         return customBody ??
@@ -224,7 +219,8 @@ class NotificationTile extends StatelessWidget {
         return l10n?.notificationRsvpDigestBody(eventTitle, conf, dec) ??
             '$conf confirmed, $dec declined for $eventTitle';
       case 'system_alert':
-        return customBody ?? (eventTitle.isNotEmpty ? eventTitle : 'Platform announcement');
+        return customBody ??
+            (eventTitle.isNotEmpty ? eventTitle : 'Platform announcement');
       default:
         return customBody ?? eventTitle;
     }

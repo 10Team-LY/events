@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 
@@ -40,7 +40,10 @@ class AppNavigationConstants {
     double additionalOffset = 0.0,
   }) {
     final media = MediaQuery.of(context);
-    final bottomSafeArea = math.max(media.viewPadding.bottom, media.padding.bottom);
+    final bottomSafeArea = math.max(
+      media.viewPadding.bottom,
+      media.padding.bottom,
+    );
     if (!hasBottomNav) {
       return bottomSafeArea + 16.0 + additionalOffset;
     }
@@ -182,8 +185,15 @@ class AppNavigationConstants {
     bool isStaff = false,
   }) {
     if (isStaff) {
-      final list = <NavigationItem>[tasks, profile, notifications, settings, help];
-      if (permissions.contains('venues.read') || permissions.contains('venues.manage')) {
+      final list = <NavigationItem>[
+        tasks,
+        profile,
+        notifications,
+        settings,
+        help,
+      ];
+      if (permissions.contains('venues.read') ||
+          permissions.contains('venues.manage')) {
         list.insert(1, venues);
       }
       return list;

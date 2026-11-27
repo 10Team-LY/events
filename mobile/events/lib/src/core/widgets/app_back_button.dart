@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -61,10 +61,7 @@ class AppBackButton extends StatelessWidget {
       child: Padding(
         padding: margin ?? EdgeInsets.zero,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: 48,
-            minHeight: 48,
-          ),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Center(
             child: SizedBox(
               width: 40,
@@ -74,7 +71,8 @@ class AppBackButton extends StatelessWidget {
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: onPressed ??
+                  onTap:
+                      onPressed ??
                       () {
                         if (Navigator.of(context).canPop()) {
                           Navigator.of(context).pop();
@@ -82,9 +80,7 @@ class AppBackButton extends StatelessWidget {
                       },
                   child: Tooltip(
                     message: tooltip,
-                    child: Center(
-                      child: iconWidget,
-                    ),
+                    child: Center(child: iconWidget),
                   ),
                 ),
               ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/core/theme/app_colors.dart';
@@ -21,7 +21,9 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
   int _lastSyncedPage = _kInitialPage;
 
   int _monthToPage(DateTime date) {
-    return _kInitialPage + (date.year - _baseDate.year) * 12 + (date.month - _baseDate.month);
+    return _kInitialPage +
+        (date.year - _baseDate.year) * 12 +
+        (date.month - _baseDate.month);
   }
 
   DateTime _pageToMonth(int page) {
@@ -48,7 +50,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
     if (_lastSyncedPage != targetPage) {
       _lastSyncedPage = targetPage;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_pageController.hasClients && (_pageController.page?.round() != targetPage)) {
+        if (_pageController.hasClients &&
+            (_pageController.page?.round() != targetPage)) {
           _pageController.animateToPage(
             targetPage,
             duration: const Duration(milliseconds: 250),
@@ -111,16 +114,23 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      childAspectRatio: 1.0,
-                      crossAxisSpacing: 4,
-                      mainAxisSpacing: 4,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 7,
+                          childAspectRatio: 1.0,
+                          crossAxisSpacing: 4,
+                          mainAxisSpacing: 4,
+                        ),
                     itemCount: days.length,
                     itemBuilder: (ctx, index) {
                       final day = days[index];
-                      return _buildDayCell(context, provider, day, pageMonth, isDark);
+                      return _buildDayCell(
+                        context,
+                        provider,
+                        day,
+                        pageMonth,
+                        isDark,
+                      );
                     },
                   );
                 },
@@ -132,7 +142,11 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
     );
   }
 
-  Widget _buildWeekdayHeaders(BuildContext context, int firstDayOfWeek, bool isDark) {
+  Widget _buildWeekdayHeaders(
+    BuildContext context,
+    int firstDayOfWeek,
+    bool isDark,
+  ) {
     final locale = Localizations.localeOf(context).toString();
 
     // Generate 7 sample dates for weekday names
@@ -158,7 +172,9 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B),
+                color: isDark
+                    ? const Color(0xFFB0B3B8)
+                    : const Color(0xFF65676B),
               ),
             ),
           );
@@ -180,9 +196,15 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
 
     final events = provider.eventsForDay(day);
 
-    final primaryAccent = isDark ? const Color(0xFF8B6BF7) : const Color(0xFF6C4CE8);
-    final textNormal = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textMuted = isDark ? const Color(0xFF65676B) : const Color(0xFFB0B3B8);
+    final primaryAccent = isDark
+        ? const Color(0xFF8B6BF7)
+        : const Color(0xFF6C4CE8);
+    final textNormal = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textMuted = isDark
+        ? const Color(0xFF65676B)
+        : const Color(0xFFB0B3B8);
 
     return InkWell(
       onTap: () => provider.setSelectedDate(day),
@@ -196,7 +218,9 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
         decoration: BoxDecoration(
           color: isSelected
               ? primaryAccent
-              : (isToday ? primaryAccent.withValues(alpha: 0.12) : Colors.transparent),
+              : (isToday
+                    ? primaryAccent.withValues(alpha: 0.12)
+                    : Colors.transparent),
           borderRadius: BorderRadius.circular(10),
           border: isToday && !isSelected
               ? Border.all(color: primaryAccent, width: 1.5)
@@ -210,7 +234,9 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
               '${day.day}',
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isSelected || isToday ? FontWeight.bold : FontWeight.w500,
+                fontWeight: isSelected || isToday
+                    ? FontWeight.bold
+                    : FontWeight.w500,
                 color: isSelected
                     ? Colors.white
                     : (!isCurrentMonth ? textMuted : textNormal),

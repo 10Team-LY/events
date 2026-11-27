@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/layout/shell_insets.dart';
@@ -27,9 +27,15 @@ class SlotActionBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final primaryAccent = isDark ? const Color(0xFF8B6BF7) : const Color(0xFF6C4CE8);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final primaryAccent = isDark
+        ? const Color(0xFF8B6BF7)
+        : const Color(0xFF6C4CE8);
 
     final timeFormat = DateFormat.jm();
     final startStr = timeFormat.format(slot.startDateTime);
@@ -59,7 +65,10 @@ class SlotActionBar extends StatelessWidget {
               Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(color: venueColor, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: venueColor,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -92,7 +101,11 @@ class SlotActionBar extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 '$startStr - $endStr (${slot.duration.inHours > 0 ? "${slot.duration.inHours}h" : ""}${slot.duration.inMinutes % 60 > 0 ? " ${slot.duration.inMinutes % 60}m" : ""})',
-                style: TextStyle(fontSize: 13, color: textSecondary, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -102,7 +115,11 @@ class SlotActionBar extends StatelessWidget {
           // Duration quick chips
           Row(
             children: [
-              _buildDurationChip(const Duration(minutes: 30), '30m', primaryAccent),
+              _buildDurationChip(
+                const Duration(minutes: 30),
+                '30m',
+                primaryAccent,
+              ),
               const SizedBox(width: 8),
               _buildDurationChip(const Duration(hours: 1), '1h', primaryAccent),
               const SizedBox(width: 8),
@@ -125,12 +142,20 @@ class SlotActionBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFFEF4444)),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: Color(0xFFEF4444),
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       '${l10n.slotConflictAlert}: ${slot.conflictingEventTitle ?? ""}',
-                      style: const TextStyle(fontSize: 12, color: Color(0xFFEF4444), fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFEF4444),
+                        fontWeight: FontWeight.w600,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -145,10 +170,14 @@ class SlotActionBar extends StatelessWidget {
           // Primary Create Action Button
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: slot.hasConflict ? const Color(0xFF64748B) : primaryAccent,
+              backgroundColor: slot.hasConflict
+                  ? const Color(0xFF64748B)
+                  : primaryAccent,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
             onPressed: () => onProceed(slot),
             child: Text(
@@ -171,7 +200,9 @@ class SlotActionBar extends StatelessWidget {
           color: isSelected ? accentColor : accentColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected ? accentColor : accentColor.withValues(alpha: 0.4),
+            color: isSelected
+                ? accentColor
+                : accentColor.withValues(alpha: 0.4),
           ),
         ),
         child: Text(

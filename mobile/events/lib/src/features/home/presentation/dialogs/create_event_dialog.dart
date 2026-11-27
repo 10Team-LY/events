@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/network/api_error_parser.dart';
@@ -48,7 +48,11 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_selectedVenue == null) {
-        final venues = context.read<VenuesProvider>().allVenues.where((v) => v.isActive).toList();
+        final venues = context
+            .read<VenuesProvider>()
+            .allVenues
+            .where((v) => v.isActive)
+            .toList();
         if (venues.isNotEmpty && mounted) {
           setState(() {
             _selectedVenue = venues.first;
@@ -187,7 +191,11 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
         '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}';
     final formattedTime = _selectedTime.format(context);
 
-    final venues = context.watch<VenuesProvider>().allVenues.where((v) => v.isActive).toList();
+    final venues = context
+        .watch<VenuesProvider>()
+        .allVenues
+        .where((v) => v.isActive)
+        .toList();
 
     return Dialog(
       backgroundColor: cardBg,
@@ -361,7 +369,9 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<int>(
-                      value: venues.any((v) => v.id == _selectedVenue?.id) ? _selectedVenue?.id : null,
+                      value: venues.any((v) => v.id == _selectedVenue?.id)
+                          ? _selectedVenue?.id
+                          : null,
                       isExpanded: true,
                       dropdownColor: cardBg,
                       icon: const Icon(

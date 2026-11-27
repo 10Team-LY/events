@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 
 import 'package:drift/native.dart';
 import 'package:events/src/core/database/app_database.dart';
@@ -24,7 +26,11 @@ class MockEventsRepository extends Fake implements EventsRepository {
     int page = 1,
     int pageSize = 20,
   }) async {
-    return const PaginatedEventsResult(events: [], totalCount: 0, hasNext: false);
+    return const PaginatedEventsResult(
+      events: [],
+      totalCount: 0,
+      hasNext: false,
+    );
   }
 }
 
@@ -38,7 +44,11 @@ class MockDirGuestRepository extends Fake implements DirectoryGuestRepository {
     int page = 1,
     int pageSize = 50,
   }) async {
-    return const PaginatedDirectoryGuestsResponse(guests: [], totalCount: 0, hasNext: false);
+    return const PaginatedDirectoryGuestsResponse(
+      guests: [],
+      totalCount: 0,
+      hasNext: false,
+    );
   }
 
   @override
@@ -48,7 +58,9 @@ class MockDirGuestRepository extends Fake implements DirectoryGuestRepository {
 }
 
 void main() {
-  testWidgets('SelectGuestsSheet reads guests from dirProv.allGuests locally', (tester) async {
+  testWidgets('SelectGuestsSheet reads guests from dirProv.allGuests locally', (
+    tester,
+  ) async {
     final dirRepo = MockDirGuestRepository();
     final dirProv = DirectoryGuestsProvider(dirRepo);
     final evRepo = MockEventsRepository();
@@ -87,11 +99,7 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale('en'),
-          home: Scaffold(
-            body: SelectGuestsSheet(
-              eventId: 1,
-            ),
-          ),
+          home: Scaffold(body: SelectGuestsSheet(eventId: 1)),
         ),
       ),
     );
@@ -113,61 +121,63 @@ void main() {
     expect(dirProv.searchQuery, isEmpty);
   });
 
-  testWidgets('SelectGuestsSheet falls back to AppDatabase when dirProv.allGuests is empty', (tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(() async => await db.close());
+  testWidgets(
+    'SelectGuestsSheet falls back to AppDatabase when dirProv.allGuests is empty',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(() async => await db.close());
 
-    // Insert guests directly into local SQLite database
-    await db.applySyncChanges(
-      changes: {
-        'guests': [
-          {
-            'id': 201,
-            'name': 'Local Guest Ahmed',
-            'phone': '+218919998877',
-            'is_active': true,
-            'default_companions': 1,
-            'notes': 'VIP',
-          },
-        ],
-      },
-      deleted: const {},
-    );
-
-    final dirRepo = MockDirGuestRepository();
-    final dirProv = DirectoryGuestsProvider(dirRepo); // allGuests is empty initially
-    final evRepo = MockEventsRepository();
-    final evProv = EventsProvider(evRepo);
-
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider<AppDatabase>.value(value: db),
-          ChangeNotifierProvider<DirectoryGuestsProvider>.value(value: dirProv),
-          ChangeNotifierProvider<EventsProvider>.value(value: evProv),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+      // Insert guests directly into local SQLite database
+      await db.applySyncChanges(
+        changes: {
+          'guests': [
+            {
+              'id': 201,
+              'name': 'Local Guest Ahmed',
+              'phone': '+218919998877',
+              'is_active': true,
+              'default_companions': 1,
+              'notes': 'VIP',
+            },
           ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: Locale('en'),
-          home: Scaffold(
-            body: SelectGuestsSheet(
-              eventId: 1,
+        },
+        deleted: const {},
+      );
+
+      final dirRepo = MockDirGuestRepository();
+      final dirProv = DirectoryGuestsProvider(
+        dirRepo,
+      ); // allGuests is empty initially
+      final evRepo = MockEventsRepository();
+      final evProv = EventsProvider(evRepo);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<AppDatabase>.value(value: db),
+            ChangeNotifierProvider<DirectoryGuestsProvider>.value(
+              value: dirProv,
             ),
+            ChangeNotifierProvider<EventsProvider>.value(value: evProv),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: Scaffold(body: SelectGuestsSheet(eventId: 1)),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Verify local SQLite guest appears immediately even when dirProv.allGuests was empty
-    expect(find.text('Local Guest Ahmed'), findsOneWidget);
-  });
+      // Verify local SQLite guest appears immediately even when dirProv.allGuests was empty
+      expect(find.text('Local Guest Ahmed'), findsOneWidget);
+    },
+  );
 }
-

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,8 +76,12 @@ class _IntroScreenState extends State<IntroScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     final bgColor = isDark ? AppColors.darkScaffold : AppColors.lightScaffold;
-    final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     final slides = [
       _IntroSlideData(
@@ -144,7 +148,9 @@ class _IntroScreenState extends State<IntroScreen> {
                             child: TextButton(
                               style: TextButton.styleFrom(
                                 minimumSize: const Size(48, 48),
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
                                 foregroundColor: textSecondary,
                               ),
                               onPressed: _onSkip,
@@ -209,7 +215,9 @@ class _IntroScreenState extends State<IntroScreen> {
 
                       // Primary Button ("Next" / "Get Started")
                       AppButton(
-                        label: _currentIndex == 2 ? l10n.getStartedBtn : l10n.nextBtn,
+                        label: _currentIndex == 2
+                            ? l10n.getStartedBtn
+                            : l10n.nextBtn,
                         onPressed: _onPrimaryPressed,
                       ),
                       const SizedBox(height: 12),
@@ -248,7 +256,10 @@ class _IntroScreenState extends State<IntroScreen> {
             ),
             child: IntrinsicHeight(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_models.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_slot_math.dart';
@@ -9,17 +9,29 @@ void main() {
   group('WorkspaceTimezone Tests', () {
     test('generateMonthGridDays generates exactly 35 or 42 days', () {
       // February 2024 (Leap year)
-      final feb2024 = WorkspaceTimezone.generateMonthGridDays(2024, 2, firstDayOfWeek: DateTime.monday);
+      final feb2024 = WorkspaceTimezone.generateMonthGridDays(
+        2024,
+        2,
+        firstDayOfWeek: DateTime.monday,
+      );
       expect(feb2024.length, anyOf(35, 42));
       expect(feb2024.any((d) => d.day == 29 && d.month == 2), isTrue);
 
       // November 2026 starting Saturday (Middle East)
-      final nov2026Sat = WorkspaceTimezone.generateMonthGridDays(2026, 11, firstDayOfWeek: DateTime.saturday);
+      final nov2026Sat = WorkspaceTimezone.generateMonthGridDays(
+        2026,
+        11,
+        firstDayOfWeek: DateTime.saturday,
+      );
       expect(nov2026Sat.length, anyOf(35, 42));
       expect(nov2026Sat.first.weekday, DateTime.saturday);
 
       // October 2026 starting Monday
-      final oct2026 = WorkspaceTimezone.generateMonthGridDays(2026, 10, firstDayOfWeek: DateTime.monday);
+      final oct2026 = WorkspaceTimezone.generateMonthGridDays(
+        2026,
+        10,
+        firstDayOfWeek: DateTime.monday,
+      );
       expect(oct2026.first.weekday, DateTime.monday);
     });
 
@@ -75,10 +87,16 @@ void main() {
     test('timeToOffsetY and offsetYToTime are inverse', () {
       const hourHeight = 60.0;
       final time = const TimeOfDay(hour: 14, minute: 30);
-      final offset = CalendarSlotMath.timeToOffsetY(time, hourHeight: hourHeight);
+      final offset = CalendarSlotMath.timeToOffsetY(
+        time,
+        hourHeight: hourHeight,
+      );
       expect(offset, 14.5 * 60.0);
 
-      final recovered = CalendarSlotMath.offsetYToTime(offset, hourHeight: hourHeight);
+      final recovered = CalendarSlotMath.offsetYToTime(
+        offset,
+        hourHeight: hourHeight,
+      );
       expect(recovered.hour, 14);
       expect(recovered.minute, 30);
     });
@@ -105,7 +123,10 @@ void main() {
         ...WorkspaceTimezone.sliceEventByDays(ev2),
       ];
 
-      final layout = CalendarSlotMath.calculateLaneEventLayout(slices, hourHeight: hourHeight);
+      final layout = CalendarSlotMath.calculateLaneEventLayout(
+        slices,
+        hourHeight: hourHeight,
+      );
       expect(layout.length, 2);
 
       // Both should have widthPercent = 0.5
@@ -150,9 +171,18 @@ void main() {
         duration: const Duration(hours: 1),
       );
 
-      expect(CalendarSlotMath.findSlotConflict(conflictingSlot, [existingEvent]), isNotNull);
-      expect(CalendarSlotMath.findSlotConflict(freeSlot, [existingEvent]), isNull);
-      expect(CalendarSlotMath.findSlotConflict(differentVenueSlot, [existingEvent]), isNull);
+      expect(
+        CalendarSlotMath.findSlotConflict(conflictingSlot, [existingEvent]),
+        isNotNull,
+      );
+      expect(
+        CalendarSlotMath.findSlotConflict(freeSlot, [existingEvent]),
+        isNull,
+      );
+      expect(
+        CalendarSlotMath.findSlotConflict(differentVenueSlot, [existingEvent]),
+        isNull,
+      );
     });
   });
 }

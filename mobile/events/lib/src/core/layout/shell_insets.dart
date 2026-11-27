@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Single source of truth for shell layout insets and safe scroll margins.
 ///
@@ -72,23 +72,19 @@ class ShellInsetsData {
 
   @override
   int get hashCode => Object.hash(
-        navHeight,
-        navBottomMargin,
-        safeBottom,
-        fabClearance,
-        fabVisible,
-      );
+    navHeight,
+    navBottomMargin,
+    safeBottom,
+    fabClearance,
+    fabVisible,
+  );
 }
 
 /// An [InheritedWidget] providing [ShellInsetsData] down the widget tree.
 class ShellInsets extends InheritedWidget {
   final ShellInsetsData data;
 
-  const ShellInsets({
-    super.key,
-    required this.data,
-    required super.child,
-  });
+  const ShellInsets({super.key, required this.data, required super.child});
 
   /// Obtains the closest [ShellInsetsData] instance from the given context.
   static ShellInsetsData of(BuildContext context) {
@@ -112,10 +108,7 @@ class ShellInsets extends InheritedWidget {
 class SliverShellBottomInset extends StatelessWidget {
   final double additionalOffset;
 
-  const SliverShellBottomInset({
-    super.key,
-    this.additionalOffset = 0.0,
-  });
+  const SliverShellBottomInset({super.key, this.additionalOffset = 0.0});
 
   @override
   Widget build(BuildContext context) {
@@ -132,10 +125,7 @@ class SliverShellBottomInset extends StatelessWidget {
 class ShellScrollPadding extends StatelessWidget {
   final double additionalOffset;
 
-  const ShellScrollPadding({
-    super.key,
-    this.additionalOffset = 0.0,
-  });
+  const ShellScrollPadding({super.key, this.additionalOffset = 0.0});
 
   @override
   Widget build(BuildContext context) {

@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pinput/pinput.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_typography.dart';
+import 'legacy_material_bridge.dart';
 
 class AppOtpField extends StatelessWidget {
   final int length;
@@ -26,9 +27,11 @@ class AppOtpField extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final pinBg = isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF0F2F5);
-    final pinBorder = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final pinBorder = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
     final pinText = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    
+
     final defaultPinTheme = PinTheme(
       width: 52,
       height: 60,
@@ -36,37 +39,39 @@ class AppOtpField extends StatelessWidget {
       decoration: BoxDecoration(
         color: pinBg,
         borderRadius: BorderRadius.circular(AppRadius.defaultRadius),
-        border: Border.all(color: hasError ? colorScheme.error : pinBorder, width: 1.5),
+        border: Border.all(
+          color: hasError ? colorScheme.error : pinBorder,
+          width: 1.5,
+        ),
       ),
     );
 
     final focusedPinTheme = defaultPinTheme.copyDecorationWith(
-      border: Border.all(color: hasError ? colorScheme.error : colorScheme.primary, width: 2),
-    );
-
-    final submittedPinTheme = defaultPinTheme.copyDecorationWith(
-      color: pinBg,
-    );
-
-    return Pinput(
-      length: length,
-      defaultPinTheme: defaultPinTheme,
-      focusedPinTheme: focusedPinTheme,
-      submittedPinTheme: submittedPinTheme,
-      errorPinTheme: defaultPinTheme.copyDecorationWith(
-        border: Border.all(color: colorScheme.error, width: 2),
-      ),
-      pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-      showCursor: true,
-      cursor: Container(
+      border: Border.all(
+        color: hasError ? colorScheme.error : colorScheme.primary,
         width: 2,
-        height: 24,
-        color: colorScheme.primary,
       ),
-      autofocus: autofocus,
-      onCompleted: onCompleted,
-      onChanged: onChanged,
-      // Enable SMS autofill (default behavior in pinput handles this usually)
+    );
+
+    final submittedPinTheme = defaultPinTheme.copyDecorationWith(color: pinBg);
+
+    return LegacyMaterialBridge(
+      child: Pinput(
+        length: length,
+        defaultPinTheme: defaultPinTheme,
+        focusedPinTheme: focusedPinTheme,
+        submittedPinTheme: submittedPinTheme,
+        errorPinTheme: defaultPinTheme.copyDecorationWith(
+          border: Border.all(color: colorScheme.error, width: 2),
+        ),
+        pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+        showCursor: true,
+        cursor: Container(width: 2, height: 24, color: colorScheme.primary),
+        autofocus: autofocus,
+        onCompleted: onCompleted,
+        onChanged: onChanged,
+        // Enable SMS autofill (default behavior in pinput handles this usually)
+      ),
     );
   }
 }

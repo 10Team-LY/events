@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' as drift;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/core/network/api_error_parser.dart';
@@ -34,14 +34,14 @@ class EventWizardProvider extends ChangeNotifier {
     String tenantSlug = '',
     Map<String, dynamic>? sourceContext,
     EventDraftPayload? initialPayload,
-  })  : _db = db,
-        _repository = repository,
-        _draft = EventDraft.create(
-          draftId: initialDraftId,
-          tenantSlug: tenantSlug,
-          sourceContext: sourceContext,
-          initialPayload: initialPayload,
-        ) {
+  }) : _db = db,
+       _repository = repository,
+       _draft = EventDraft.create(
+         draftId: initialDraftId,
+         tenantSlug: tenantSlug,
+         sourceContext: sourceContext,
+         initialPayload: initialPayload,
+       ) {
     if (initialDraftId != null) {
       _loadDraftFromDb(initialDraftId);
     }
@@ -64,7 +64,9 @@ class EventWizardProvider extends ChangeNotifier {
     try {
       final savedDraft = await _db.getDraft(draftId);
       if (savedDraft != null) {
-        final deserializedPayload = EventDraft.deserializePayload(savedDraft.payloadJson);
+        final deserializedPayload = EventDraft.deserializePayload(
+          savedDraft.payloadJson,
+        );
         _draft = _draft.copyWith(
           payload: deserializedPayload,
           currentStep: savedDraft.currentStep,
@@ -212,7 +214,8 @@ class EventWizardProvider extends ChangeNotifier {
     required List<LocalEventAssignment> existingAssignments,
     List<String> venueGates = const [],
   }) {
-    final start = _draft.payload.date ?? DateTime.now().add(const Duration(days: 1));
+    final start =
+        _draft.payload.date ?? DateTime.now().add(const Duration(days: 1));
     final end = _draft.payload.endsAt ?? start.add(const Duration(hours: 4));
 
     final suggestions = StaffSuggestionsEngine.computeSuggestions(
@@ -268,8 +271,12 @@ class EventWizardProvider extends ChangeNotifier {
 
   void addGuests(List<DraftGuest> newGuests) {
     // Avoid phone duplicates in draft
-    final existingPhones = _draft.payload.guests.map((g) => g.snapshotPhone).toSet();
-    final deduplicated = newGuests.where((g) => !existingPhones.contains(g.snapshotPhone)).toList();
+    final existingPhones = _draft.payload.guests
+        .map((g) => g.snapshotPhone)
+        .toSet();
+    final deduplicated = newGuests
+        .where((g) => !existingPhones.contains(g.snapshotPhone))
+        .toList();
 
     final merged = [..._draft.payload.guests, ...deduplicated];
     _draft = _draft.copyWith(
@@ -281,7 +288,9 @@ class EventWizardProvider extends ChangeNotifier {
   }
 
   void removeGuest(String clientKey) {
-    final filtered = _draft.payload.guests.where((g) => g.clientKey != clientKey).toList();
+    final filtered = _draft.payload.guests
+        .where((g) => g.clientKey != clientKey)
+        .toList();
     _draft = _draft.copyWith(
       payload: _draft.payload.copyWith(guests: filtered),
       updatedAt: DateTime.now(),
@@ -335,12 +344,11 @@ class EventWizardProvider extends ChangeNotifier {
 
   void clearTables() {
     // Unassign guests
-    final unseated = _draft.payload.guests.map((g) => g.copyWith(clearTableNumber: true)).toList();
+    final unseated = _draft.payload.guests
+        .map((g) => g.copyWith(clearTableNumber: true))
+        .toList();
     _draft = _draft.copyWith(
-      payload: _draft.payload.copyWith(
-        tables: const [],
-        guests: unseated,
-      ),
+      payload: _draft.payload.copyWith(tables: const [], guests: unseated),
       updatedAt: DateTime.now(),
     );
     saveDraftNow();
@@ -348,7 +356,9 @@ class EventWizardProvider extends ChangeNotifier {
   }
 
   void removeTable(String tableNumber) {
-    final filteredTables = _draft.payload.tables.where((t) => t.tableNumber != tableNumber).toList();
+    final filteredTables = _draft.payload.tables
+        .where((t) => t.tableNumber != tableNumber)
+        .toList();
     // Unseat guests from this table
     final unseated = _draft.payload.guests.map((g) {
       if (g.tableNumber == tableNumber) {

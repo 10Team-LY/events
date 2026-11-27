@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show InputDecoration, OutlineInputBorder;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_typography.dart';
+import 'legacy_material_bridge.dart';
 
 class AppTextField extends StatelessWidget {
   final String name;
@@ -66,62 +71,69 @@ class AppTextField extends StatelessWidget {
 
     final radiusBorder = BorderRadius.circular(AppRadius.defaultRadius);
 
-    return FormBuilderTextField(
-      name: name,
-      controller: controller,
-      initialValue: initialValue,
-      focusNode: focusNode,
-      obscureText: obscureText,
-      maxLines: maxLines,
-      keyboardType: keyboardType,
-      validator: validator,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      enabled: enabled,
-      readOnly: readOnly,
-      style: AppTypography.bodyMd.copyWith(color: effectiveTextColor),
-      cursorColor: effectivePrimary,
-      decoration: InputDecoration(
-        labelText: labelText,
-        hintText: hintText,
-        helperText: helperText,
-        helperMaxLines: 2,
-        helperStyle: AppTypography.bodySm.copyWith(color: effectiveMutedColor),
-        errorStyle: AppTypography.bodySm.copyWith(color: colors.danger),
-        hintStyle: AppTypography.bodyMd.copyWith(color: effectiveMutedColor),
-        prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: effectiveMutedColor, size: 20)
-            : null,
-        suffixIcon: suffixIcon,
-        filled: true,
-        fillColor: effectiveFillColor,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: radiusBorder,
-          borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
+    return LegacyMaterialBridge(
+      child: FormBuilderTextField(
+        name: name,
+        controller: controller,
+        initialValue: initialValue,
+        focusNode: focusNode,
+        obscureText: obscureText,
+        maxLines: maxLines,
+        keyboardType: keyboardType,
+        validator: validator,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        enabled: enabled,
+        readOnly: readOnly,
+        style: AppTypography.bodyMd.copyWith(color: effectiveTextColor),
+        cursorColor: effectivePrimary,
+        decoration: legacy.InputDecoration(
+          labelText: labelText,
+          hintText: hintText,
+          helperText: helperText,
+          helperMaxLines: 2,
+          helperStyle: AppTypography.bodySm.copyWith(color: effectiveMutedColor),
+          errorStyle: AppTypography.bodySm.copyWith(color: colors.danger),
+          hintStyle: AppTypography.bodyMd.copyWith(color: effectiveMutedColor),
+          prefixIcon: prefixIcon != null
+              ? Icon(prefixIcon, color: effectiveMutedColor, size: 20)
+              : null,
+          suffixIcon: suffixIcon,
+          filled: true,
+          fillColor: effectiveFillColor,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
+          border: legacy.OutlineInputBorder(
+            borderRadius: radiusBorder,
+            borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
+          ),
+          enabledBorder: legacy.OutlineInputBorder(
+            borderRadius: radiusBorder,
+            borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
+          ),
+          disabledBorder: legacy.OutlineInputBorder(
+            borderRadius: radiusBorder,
+            borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
+          ),
+          focusedBorder: legacy.OutlineInputBorder(
+            borderRadius: radiusBorder,
+            borderSide: BorderSide(color: effectivePrimary, width: 1.5),
+          ),
+          errorBorder: legacy.OutlineInputBorder(
+            borderRadius: radiusBorder,
+            borderSide: BorderSide(color: colors.danger, width: 1.5),
+          ),
+          focusedErrorBorder: legacy.OutlineInputBorder(
+            borderRadius: radiusBorder,
+            borderSide: BorderSide(color: colors.danger, width: 1.5),
+          ),
+          labelStyle: AppTypography.bodyMd.copyWith(color: effectiveMutedColor),
+          floatingLabelStyle: AppTypography.bodyMd.copyWith(
+            color: effectivePrimary,
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: radiusBorder,
-          borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: radiusBorder,
-          borderSide: BorderSide(color: effectiveBorderColor, width: 1.0),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radiusBorder,
-          borderSide: BorderSide(color: effectivePrimary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: radiusBorder,
-          borderSide: BorderSide(color: colors.danger, width: 1.5),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: radiusBorder,
-          borderSide: BorderSide(color: colors.danger, width: 1.5),
-        ),
-        labelStyle: AppTypography.bodyMd.copyWith(color: effectiveMutedColor),
-        floatingLabelStyle: AppTypography.bodyMd.copyWith(color: effectivePrimary),
       ),
     );
   }

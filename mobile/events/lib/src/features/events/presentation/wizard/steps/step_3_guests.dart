@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/src/core/theme/app_colors.dart';
@@ -11,14 +11,13 @@ import 'package:events/src/features/venues/presentation/providers/venues_provide
 class Step3GuestsView extends StatelessWidget {
   final VoidCallback onSaveDraftAndExit;
 
-  const Step3GuestsView({
-    super.key,
-    required this.onSaveDraftAndExit,
-  });
+  const Step3GuestsView({super.key, required this.onSaveDraftAndExit});
 
   void _openSelectGuestsSheet(BuildContext context) {
     final prov = context.read<EventWizardProvider>();
-    final existingPhones = prov.payload.guests.map((g) => g.snapshotPhone).toSet();
+    final existingPhones = prov.payload.guests
+        .map((g) => g.snapshotPhone)
+        .toSet();
 
     SelectGuestsSheet.show(
       context,
@@ -39,11 +38,16 @@ class Step3GuestsView extends StatelessWidget {
 
     // Resolve venue capacity from VenuesProvider
     final venuesProv = context.watch<VenuesProvider>();
-    final venue = venuesProv.allVenues.where((v) => v.id == prov.payload.venueId).firstOrNull;
+    final venue = venuesProv.allVenues
+        .where((v) => v.id == prov.payload.venueId)
+        .firstOrNull;
     final capacity = venue?.capacity;
 
     final totalParties = guests.length;
-    final totalCompanions = guests.fold<int>(0, (sum, g) => sum + g.allowedCompanions);
+    final totalCompanions = guests.fold<int>(
+      0,
+      (sum, g) => sum + g.allowedCompanions,
+    );
     final totalPeople = totalParties + totalCompanions;
     final isOverCapacity = capacity != null && totalPeople > capacity;
 
@@ -55,7 +59,10 @@ class Step3GuestsView extends StatelessWidget {
           children: [
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 12,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(10),
@@ -73,7 +80,10 @@ class Step3GuestsView extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       isRtl ? 'المدعوون الأساسيون' : 'Primary Guests',
-                      style: TextStyle(color: colors.textSecondary, fontSize: 11.5),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 11.5,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -83,7 +93,10 @@ class Step3GuestsView extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 12,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(10),
@@ -101,7 +114,10 @@ class Step3GuestsView extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       isRtl ? 'إجمالي الحضور المتوقع' : 'Total Expected Heads',
-                      style: TextStyle(color: colors.textSecondary, fontSize: 11.5),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 11.5,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -128,7 +144,9 @@ class Step3GuestsView extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  isOverCapacity ? Icons.warning_amber_rounded : Icons.info_outline,
+                  isOverCapacity
+                      ? Icons.warning_amber_rounded
+                      : Icons.info_outline,
                   color: isOverCapacity ? colors.danger : colors.accent,
                   size: 20,
                 ),
@@ -137,15 +155,19 @@ class Step3GuestsView extends StatelessWidget {
                   child: Text(
                     isRtl
                         ? (isOverCapacity
-                            ? 'تحذير: إجمالي الحضور ($totalPeople) يتجاوز سعة القاعة ($capacity) بمقدار ${totalPeople - capacity} شخص.'
-                            : 'سعة القاعة: $capacity شخص. المتبقي: ${capacity - totalPeople} مكان.')
+                              ? 'تحذير: إجمالي الحضور ($totalPeople) يتجاوز سعة القاعة ($capacity) بمقدار ${totalPeople - capacity} شخص.'
+                              : 'سعة القاعة: $capacity شخص. المتبقي: ${capacity - totalPeople} مكان.')
                         : (isOverCapacity
-                            ? 'Warning: Total guests ($totalPeople) exceeds venue capacity ($capacity) by ${totalPeople - capacity}.'
-                            : 'Venue capacity: $capacity. Remaining: ${capacity - totalPeople} seats.'),
+                              ? 'Warning: Total guests ($totalPeople) exceeds venue capacity ($capacity) by ${totalPeople - capacity}.'
+                              : 'Venue capacity: $capacity. Remaining: ${capacity - totalPeople} seats.'),
                     style: TextStyle(
-                      color: isOverCapacity ? colors.danger : colors.textPrimary,
+                      color: isOverCapacity
+                          ? colors.danger
+                          : colors.textPrimary,
                       fontSize: 12.5,
-                      fontWeight: isOverCapacity ? FontWeight.w600 : FontWeight.normal,
+                      fontWeight: isOverCapacity
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -160,7 +182,9 @@ class Step3GuestsView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              isRtl ? 'قائمة المدعوين ($totalParties)' : 'Guest List ($totalParties)',
+              isRtl
+                  ? 'قائمة المدعوين ($totalParties)'
+                  : 'Guest List ($totalParties)',
               style: AppTypography.bodyMd.copyWith(
                 color: colors.textPrimary,
                 fontWeight: FontWeight.bold,
@@ -190,7 +214,11 @@ class Step3GuestsView extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Icon(Icons.group_outlined, size: 40, color: colors.textSecondary),
+                Icon(
+                  Icons.group_outlined,
+                  size: 40,
+                  color: colors.textSecondary,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   isRtl ? 'لم تتم إضافة أي ضيوف بعد' : 'No guests added yet',
@@ -224,7 +252,10 @@ class Step3GuestsView extends StatelessWidget {
             itemBuilder: (ctx, idx) {
               final g = guests[idx];
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(10),
@@ -236,7 +267,9 @@ class Step3GuestsView extends StatelessWidget {
                       radius: 16,
                       backgroundColor: colors.accent.withValues(alpha: 0.15),
                       child: Text(
-                        g.snapshotName.isNotEmpty ? g.snapshotName[0].toUpperCase() : '?',
+                        g.snapshotName.isNotEmpty
+                            ? g.snapshotName[0].toUpperCase()
+                            : '?',
                         style: TextStyle(
                           color: colors.accent,
                           fontWeight: FontWeight.bold,
@@ -265,9 +298,14 @@ class Step3GuestsView extends StatelessWidget {
                               if (g.allowedCompanions > 0) ...[
                                 const SizedBox(width: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: colors.accent.withValues(alpha: 0.15),
+                                    color: colors.accent.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -285,13 +323,20 @@ class Step3GuestsView extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             g.snapshotPhone,
-                            style: TextStyle(color: colors.textSecondary, fontSize: 11.5),
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 11.5,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: Icon(Icons.close, size: 16, color: colors.textSecondary),
+                      icon: Icon(
+                        Icons.close,
+                        size: 16,
+                        color: colors.textSecondary,
+                      ),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => prov.removeGuest(g.clientKey),
                     ),

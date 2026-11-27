@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/database/app_database.dart';
 
@@ -18,17 +18,21 @@ class VenueLaneHeader extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final headerBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final dividerColor = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
+    final dividerColor = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
 
     return Container(
       height: 48,
       decoration: BoxDecoration(
         color: headerBg,
-        border: Border(
-          bottom: BorderSide(color: dividerColor, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: dividerColor, width: 1)),
       ),
       child: Row(
         children: venues.map((v) {
@@ -37,9 +41,7 @@ class VenueLaneHeader extends StatelessWidget {
             width: laneWidth,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
-              border: Border(
-                right: BorderSide(color: dividerColor, width: 1),
-              ),
+              border: Border(right: BorderSide(color: dividerColor, width: 1)),
             ),
             child: Row(
               children: [

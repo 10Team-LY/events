@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 
@@ -24,7 +24,9 @@ class VenueConflictBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final conflictTitle = conflictingEvent?['title']?.toString() ?? (isRtl ? 'حدث آخر' : 'Another event');
+    final conflictTitle =
+        conflictingEvent?['title']?.toString() ??
+        (isRtl ? 'حدث آخر' : 'Another event');
 
     return Container(
       margin: const EdgeInsets.only(top: 12),
@@ -39,7 +41,11 @@ class VenueConflictBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: colors.warning, size: 20),
+              Icon(
+                Icons.warning_amber_rounded,
+                color: colors.warning,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -72,10 +78,7 @@ class VenueConflictBanner extends StatelessWidget {
             isRtl
                 ? 'القاعة "$venueName" محجوزة بالفعل لحدث "$conflictTitle" خلال هذا الوقت.'
                 : "'$venueName' is already booked for '$conflictTitle' during this time window.",
-            style: TextStyle(
-              fontSize: 13,
-              color: colors.textPrimary,
-            ),
+            style: TextStyle(fontSize: 13, color: colors.textPrimary),
           ),
           if (nextAvailableSlots.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -95,7 +98,10 @@ class VenueConflictBanner extends StatelessWidget {
 
               return Container(
                 margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(8),
@@ -103,7 +109,11 @@ class VenueConflictBanner extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.event_available, size: 16, color: colors.success),
+                    Icon(
+                      Icons.event_available,
+                      size: 16,
+                      color: colors.success,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -117,7 +127,10 @@ class VenueConflictBanner extends StatelessWidget {
                     InkWell(
                       onTap: () => onSelectSlot(slotTime),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.accent.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
@@ -146,7 +159,10 @@ class VenueConflictBanner extends StatelessWidget {
     final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
     final minute = dt.minute.toString().padLeft(2, '0');
     final period = dt.hour >= 12 ? (isRtl ? 'م' : 'PM') : (isRtl ? 'ص' : 'AM');
-    final dateStr = '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
-    return isRtl ? '$dateStr في $hour:$minute $period' : '$dateStr at $hour:$minute $period';
+    final dateStr =
+        '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+    return isRtl
+        ? '$dateStr في $hour:$minute $period'
+        : '$dateStr at $hour:$minute $period';
   }
 }

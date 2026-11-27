@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_navigation_constants.dart';
@@ -21,10 +21,7 @@ import 'more_menu_bottom_sheet.dart';
 class CustomBottomNavBar extends StatefulWidget {
   final ValueChanged<double>? onHeightMeasured;
 
-  const CustomBottomNavBar({
-    super.key,
-    this.onHeightMeasured,
-  });
+  const CustomBottomNavBar({super.key, this.onHeightMeasured});
 
   @override
   State<CustomBottomNavBar> createState() => _CustomBottomNavBarState();
@@ -48,7 +45,9 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
 
     final currentIndex = navProvider.currentIndex;
     final items = isStaff
-        ? AppNavigationConstants.primaryItems.where((i) => i.id != 'guests').toList()
+        ? AppNavigationConstants.primaryItems
+              .where((i) => i.id != 'guests')
+              .toList()
         : AppNavigationConstants.primaryItems;
 
     final colors = context.colors;
@@ -101,7 +100,9 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
             child: Container(
               height: effectiveBarHeight,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppNavigationConstants.barRadius),
+                borderRadius: BorderRadius.circular(
+                  AppNavigationConstants.barRadius,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: colors.scrim.withValues(alpha: 0.18),
@@ -111,25 +112,51 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppNavigationConstants.barRadius),
+                borderRadius: BorderRadius.circular(
+                  AppNavigationConstants.barRadius,
+                ),
                 child: isHighContrast
                     ? Container(
                         decoration: BoxDecoration(
                           color: colors.surface.withValues(alpha: 0.96),
-                          borderRadius: BorderRadius.circular(AppNavigationConstants.barRadius),
-                          border: Border.all(color: colors.borderStrong, width: 1.5),
+                          borderRadius: BorderRadius.circular(
+                            AppNavigationConstants.barRadius,
+                          ),
+                          border: Border.all(
+                            color: colors.borderStrong,
+                            width: 1.5,
+                          ),
                         ),
-                        child: _buildNavRow(context, items, currentIndex, activeColor, inactiveColor, navProvider),
+                        child: _buildNavRow(
+                          context,
+                          items,
+                          currentIndex,
+                          activeColor,
+                          inactiveColor,
+                          navProvider,
+                        ),
                       )
                     : BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 24.0, sigmaY: 24.0),
                         child: Container(
                           decoration: BoxDecoration(
                             color: colors.navGlass,
-                            borderRadius: BorderRadius.circular(AppNavigationConstants.barRadius),
-                            border: Border.all(color: colors.navGlassBorder, width: 1.0),
+                            borderRadius: BorderRadius.circular(
+                              AppNavigationConstants.barRadius,
+                            ),
+                            border: Border.all(
+                              color: colors.navGlassBorder,
+                              width: 1.0,
+                            ),
                           ),
-                          child: _buildNavRow(context, items, currentIndex, activeColor, inactiveColor, navProvider),
+                          child: _buildNavRow(
+                            context,
+                            items,
+                            currentIndex,
+                            activeColor,
+                            inactiveColor,
+                            navProvider,
+                          ),
                         ),
                       ),
               ),
@@ -138,10 +165,7 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
 
           // 3. Extended Glass Strip below pill to cover system safe area seamlessly
           if (safeBottom > 0)
-            Container(
-              height: safeBottom,
-              color: colors.navGlass,
-            ),
+            Container(height: safeBottom, color: colors.navGlass),
         ],
       ),
     );
@@ -194,7 +218,9 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: AppNavigationConstants.labelSize,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       color: color,
                     ),
                   ),

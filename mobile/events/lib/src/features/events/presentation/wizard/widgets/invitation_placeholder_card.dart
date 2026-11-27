@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 
@@ -25,7 +25,11 @@ class InvitationPlaceholderCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.send_rounded, size: 18, color: colors.textSecondary),
+                  Icon(
+                    Icons.send_rounded,
+                    size: 18,
+                    color: colors.textSecondary,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     isRtl ? 'الدعوات الرقمية' : 'Digital Invitations',
@@ -58,10 +62,7 @@ class InvitationPlaceholderCard extends StatelessWidget {
             isRtl
                 ? 'إرسال الدعوات الرقمية عبر واتساب والرسائل النصية مع أزرار التأكيد التفاعلية سيتوفر قريباً.'
                 : 'WhatsApp and SMS digital invitation dispatch with interactive RSVP buttons will be available soon.',
-            style: TextStyle(
-              color: colors.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: colors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -69,11 +70,17 @@ class InvitationPlaceholderCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: null, // Disabled
               icon: const Icon(Icons.send, size: 16),
-              label: Text(isRtl ? 'إرسال الدعوات الآن' : 'Send Invitations Now'),
+              label: Text(
+                isRtl ? 'إرسال الدعوات الآن' : 'Send Invitations Now',
+              ),
               style: ElevatedButton.styleFrom(
                 disabledBackgroundColor: colors.surfaceRaised,
-                disabledForegroundColor: colors.textSecondary.withValues(alpha: 0.5),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                disabledForegroundColor: colors.textSecondary.withValues(
+                  alpha: 0.5,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),

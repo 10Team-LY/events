@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// A brand-standard, keyboard-aware Floating Action Button.
@@ -38,7 +38,7 @@ class AppFloatingActionButton extends StatelessWidget {
   const AppFloatingActionButton.extended({
     super.key,
     required this.onPressed,
-    required Widget this.icon,
+    required this.icon,
     required String this.label,
     this.isExtended = true,
     this.isVisible = true,
@@ -80,7 +80,10 @@ class AppFloatingActionButton extends StatelessWidget {
                 icon: icon ?? const SizedBox.shrink(),
                 label: Text(
                   label!,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
               )
             : FloatingActionButton(

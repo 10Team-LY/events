@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/staff_shift_model.dart';
 import '../../data/models/task_model.dart';
@@ -24,11 +24,8 @@ class TasksAndShiftDialog extends StatelessWidget {
   }) {
     return showDialog(
       context: context,
-      builder: (ctx) => TasksAndShiftDialog(
-        isStaff: isStaff,
-        shift: shift,
-        tasks: tasks,
-      ),
+      builder: (ctx) =>
+          TasksAndShiftDialog(isStaff: isStaff, shift: shift, tasks: tasks),
     );
   }
 
@@ -37,9 +34,15 @@ class TasksAndShiftDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505);
-    final textSecondary = isDark ? const Color(0xFFB0B3B8) : const Color(0xFF65676B);
-    final borderCol = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final textPrimary = isDark
+        ? const Color(0xFFE4E6EB)
+        : const Color(0xFF050505);
+    final textSecondary = isDark
+        ? const Color(0xFFB0B3B8)
+        : const Color(0xFF65676B);
+    final borderCol = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
 
     final completedCount = tasks.where((t) => t.isCompleted).length;
 
@@ -65,7 +68,11 @@ class TasksAndShiftDialog extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       isStaff ? 'My Shift & Tasks' : 'Event Tasks & Duties',
-                      style: TextStyle(color: textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -84,7 +91,9 @@ class TasksAndShiftDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF3A3B3C) : const Color(0xFFF0F2F5),
+                  color: isDark
+                      ? const Color(0xFF3A3B3C)
+                      : const Color(0xFFF0F2F5),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: borderCol),
                 ),
@@ -96,17 +105,30 @@ class TasksAndShiftDialog extends StatelessWidget {
                       children: [
                         Text(
                           'Gate: ${shift!.gateName}',
-                          style: TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF00B894).withValues(alpha: 0.2),
+                            color: const Color(
+                              0xFF00B894,
+                            ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             shift!.isOngoing ? 'ACTIVE NOW' : 'SCHEDULED',
-                            style: const TextStyle(color: Color(0xFF00B894), fontSize: 10, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              color: Color(0xFF00B894),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -120,7 +142,11 @@ class TasksAndShiftDialog extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'Instructions: ${shift!.instructions}',
-                        style: TextStyle(color: textSecondary, fontSize: 12, fontStyle: FontStyle.italic),
+                        style: TextStyle(
+                          color: textSecondary,
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
                     ],
                   ],
@@ -135,7 +161,11 @@ class TasksAndShiftDialog extends StatelessWidget {
               children: [
                 Text(
                   'Assigned Checklist',
-                  style: TextStyle(color: textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   '$completedCount/${tasks.length} Done',
@@ -162,7 +192,8 @@ class TasksAndShiftDialog extends StatelessWidget {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: tasks.length,
-                  separatorBuilder: (_, _) => Divider(color: borderCol, height: 8),
+                  separatorBuilder: (_, _) =>
+                      Divider(color: borderCol, height: 8),
                   itemBuilder: (ctx, index) {
                     final task = tasks[index];
                     return CheckboxListTile(
@@ -174,21 +205,28 @@ class TasksAndShiftDialog extends StatelessWidget {
                         style: TextStyle(
                           color: textPrimary,
                           fontSize: 13,
-                          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                          decoration: task.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
                         ),
                       ),
                       subtitle: task.dueDate != null
                           ? Text(
                               'Due: ${task.dueDate!.day}/${task.dueDate!.month} ${task.dueDate!.hour}:${task.dueDate!.minute.toString().padLeft(2, '0')}',
                               style: TextStyle(
-                                color: task.isOverdue ? const Color(0xFFE74C3C) : textSecondary,
+                                color: task.isOverdue
+                                    ? const Color(0xFFE74C3C)
+                                    : textSecondary,
                                 fontSize: 11,
                               ),
                             )
                           : null,
                       onChanged: (val) {
                         if (val != null) {
-                          context.read<DashboardProvider>().toggleTask(task.id, val);
+                          context.read<DashboardProvider>().toggleTask(
+                            task.id,
+                            val,
+                          );
                         }
                       },
                     );

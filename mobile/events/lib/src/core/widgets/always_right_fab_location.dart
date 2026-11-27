@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_navigation_constants.dart';
 import '../layout/shell_insets.dart';
@@ -32,7 +32,9 @@ class AlwaysRightFloatFabLocation extends FloatingActionButtonLocation {
         : null;
     return AlwaysRightFloatFabLocation(
       bottomPadding: bottomInset,
-      shellClearance: (respectBottomNav && shell != null) ? shell.navClearance : null,
+      shellClearance: (respectBottomNav && shell != null)
+          ? shell.navClearance
+          : null,
       offsetY: offsetY,
       offsetX: offsetX,
       respectBottomNav: respectBottomNav,
@@ -59,7 +61,8 @@ class AlwaysRightFloatFabLocation extends FloatingActionButtonLocation {
 
   @override
   Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
-    final double fabX = scaffoldGeometry.scaffoldSize.width -
+    final double fabX =
+        scaffoldGeometry.scaffoldSize.width -
         scaffoldGeometry.floatingActionButtonSize.width -
         offsetX;
 
@@ -70,22 +73,28 @@ class AlwaysRightFloatFabLocation extends FloatingActionButtonLocation {
     if (shellClearance != null) {
       baseBottomOffset = shellClearance! + offsetY;
     } else if (!respectBottomNav) {
-      baseBottomOffset = resolvedBottomSafeArea + AppNavigationConstants.fabSpacing + offsetY;
+      baseBottomOffset =
+          resolvedBottomSafeArea + AppNavigationConstants.fabSpacing + offsetY;
     } else {
       // If resolvedBottomSafeArea >= barHeight (68.0), it already includes the custom bottom navbar
       // height from Flutter's parent ScaffoldLayout (totalNavBarHeight + systemInset).
       // We only add fabSpacing (16px) to position the FAB immediately above the navbar pill.
       if (resolvedBottomSafeArea >= AppNavigationConstants.barHeight) {
-        baseBottomOffset = resolvedBottomSafeArea + AppNavigationConstants.fabSpacing + offsetY;
+        baseBottomOffset =
+            resolvedBottomSafeArea +
+            AppNavigationConstants.fabSpacing +
+            offsetY;
       } else {
-        baseBottomOffset = resolvedBottomSafeArea +
+        baseBottomOffset =
+            resolvedBottomSafeArea +
             AppNavigationConstants.totalNavBarHeight +
             AppNavigationConstants.fabSpacing +
             offsetY;
       }
     }
 
-    final double fabY = scaffoldGeometry.scaffoldSize.height -
+    final double fabY =
+        scaffoldGeometry.scaffoldSize.height -
         scaffoldGeometry.floatingActionButtonSize.height -
         baseBottomOffset;
 
@@ -105,10 +114,10 @@ class AlwaysRightFloatFabLocation extends FloatingActionButtonLocation {
 
   @override
   int get hashCode => Object.hash(
-        bottomPadding,
-        shellClearance,
-        offsetY,
-        offsetX,
-        respectBottomNav,
-      );
+    bottomPadding,
+    shellClearance,
+    offsetY,
+    offsetX,
+    respectBottomNav,
+  );
 }

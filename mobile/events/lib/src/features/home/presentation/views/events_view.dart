@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
@@ -281,7 +281,8 @@ class _EventsViewState extends State<EventsView> {
     final eventsProv = context.watch<EventsProvider>();
     final calendarProv = Provider.of<EventsCalendarProvider?>(context);
     final isCalendarMode = calendarProv?.isCalendarModeActive ?? false;
-    final hasFab = canCreateEvents && (isCalendarMode || eventsProv.events.isNotEmpty);
+    final hasFab =
+        canCreateEvents && (isCalendarMode || eventsProv.events.isNotEmpty);
     final baseInsets = ShellInsets.of(context);
     final insets = baseInsets.copyWith(fabVisible: hasFab);
 
@@ -484,7 +485,9 @@ class _EventsViewState extends State<EventsView> {
                   ),
                 ],
               ),
-        floatingActionButton: (!canCreateEvents && !isCalendarMode) || (eventsProv.events.isEmpty && !isCalendarMode)
+        floatingActionButton:
+            (!canCreateEvents && !isCalendarMode) ||
+                (eventsProv.events.isEmpty && !isCalendarMode)
             ? null
             : IntrinsicWidth(
                 child: Column(
@@ -503,7 +506,8 @@ class _EventsViewState extends State<EventsView> {
                             .setCalendarModeActive(!isCalendarMode),
                       ),
                     ),
-                    if (canCreateEvents && (isCalendarMode || eventsProv.events.isNotEmpty)) ...[
+                    if (canCreateEvents &&
+                        (isCalendarMode || eventsProv.events.isNotEmpty)) ...[
                       const SizedBox(height: 12),
                       Align(
                         alignment: Alignment.centerRight,
@@ -532,7 +536,9 @@ class _EventsViewState extends State<EventsView> {
     required VoidCallback onToggle,
   }) {
     final tooltip = isCalendarMode ? l10n.listView : l10n.calendarView;
-    final icon = isCalendarMode ? Icons.view_list_rounded : Icons.calendar_month_rounded;
+    final icon = isCalendarMode
+        ? Icons.view_list_rounded
+        : Icons.calendar_month_rounded;
 
     return Tooltip(
       message: tooltip,

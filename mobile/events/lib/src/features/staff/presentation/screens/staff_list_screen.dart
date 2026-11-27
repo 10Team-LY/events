@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -30,9 +30,9 @@ class StaffListScreen extends StatefulWidget {
   const StaffListScreen({super.key});
 
   static Future<void> push(BuildContext context) {
-    return Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const StaffListScreen()),
-    );
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const StaffListScreen()));
   }
 
   @override
@@ -69,7 +69,8 @@ class _StaffListScreenState extends State<StaffListScreen> {
   void _onScroll() {
     if (_scrollCtrl.position.userScrollDirection == ScrollDirection.reverse) {
       if (_isFabExtended) setState(() => _isFabExtended = false);
-    } else if (_scrollCtrl.position.userScrollDirection == ScrollDirection.forward) {
+    } else if (_scrollCtrl.position.userScrollDirection ==
+        ScrollDirection.forward) {
       if (!_isFabExtended) setState(() => _isFabExtended = true);
     }
   }
@@ -101,7 +102,8 @@ class _StaffListScreenState extends State<StaffListScreen> {
         ),
         body: Center(
           child: Text(
-            l10n?.staffAccessRestricted ?? 'Access restricted to organizers and workspace owners.',
+            l10n?.staffAccessRestricted ??
+                'Access restricted to organizers and workspace owners.',
             style: TextStyle(color: textSecondary),
           ),
         ),
@@ -130,7 +132,9 @@ class _StaffListScreenState extends State<StaffListScreen> {
           elevation: 0,
           actions: [
             IconButton(
-              icon: Icon(_isSearchOpen ? Icons.close_rounded : Icons.search_rounded),
+              icon: Icon(
+                _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
+              ),
               tooltip: l10n?.searchStaffHint ?? 'Search',
               onPressed: () {
                 setState(() {
@@ -156,9 +160,18 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       autofocus: true,
                       style: TextStyle(color: textPrimary, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: l10n?.searchStaffHint ?? 'Search staff by name or phone...',
-                        hintStyle: TextStyle(color: textSecondary, fontSize: 14),
-                        prefixIcon: Icon(Icons.search_rounded, color: textSecondary, size: 20),
+                        hintText:
+                            l10n?.searchStaffHint ??
+                            'Search staff by name or phone...',
+                        hintStyle: TextStyle(
+                          color: textSecondary,
+                          fontSize: 14,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          color: textSecondary,
+                          size: 20,
+                        ),
                         suffixIcon: _searchCtrl.text.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 18),
@@ -167,7 +180,10 @@ class _StaffListScreenState extends State<StaffListScreen> {
                             : null,
                         filled: true,
                         fillColor: colors.surfaceRaised,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: colors.border),
@@ -178,7 +194,10 @@ class _StaffListScreenState extends State<StaffListScreen> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: colors.accent, width: 1.5),
+                          borderSide: BorderSide(
+                            color: colors.accent,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
@@ -198,19 +217,22 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       AppFilterChip(
                         label: l10n?.activeFilter ?? 'Active',
                         count: staffProv.activeCount,
-                        isSelected: staffProv.currentFilter == StaffFilter.active,
+                        isSelected:
+                            staffProv.currentFilter == StaffFilter.active,
                         onTap: () => staffProv.setFilter(StaffFilter.active),
                       ),
                       AppFilterChip(
                         label: l10n?.staffFilterInvited ?? 'Invited',
                         count: staffProv.invitedCount,
-                        isSelected: staffProv.currentFilter == StaffFilter.invited,
+                        isSelected:
+                            staffProv.currentFilter == StaffFilter.invited,
                         onTap: () => staffProv.setFilter(StaffFilter.invited),
                       ),
                       AppFilterChip(
                         label: l10n?.staffFilterDisabled ?? 'Disabled',
                         count: staffProv.disabledCount,
-                        isSelected: staffProv.currentFilter == StaffFilter.disabled,
+                        isSelected:
+                            staffProv.currentFilter == StaffFilter.disabled,
                         onTap: () => staffProv.setFilter(StaffFilter.disabled),
                       ),
                     ],
@@ -225,39 +247,60 @@ class _StaffListScreenState extends State<StaffListScreen> {
             AppPullToRefresh(
               onRefresh: () => staffProv.refreshStaff(),
               child: staffProv.isLoading && staffProv.allStaff.isEmpty
-                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
+                    )
                   : staffProv.allStaff.isEmpty
-                      ? AppEmptyState(
-                          icon: Icons.people_outline_rounded,
-                          title: l10n?.noStaffYet ?? 'No Staff Members Yet',
-                          description: l10n?.noStaffDesc ??
-                              'Add your first gate operator to verify and scan attendee tickets.',
-                          actionLabel: '+ ${l10n?.addStaff ?? 'Add Staff'}',
-                          onAction: () => _openAddStaffOptions(context, staffProv, l10n, colors),
-                        )
-                      : staffProv.filteredStaff.isEmpty
-                          ? AppEmptyState(
-                              icon: Icons.filter_alt_off_rounded,
-                              title: l10n?.noMatchingStaffFound ?? 'No matching staff members found',
-                              description: l10n?.clearFilter ?? 'Clear filter to see all staff members',
-                              actionLabel: l10n?.clearFilter ?? 'Clear Filter',
-                              actionIcon: Icons.clear_rounded,
-                              onAction: () {
-                                _searchCtrl.clear();
-                                staffProv.setSearchQuery('');
-                                staffProv.setFilter(StaffFilter.all);
-                              },
-                            )
-                          : ListView.separated(
-                              controller: _scrollCtrl,
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                              itemCount: staffProv.filteredStaff.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: 10),
-                              itemBuilder: (context, index) {
-                                final staff = staffProv.filteredStaff[index];
-                                return _buildStaffCard(staff, colors, textPrimary, textSecondary, l10n, staffProv);
-                              },
-                            ),
+                  ? AppEmptyState(
+                      icon: Icons.people_outline_rounded,
+                      title: l10n?.noStaffYet ?? 'No Staff Members Yet',
+                      description:
+                          l10n?.noStaffDesc ??
+                          'Add your first gate operator to verify and scan attendee tickets.',
+                      actionLabel: '+ ${l10n?.addStaff ?? 'Add Staff'}',
+                      onAction: () => _openAddStaffOptions(
+                        context,
+                        staffProv,
+                        l10n,
+                        colors,
+                      ),
+                    )
+                  : staffProv.filteredStaff.isEmpty
+                  ? AppEmptyState(
+                      icon: Icons.filter_alt_off_rounded,
+                      title:
+                          l10n?.noMatchingStaffFound ??
+                          'No matching staff members found',
+                      description:
+                          l10n?.clearFilter ??
+                          'Clear filter to see all staff members',
+                      actionLabel: l10n?.clearFilter ?? 'Clear Filter',
+                      actionIcon: Icons.clear_rounded,
+                      onAction: () {
+                        _searchCtrl.clear();
+                        staffProv.setSearchQuery('');
+                        staffProv.setFilter(StaffFilter.all);
+                      },
+                    )
+                  : ListView.separated(
+                      controller: _scrollCtrl,
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+                      itemCount: staffProv.filteredStaff.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final staff = staffProv.filteredStaff[index];
+                        return _buildStaffCard(
+                          staff,
+                          colors,
+                          textPrimary,
+                          textSecondary,
+                          l10n,
+                          staffProv,
+                        );
+                      },
+                    ),
             ),
 
             // Multi-Select Bottom Action Bar
@@ -270,21 +313,31 @@ class _StaffListScreenState extends State<StaffListScreen> {
               ),
           ],
         ),
-        floatingActionButton: (!staffProv.isMultiSelectMode && staffProv.filteredStaff.isNotEmpty)
+        floatingActionButton:
+            (!staffProv.isMultiSelectMode && staffProv.filteredStaff.isNotEmpty)
             ? AppFloatingActionButton.extended(
                 heroTag: 'staff_fab',
                 isExtended: _isFabExtended,
                 icon: const Icon(Icons.person_add_rounded, size: 22),
                 label: l10n?.addStaff ?? 'Add Staff',
-                onPressed: () => _openAddStaffOptions(context, staffProv, l10n, colors),
+                onPressed: () =>
+                    _openAddStaffOptions(context, staffProv, l10n, colors),
               )
             : null,
-        floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(context, respectBottomNav: false),
+        floatingActionButtonLocation: AlwaysRightFloatFabLocation.of(
+          context,
+          respectBottomNav: false,
+        ),
       ),
     );
   }
 
-  void _openAddStaffOptions(BuildContext context, StaffProvider staffProv, AppLocalizations? l10n, AppColors colors) {
+  void _openAddStaffOptions(
+    BuildContext context,
+    StaffProvider staffProv,
+    AppLocalizations? l10n,
+    AppColors colors,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -309,7 +362,11 @@ class _StaffListScreenState extends State<StaffListScreen> {
               const SizedBox(height: 14),
               Text(
                 l10n?.addStaff ?? 'Add Staff Member',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: colors.textPrimary),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: colors.textPrimary,
+                ),
               ),
               const SizedBox(height: 16),
               ListTile(
@@ -319,11 +376,28 @@ class _StaffListScreenState extends State<StaffListScreen> {
                     color: colors.accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.person_add_rounded, color: colors.accent, size: 22),
+                  child: Icon(
+                    Icons.person_add_rounded,
+                    color: colors.accent,
+                    size: 22,
+                  ),
                 ),
-                title: Text(l10n?.addStaff ?? 'Add Staff Member', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary)),
-                subtitle: Text('Enter staff details manually', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
-                trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: colors.textSecondary),
+                title: Text(
+                  l10n?.addStaff ?? 'Add Staff Member',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                subtitle: Text(
+                  'Enter staff details manually',
+                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: colors.textSecondary,
+                ),
                 onTap: () async {
                   Navigator.of(ctx).pop();
                   final added = await StaffFormSheet.show(context);
@@ -338,11 +412,28 @@ class _StaffListScreenState extends State<StaffListScreen> {
                     color: colors.accent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.contacts_rounded, color: colors.accent, size: 22),
+                  child: Icon(
+                    Icons.contacts_rounded,
+                    color: colors.accent,
+                    size: 22,
+                  ),
                 ),
-                title: Text(l10n?.importFromContacts ?? 'Import from Contacts', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary)),
-                subtitle: Text(l10n?.phoneContactsDesc ?? 'Select from device address book', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
-                trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: colors.textSecondary),
+                title: Text(
+                  l10n?.importFromContacts ?? 'Import from Contacts',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n?.phoneContactsDesc ?? 'Select from device address book',
+                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: colors.textSecondary,
+                ),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   ContactImportSheet.showPhoneContacts(
@@ -360,11 +451,28 @@ class _StaffListScreenState extends State<StaffListScreen> {
                     color: const Color(0xFF10B981).withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.upload_file_rounded, color: Color(0xFF10B981), size: 22),
+                  child: const Icon(
+                    Icons.upload_file_rounded,
+                    color: Color(0xFF10B981),
+                    size: 22,
+                  ),
                 ),
-                title: Text(l10n?.importFromVcf ?? 'Import from VCF File', style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary)),
-                subtitle: Text(l10n?.vcfFileDesc ?? 'Select a .vcf file to import', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
-                trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: colors.textSecondary),
+                title: Text(
+                  l10n?.importFromVcf ?? 'Import from VCF File',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n?.vcfFileDesc ?? 'Select a .vcf file to import',
+                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: colors.textSecondary,
+                ),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   ContactImportSheet.showVcf(
@@ -413,7 +521,10 @@ class _StaffListScreenState extends State<StaffListScreen> {
             onPressed: staffProv.selectAll,
             child: Text(
               l10n?.selectAllBtn ?? 'Select All',
-              style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: colors.accent,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           const SizedBox(width: 4),
@@ -448,7 +559,8 @@ class _StaffListScreenState extends State<StaffListScreen> {
     final confirm = await AppConfirmationDialog.show(
       context,
       title: l10n?.bulkDeleteStaffTitle ?? 'Delete Selected Staff?',
-      message: l10n?.bulkDeleteStaffConfirm(count) ??
+      message:
+          l10n?.bulkDeleteStaffConfirm(count) ??
           'Are you sure you want to delete $count selected staff members?',
       confirmLabel: l10n?.deleteBtn ?? 'Delete',
       cancelLabel: l10n?.cancelBtn ?? 'Cancel',
@@ -543,7 +655,9 @@ class _StaffListScreenState extends State<StaffListScreen> {
                 child: Checkbox(
                   value: isSelected,
                   activeColor: colors.accent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                   onChanged: (_) => staffProv.toggleSelection(staff.id),
                 ),
               )
@@ -573,10 +687,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       decoration: BoxDecoration(
                         color: badgeColor,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colors.surface,
-                          width: 2,
-                        ),
+                        border: Border.all(color: colors.surface, width: 2),
                       ),
                     ),
                   ),
@@ -609,11 +720,17 @@ class _StaffListScreenState extends State<StaffListScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.event_note_rounded, size: 14, color: textSecondary),
+                      Icon(
+                        Icons.event_note_rounded,
+                        size: 14,
+                        color: textSecondary,
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          l10n?.assignedEventsCount(staff.assignedEventsCount) ??
+                          l10n?.assignedEventsCount(
+                                staff.assignedEventsCount,
+                              ) ??
                               '${staff.assignedEventsCount} events assigned',
                           style: TextStyle(fontSize: 12, color: textSecondary),
                           maxLines: 1,
@@ -631,7 +748,10 @@ class _StaffListScreenState extends State<StaffListScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -653,11 +773,19 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       Tooltip(
                         message: l10n?.whatsAppAction ?? 'WhatsApp',
                         child: InkWell(
-                          onTap: () => ExternalLauncher.openWhatsAppChat(staff.phoneNumber, '', context: context),
+                          onTap: () => ExternalLauncher.openWhatsAppChat(
+                            staff.phoneNumber,
+                            '',
+                            context: context,
+                          ),
                           borderRadius: BorderRadius.circular(16),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Color(0xFF25D366)),
+                            child: Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              size: 18,
+                              color: Color(0xFF25D366),
+                            ),
                           ),
                         ),
                       ),
@@ -665,11 +793,18 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       Tooltip(
                         message: l10n?.whatsAppCallAction ?? 'WhatsApp Call',
                         child: InkWell(
-                          onTap: () => ExternalLauncher.openWhatsAppCall(staff.phoneNumber, context: context),
+                          onTap: () => ExternalLauncher.openWhatsAppCall(
+                            staff.phoneNumber,
+                            context: context,
+                          ),
                           borderRadius: BorderRadius.circular(16),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.phone_in_talk_rounded, size: 18, color: Color(0xFF25D366)),
+                            child: Icon(
+                              Icons.phone_in_talk_rounded,
+                              size: 18,
+                              color: Color(0xFF25D366),
+                            ),
                           ),
                         ),
                       ),
@@ -677,11 +812,18 @@ class _StaffListScreenState extends State<StaffListScreen> {
                       Tooltip(
                         message: l10n?.callAction ?? 'Call',
                         child: InkWell(
-                          onTap: () => ExternalLauncher.openPhone(staff.phoneNumber, context: context),
+                          onTap: () => ExternalLauncher.openPhone(
+                            staff.phoneNumber,
+                            context: context,
+                          ),
                           borderRadius: BorderRadius.circular(16),
                           child: Padding(
                             padding: const EdgeInsets.all(4),
-                            child: Icon(Icons.call_outlined, size: 18, color: colors.accent),
+                            child: Icon(
+                              Icons.call_outlined,
+                              size: 18,
+                              color: colors.accent,
+                            ),
                           ),
                         ),
                       ),
@@ -704,4 +846,3 @@ class _StaffListScreenState extends State<StaffListScreen> {
     );
   }
 }
-

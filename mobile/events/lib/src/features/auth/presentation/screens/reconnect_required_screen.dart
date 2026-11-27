@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -12,7 +12,8 @@ class ReconnectRequiredScreen extends StatefulWidget {
   const ReconnectRequiredScreen({super.key});
 
   @override
-  State<ReconnectRequiredScreen> createState() => _ReconnectRequiredScreenState();
+  State<ReconnectRequiredScreen> createState() =>
+      _ReconnectRequiredScreenState();
 }
 
 class _ReconnectRequiredScreenState extends State<ReconnectRequiredScreen> {

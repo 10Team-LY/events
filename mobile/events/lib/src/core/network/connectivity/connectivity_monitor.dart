@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'connectivity_state.dart';
 
@@ -47,7 +47,9 @@ class ConnectivityMonitor with WidgetsBindingObserver, ChangeNotifier {
 
   /// Initialize native connectivity monitoring.
   void init() {
-    _subscription = _platform.onConnectivityChanged.listen(_handleNativeNetworkEvent);
+    _subscription = _platform.onConnectivityChanged.listen(
+      _handleNativeNetworkEvent,
+    );
     _checkInitialConnectivity();
   }
 
@@ -56,11 +58,13 @@ class ConnectivityMonitor with WidgetsBindingObserver, ChangeNotifier {
       final initial = await _platform.getInitialConnectivity();
       _handleNativeNetworkEvent(initial);
     } catch (_) {
-      _updateState(ConnectivityState.offline(
-        networkType: NetworkType.none,
-        isValidated: false,
-        lastOnlineAt: _lastOnlineAt,
-      ));
+      _updateState(
+        ConnectivityState.offline(
+          networkType: NetworkType.none,
+          isValidated: false,
+          lastOnlineAt: _lastOnlineAt,
+        ),
+      );
     }
   }
 
@@ -75,11 +79,13 @@ class ConnectivityMonitor with WidgetsBindingObserver, ChangeNotifier {
         return;
       }
 
-      _updateState(ConnectivityState.offline(
-        networkType: event.connectionType,
-        isValidated: event.isValidated,
-        lastOnlineAt: _lastOnlineAt,
-      ));
+      _updateState(
+        ConnectivityState.offline(
+          networkType: event.connectionType,
+          isValidated: event.isValidated,
+          lastOnlineAt: _lastOnlineAt,
+        ),
+      );
       return;
     }
 
@@ -95,23 +101,29 @@ class ConnectivityMonitor with WidgetsBindingObserver, ChangeNotifier {
 
     // If we were offline, transition through reconnecting briefly to signal recovery
     if (_state.isOffline) {
-      _updateState(ConnectivityState(
-        status: ConnectivityStatus.reconnecting,
-        networkType: event.connectionType,
-        isValidated: true,
-        lastOnlineAt: _lastOnlineAt,
-      ));
+      _updateState(
+        ConnectivityState(
+          status: ConnectivityStatus.reconnecting,
+          networkType: event.connectionType,
+          isValidated: true,
+          lastOnlineAt: _lastOnlineAt,
+        ),
+      );
 
       // Settle into online state
-      _updateState(ConnectivityState.online(
-        networkType: event.connectionType,
-        lastOnlineAt: _lastOnlineAt,
-      ));
+      _updateState(
+        ConnectivityState.online(
+          networkType: event.connectionType,
+          lastOnlineAt: _lastOnlineAt,
+        ),
+      );
     } else {
-      _updateState(ConnectivityState.online(
-        networkType: event.connectionType,
-        lastOnlineAt: _lastOnlineAt,
-      ));
+      _updateState(
+        ConnectivityState.online(
+          networkType: event.connectionType,
+          lastOnlineAt: _lastOnlineAt,
+        ),
+      );
     }
   }
 
@@ -121,12 +133,14 @@ class ConnectivityMonitor with WidgetsBindingObserver, ChangeNotifier {
     if (_isDisposed) return;
     if (!_state.isOnline) {
       _lastOnlineAt = DateTime.now();
-      _updateState(ConnectivityState.online(
-        networkType: _state.networkType != NetworkType.none
-            ? _state.networkType
-            : NetworkType.wifi,
-        lastOnlineAt: _lastOnlineAt,
-      ));
+      _updateState(
+        ConnectivityState.online(
+          networkType: _state.networkType != NetworkType.none
+              ? _state.networkType
+              : NetworkType.wifi,
+          lastOnlineAt: _lastOnlineAt,
+        ),
+      );
     }
   }
 
@@ -163,8 +177,10 @@ class ConnectivityMonitor with WidgetsBindingObserver, ChangeNotifier {
   }
 
   @visibleForTesting
-  void simulateLifecycleChange(AppLifecycleState state) => didChangeAppLifecycleState(state);
+  void simulateLifecycleChange(AppLifecycleState state) =>
+      didChangeAppLifecycleState(state);
 
   @visibleForTesting
-  void emitNativeStateForTesting(NativeNetworkState state) => _handleNativeNetworkEvent(state);
+  void emitNativeStateForTesting(NativeNetworkState state) =>
+      _handleNativeNetworkEvent(state);
 }

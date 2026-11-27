@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -24,7 +24,10 @@ enum LaunchResult {
 
 /// Abstract delegate allowing tests to mock platform launcher and clipboard interactions.
 abstract class LauncherPlatformDelegate {
-  Future<bool> launch(Uri uri, {LaunchMode mode = LaunchMode.externalApplication});
+  Future<bool> launch(
+    Uri uri, {
+    LaunchMode mode = LaunchMode.externalApplication,
+  });
   Future<void> copyToClipboard(String text);
 }
 
@@ -32,7 +35,10 @@ class DefaultLauncherPlatformDelegate implements LauncherPlatformDelegate {
   const DefaultLauncherPlatformDelegate();
 
   @override
-  Future<bool> launch(Uri uri, {LaunchMode mode = LaunchMode.externalApplication}) async {
+  Future<bool> launch(
+    Uri uri, {
+    LaunchMode mode = LaunchMode.externalApplication,
+  }) async {
     return launchUrl(uri, mode: mode);
   }
 
@@ -50,7 +56,8 @@ class DefaultLauncherPlatformDelegate implements LauncherPlatformDelegate {
 class ExternalLauncher {
   ExternalLauncher._();
 
-  static LauncherPlatformDelegate _delegate = const DefaultLauncherPlatformDelegate();
+  static LauncherPlatformDelegate _delegate =
+      const DefaultLauncherPlatformDelegate();
 
   @visibleForTesting
   static void setDelegateForTesting(LauncherPlatformDelegate delegate) {
@@ -122,11 +129,7 @@ class ExternalLauncher {
   }
 
   /// Builds a Google Maps driving directions URI from coordinates.
-  static Uri googleDirectionsUri(
-    double lat,
-    double lng, {
-    String? placeId,
-  }) {
+  static Uri googleDirectionsUri(double lat, double lng, {String? placeId}) {
     if (placeId != null && placeId.isNotEmpty) {
       return Uri.parse(
         'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng&destination_place_id=${Uri.encodeComponent(placeId)}&travelmode=driving',
@@ -150,7 +153,9 @@ class ExternalLauncher {
   /// Builds a standard `geo:` URI for Android intent dispatch.
   static Uri geoUri(double lat, double lng, {String? label}) {
     if (label != null && label.isNotEmpty) {
-      return Uri.parse('geo:$lat,$lng?q=$lat,$lng(${Uri.encodeComponent(label)})');
+      return Uri.parse(
+        'geo:$lat,$lng?q=$lat,$lng(${Uri.encodeComponent(label)})',
+      );
     }
     return Uri.parse('geo:$lat,$lng?q=$lat,$lng');
   }
@@ -256,7 +261,7 @@ class ExternalLauncher {
           context,
           text.isNotEmpty
               ? (l10n?.credentialsCopied ??
-                  'WhatsApp is not available. The message was copied to your clipboard.')
+                    'WhatsApp is not available. The message was copied to your clipboard.')
               : (l10n?.couldNotOpenWhatsApp ?? 'Could not open WhatsApp.'),
         );
       }
@@ -567,4 +572,3 @@ class ExternalLauncher {
     }
   }
 }
-

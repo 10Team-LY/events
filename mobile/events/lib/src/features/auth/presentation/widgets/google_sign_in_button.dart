@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
@@ -6,7 +6,6 @@ import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/providers/auth_provider.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 import '../login_provider.dart';
-
 
 class GoogleSignInButton extends StatelessWidget {
   final double height;
@@ -75,7 +74,9 @@ class GoogleSignInButton extends StatelessWidget {
           minimumSize: Size(double.infinity, height),
           shape: RoundedRectangleBorder(borderRadius: radius),
           backgroundColor: Colors.transparent,
-          foregroundColor: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+          foregroundColor: isDark
+              ? const Color(0xFFE4E6EB)
+              : const Color(0xFF050505),
           side: BorderSide.none,
           elevation: 0,
           shadowColor: Colors.transparent,
@@ -87,7 +88,9 @@ class GoogleSignInButton extends StatelessWidget {
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  color: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+                  color: isDark
+                      ? const Color(0xFFE4E6EB)
+                      : const Color(0xFF050505),
                 ),
               )
             : Row(
@@ -105,7 +108,9 @@ class GoogleSignInButton extends StatelessWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,
-                      color: isDark ? const Color(0xFFE4E6EB) : const Color(0xFF050505),
+                      color: isDark
+                          ? const Color(0xFFE4E6EB)
+                          : const Color(0xFF050505),
                     ),
                   ),
                 ],

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -81,7 +81,10 @@ class _FakeSyncService implements SyncService {
   int deltaSyncCalls = 0;
 
   @override
-  Future<void> syncDelta({String source = 'unknown', bool force = false}) async {
+  Future<void> syncDelta({
+    String source = 'unknown',
+    bool force = false,
+  }) async {
     deltaSyncCalls++;
   }
 
@@ -137,98 +140,115 @@ void main() {
       provider.dispose();
     });
 
-    test('markSeen optimistically zeroes unseen count and calls repo.markSeen', () async {
-      final provider = NotificationsProvider(
-        repository: fakeRepo,
-        syncService: fakeSync,
-      );
+    test(
+      'markSeen optimistically zeroes unseen count and calls repo.markSeen',
+      () async {
+        final provider = NotificationsProvider(
+          repository: fakeRepo,
+          syncService: fakeSync,
+        );
 
-      fakeRepo.unseenController.add(7);
-      await pumpEventQueue();
-      expect(provider.unseenCount, equals(7));
+        fakeRepo.unseenController.add(7);
+        await pumpEventQueue();
+        expect(provider.unseenCount, equals(7));
 
-      await provider.markSeen();
-      expect(provider.unseenCount, equals(0));
-      expect(fakeRepo.markSeenCalls, equals(1));
+        await provider.markSeen();
+        expect(provider.unseenCount, equals(0));
+        expect(fakeRepo.markSeenCalls, equals(1));
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
 
-    test('loadMore enforces single-flight mutex and computes cursor from oldest item', () async {
-      final provider = NotificationsProvider(
-        repository: fakeRepo,
-        syncService: fakeSync,
-      );
+    test(
+      'loadMore enforces single-flight mutex and computes cursor from oldest item',
+      () async {
+        final provider = NotificationsProvider(
+          repository: fakeRepo,
+          syncService: fakeSync,
+        );
 
-      final oldDate = DateTime(2026, 11, 20, 10, 0);
-      fakeRepo.notifController.add([
-        createItem(id: 100, type: 'staff_assigned'),
-        createItem(id: 99, type: 'event_updated', createdAt: oldDate),
-      ]);
-      await pumpEventQueue();
+        final oldDate = DateTime(2026, 11, 20, 10, 0);
+        fakeRepo.notifController.add([
+          createItem(id: 100, type: 'staff_assigned'),
+          createItem(id: 99, type: 'event_updated', createdAt: oldDate),
+        ]);
+        await pumpEventQueue();
 
-      // Trigger loadMore
-      final future1 = provider.loadMore();
-      final future2 = provider.loadMore(); // Concurrent second call should be ignored
+        // Trigger loadMore
+        final future1 = provider.loadMore();
+        final future2 = provider
+            .loadMore(); // Concurrent second call should be ignored
 
-      await Future.wait([future1, future2]);
+        await Future.wait([future1, future2]);
 
-      expect(fakeRepo.loadOlderCalls, equals(1),
-          reason: 'Single-flight lock must prevent duplicate concurrent requests');
-      expect(fakeRepo.lastBeforeCursor, isNotNull);
+        expect(
+          fakeRepo.loadOlderCalls,
+          equals(1),
+          reason:
+              'Single-flight lock must prevent duplicate concurrent requests',
+        );
+        expect(fakeRepo.lastBeforeCursor, isNotNull);
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
 
-    test('loadMore handles offline error by setting isOfflinePaging = true', () async {
-      fakeRepo.shouldThrowOnLoadOlder = true;
-      final provider = NotificationsProvider(
-        repository: fakeRepo,
-        syncService: fakeSync,
-      );
+    test(
+      'loadMore handles offline error by setting isOfflinePaging = true',
+      () async {
+        fakeRepo.shouldThrowOnLoadOlder = true;
+        final provider = NotificationsProvider(
+          repository: fakeRepo,
+          syncService: fakeSync,
+        );
 
-      fakeRepo.notifController.add([createItem(id: 1, type: 'system_alert')]);
-      await pumpEventQueue();
+        fakeRepo.notifController.add([createItem(id: 1, type: 'system_alert')]);
+        await pumpEventQueue();
 
-      await provider.loadMore();
+        await provider.loadMore();
 
-      expect(provider.isLoadingMore, isFalse);
-      expect(provider.isOfflinePaging, isTrue);
+        expect(provider.isLoadingMore, isFalse);
+        expect(provider.isOfflinePaging, isTrue);
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
 
-    test('Detects newly incoming notifications while page is active without jumping', () async {
-      final provider = NotificationsProvider(
-        repository: fakeRepo,
-        syncService: fakeSync,
-      );
+    test(
+      'Detects newly incoming notifications while page is active without jumping',
+      () async {
+        final provider = NotificationsProvider(
+          repository: fakeRepo,
+          syncService: fakeSync,
+        );
 
-      // Initial batch with top ID = 10
-      fakeRepo.notifController.add([
-        createItem(id: 10, type: 'staff_assigned'),
-        createItem(id: 9, type: 'staff_assigned'),
-      ]);
-      await pumpEventQueue();
+        // Initial batch with top ID = 10
+        fakeRepo.notifController.add([
+          createItem(id: 10, type: 'staff_assigned'),
+          createItem(id: 9, type: 'staff_assigned'),
+        ]);
+        await pumpEventQueue();
 
-      expect(provider.newIncomingCount, equals(0));
+        expect(provider.newIncomingCount, equals(0));
 
-      // Push a new item with id = 11 (greater than initial top id 10)
-      fakeRepo.notifController.add([
-        createItem(id: 11, type: 'rsvp_digest'),
-        createItem(id: 10, type: 'staff_assigned'),
-        createItem(id: 9, type: 'staff_assigned'),
-      ]);
-      await pumpEventQueue();
+        // Push a new item with id = 11 (greater than initial top id 10)
+        fakeRepo.notifController.add([
+          createItem(id: 11, type: 'rsvp_digest'),
+          createItem(id: 10, type: 'staff_assigned'),
+          createItem(id: 9, type: 'staff_assigned'),
+        ]);
+        await pumpEventQueue();
 
-      expect(provider.newIncomingCount, equals(1));
+        expect(provider.newIncomingCount, equals(1));
 
-      // Reset new incoming (e.g., user tapped pill or scrolled to top)
-      provider.resetNewIncoming();
-      expect(provider.newIncomingCount, equals(0));
+        // Reset new incoming (e.g., user tapped pill or scrolled to top)
+        provider.resetNewIncoming();
+        expect(provider.newIncomingCount, equals(0));
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
 
     test('Filter toggle filters between All and Unread', () async {
       final provider = NotificationsProvider(
@@ -271,26 +291,34 @@ void main() {
       );
     }
 
-    testWidgets('Opening screen calls markSeen in postFrameCallback with 0 HTTP read', (tester) async {
-      final provider = NotificationsProvider(
-        repository: fakeRepo,
-        syncService: fakeSync,
-      );
+    testWidgets(
+      'Opening screen calls markSeen in postFrameCallback with 0 HTTP read',
+      (tester) async {
+        final provider = NotificationsProvider(
+          repository: fakeRepo,
+          syncService: fakeSync,
+        );
 
-      fakeRepo.unseenController.add(3);
-      await pumpEventQueue();
+        fakeRepo.unseenController.add(3);
+        await pumpEventQueue();
 
-      await tester.pumpWidget(buildScreen(provider: provider));
-      await tester.pump(); // Allow postFrameCallback to execute
+        await tester.pumpWidget(buildScreen(provider: provider));
+        await tester.pump(); // Allow postFrameCallback to execute
 
-      expect(fakeRepo.markSeenCalls, equals(1),
-          reason: 'Must call markSeen optimistically on screen open');
-      expect(provider.unseenCount, equals(0));
+        expect(
+          fakeRepo.markSeenCalls,
+          equals(1),
+          reason: 'Must call markSeen optimistically on screen open',
+        );
+        expect(provider.unseenCount, equals(0));
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
 
-    testWidgets('Renders empty state when there are no notifications', (tester) async {
+    testWidgets('Renders empty state when there are no notifications', (
+      tester,
+    ) async {
       final provider = NotificationsProvider(
         repository: fakeRepo,
         syncService: fakeSync,
@@ -304,37 +332,44 @@ void main() {
       provider.dispose();
     });
 
-    testWidgets('Renders grouped notifications list and universal back button', (tester) async {
+    testWidgets(
+      'Renders grouped notifications list and universal back button',
+      (tester) async {
+        final provider = NotificationsProvider(
+          repository: fakeRepo,
+          syncService: fakeSync,
+        );
+
+        final now = DateTime.now();
+        fakeRepo.notifController.add([
+          createItem(id: 1, type: 'staff_assigned', createdAt: now),
+          createItem(
+            id: 2,
+            type: 'rsvp_digest',
+            createdAt: now.subtract(const Duration(days: 2)),
+          ),
+        ]);
+        await pumpEventQueue();
+
+        await tester.pumpWidget(buildScreen(provider: provider));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Test 1'), findsOneWidget);
+        expect(find.text('Test 2'), findsOneWidget);
+
+        provider.dispose();
+      },
+    );
+
+    testWidgets('Floating pill appears when new incoming count > 0', (
+      tester,
+    ) async {
       final provider = NotificationsProvider(
         repository: fakeRepo,
         syncService: fakeSync,
       );
 
-      final now = DateTime.now();
-      fakeRepo.notifController.add([
-        createItem(id: 1, type: 'staff_assigned', createdAt: now),
-        createItem(id: 2, type: 'rsvp_digest', createdAt: now.subtract(const Duration(days: 2))),
-      ]);
-      await pumpEventQueue();
-
-      await tester.pumpWidget(buildScreen(provider: provider));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Test 1'), findsOneWidget);
-      expect(find.text('Test 2'), findsOneWidget);
-
-      provider.dispose();
-    });
-
-    testWidgets('Floating pill appears when new incoming count > 0', (tester) async {
-      final provider = NotificationsProvider(
-        repository: fakeRepo,
-        syncService: fakeSync,
-      );
-
-      fakeRepo.notifController.add([
-        createItem(id: 1, type: 'staff_assigned'),
-      ]);
+      fakeRepo.notifController.add([createItem(id: 1, type: 'staff_assigned')]);
       await pumpEventQueue();
 
       await tester.pumpWidget(buildScreen(provider: provider));
@@ -362,15 +397,15 @@ void main() {
       provider.dispose();
     });
 
-    testWidgets('Shows bottom loading indicator when isLoadingMore is true', (tester) async {
+    testWidgets('Shows bottom loading indicator when isLoadingMore is true', (
+      tester,
+    ) async {
       final provider = NotificationsProvider(
         repository: fakeRepo,
         syncService: fakeSync,
       );
 
-      fakeRepo.notifController.add([
-        createItem(id: 1, type: 'staff_assigned'),
-      ]);
+      fakeRepo.notifController.add([createItem(id: 1, type: 'staff_assigned')]);
       await pumpEventQueue();
 
       await tester.pumpWidget(buildScreen(provider: provider));
@@ -387,7 +422,13 @@ void main() {
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      completer.complete(const NotificationPageResult(items: [], nextCursor: null, hasMore: false));
+      completer.complete(
+        const NotificationPageResult(
+          items: [],
+          nextCursor: null,
+          hasMore: false,
+        ),
+      );
       await tester.pumpAndSettle();
 
       provider.dispose();

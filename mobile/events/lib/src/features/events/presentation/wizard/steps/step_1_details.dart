@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/src/core/database/app_database.dart';
@@ -19,10 +19,7 @@ import 'package:events/src/features/venues/presentation/screens/venue_picker_scr
 class Step1DetailsView extends StatefulWidget {
   final VoidCallback onSaveDraftAndExit;
 
-  const Step1DetailsView({
-    super.key,
-    required this.onSaveDraftAndExit,
-  });
+  const Step1DetailsView({super.key, required this.onSaveDraftAndExit});
 
   @override
   State<Step1DetailsView> createState() => _Step1DetailsViewState();
@@ -61,7 +58,8 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
         final diff = payload.endsAt!.difference(payload.date!);
         if (diff.inMinutes > 0) {
           _selectedDuration = diff;
-          _isCustomDuration = !DurationPickerChips.presetHours.contains(diff.inHours) ||
+          _isCustomDuration =
+              !DurationPickerChips.presetHours.contains(diff.inHours) ||
               diff.inMinutes % 60 != 0;
         }
       }
@@ -73,7 +71,9 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
 
     if (payload.venueId != null) {
       final venuesProv = context.read<VenuesProvider>();
-      final match = venuesProv.allVenues.where((v) => v.id == payload.venueId).firstOrNull;
+      final match = venuesProv.allVenues
+          .where((v) => v.id == payload.venueId)
+          .firstOrNull;
       if (match != null) {
         _selectedVenue = match;
       } else if (payload.venueName.isNotEmpty) {
@@ -170,10 +170,14 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
             'date': firstConflict.date.toIso8601String(),
             'ends_at': firstConflict.endsAt?.toIso8601String(),
           };
-          _nextAvailableSlots = nextSlots.map((s) => {
-            'starts_at': s.startsAt.toIso8601String(),
-            'ends_at': s.endsAt.toIso8601String(),
-          }).toList();
+          _nextAvailableSlots = nextSlots
+              .map(
+                (s) => {
+                  'starts_at': s.startsAt.toIso8601String(),
+                  'ends_at': s.endsAt.toIso8601String(),
+                },
+              )
+              .toList();
         });
       } else {
         setState(() {
@@ -216,7 +220,9 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
 
   Future<void> _pickCustomDuration() async {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final ctrl = TextEditingController(text: (_selectedDuration.inMinutes / 60).toStringAsFixed(1));
+    final ctrl = TextEditingController(
+      text: (_selectedDuration.inMinutes / 60).toStringAsFixed(1),
+    );
 
     final hours = await showDialog<double>(
       context: context,
@@ -277,9 +283,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
 
   Future<void> _openCreateVenue() async {
     final created = await Navigator.of(context).push<VenueModel>(
-      MaterialPageRoute(
-        builder: (_) => const VenueFormScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const VenueFormScreen()),
     );
     if (created != null && mounted) {
       setState(() => _selectedVenue = created);
@@ -315,7 +319,9 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
     if (_conflictingEvent != null) {
       AppToast.warning(
         context,
-        isRtl ? 'يرجى حل تعارض حجز القاعة قبل المتابعة' : 'Please resolve venue conflict before continuing',
+        isRtl
+            ? 'يرجى حل تعارض حجز القاعة قبل المتابعة'
+            : 'Please resolve venue conflict before continuing',
       );
       return;
     }
@@ -368,7 +374,9 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
             controller: _titleCtrl,
             style: TextStyle(color: colors.textPrimary),
             decoration: InputDecoration(
-              hintText: isRtl ? 'مثال: حفل الاستقبال السنوي 2026' : 'e.g., Annual Tech Gala 2026',
+              hintText: isRtl
+                  ? 'مثال: حفل الاستقبال السنوي 2026'
+                  : 'e.g., Annual Tech Gala 2026',
               hintStyle: TextStyle(color: colors.textSecondary),
               filled: true,
               fillColor: colors.surfaceRaised,
@@ -387,7 +395,9 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
             ),
             validator: (val) {
               if (val == null || val.trim().isEmpty) {
-                return isRtl ? 'يرجى إدخال عنوان الحدث' : 'Please enter an event title';
+                return isRtl
+                    ? 'يرجى إدخال عنوان الحدث'
+                    : 'Please enter an event title';
               }
               return null;
             },
@@ -413,7 +423,10 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                       onTap: _pickStartDate,
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.surfaceRaised,
                           borderRadius: BorderRadius.circular(10),
@@ -421,13 +434,19 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.calendar_today_outlined, size: 18, color: colors.textSecondary),
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 18,
+                              color: colors.textSecondary,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 startFormatted,
                                 style: TextStyle(
-                                  color: _startDate != null ? colors.textPrimary : colors.textSecondary,
+                                  color: _startDate != null
+                                      ? colors.textPrimary
+                                      : colors.textSecondary,
                                   fontSize: 14,
                                 ),
                               ),
@@ -456,7 +475,10 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                       onTap: _pickStartTime,
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.surfaceRaised,
                           borderRadius: BorderRadius.circular(10),
@@ -464,13 +486,19 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.access_time_rounded, size: 18, color: colors.textSecondary),
+                            Icon(
+                              Icons.access_time_rounded,
+                              size: 18,
+                              color: colors.textSecondary,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 timeFormatted,
                                 style: TextStyle(
-                                  color: _startTime != null ? colors.textPrimary : colors.textSecondary,
+                                  color: _startTime != null
+                                      ? colors.textPrimary
+                                      : colors.textSecondary,
                                   fontSize: 14,
                                 ),
                               ),
@@ -541,7 +569,10 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
               onTap: _openVenuePicker,
               borderRadius: BorderRadius.circular(12),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(12),
@@ -555,7 +586,11 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                         color: colors.accent.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.map_outlined, color: colors.accent, size: 20),
+                      child: Icon(
+                        Icons.map_outlined,
+                        color: colors.accent,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -563,7 +598,9 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isRtl ? 'اختر القاعة من الخريطة أو القائمة' : 'Select venue from map or list',
+                            isRtl
+                                ? 'اختر القاعة من الخريطة أو القائمة'
+                                : 'Select venue from map or list',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -572,14 +609,21 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            isRtl ? 'استعراض مواقع وسعات القاعات المتوفرة' : 'Browse available venues and capacities',
-                            style: TextStyle(fontSize: 11.5, color: colors.textSecondary),
+                            isRtl
+                                ? 'استعراض مواقع وسعات القاعات المتوفرة'
+                                : 'Browse available venues and capacities',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: colors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     Icon(
-                      isRtl ? Icons.arrow_back_ios_new_rounded : Icons.arrow_forward_ios_rounded,
+                      isRtl
+                          ? Icons.arrow_back_ios_new_rounded
+                          : Icons.arrow_forward_ios_rounded,
                       size: 14,
                       color: colors.textSecondary,
                     ),
@@ -593,7 +637,10 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
               decoration: BoxDecoration(
                 color: colors.surfaceRaised,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors.accent.withValues(alpha: 0.8), width: 1.5),
+                border: Border.all(
+                  color: colors.accent.withValues(alpha: 0.8),
+                  width: 1.5,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,7 +654,11 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                           color: colors.accent.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.location_on, color: colors.accent, size: 20),
+                        child: Icon(
+                          Icons.location_on,
+                          color: colors.accent,
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -625,12 +676,17 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                             const SizedBox(height: 2),
                             Text(
                               '${_selectedVenue!.city} • ${_selectedVenue!.address.isNotEmpty ? _selectedVenue!.address : (isRtl ? "بدون عنوان محدد" : "No address specified")}',
-                              style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.textSecondary,
+                              ),
                             ),
                             if (_selectedVenue!.capacity != null) ...[
                               const SizedBox(height: 2),
                               Text(
-                                isRtl ? 'السعة: ${_selectedVenue!.capacity} شخص' : 'Capacity: ${_selectedVenue!.capacity} guests',
+                                isRtl
+                                    ? 'السعة: ${_selectedVenue!.capacity} شخص'
+                                    : 'Capacity: ${_selectedVenue!.capacity} guests',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: colors.accent,
@@ -663,12 +719,16 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                       OutlinedButton.icon(
                         onPressed: _openVenuePicker,
                         icon: const Icon(Icons.map_outlined, size: 15),
-                        label: Text(isRtl ? 'تغيير من الخريطة' : 'Change on Map'),
+                        label: Text(
+                          isRtl ? 'تغيير من الخريطة' : 'Change on Map',
+                        ),
                         style: OutlinedButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           foregroundColor: colors.accent,
                           side: BorderSide(color: colors.accent),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                     ],

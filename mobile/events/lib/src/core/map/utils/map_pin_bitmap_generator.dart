@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Generates sharp runtime PNG bitmaps for MapLibre symbol pins.
 /// Using Canvas ensures no missing asset files and perfect resolution on all display densities.
@@ -13,7 +13,9 @@ class MapPinBitmapGenerator {
   static const String pinLive = 'venue_pin_live';
   static const String pinLiveSelected = 'venue_pin_live_selected';
 
-  static const Color successGreen = Color(0xFF10B981); // Emerald / Success Green
+  static const Color successGreen = Color(
+    0xFF10B981,
+  ); // Emerald / Success Green
 
   /// Generates the Uint8List PNG bytes for a given pin type.
   static Future<Uint8List> generatePinPng({
@@ -59,7 +61,11 @@ class MapPinBitmapGenerator {
         ..color = badgeColor.withValues(alpha: 0.50)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 5.0;
-      canvas.drawCircle(Offset(tipX, headCenterY), headRadius + 6.0, liveRingPaint);
+      canvas.drawCircle(
+        Offset(tipX, headCenterY),
+        headRadius + 6.0,
+        liveRingPaint,
+      );
     }
 
     // Selected outer pulse ring
@@ -116,13 +122,21 @@ class MapPinBitmapGenerator {
     final innerCirclePaint = Paint()
       ..color = innerColor
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(tipX, headCenterY), headRadius * 0.45, innerCirclePaint);
+    canvas.drawCircle(
+      Offset(tipX, headCenterY),
+      headRadius * 0.45,
+      innerCirclePaint,
+    );
 
     // Inner primary accent dot
     final innerAccentPaint = Paint()
       ..color = primaryColor
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(tipX, headCenterY), headRadius * 0.22, innerAccentPaint);
+    canvas.drawCircle(
+      Offset(tipX, headCenterY),
+      headRadius * 0.22,
+      innerAccentPaint,
+    );
 
     // Event state indicator badge (top right of pin head)
     if (hasGreenBadge || isLive) {
@@ -134,31 +148,50 @@ class MapPinBitmapGenerator {
       final badgeShadow = Paint()
         ..color = Colors.black.withValues(alpha: 0.3)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
-      canvas.drawCircle(Offset(badgeCenterX, badgeCenterY + 1.0), badgeRadius, badgeShadow);
+      canvas.drawCircle(
+        Offset(badgeCenterX, badgeCenterY + 1.0),
+        badgeRadius,
+        badgeShadow,
+      );
 
       // Badge white border
       final badgeBorder = Paint()
         ..color = Colors.white
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(Offset(badgeCenterX, badgeCenterY), badgeRadius + 2.0, badgeBorder);
+      canvas.drawCircle(
+        Offset(badgeCenterX, badgeCenterY),
+        badgeRadius + 2.0,
+        badgeBorder,
+      );
 
       // Badge green fill
       final badgeFill = Paint()
         ..color = badgeColor
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(Offset(badgeCenterX, badgeCenterY), badgeRadius, badgeFill);
+      canvas.drawCircle(
+        Offset(badgeCenterX, badgeCenterY),
+        badgeRadius,
+        badgeFill,
+      );
 
       // If live, draw white pulse dot inside badge
       if (isLive) {
         final liveDot = Paint()
           ..color = Colors.white
           ..style = PaintingStyle.fill;
-        canvas.drawCircle(Offset(badgeCenterX, badgeCenterY), badgeRadius * 0.45, liveDot);
+        canvas.drawCircle(
+          Offset(badgeCenterX, badgeCenterY),
+          badgeRadius * 0.45,
+          liveDot,
+        );
       }
     }
 
     final picture = pictureRecorder.endRecording();
-    final image = await picture.toImage(physicalWidth.toInt(), physicalHeight.toInt());
+    final image = await picture.toImage(
+      physicalWidth.toInt(),
+      physicalHeight.toInt(),
+    );
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     return byteData!.buffer.asUint8List();
   }
@@ -242,7 +275,9 @@ class MapPinBitmapGenerator {
         try {
           await mapController.addImage(entry.key, entry.value);
         } catch (e) {
-          debugPrint('[MapPinBitmapGenerator] Warning adding image ${entry.key}: $e');
+          debugPrint(
+            '[MapPinBitmapGenerator] Warning adding image ${entry.key}: $e',
+          );
         }
       }
     } catch (e) {
@@ -250,4 +285,3 @@ class MapPinBitmapGenerator {
     }
   }
 }
-

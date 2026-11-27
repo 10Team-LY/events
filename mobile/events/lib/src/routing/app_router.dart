@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -69,6 +69,7 @@ extension AppNavigationExtensions on BuildContext {
     } catch (_) {}
     go(RouteNames.authGate);
   }
+
   void pushNewEvent({
     String? draftId,
     DateTime? initialDate,
@@ -90,6 +91,7 @@ extension AppNavigationExtensions on BuildContext {
     if (initialDuration != null) extra['initialDuration'] = initialDuration;
     push(RouteNames.newEvent, extra: extra);
   }
+
   void pushEventSetup(int id) => push('/events/$id/setup');
   void pushEventDetails(int id) => push('/events/$id');
   void pushEditEvent(int id) => push('/events/$id/edit');
@@ -156,7 +158,10 @@ class AppRouter {
             child: ChangeNotifierProvider(
               create: (ctx) => OrganizerOnboardingProvider(
                 OnboardingRepository(
-                  DioClient.getInstance(SecureStorageService(), () => authProvider.logout()),
+                  DioClient.getInstance(
+                    SecureStorageService(),
+                    () => authProvider.logout(),
+                  ),
                   ctx.read<AppDatabase>(),
                 ),
               ),
@@ -233,7 +238,9 @@ class AppRouter {
             return AppPageTransition.fade(
               key: state.pageKey,
               child: EventWizardScreen(
-                draftId: extra?['draftId'] as String? ?? state.uri.queryParameters['draftId'],
+                draftId:
+                    extra?['draftId'] as String? ??
+                    state.uri.queryParameters['draftId'],
                 initialDate: extra?['initialDate'] as DateTime?,
                 initialVenueId: extra?['initialVenueId'] as int?,
                 initialStartTime: extra?['initialStartTime'] as TimeOfDay?,
@@ -262,9 +269,7 @@ class AppRouter {
             final tabParam = state.uri.queryParameters['tab'];
             final initialTabIndex = tabParam == 'staff'
                 ? 1
-                : (tabParam == 'guests'
-                    ? 2
-                    : (tabParam == 'seating' ? 3 : 0));
+                : (tabParam == 'guests' ? 2 : (tabParam == 'seating' ? 3 : 0));
             return AppPageTransition.fade(
               key: state.pageKey,
               child: EventDetailsScreen(

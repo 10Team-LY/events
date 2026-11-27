@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -23,11 +23,7 @@ class EventStaffTab extends StatefulWidget {
   final int eventId;
   final EventSummaryModel? event;
 
-  const EventStaffTab({
-    super.key,
-    required this.eventId,
-    this.event,
-  });
+  const EventStaffTab({super.key, required this.eventId, this.event});
 
   @override
   State<EventStaffTab> createState() => _EventStaffTabState();
@@ -106,22 +102,34 @@ class _EventStaffTabState extends State<EventStaffTab> {
 
     // Calculations
     final total = assignments.length;
-    final accepted = assignments.where((a) => a.responseStatus == 'accepted').length;
-    final declined = assignments.where((a) => a.responseStatus == 'declined').length;
+    final accepted = assignments
+        .where((a) => a.responseStatus == 'accepted')
+        .length;
+    final declined = assignments
+        .where((a) => a.responseStatus == 'declined')
+        .length;
     final seen = assignments.where((a) => a.seenAt != null).length;
-    final notSeen = assignments.where((a) => a.seenAt == null && a.responseStatus != 'declined').length;
+    final notSeen = assignments
+        .where((a) => a.seenAt == null && a.responseStatus != 'declined')
+        .length;
 
     // Filter assignments
     List<LocalEventAssignment> filtered;
     switch (_currentFilter) {
       case StaffTabFilter.accepted:
-        filtered = assignments.where((a) => a.responseStatus == 'accepted').toList();
+        filtered = assignments
+            .where((a) => a.responseStatus == 'accepted')
+            .toList();
         break;
       case StaffTabFilter.declined:
-        filtered = assignments.where((a) => a.responseStatus == 'declined').toList();
+        filtered = assignments
+            .where((a) => a.responseStatus == 'declined')
+            .toList();
         break;
       case StaffTabFilter.notSeen:
-        filtered = assignments.where((a) => a.seenAt == null && a.responseStatus != 'declined').toList();
+        filtered = assignments
+            .where((a) => a.seenAt == null && a.responseStatus != 'declined')
+            .toList();
         break;
       case StaffTabFilter.all:
         filtered = assignments;
@@ -151,7 +159,15 @@ class _EventStaffTabState extends State<EventStaffTab> {
           const SizedBox(height: 12),
 
           // 3. Filters
-          _buildFilterBar(context, colors, isArabic, total, accepted, declined, notSeen),
+          _buildFilterBar(
+            context,
+            colors,
+            isArabic,
+            total,
+            accepted,
+            declined,
+            notSeen,
+          ),
           const SizedBox(height: 12),
 
           // 4. Staff List
@@ -160,7 +176,9 @@ class _EventStaffTabState extends State<EventStaffTab> {
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
                 child: Text(
-                  isArabic ? 'لا توجد نتائج مطابقة للتصفية' : 'No staff match this filter',
+                  isArabic
+                      ? 'لا توجد نتائج مطابقة للتصفية'
+                      : 'No staff match this filter',
                   style: TextStyle(color: colors.textSecondary, fontSize: 13),
                 ),
               ),
@@ -211,10 +229,7 @@ class _EventStaffTabState extends State<EventStaffTab> {
               ),
               Text(
                 '$total ${isArabic ? "أعضاء" : "members"}',
-                style: TextStyle(
-                  color: colors.textSecondary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: colors.textSecondary, fontSize: 12),
               ),
             ],
           ),
@@ -311,7 +326,9 @@ class _EventStaffTabState extends State<EventStaffTab> {
     bool isArabic,
     List<LocalEventAssignment> assignments,
   ) {
-    final active = assignments.where((a) => a.responseStatus == 'accepted').toList();
+    final active = assignments
+        .where((a) => a.responseStatus == 'accepted')
+        .toList();
     final urgentDeclines = assignments.where((a) {
       if (a.responseStatus != 'declined' || a.declinedAt == null) return false;
       if (widget.event == null) return false;
@@ -320,8 +337,14 @@ class _EventStaffTabState extends State<EventStaffTab> {
     }).toList();
 
     // Check distinct gates with 0 active staff
-    final allGates = assignments.map((a) => a.gateName).where((g) => g.isNotEmpty).toSet();
-    final activeGates = active.map((a) => a.gateName).where((g) => g.isNotEmpty).toSet();
+    final allGates = assignments
+        .map((a) => a.gateName)
+        .where((g) => g.isNotEmpty)
+        .toSet();
+    final activeGates = active
+        .map((a) => a.gateName)
+        .where((g) => g.isNotEmpty)
+        .toSet();
     final unstaffedGates = allGates.difference(activeGates);
 
     final List<Widget> warningWidgets = [];
@@ -355,7 +378,13 @@ class _EventStaffTabState extends State<EventStaffTab> {
     }
 
     // 3. Low scanner coverage
-    final scanners = active.where((a) => a.role == 'gate_scanner' || a.capabilities.contains('scan_tickets')).length;
+    final scanners = active
+        .where(
+          (a) =>
+              a.role == 'gate_scanner' ||
+              a.capabilities.contains('scan_tickets'),
+        )
+        .length;
     if (scanners < allGates.length && allGates.isNotEmpty) {
       warningWidgets.add(
         _buildWarningPill(
@@ -379,10 +408,16 @@ class _EventStaffTabState extends State<EventStaffTab> {
         ),
         child: Row(
           children: [
-            Icon(Icons.check_circle_outline_rounded, color: colors.success, size: 18),
+            Icon(
+              Icons.check_circle_outline_rounded,
+              color: colors.success,
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Text(
-              isArabic ? 'التغطية مكتملة وجاهزة لجميع البوابات' : 'All gates covered and ready',
+              isArabic
+                  ? 'التغطية مكتملة وجاهزة لجميع البوابات'
+                  : 'All gates covered and ready',
               style: TextStyle(
                 color: colors.success,
                 fontSize: 12,
@@ -396,7 +431,9 @@ class _EventStaffTabState extends State<EventStaffTab> {
 
     return Column(
       children: warningWidgets
-          .map((w) => Padding(padding: const EdgeInsets.only(bottom: 6), child: w))
+          .map(
+            (w) => Padding(padding: const EdgeInsets.only(bottom: 6), child: w),
+          )
           .toList(),
     );
   }
@@ -459,7 +496,8 @@ class _EventStaffTabState extends State<EventStaffTab> {
             isSelected: _currentFilter == StaffTabFilter.accepted,
             activeBackgroundColor: colors.success,
             activeTextColor: Colors.white,
-            onTap: () => setState(() => _currentFilter = StaffTabFilter.accepted),
+            onTap: () =>
+                setState(() => _currentFilter = StaffTabFilter.accepted),
           ),
           const SizedBox(width: 8),
           AppFilterChip(
@@ -467,13 +505,15 @@ class _EventStaffTabState extends State<EventStaffTab> {
             isSelected: _currentFilter == StaffTabFilter.declined,
             activeBackgroundColor: colors.danger,
             activeTextColor: Colors.white,
-            onTap: () => setState(() => _currentFilter = StaffTabFilter.declined),
+            onTap: () =>
+                setState(() => _currentFilter = StaffTabFilter.declined),
           ),
           const SizedBox(width: 8),
           AppFilterChip(
             label: isArabic ? 'لم يرَه بعد ($notSeen)' : 'Not seen ($notSeen)',
             isSelected: _currentFilter == StaffTabFilter.notSeen,
-            onTap: () => setState(() => _currentFilter = StaffTabFilter.notSeen),
+            onTap: () =>
+                setState(() => _currentFilter = StaffTabFilter.notSeen),
           ),
         ],
       ),
@@ -488,18 +528,25 @@ class _EventStaffTabState extends State<EventStaffTab> {
     List<LocalCheckInLog> logs,
     List<LocalTask> tasks,
   ) {
-    final staffLogs = logs.where((l) => l.staffId == assignment.staffId).toList();
+    final staffLogs = logs
+        .where((l) => l.staffId == assignment.staffId)
+        .toList();
     final scansCount = staffLogs.length;
     final lastScan = staffLogs.firstOrNull?.timestamp;
-    final staffTasks = tasks.where((t) => t.assignedToId == assignment.staffId && t.isCompleted).length;
+    final staffTasks = tasks
+        .where((t) => t.assignedToId == assignment.staffId && t.isCompleted)
+        .length;
 
     // Online indicator: scanned within last 15 min
-    final isOnline = lastScan != null && DateTime.now().difference(lastScan).inMinutes < 15;
+    final isOnline =
+        lastScan != null && DateTime.now().difference(lastScan).inMinutes < 15;
 
     final isDeclined = assignment.responseStatus == 'declined';
     final isSeen = assignment.seenAt != null;
 
-    final name = assignment.staffName.isNotEmpty ? assignment.staffName : 'Staff #${assignment.staffId}';
+    final name = assignment.staffName.isNotEmpty
+        ? assignment.staffName
+        : 'Staff #${assignment.staffId}';
     final initial = name.isNotEmpty ? name.characters.first : 'S';
 
     return Padding(
@@ -508,114 +555,157 @@ class _EventStaffTabState extends State<EventStaffTab> {
         padding: EdgeInsets.zero,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => _openStaffDetailsSheet(context, assignment, scansCount, staffTasks),
+          onTap: () => _openStaffDetailsSheet(
+            context,
+            assignment,
+            scansCount,
+            staffTasks,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
-          children: [
-            // Avatar
-            Stack(
               children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: colors.accent.withValues(alpha: 0.15),
-                  child: Text(
-                    initial,
-                    style: TextStyle(
-                      color: colors.accent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                // Avatar
+                Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: colors.accent.withValues(alpha: 0.15),
+                      child: Text(
+                        initial,
+                        style: TextStyle(
+                          color: colors.accent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
                     ),
+                    if (isOnline)
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: colors.success,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: colors.surface, width: 2),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(width: 12),
+
+                // Info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // Status Chip
+                          _buildStatusPill(
+                            colors,
+                            isArabic,
+                            isDeclined,
+                            isSeen,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Text(
+                            assignment.role,
+                            style: TextStyle(
+                              color: colors.accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          if (assignment.gateName.isNotEmpty) ...[
+                            Text(
+                              ' • ',
+                              style: TextStyle(
+                                color: colors.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
+                            Text(
+                              assignment.gateName,
+                              style: TextStyle(
+                                color: colors.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (scansCount > 0 || staffTasks > 0) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            if (scansCount > 0)
+                              Text(
+                                isArabic
+                                    ? '$scansCount مسحة'
+                                    : '$scansCount scans',
+                                style: TextStyle(
+                                  color: colors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            if (scansCount > 0 && staffTasks > 0)
+                              Text(
+                                ' • ',
+                                style: TextStyle(
+                                  color: colors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            if (staffTasks > 0)
+                              Text(
+                                isArabic
+                                    ? '$staffTasks مهام'
+                                    : '$staffTasks tasks done',
+                                style: TextStyle(
+                                  color: colors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (isOnline)
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: colors.success,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.surface, width: 2),
-                      ),
-                    ),
-                  ),
+
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.textSecondary,
+                  size: 20,
+                ),
               ],
             ),
-            const SizedBox(width: 12),
-
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Status Chip
-                      _buildStatusPill(colors, isArabic, isDeclined, isSeen),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        assignment.role,
-                        style: TextStyle(color: colors.accent, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                      if (assignment.gateName.isNotEmpty) ...[
-                        Text(' • ', style: TextStyle(color: colors.textSecondary, fontSize: 11)),
-                        Text(
-                          assignment.gateName,
-                          style: TextStyle(color: colors.textSecondary, fontSize: 11),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (scansCount > 0 || staffTasks > 0) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        if (scansCount > 0)
-                          Text(
-                            isArabic ? '$scansCount مسحة' : '$scansCount scans',
-                            style: TextStyle(color: colors.textSecondary, fontSize: 11),
-                          ),
-                        if (scansCount > 0 && staffTasks > 0)
-                          Text(' • ', style: TextStyle(color: colors.textSecondary, fontSize: 11)),
-                        if (staffTasks > 0)
-                          Text(
-                            isArabic ? '$staffTasks مهام' : '$staffTasks tasks done',
-                            style: TextStyle(color: colors.textSecondary, fontSize: 11),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            Icon(Icons.chevron_right_rounded, color: colors.textSecondary, size: 20),
-          ],
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 
   Widget _buildStatusPill(
@@ -633,7 +723,11 @@ class _EventStaffTabState extends State<EventStaffTab> {
         ),
         child: Text(
           isArabic ? 'اعتذر' : 'Declined',
-          style: TextStyle(color: colors.danger, fontSize: 10, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: colors.danger,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       );
     }
@@ -646,7 +740,11 @@ class _EventStaffTabState extends State<EventStaffTab> {
         ),
         child: Text(
           isArabic ? 'مؤكد (اطلع)' : 'Accepted (Seen)',
-          style: TextStyle(color: colors.success, fontSize: 10, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: colors.success,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       );
     }
@@ -658,7 +756,11 @@ class _EventStaffTabState extends State<EventStaffTab> {
       ),
       child: Text(
         isArabic ? 'مؤكد (لم يرَه)' : 'Accepted',
-        style: TextStyle(color: colors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: colors.textSecondary,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -704,8 +806,14 @@ class _EventStaffTabState extends State<EventStaffTab> {
                     radius: 22,
                     backgroundColor: colors.accent.withValues(alpha: 0.15),
                     child: Text(
-                      assignment.staffName.isNotEmpty ? assignment.staffName.characters.first : 'S',
-                      style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold, fontSize: 16),
+                      assignment.staffName.isNotEmpty
+                          ? assignment.staffName.characters.first
+                          : 'S',
+                      style: TextStyle(
+                        color: colors.accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -715,11 +823,18 @@ class _EventStaffTabState extends State<EventStaffTab> {
                       children: [
                         Text(
                           assignment.staffName,
-                          style: TextStyle(color: colors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+                          style: TextStyle(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                         Text(
                           '${assignment.role} • ${assignment.gateName.isNotEmpty ? assignment.gateName : (isArabic ? "بدون بوابة" : "No Gate")}',
-                          style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: colors.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -735,28 +850,43 @@ class _EventStaffTabState extends State<EventStaffTab> {
                   decoration: BoxDecoration(
                     color: colors.danger.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: colors.danger.withValues(alpha: 0.25)),
+                    border: Border.all(
+                      color: colors.danger.withValues(alpha: 0.25),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.cancel_outlined, color: colors.danger, size: 18),
+                          Icon(
+                            Icons.cancel_outlined,
+                            color: colors.danger,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             isArabic
                                 ? 'سبب الاعتذار: ${assignment.declineReasonCode ?? "غير محدد"}'
                                 : 'Decline Reason: ${assignment.declineReasonCode ?? "Unspecified"}',
-                            style: TextStyle(color: colors.danger, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: TextStyle(
+                              color: colors.danger,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
-                      if (assignment.declineNote != null && assignment.declineNote!.isNotEmpty) ...[
+                      if (assignment.declineNote != null &&
+                          assignment.declineNote!.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Text(
                           assignment.declineNote!,
-                          style: TextStyle(color: colors.textPrimary, fontSize: 12, height: 1.4),
+                          style: TextStyle(
+                            color: colors.textPrimary,
+                            fontSize: 12,
+                            height: 1.4,
+                          ),
                         ),
                       ],
                     ],
@@ -773,18 +903,29 @@ class _EventStaffTabState extends State<EventStaffTab> {
                     IconButton.filledTonal(
                       icon: const Icon(Icons.call_rounded),
                       tooltip: isArabic ? 'اتصال' : 'Call',
-                      onPressed: () => ExternalLauncher.openPhone(assignment.staffPhone, context: context),
+                      onPressed: () => ExternalLauncher.openPhone(
+                        assignment.staffPhone,
+                        context: context,
+                      ),
                     ),
                     IconButton.filledTonal(
-                      icon: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF25D366)),
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        color: Color(0xFF25D366),
+                      ),
                       tooltip: isArabic ? 'واتساب' : 'WhatsApp',
-                      onPressed: () => ExternalLauncher.openWhatsAppChat(assignment.staffPhone, '', context: context),
+                      onPressed: () => ExternalLauncher.openWhatsAppChat(
+                        assignment.staffPhone,
+                        '',
+                        context: context,
+                      ),
                     ),
                   ],
                   IconButton.filledTonal(
                     icon: const Icon(Icons.sync_rounded),
                     tooltip: isArabic ? 'إعادة الإشعار' : 'Re-notify',
-                    onPressed: () => _handleRenotify(context, assignment.staffId),
+                    onPressed: () =>
+                        _handleRenotify(context, assignment.staffId),
                   ),
                   IconButton.filledTonal(
                     icon: const Icon(Icons.person_add_rounded),
@@ -795,7 +936,10 @@ class _EventStaffTabState extends State<EventStaffTab> {
                     },
                   ),
                   IconButton.filledTonal(
-                    icon: Icon(Icons.delete_outline_rounded, color: colors.danger),
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      color: colors.danger,
+                    ),
                     tooltip: isArabic ? 'إزالة' : 'Remove',
                     onPressed: () {
                       Navigator.of(ctx).pop();
@@ -818,18 +962,24 @@ class _EventStaffTabState extends State<EventStaffTab> {
     try {
       final res = await dio.post(
         ApiConstants.eventStaffRenotify(widget.eventId),
-        data: {'staff_ids': [staffId]},
+        data: {
+          'staff_ids': [staffId],
+        },
       );
       if (context.mounted) {
         if (res.data['renotified_count'] > 0) {
           AppToast.success(
             context,
-            isArabic ? 'تمت إعادة إشعار الموظف بنجاح' : 'Staff re-notified successfully',
+            isArabic
+                ? 'تمت إعادة إشعار الموظف بنجاح'
+                : 'Staff re-notified successfully',
           );
         } else {
           AppToast.info(
             context,
-            isArabic ? 'تم إشعار الموظف مسبقاً خلال الـ 5 دقائق الماضية' : 'Staff was already notified recently',
+            isArabic
+                ? 'تم إشعار الموظف مسبقاً خلال الـ 5 دقائق الماضية'
+                : 'Staff was already notified recently',
           );
         }
       }
@@ -838,8 +988,14 @@ class _EventStaffTabState extends State<EventStaffTab> {
     }
   }
 
-  Future<void> _handleReplaceStaff(BuildContext context, LocalEventAssignment oldAssignment) async {
-    final newStaff = await StaffPickerSheet.showSingle(context, title: 'اختر الموظف البديل');
+  Future<void> _handleReplaceStaff(
+    BuildContext context,
+    LocalEventAssignment oldAssignment,
+  ) async {
+    final newStaff = await StaffPickerSheet.showSingle(
+      context,
+      title: 'اختر الموظف البديل',
+    );
     if (newStaff == null || !context.mounted) return;
 
     final dio = context.read<DioClient>().dio;
@@ -847,15 +1003,19 @@ class _EventStaffTabState extends State<EventStaffTab> {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     try {
-      final currentAssignments = await db.getAssignmentsForEvent(widget.eventId);
+      final currentAssignments = await db.getAssignmentsForEvent(
+        widget.eventId,
+      );
       final staffPayload = currentAssignments
           .where((a) => a.staffId != oldAssignment.staffId)
-          .map((a) => {
-                'staff_id': a.staffId,
-                'role': a.role,
-                'gate_name': a.gateName,
-                'capabilities': jsonDecode(a.capabilities),
-              })
+          .map(
+            (a) => {
+              'staff_id': a.staffId,
+              'role': a.role,
+              'gate_name': a.gateName,
+              'capabilities': jsonDecode(a.capabilities),
+            },
+          )
           .toList();
 
       // Add replacement
@@ -882,7 +1042,10 @@ class _EventStaffTabState extends State<EventStaffTab> {
     }
   }
 
-  Future<void> _handleRemoveStaff(BuildContext context, LocalEventAssignment assignment) async {
+  Future<void> _handleRemoveStaff(
+    BuildContext context,
+    LocalEventAssignment assignment,
+  ) async {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final confirmed = await AppConfirmationDialog.show(
       context,
@@ -900,15 +1063,19 @@ class _EventStaffTabState extends State<EventStaffTab> {
     final db = context.read<AppDatabase>();
 
     try {
-      final currentAssignments = await db.getAssignmentsForEvent(widget.eventId);
+      final currentAssignments = await db.getAssignmentsForEvent(
+        widget.eventId,
+      );
       final staffPayload = currentAssignments
           .where((a) => a.staffId != assignment.staffId)
-          .map((a) => {
-                'staff_id': a.staffId,
-                'role': a.role,
-                'gate_name': a.gateName,
-                'capabilities': jsonDecode(a.capabilities),
-              })
+          .map(
+            (a) => {
+              'staff_id': a.staffId,
+              'role': a.role,
+              'gate_name': a.gateName,
+              'capabilities': jsonDecode(a.capabilities),
+            },
+          )
           .toList();
 
       await dio.put(
@@ -919,7 +1086,9 @@ class _EventStaffTabState extends State<EventStaffTab> {
       if (context.mounted) {
         AppToast.success(
           context,
-          isArabic ? 'تمت إزالة الموظف من الفعالية' : 'Staff removed from event',
+          isArabic
+              ? 'تمت إزالة الموظف من الفعالية'
+              : 'Staff removed from event',
         );
       }
     } catch (e) {

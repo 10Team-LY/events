@@ -1,5 +1,5 @@
 import 'package:events/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -63,7 +63,9 @@ class ProfileScreen extends StatelessWidget {
               autofocus: true,
               style: TextStyle(color: colors.textPrimary, fontSize: 16),
               decoration: InputDecoration(
-                hintText: isArabic ? 'مثال: محمود أبو قمر' : 'e.g. Mahmoud Abu Qamar',
+                hintText: isArabic
+                    ? 'مثال: محمود أبو قمر'
+                    : 'e.g. Mahmoud Abu Qamar',
                 hintStyle: TextStyle(color: colors.textDisabled),
                 filled: true,
                 fillColor: colors.surfaceRaised,
@@ -79,7 +81,10 @@ class ProfileScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(color: colors.accent, width: 1.5),
                 ),
-                prefixIcon: Icon(Icons.person_outline_rounded, color: colors.accent),
+                prefixIcon: Icon(
+                  Icons.person_outline_rounded,
+                  color: colors.accent,
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -90,7 +95,10 @@ class ProfileScreen extends StatelessWidget {
                     onPressed: () => Navigator.of(ctx).pop(),
                     child: Text(
                       l10n.cancelBtn,
-                      style: TextStyle(color: colors.textSecondary, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -100,7 +108,9 @@ class ProfileScreen extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colors.accent,
                       foregroundColor: colors.textOnAccent,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     onPressed: () async {
@@ -111,7 +121,9 @@ class ProfileScreen extends StatelessWidget {
                         if (success && context.mounted) {
                           AppToast.success(
                             context,
-                            isArabic ? 'تم تحديث الاسم بنجاح' : 'Name updated successfully',
+                            isArabic
+                                ? 'تم تحديث الاسم بنجاح'
+                                : 'Name updated successfully',
                           );
                         }
                       }
@@ -130,7 +142,10 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _showLogoutDialog(BuildContext context, AuthProvider authProvider) async {
+  Future<void> _showLogoutDialog(
+    BuildContext context,
+    AuthProvider authProvider,
+  ) async {
     HapticFeedback.lightImpact();
     final l10n = AppLocalizations.of(context)!;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
@@ -144,8 +159,8 @@ class ProfileScreen extends StatelessWidget {
         : l10n.logoutConfirmTitle;
     final message = pendingScans.isNotEmpty
         ? (isRtl
-            ? 'يوجد ${pendingScans.length} عمليات مسح بانتظار الرفع. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'
-            : 'You have ${pendingScans.length} scans waiting to upload. Logging out now may cause data loss.')
+              ? 'يوجد ${pendingScans.length} عمليات مسح بانتظار الرفع. تسجيل الخروج الآن قد يؤدي لفقدان هذه البيانات.'
+              : 'You have ${pendingScans.length} scans waiting to upload. Logging out now may cause data loss.')
         : l10n.logoutConfirmMessage;
 
     final confirmed = await AppConfirmationDialog.show(
@@ -269,7 +284,10 @@ class ProfileScreen extends StatelessWidget {
 
                 // Localized Role chip badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.accentContainer,
                     borderRadius: BorderRadius.circular(20),
@@ -278,7 +296,9 @@ class ProfileScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        isOwner ? Icons.workspace_premium_rounded : Icons.shield_outlined,
+                        isOwner
+                            ? Icons.workspace_premium_rounded
+                            : Icons.shield_outlined,
                         size: 14,
                         color: colors.accent,
                       ),
@@ -299,7 +319,10 @@ class ProfileScreen extends StatelessWidget {
 
                 // Database Local-First Status Pill
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.successContainer,
                     borderRadius: BorderRadius.circular(12),
@@ -408,13 +431,18 @@ class ProfileScreen extends StatelessWidget {
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(18),
+                    ),
                     onTap: () {
                       HapticFeedback.lightImpact();
                       context.push('/change-password');
                     },
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       child: Row(
                         children: [
                           Container(
@@ -468,7 +496,10 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 Divider(height: 1, thickness: 1, color: colors.divider),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   child: Row(
                     children: [
                       Container(
@@ -524,7 +555,10 @@ class ProfileScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               onTap: () => _showLogoutDialog(context, authProvider),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: colors.dangerContainer,
                   borderRadius: BorderRadius.circular(16),
@@ -536,11 +570,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.logout_rounded,
-                      color: colors.danger,
-                      size: 20,
-                    ),
+                    Icon(Icons.logout_rounded, color: colors.danger, size: 20),
                     const SizedBox(width: 10),
                     Text(
                       l10n.logOut,
@@ -608,8 +638,7 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
-        if (showDivider)
-          Divider(height: 1, thickness: 1, color: dividerColor),
+        if (showDivider) Divider(height: 1, thickness: 1, color: dividerColor),
       ],
     );
   }

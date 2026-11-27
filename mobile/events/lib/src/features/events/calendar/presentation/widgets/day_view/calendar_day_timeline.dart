@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/features/events/calendar/domain/calendar_models.dart';
@@ -58,7 +58,12 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_verticalGridController.hasClients) {
         final initialOffset = (8 - widget.startHour) * widget.hourHeight;
-        _verticalGridController.jumpTo(initialOffset.clamp(0.0, _verticalGridController.position.maxScrollExtent));
+        _verticalGridController.jumpTo(
+          initialOffset.clamp(
+            0.0,
+            _verticalGridController.position.maxScrollExtent,
+          ),
+        );
       }
     });
   }
@@ -119,22 +124,28 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final dividerColor = isDark ? const Color(0xFF3E4042) : const Color(0xFFE4E6EB);
+    final dividerColor = isDark
+        ? const Color(0xFF3E4042)
+        : const Color(0xFFE4E6EB);
     final totalHours = widget.endHour - widget.startHour;
     final gridHeight = totalHours * widget.hourHeight;
 
     // Filter venues
     List<LocalVenue> activeVenues = provider.venues;
-    final effectiveVenueFilter = widget.singleVenueId ?? provider.selectedVenueId;
+    final effectiveVenueFilter =
+        widget.singleVenueId ?? provider.selectedVenueId;
     if (effectiveVenueFilter != null) {
-      activeVenues = activeVenues.where((v) => v.id == effectiveVenueFilter).toList();
+      activeVenues = activeVenues
+          .where((v) => v.id == effectiveVenueFilter)
+          .toList();
     }
 
     final isSingleVenue = activeVenues.length <= 1;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availableWidth = constraints.maxWidth - 52; // subtract time axis width
+        final availableWidth =
+            constraints.maxWidth - 52; // subtract time axis width
         final laneWidth = isSingleVenue
             ? availableWidth.clamp(140.0, double.infinity)
             : _multiLaneWidth;
@@ -149,7 +160,9 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
                   Container(
                     width: 52,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF18191A) : const Color(0xFFF0F2F5),
+                      color: isDark
+                          ? const Color(0xFF18191A)
+                          : const Color(0xFFF0F2F5),
                       border: Border(
                         right: BorderSide(color: dividerColor, width: 1),
                         bottom: BorderSide(color: dividerColor, width: 1),
@@ -160,7 +173,9 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
                     child: SingleChildScrollView(
                       controller: _horizontalHeaderController,
                       scrollDirection: Axis.horizontal,
-                      physics: isSingleVenue ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
+                      physics: isSingleVenue
+                          ? const NeverScrollableScrollPhysics()
+                          : const ClampingScrollPhysics(),
                       child: VenueLaneHeader(
                         venues: activeVenues,
                         laneWidth: laneWidth,
@@ -195,7 +210,9 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
                     child: SingleChildScrollView(
                       controller: _horizontalGridController,
                       scrollDirection: Axis.horizontal,
-                      physics: isSingleVenue ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
+                      physics: isSingleVenue
+                          ? const NeverScrollableScrollPhysics()
+                          : const ClampingScrollPhysics(),
                       child: SizedBox(
                         width: activeVenues.length * laneWidth,
                         height: constraints.maxHeight - 48,
@@ -238,7 +255,10 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
                                 ),
 
                                 // Current Time Red Indicator Line (if today)
-                                if (WorkspaceTimezone.isSameDay(provider.selectedDate, DateTime.now()))
+                                if (WorkspaceTimezone.isSameDay(
+                                  provider.selectedDate,
+                                  DateTime.now(),
+                                ))
                                   _buildCurrentTimeLine(gridHeight),
                               ],
                             ),
@@ -363,12 +383,7 @@ class _CalendarDayTimelineState extends State<CalendarDayTimeline> {
               shape: BoxShape.circle,
             ),
           ),
-          Expanded(
-            child: Container(
-              height: 2,
-              color: const Color(0xFFEF4444),
-            ),
-          ),
+          Expanded(child: Container(height: 2, color: const Color(0xFFEF4444))),
         ],
       ),
     );
@@ -408,7 +423,11 @@ class _TimelineGridPainter extends CustomPainter {
       // 30-min dashed/half-hour line
       if (i < hoursCount) {
         final halfY = y + (hourHeight / 2.0);
-        canvas.drawLine(Offset(0, halfY), Offset(size.width, halfY), paintHalfHour);
+        canvas.drawLine(
+          Offset(0, halfY),
+          Offset(size.width, halfY),
+          paintHalfHour,
+        );
       }
     }
 

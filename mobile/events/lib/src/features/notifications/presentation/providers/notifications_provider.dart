@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../data/models/notification_item_model.dart';
 import '../../data/repositories/notifications_repository.dart';
@@ -30,8 +30,8 @@ class NotificationsProvider extends ChangeNotifier {
   NotificationsProvider({
     required NotificationsRepository repository,
     required SyncService syncService,
-  })  : _repository = repository,
-        _syncService = syncService {
+  }) : _repository = repository,
+       _syncService = syncService {
     _initStreams();
   }
 
@@ -43,7 +43,8 @@ class NotificationsProvider extends ChangeNotifier {
   }
 
   int get unseenCount => _unseenCount;
-  int get unreadCount => _unseenCount; // Bell badge reads unseen count (Facebook-style)
+  int get unreadCount =>
+      _unseenCount; // Bell badge reads unseen count (Facebook-style)
   bool get unreadOnly => _unreadOnly;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
@@ -161,7 +162,10 @@ class NotificationsProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _syncService.syncDelta(source: 'notifications_pull_refresh', force: true);
+      await _syncService.syncDelta(
+        source: 'notifications_pull_refresh',
+        force: true,
+      );
     } finally {
       _isLoading = false;
       notifyListeners();

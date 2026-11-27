@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -98,7 +98,8 @@ class _EventWizardContentState extends State<_EventWizardContent> {
   static const List<Map<String, String>> _stepsMetadataEn = [
     {
       'title': 'Event Details & Schedule',
-      'subtitle': 'Specify event title, venue, and time window with conflict prevention.',
+      'subtitle':
+          'Specify event title, venue, and time window with conflict prevention.',
     },
     {
       'title': 'Team & Capabilities',
@@ -197,25 +198,15 @@ class _EventWizardContentState extends State<_EventWizardContent> {
   Widget _buildStepContent(int currentStep) {
     switch (currentStep) {
       case 0:
-        return Step1DetailsView(
-          onSaveDraftAndExit: _safeExitToEvents,
-        );
+        return Step1DetailsView(onSaveDraftAndExit: _safeExitToEvents);
       case 1:
-        return Step2TeamView(
-          onSaveDraftAndExit: _safeExitToEvents,
-        );
+        return Step2TeamView(onSaveDraftAndExit: _safeExitToEvents);
       case 2:
-        return Step3GuestsView(
-          onSaveDraftAndExit: _safeExitToEvents,
-        );
+        return Step3GuestsView(onSaveDraftAndExit: _safeExitToEvents);
       case 3:
-        return Step4SeatingView(
-          onSaveDraftAndExit: _safeExitToEvents,
-        );
+        return Step4SeatingView(onSaveDraftAndExit: _safeExitToEvents);
       case 4:
-        return Step5ReviewView(
-          onPublished: _safeExitToEvents,
-        );
+        return Step5ReviewView(onPublished: _safeExitToEvents);
       default:
         return const SizedBox.shrink();
     }
@@ -225,11 +216,7 @@ class _EventWizardContentState extends State<_EventWizardContent> {
   Widget build(BuildContext context) {
     final prov = context.watch<EventWizardProvider>();
     if (prov.isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     final isRtl = Directionality.of(context) == TextDirection.rtl;

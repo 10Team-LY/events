@@ -1,15 +1,13 @@
 import 'package:events/src/core/widgets/app_splash_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppSplashView Widget Tests', () {
-    testWidgets('renders brand image asset, title, and progress indicator', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: AppSplashView(),
-        ),
-      );
+    testWidgets('renders brand image asset, title, and progress indicator', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: AppSplashView()));
 
       expect(find.byType(Image), findsOneWidget);
       expect(find.text('MARASEM'), findsOneWidget);

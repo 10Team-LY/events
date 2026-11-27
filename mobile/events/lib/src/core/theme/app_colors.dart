@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design-token based colors system implemented as a [ThemeExtension].
 ///
@@ -357,9 +357,17 @@ class AppColors extends ThemeExtension<AppColors> {
       accentHover: Color.lerp(accentHover, other.accentHover, t)!,
       accentContainer: Color.lerp(accentContainer, other.accentContainer, t)!,
       success: Color.lerp(success, other.success, t)!,
-      successContainer: Color.lerp(successContainer, other.successContainer, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
       warning: Color.lerp(warning, other.warning, t)!,
-      warningContainer: Color.lerp(warningContainer, other.warningContainer, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
       danger: Color.lerp(danger, other.danger, t)!,
       dangerContainer: Color.lerp(dangerContainer, other.dangerContainer, t)!,
       info: Color.lerp(info, other.info, t)!,
@@ -377,7 +385,11 @@ class AppColors extends ThemeExtension<AppColors> {
       mapPinArchived: Color.lerp(mapPinArchived, other.mapPinArchived, t)!,
       mapPinGlow: Color.lerp(mapPinGlow, other.mapPinGlow, t)!,
       skeletonBase: Color.lerp(skeletonBase, other.skeletonBase, t)!,
-      skeletonHighlight: Color.lerp(skeletonHighlight, other.skeletonHighlight, t)!,
+      skeletonHighlight: Color.lerp(
+        skeletonHighlight,
+        other.skeletonHighlight,
+        t,
+      )!,
     );
   }
 }

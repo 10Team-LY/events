@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
@@ -12,7 +12,8 @@ class TableGeneratorSheet extends StatefulWidget {
     required int startNumber,
     required String shape,
     required String zone,
-  }) onGenerate;
+  })
+  onGenerate;
 
   const TableGeneratorSheet({
     super.key,
@@ -31,7 +32,8 @@ class TableGeneratorSheet extends StatefulWidget {
       required int startNumber,
       required String shape,
       required String zone,
-    }) onGenerate,
+    })
+    onGenerate,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -154,19 +156,27 @@ class _TableGeneratorSheetState extends State<TableGeneratorSheet> {
                   children: [
                     Text(
                       isRtl ? 'عدد الطاولات' : 'Number of Tables',
-                      style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
                         IconButton(
-                          onPressed: _count > 1 ? () => setState(() => _count--) : null,
+                          onPressed: _count > 1
+                              ? () => setState(() => _count--)
+                              : null,
                           icon: const Icon(Icons.remove_circle_outline),
                           color: colors.accent,
                         ),
                         Text(
                           '$_count',
-                          style: AppTypography.headlineSm.copyWith(color: colors.textPrimary, fontWeight: FontWeight.bold),
+                          style: AppTypography.headlineSm.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         IconButton(
                           onPressed: () => setState(() => _count++),
@@ -184,19 +194,27 @@ class _TableGeneratorSheetState extends State<TableGeneratorSheet> {
                   children: [
                     Text(
                       isRtl ? 'المقاعد لكل طاولة' : 'Seats per Table',
-                      style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
                         IconButton(
-                          onPressed: _capacity > 2 ? () => setState(() => _capacity--) : null,
+                          onPressed: _capacity > 2
+                              ? () => setState(() => _capacity--)
+                              : null,
                           icon: const Icon(Icons.remove_circle_outline),
                           color: colors.accent,
                         ),
                         Text(
                           '$_capacity',
-                          style: AppTypography.headlineSm.copyWith(color: colors.textPrimary, fontWeight: FontWeight.bold),
+                          style: AppTypography.headlineSm.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         IconButton(
                           onPressed: () => setState(() => _capacity++),
@@ -222,12 +240,22 @@ class _TableGeneratorSheetState extends State<TableGeneratorSheet> {
             children: [
               Expanded(
                 child: ChoiceChip(
-                  avatar: Icon(Icons.circle_outlined, size: 18, color: _shape == 'round' ? colors.textOnAccent : colors.textPrimary),
+                  avatar: Icon(
+                    Icons.circle_outlined,
+                    size: 18,
+                    color: _shape == 'round'
+                        ? colors.textOnAccent
+                        : colors.textPrimary,
+                  ),
                   label: Text(isRtl ? 'دائرية' : 'Round'),
                   selected: _shape == 'round',
                   selectedColor: colors.accent,
                   backgroundColor: colors.surfaceRaised,
-                  labelStyle: TextStyle(color: _shape == 'round' ? colors.textOnAccent : colors.textPrimary),
+                  labelStyle: TextStyle(
+                    color: _shape == 'round'
+                        ? colors.textOnAccent
+                        : colors.textPrimary,
+                  ),
                   onSelected: (val) {
                     if (val) setState(() => _shape = 'round');
                   },
@@ -236,12 +264,22 @@ class _TableGeneratorSheetState extends State<TableGeneratorSheet> {
               const SizedBox(width: 12),
               Expanded(
                 child: ChoiceChip(
-                  avatar: Icon(Icons.crop_square_rounded, size: 18, color: _shape == 'rect' ? colors.textOnAccent : colors.textPrimary),
+                  avatar: Icon(
+                    Icons.crop_square_rounded,
+                    size: 18,
+                    color: _shape == 'rect'
+                        ? colors.textOnAccent
+                        : colors.textPrimary,
+                  ),
                   label: Text(isRtl ? 'مستطيلة' : 'Rectangular'),
                   selected: _shape == 'rect',
                   selectedColor: colors.accent,
                   backgroundColor: colors.surfaceRaised,
-                  labelStyle: TextStyle(color: _shape == 'rect' ? colors.textOnAccent : colors.textPrimary),
+                  labelStyle: TextStyle(
+                    color: _shape == 'rect'
+                        ? colors.textOnAccent
+                        : colors.textPrimary,
+                  ),
                   onSelected: (val) {
                     if (val) setState(() => _shape = 'rect');
                   },
@@ -261,11 +299,16 @@ class _TableGeneratorSheetState extends State<TableGeneratorSheet> {
             controller: _zoneCtrl,
             style: TextStyle(color: colors.textPrimary, fontSize: 14),
             decoration: InputDecoration(
-              hintText: isRtl ? 'مثال: كبار الشخصيات، العائلات، قسم أ' : 'e.g., VIP, Family, Section A',
+              hintText: isRtl
+                  ? 'مثال: كبار الشخصيات، العائلات، قسم أ'
+                  : 'e.g., VIP, Family, Section A',
               hintStyle: TextStyle(color: colors.textSecondary),
               filled: true,
               fillColor: colors.surfaceRaised,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(color: colors.border),
@@ -283,7 +326,11 @@ class _TableGeneratorSheetState extends State<TableGeneratorSheet> {
             isRtl
                 ? 'سيتم إنشاء $_count طاولة (السعة الإجمالية: ${_count * _capacity} مقعد)'
                 : 'Will create $_count tables (Total capacity: ${_count * _capacity} seats)',
-            style: TextStyle(color: colors.accent, fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: colors.accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
@@ -81,7 +81,8 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
     final syncService = context.watch<SyncService?>();
 
     final isOnline = monitor?.isOnline ?? false;
-    final isSyncing = syncService != null && syncService.status == SyncStateStatus.syncing;
+    final isSyncing =
+        syncService != null && syncService.status == SyncStateStatus.syncing;
     final state = monitor?.state ?? const ConnectivityState.initial();
 
     Color statusColor;
@@ -140,7 +141,11 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
                   color: colors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(Icons.cloud_sync_rounded, color: colors.accent, size: 24),
+                child: Icon(
+                  Icons.cloud_sync_rounded,
+                  color: colors.accent,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -207,10 +212,17 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
               children: [
                 // Last Synced Row
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
-                      Icon(Icons.history_rounded, size: 20, color: colors.textSecondary),
+                      Icon(
+                        Icons.history_rounded,
+                        size: 20,
+                        color: colors.textSecondary,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -231,13 +243,20 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
 
                 // Pending Outbox Row
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
                       Icon(
-                        _pendingOutbox > 0 ? Icons.outbox_rounded : Icons.check_rounded,
+                        _pendingOutbox > 0
+                            ? Icons.outbox_rounded
+                            : Icons.check_rounded,
                         size: 20,
-                        color: _pendingOutbox > 0 ? colors.warning : colors.success,
+                        color: _pendingOutbox > 0
+                            ? colors.warning
+                            : colors.success,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -259,10 +278,17 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
 
                 // Local Database Storage Row
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
-                      Icon(Icons.storage_rounded, size: 20, color: colors.textSecondary),
+                      Icon(
+                        Icons.storage_rounded,
+                        size: 20,
+                        color: colors.textSecondary,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -409,7 +435,11 @@ class _SyncOfflineStatusSheetState extends State<SyncOfflineStatusSheet> {
         Expanded(
           child: Text(
             value,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textPrimary),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

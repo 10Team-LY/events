@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocaleProvider extends ChangeNotifier {
@@ -9,7 +9,8 @@ class LocaleProvider extends ChangeNotifier {
 
   Locale get locale => _locale;
 
-  LocaleProvider({Locale initialLocale = defaultLocale}) : _locale = initialLocale {
+  LocaleProvider({Locale initialLocale = defaultLocale})
+    : _locale = initialLocale {
     _loadLocale();
   }
 
