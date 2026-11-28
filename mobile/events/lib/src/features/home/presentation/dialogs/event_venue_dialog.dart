@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../venues/presentation/screens/venue_form_screen.dart';
 import '../../data/models/event_summary_model.dart';
+import '../../data/models/venue_model.dart';
 
 class EventVenueDialog extends StatelessWidget {
   final EventSummaryModel event;
@@ -164,25 +168,47 @@ class EventVenueDialog extends StatelessWidget {
                     },
                   ),
                 ),
-                if (mapsUrl.isNotEmpty ||
-                    (venue?.latitude != null && venue?.longitude != null)) ...[
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: AppButton(
-                      label: 'Directions',
-                      icon: Icons.directions_rounded,
-                      onPressed: () {
-                        ExternalLauncher.openDirections(
-                          venue?.latitude,
-                          venue?.longitude,
-                          label: venueName,
-                          fallbackUrl: mapsUrl.isNotEmpty ? mapsUrl : null,
-                          context: context,
-                        );
-                      },
-                    ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: AppButton(
+                    label: 'Directions',
+                    icon: Icons.directions_rounded,
+                    onPressed: () async {
+                      VenueModel? resolved = venue;
+                      final vId = event.effectiveVenueId;
+                      if (vId != null) {
+                        try {
+                          final db = context.read<AppDatabase?>();
+                          final localVenue = await db?.getVenue(vId);
+                          if (localVenue != null) {
+                            resolved = VenueModel.fromLocal(localVenue);
+                          }
+                        } catch (_) {}
+                      }
+                      if (!context.mounted) return;
+                      await ExternalLauncher.openDirections(
+                        resolved?.latitude,
+                        resolved?.longitude,
+                        label: resolved?.name ?? venueName,
+                        address: resolved?.address ?? venueAddress,
+                        fallbackUrl: (resolved?.mapsUrl.isNotEmpty == true)
+                            ? resolved!.mapsUrl
+                            : (mapsUrl.isNotEmpty ? mapsUrl : null),
+                        onEditVenueLocation: resolved != null
+                            ? () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        VenueFormScreen(initialVenue: resolved),
+                                  ),
+                                );
+                              }
+                            : null,
+                        context: context,
+                      );
+                    },
                   ),
-                ],
+                ),
               ],
             ),
           ],

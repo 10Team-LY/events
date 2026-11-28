@@ -332,6 +332,22 @@ class StaffProvider extends ChangeNotifier {
     await loadStaff();
   }
 
+  Future<void> replaceEventStaff(
+    int eventId,
+    List<Map<String, dynamic>> staffItems,
+  ) async {
+    await _repository.replaceEventStaff(eventId, staffItems);
+    await loadStaff();
+  }
+
+  Future<({int renotifiedCount, List<int> skippedRateLimited})> renotifyEventStaff(
+    int eventId,
+    List<int> staffIds, {
+    bool readd = false,
+  }) async {
+    return _repository.renotifyEventStaff(eventId, staffIds, readd: readd);
+  }
+
   Future<StaffMemberModel> assignEvents(int staffId, List<int> eventIds) async {
     final updated = await _repository.assignEvents(staffId, eventIds);
     final idx = _staffList.indexWhere((s) => s.id == staffId);

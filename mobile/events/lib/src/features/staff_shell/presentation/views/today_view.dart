@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/live_update/live_update_listener.dart';
 import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/connectivity/connectivity_monitor.dart';
 import '../../../../core/providers/auth_provider.dart';
@@ -50,6 +51,19 @@ class _TodayViewState extends State<TodayView> {
   final TextEditingController _guestSearchController = TextEditingController();
   String _guestFilter = 'all'; // all, arrived, not_arrived, confirmed
   String _taskFilter = 'all'; // all, mine, unassigned
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final conn = context.read<ConnectivityMonitor>();
+      final sync = context.read<SyncService>();
+      if (conn.isOnline) {
+        sync.syncDelta(source: 'today_view_init');
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -175,8 +189,24 @@ class _TodayViewState extends State<TodayView> {
           _checkAndTriggerSeen(activeEvent, db);
         }
 
-        return Scaffold(
-          backgroundColor: colors.background,
+        return LiveUpdateListener(
+          scopes: const {'events', 'tasks', 'staff', 'notifications'},
+          onUpdate: (liveEvent) {
+            if (!mounted) return;
+            if (liveEvent.eventId != null &&
+                (liveEvent.type == 'event_assigned' ||
+                    capProvider.activeEventId == null)) {
+              capProvider.setActiveEventId(liveEvent.eventId);
+            }
+            AppToast.info(
+              context,
+              isRtl
+                  ? 'تم تحديث بيانات الفعاليات'
+                  : 'Assigned events updated',
+            );
+          },
+          child: Scaffold(
+            backgroundColor: colors.background,
           appBar: AppBar(
             backgroundColor: colors.surface,
             elevation: 0,
@@ -331,6 +361,17 @@ class _TodayViewState extends State<TodayView> {
                       description: isRtl
                           ? 'سيقوم المنظم بإسنادك إلى الفعاليات القادمة عند بدء الورديات.'
                           : 'Your organizer will assign you to upcoming events once shifts are created.',
+                      actionLabel: isRtl ? 'تحديث' : 'Refresh',
+                      onAction: () {
+                        if (connMonitor.isOnline) {
+                          syncService.syncDelta(
+                            source: 'today_empty_refresh',
+                            force: true,
+                          );
+                        } else {
+                          AppToast.noInternet(context);
+                        }
+                      },
                     ),
                   )
                 else ...[
@@ -382,6 +423,7 @@ class _TodayViewState extends State<TodayView> {
                 ],
               ],
             ),
+          ),
           ),
         );
       },
@@ -592,6 +634,7 @@ class _TodayViewState extends State<TodayView> {
                             v.latitude,
                             v.longitude,
                             label: v.name,
+                            address: v.address,
                             fallbackUrl: v.mapsUrl,
                             context: context,
                           );
@@ -603,6 +646,7 @@ class _TodayViewState extends State<TodayView> {
                           null,
                           null,
                           label: event.venueName,
+                          address: event.venueAddress,
                           context: context,
                         );
                       }

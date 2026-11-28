@@ -128,6 +128,13 @@ class ExternalLauncher {
     return Uri.parse('whatsapp://send?text=$encodedText');
   }
 
+  /// Builds a Google Maps search URI from venue name and/or address.
+  static Uri googleSearchUri(String query) {
+    return Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query.trim())}',
+    );
+  }
+
   /// Builds a Google Maps driving directions URI from coordinates.
   static Uri googleDirectionsUri(double lat, double lng, {String? placeId}) {
     if (placeId != null && placeId.isNotEmpty) {
@@ -346,28 +353,60 @@ class ExternalLauncher {
   /// Opens turn-by-turn directions to [lat], [lng].
   ///
   /// Fallback Chain:
-  /// 1. Google Maps driving directions HTTPS URL with LaunchMode.externalApplication
-  /// 2. Standard `geo:` intent URI
-  /// 3. Apple Maps (on iOS)
-  /// 4. Copy directions link to clipboard on complete platform failure
+  /// 1. Valid coordinates (`lat`, `lng`, non-zero): Google Maps driving -> `geo:` intent -> Apple Maps -> copy link
+  /// 2. `fallbackUrl` (`maps_url`)
+  /// 3. Google Maps search by [label] + [address]
+  /// 4. Actionable "Add venue location" toast with optional [onEditVenueLocation] shortcut
   static Future<LaunchResult> openDirections(
     double? lat,
     double? lng, {
     String? placeId,
     String? label,
+    String? address,
     String? fallbackUrl,
+    VoidCallback? onEditVenueLocation,
     BuildContext? context,
   }) async {
-    // If coordinates are missing, attempt fallbackUrl
-    if (lat == null || lng == null) {
+    final hasValidCoords =
+        lat != null && lng != null && !(lat == 0.0 && lng == 0.0);
+
+    // If coordinates are missing, try maps_url -> name+address search -> actionable toast
+    if (!hasValidCoords) {
       if (fallbackUrl != null && fallbackUrl.trim().isNotEmpty) {
         return openUrl(fallbackUrl, context: context);
       }
-      _log('openDirections: missing coordinates and empty fallbackUrl');
+
+      final searchParts = <String>[
+        if (label != null && label.trim().isNotEmpty) label.trim(),
+        if (address != null && address.trim().isNotEmpty) address.trim(),
+      ];
+      if (searchParts.isNotEmpty) {
+        final searchUri = googleSearchUri(searchParts.join(', '));
+        try {
+          _log('openDirections: attempting name/address search: $searchUri');
+          final launched = await _delegate.launch(
+            searchUri,
+            mode: LaunchMode.externalApplication,
+          );
+          _log('openDirections: search launch result: $launched');
+          if (launched) return LaunchResult.fallbackBrowser;
+        } catch (e) {
+          _log('openDirections: search launch threw: $e');
+        }
+      }
+
+      _log('openDirections: missing coordinates, fallbackUrl, and search query');
       if (context != null && context.mounted) {
+        final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
         AppToast.warning(
           context,
-          'Directions link is unavailable for this venue.',
+          isAr
+              ? 'أضف موقع القاعة لفتح الاتجاهات.'
+              : 'Add venue location to open directions.',
+          actionLabel: onEditVenueLocation != null
+              ? (isAr ? 'إضافة موقع' : 'Add location')
+              : null,
+          onAction: onEditVenueLocation,
         );
       }
       return LaunchResult.failed;

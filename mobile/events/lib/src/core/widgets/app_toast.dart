@@ -33,12 +33,21 @@ class AppToast {
     );
   }
 
-  static void warning(BuildContext context, String message) {
+  static void warning(
+    BuildContext context,
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
     show(
       context: context,
       message: message,
       variant: ToastVariant.warning,
-      duration: const Duration(seconds: 4),
+      duration: actionLabel != null
+          ? const Duration(seconds: 6)
+          : const Duration(seconds: 4),
+      actionLabel: actionLabel,
+      onAction: onAction,
     );
   }
 
@@ -105,6 +114,8 @@ class AppToast {
     required String message,
     required ToastVariant variant,
     Duration duration = const Duration(seconds: 3),
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     // Dismiss any existing toast immediately
     dismiss();
@@ -137,6 +148,8 @@ class AppToast {
         title: title,
         message: message,
         variant: variant,
+        actionLabel: actionLabel,
+        onAction: onAction,
         onDismiss: dismiss,
       ),
     );
@@ -162,12 +175,16 @@ class _ToastOverlayWidget extends StatefulWidget {
   final String title;
   final String message;
   final ToastVariant variant;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDismiss;
 
   const _ToastOverlayWidget({
     required this.title,
     required this.message,
     required this.variant,
+    this.actionLabel,
+    this.onAction,
     required this.onDismiss,
   });
 
@@ -323,7 +340,33 @@ class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    if (widget.actionLabel != null &&
+                        widget.onAction != null) ...[
+                      const SizedBox(width: 6),
+                      TextButton(
+                        onPressed: () {
+                          final cb = widget.onAction!;
+                          widget.onDismiss();
+                          cb();
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: accentColor,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: Text(
+                          widget.actionLabel!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: 4),
 
                     // Close Button
                     InkWell(

@@ -213,6 +213,56 @@ void main() {
       expect(fakeDelegate.launchedUris.first.host, equals('www.google.com'));
     });
 
+    test('googleSearchUri encodes venue name and address cleanly', () {
+      final uri = ExternalLauncher.googleSearchUri('Grand Hall, Riyadh');
+      expect(uri.host, equals('www.google.com'));
+      expect(uri.path, equals('/maps/search/'));
+      expect(uri.queryParameters['api'], equals('1'));
+      expect(uri.queryParameters['query'], equals('Grand Hall, Riyadh'));
+    });
+
+    test('openDirections treats (0,0) as missing and falls back to maps_url', () async {
+      final result = await ExternalLauncher.openDirections(
+        0.0,
+        0.0,
+        fallbackUrl: 'https://maps.app.goo.gl/TestPin',
+        label: 'Royal Hall',
+      );
+      expect(result, equals(LaunchResult.opened));
+      expect(
+        fakeDelegate.launchedUris.first.toString(),
+        equals('https://maps.app.goo.gl/TestPin'),
+      );
+    });
+
+    test('openDirections falls back to Google search when coords and maps_url missing', () async {
+      final result = await ExternalLauncher.openDirections(
+        null,
+        null,
+        label: 'Grand Ballroom',
+        address: 'King Fahd Rd, Riyadh',
+      );
+      expect(result, equals(LaunchResult.fallbackBrowser));
+      final launched = fakeDelegate.launchedUris.first;
+      expect(launched.path, equals('/maps/search/'));
+      expect(launched.queryParameters['query'], equals('Grand Ballroom, King Fahd Rd, Riyadh'));
+    });
+
+    test('openDirections returns failed when location is completely empty', () async {
+      var callbackInvoked = false;
+      final result = await ExternalLauncher.openDirections(
+        null,
+        null,
+        label: '   ',
+        address: '',
+        fallbackUrl: '',
+        onEditVenueLocation: () => callbackInvoked = true,
+      );
+      expect(result, equals(LaunchResult.failed));
+      expect(fakeDelegate.launchedUris, isEmpty);
+      expect(callbackInvoked, isFalse);
+    });
+
     test('openDirections falls back to clipboard on total launch failure', () async {
       fakeDelegate.shouldFailAllLaunches = true;
       final result = await ExternalLauncher.openDirections(24.7136, 46.6753);

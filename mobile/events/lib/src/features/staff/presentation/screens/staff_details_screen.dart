@@ -70,9 +70,65 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
     final db = context.read<AppDatabase?>();
     if (db != null) {
       final local = await db.getStaffMember(widget.staffId);
+      final localEvents = await db.getEvents();
+      final localAssignments = (await db.getMyAssignments())
+          .where((a) => a.staffId == widget.staffId && a.responseStatus != 'declined')
+          .toList();
+      final eventsById = <int, LocalEvent>{for (final e in localEvents) e.id: e};
+
+      StaffMemberModel enrichFromLocal(LocalStaff s) {
+        final model = StaffMemberModel.fromLocal(s);
+        final assignedEventIds = <int>{
+          ...model.assignedEventIds,
+          ...localAssignments.map((a) => a.eventId),
+        };
+        final enrichedEvents = assignedEventIds.map((id) {
+          final ev = eventsById[id];
+          if (ev != null) {
+            return StaffAssignedEventModel(
+              id: ev.id,
+              title: ev.title,
+              date: ev.date,
+              status: ev.status,
+              venueName: ev.venueName,
+            );
+          }
+          return StaffAssignedEventModel(id: id, title: 'Event #$id');
+        }).toList();
+        return model.copyWith(
+          assignedEvents: enrichedEvents,
+          assignedEventsCount: enrichedEvents.length,
+        );
+      }
+
       if (local != null && mounted) {
         setState(() {
-          _staff = StaffMemberModel.fromLocal(local);
+          _staff = enrichFromLocal(local);
+          _isLoading = false;
+        });
+      } else if (localAssignments.isNotEmpty && mounted) {
+        final firstAssign = localAssignments.first;
+        final enrichedEvents = localAssignments.map((a) {
+          final ev = eventsById[a.eventId];
+          return StaffAssignedEventModel(
+            id: a.eventId,
+            title: ev?.title ?? 'Event #${a.eventId}',
+            date: ev?.date,
+            status: ev?.status ?? 'upcoming',
+            venueName: ev?.venueName ?? '',
+          );
+        }).toList();
+        setState(() {
+          _staff = StaffMemberModel(
+            id: widget.staffId,
+            fullName: firstAssign.staffName.isNotEmpty
+                ? firstAssign.staffName
+                : 'Staff #${widget.staffId}',
+            phoneNumber: firstAssign.staffPhone,
+            defaultRole: firstAssign.role,
+            assignedEventsCount: enrichedEvents.length,
+            assignedEvents: enrichedEvents,
+          );
           _isLoading = false;
         });
       }
@@ -80,12 +136,13 @@ class _StaffDetailsScreenState extends State<StaffDetailsScreen> {
       _staffSub ??= db.watchStaffMember(widget.staffId).listen((localStaff) {
         if (localStaff != null && mounted) {
           setState(() {
-            _staff = StaffMemberModel.fromLocal(localStaff);
+            _staff = enrichFromLocal(localStaff);
             _isLoading = false;
           });
         }
       });
-      return;
+
+      if (_staff != null) return;
     }
 
     try {

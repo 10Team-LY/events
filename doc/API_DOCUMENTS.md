@@ -786,23 +786,31 @@ Provides Local-First, mutation envelope-compliant endpoints for the staff assign
 - **Error Response (409 Conflict):**
   `{"code": "assignment_already_replaced", "detail": "You have already been replaced by another staff member for this event."}`
 
-#### 2.1.5.4 Bulk Staff Re-notify (`POST /api/events/events/{id}/staff/renotify/`)
+#### 2.1.5.4 Bulk Staff Re-notify / Re-add (`POST /api/events/events/{id}/staff/renotify/`)
 - **Endpoint:** `POST /api/events/events/{id}/staff/renotify/`
 - **Auth:** Organizer / Owner / Supervisor
-- **Description:** Resends `event_assigned` push and in-app notifications to selected staff or all active staff. Throttled to 1 request per 5 minutes per event.
-- **Request Body (optional):**
+- **Description:** Resends high-priority `event_assigned` push and in-app notifications to selected staff (`staff_ids`). When `"readd": true` is passed (or an assignment is currently `declined`), it also resets `response_status` back to `accepted`, clears decline fields, bypasses the 5-minute notification throttle, and records `events`, `event_staff`, `venues`, `tables`, `event_guests`, and `tasks` in `ChangeLog` so the staff app restores the event on the next delta sync.
+- **Request Body:**
   ```json
   {
-    "staff_ids": [4, 7]
+    "staff_ids": [4, 7],
+    "readd": true
   }
   ```
-- **Response (200 OK):**
+- **Response (200 OK):** Standard mutation envelope containing re-notify counts, `changes.event_staff` (updated `notified_at`), and backward-compatible top-level keys (`renotified_count`, `renotified_staff_ids`, `skipped_rate_limited`):
   ```json
   {
+    "renotified_count": 2,
+    "renotified_staff_ids": [4, 7],
+    "skipped_rate_limited": [],
     "data": {
-      "notified_count": 2,
-      "detail": "Notifications enqueued for 2 staff members"
-    }
+      "renotified_count": 2,
+      "renotified_staff_ids": [4, 7],
+      "skipped_rate_limited": []
+    },
+    "changes": { "event_staff": [...] },
+    "deleted": {},
+    "cursor": 1058
   }
   ```
 - **Error Response (429 Too Many Requests):**
@@ -1117,7 +1125,7 @@ Provides Local-First, mutation envelope-compliant endpoints for the staff assign
 #### 2.4.2 Confirm Attendance
 - **Endpoint:** `POST /api/events/rsvp/{qr_token}/confirm/`
 - **Auth:** Public (`AllowAny`)
-- **Description:** Invoked when guest clicks "Confirm RSVP" on the invitation page.
+- **Description:** Invoked when guest clicks "Confirm RSVP" on the invitation page. Runs inside `transaction.atomic()` with `select_for_update()`, increments `guest.version`, and atomically writes an `event_guests` upsert + cascaded parent `events` `ChangeLog` record so organizer sync clients receive updated `guest_summary` counts.
 - **Response (200 OK):**
   ```json
   {
@@ -1343,12 +1351,13 @@ Provides Local-First, mutation envelope-compliant endpoints for the staff assign
     "staff_ids": [42, 45]
   }
   ```
-- **Response (200 OK):**
+- **Response (200 OK):** Standard mutation envelope containing updated `data`, `changes` (`events`, `staff`, `event_staff`), `deleted` (`event_staff` IDs for removed assignments), and `cursor`:
   ```json
   {
-    "detail": "Staff assigned successfully.",
-    "event_id": 1,
-    "assigned_staff_ids": [42, 45]
+    "data": { "detail": "Staff assigned successfully.", "event_id": 1, "assigned_staff_ids": [42, 45] },
+    "changes": { "events": [...], "staff": [...], "event_staff": [...] },
+    "deleted": { "event_staff": [] },
+    "cursor": 1057
   }
   ```
 
@@ -1983,6 +1992,9 @@ Venues created or retrieved via `/api/events/venues/` now enforce mandatory coor
         "is_active": true,
         "status": "upcoming",
         "guest_summary": {
+          "total_people": 65,
+          "invited_count": 65,
+          "confirmed_total": 42,
           "total_guests": 50,
           "confirmed": 35,
           "declined": 5,
@@ -1991,6 +2003,32 @@ Venues created or retrieved via `/api/events/venues/` now enforce mandatory coor
           "expected_guests": 150,
           "confirmed_people": 42
         },
+        "version": 1,
+        "updated_at": "2026-11-06T13:00:00Z"
+      }
+    ],
+    "event_staff": [
+      {
+        "id": 12,
+        "event": 1,
+        "staff": 42,
+        "staff_name": "Sarah Staff",
+        "staff_phone": "+966501112233",
+        "role": "gate_scanner",
+        "capabilities": ["scan_tickets"],
+        "gate_name": "Gate A",
+        "shift_start": null,
+        "shift_end": null,
+        "instructions": "",
+        "response_status": "accepted",
+        "accepted_at": "2026-11-06T13:00:00Z",
+        "responded_at": null,
+        "declined_at": null,
+        "decline_reason_code": null,
+        "decline_note": "",
+        "notified_at": null,
+        "seen_at": null,
+        "replaced_by": null,
         "version": 1,
         "updated_at": "2026-11-06T13:00:00Z"
       }
@@ -2266,7 +2304,7 @@ For 100% backward compatibility, top-level attributes of `data` (e.g. `id`, `tit
     "event_ids": [1, 2, 4]
   }
   ```
-- **Response (200 OK):** Serialized staff record with updated `assigned_events`.
+- **Response (200 OK):** Standard mutation envelope containing updated staff `data` (`assigned_events`) plus `changes` (`staff`, `events`, `event_staff`), `deleted.event_staff`, and `cursor`.
 
 #### 7.2.9 Delete Staff Member (`DELETE /api/accounts/staff/{id}/`)
 - **Protection Rule:** If the staff member has previous check-in records (`CheckInLog`), event activity, or has already logged in, returns `409 Conflict`:
@@ -2725,9 +2763,9 @@ All endpoints in this section require `role: "admin"` on the public platform dom
     ]
     ```
 - **Replace Event Staff:** `PUT /api/events/events/{id}/staff/`
-  - **Auth:** Organizer / Owner / Admin
+  - **Auth:** Organizer / Owner / Admin / Event Supervisor
   - **Request Body:** List of staff assignment objects (`staff_id`, `role`, `capabilities`, `gate_name`, `instructions`).
-  - **Response (200 OK):** Mutation envelope containing updated event, `EventStaff` rows, and double-booking warnings if any.
+  - **Response (200 OK):** Full mutation envelope (`data`, `changes.events`, `changes.staff`, `changes.event_staff` with `accepted_at` populated, `deleted.event_staff` for removed assignments, `cursor`) plus `warnings` for double-booking conflicts. All changes are recorded atomically in `ChangeLog`.
 
 ### 9.4 Tables & Seating Management
 - **Generate Tables:** `POST /api/events/events/{id}/generate-tables/`

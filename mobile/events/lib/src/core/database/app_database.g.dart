@@ -7399,6 +7399,17 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _acceptedAtMeta = const VerificationMeta(
+    'acceptedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acceptedAt = GeneratedColumn<DateTime>(
+    'accepted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _staffNameMeta = const VerificationMeta(
     'staffName',
   );
@@ -7475,6 +7486,7 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
     respondedAt,
     notifiedAt,
     seenAt,
+    acceptedAt,
     staffName,
     staffPhone,
     replacedById,
@@ -7610,6 +7622,12 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
         seenAt.isAcceptableOrUnknown(data['seen_at']!, _seenAtMeta),
       );
     }
+    if (data.containsKey('accepted_at')) {
+      context.handle(
+        _acceptedAtMeta,
+        acceptedAt.isAcceptableOrUnknown(data['accepted_at']!, _acceptedAtMeta),
+      );
+    }
     if (data.containsKey('staff_name')) {
       context.handle(
         _staffNameMeta,
@@ -7716,6 +7734,10 @@ class $MyEventAssignmentsTableTable extends MyEventAssignmentsTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}seen_at'],
       ),
+      acceptedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}accepted_at'],
+      ),
       staffName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}staff_name'],
@@ -7763,6 +7785,7 @@ class LocalEventAssignment extends DataClass
   final DateTime? respondedAt;
   final DateTime? notifiedAt;
   final DateTime? seenAt;
+  final DateTime? acceptedAt;
   final String staffName;
   final String staffPhone;
   final int? replacedById;
@@ -7785,6 +7808,7 @@ class LocalEventAssignment extends DataClass
     this.respondedAt,
     this.notifiedAt,
     this.seenAt,
+    this.acceptedAt,
     required this.staffName,
     required this.staffPhone,
     this.replacedById,
@@ -7825,6 +7849,9 @@ class LocalEventAssignment extends DataClass
     }
     if (!nullToAbsent || seenAt != null) {
       map['seen_at'] = Variable<DateTime>(seenAt);
+    }
+    if (!nullToAbsent || acceptedAt != null) {
+      map['accepted_at'] = Variable<DateTime>(acceptedAt);
     }
     map['staff_name'] = Variable<String>(staffName);
     map['staff_phone'] = Variable<String>(staffPhone);
@@ -7872,6 +7899,9 @@ class LocalEventAssignment extends DataClass
       seenAt: seenAt == null && nullToAbsent
           ? const Value.absent()
           : Value(seenAt),
+      acceptedAt: acceptedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acceptedAt),
       staffName: Value(staffName),
       staffPhone: Value(staffPhone),
       replacedById: replacedById == null && nullToAbsent
@@ -7908,6 +7938,7 @@ class LocalEventAssignment extends DataClass
       respondedAt: serializer.fromJson<DateTime?>(json['respondedAt']),
       notifiedAt: serializer.fromJson<DateTime?>(json['notifiedAt']),
       seenAt: serializer.fromJson<DateTime?>(json['seenAt']),
+      acceptedAt: serializer.fromJson<DateTime?>(json['acceptedAt']),
       staffName: serializer.fromJson<String>(json['staffName']),
       staffPhone: serializer.fromJson<String>(json['staffPhone']),
       replacedById: serializer.fromJson<int?>(json['replacedById']),
@@ -7935,6 +7966,7 @@ class LocalEventAssignment extends DataClass
       'respondedAt': serializer.toJson<DateTime?>(respondedAt),
       'notifiedAt': serializer.toJson<DateTime?>(notifiedAt),
       'seenAt': serializer.toJson<DateTime?>(seenAt),
+      'acceptedAt': serializer.toJson<DateTime?>(acceptedAt),
       'staffName': serializer.toJson<String>(staffName),
       'staffPhone': serializer.toJson<String>(staffPhone),
       'replacedById': serializer.toJson<int?>(replacedById),
@@ -7960,6 +7992,7 @@ class LocalEventAssignment extends DataClass
     Value<DateTime?> respondedAt = const Value.absent(),
     Value<DateTime?> notifiedAt = const Value.absent(),
     Value<DateTime?> seenAt = const Value.absent(),
+    Value<DateTime?> acceptedAt = const Value.absent(),
     String? staffName,
     String? staffPhone,
     Value<int?> replacedById = const Value.absent(),
@@ -7984,6 +8017,7 @@ class LocalEventAssignment extends DataClass
     respondedAt: respondedAt.present ? respondedAt.value : this.respondedAt,
     notifiedAt: notifiedAt.present ? notifiedAt.value : this.notifiedAt,
     seenAt: seenAt.present ? seenAt.value : this.seenAt,
+    acceptedAt: acceptedAt.present ? acceptedAt.value : this.acceptedAt,
     staffName: staffName ?? this.staffName,
     staffPhone: staffPhone ?? this.staffPhone,
     replacedById: replacedById.present ? replacedById.value : this.replacedById,
@@ -8028,6 +8062,9 @@ class LocalEventAssignment extends DataClass
           ? data.notifiedAt.value
           : this.notifiedAt,
       seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
+      acceptedAt: data.acceptedAt.present
+          ? data.acceptedAt.value
+          : this.acceptedAt,
       staffName: data.staffName.present ? data.staffName.value : this.staffName,
       staffPhone: data.staffPhone.present
           ? data.staffPhone.value
@@ -8059,6 +8096,7 @@ class LocalEventAssignment extends DataClass
           ..write('respondedAt: $respondedAt, ')
           ..write('notifiedAt: $notifiedAt, ')
           ..write('seenAt: $seenAt, ')
+          ..write('acceptedAt: $acceptedAt, ')
           ..write('staffName: $staffName, ')
           ..write('staffPhone: $staffPhone, ')
           ..write('replacedById: $replacedById, ')
@@ -8086,6 +8124,7 @@ class LocalEventAssignment extends DataClass
     respondedAt,
     notifiedAt,
     seenAt,
+    acceptedAt,
     staffName,
     staffPhone,
     replacedById,
@@ -8112,6 +8151,7 @@ class LocalEventAssignment extends DataClass
           other.respondedAt == this.respondedAt &&
           other.notifiedAt == this.notifiedAt &&
           other.seenAt == this.seenAt &&
+          other.acceptedAt == this.acceptedAt &&
           other.staffName == this.staffName &&
           other.staffPhone == this.staffPhone &&
           other.replacedById == this.replacedById &&
@@ -8137,6 +8177,7 @@ class MyEventAssignmentsTableCompanion
   final Value<DateTime?> respondedAt;
   final Value<DateTime?> notifiedAt;
   final Value<DateTime?> seenAt;
+  final Value<DateTime?> acceptedAt;
   final Value<String> staffName;
   final Value<String> staffPhone;
   final Value<int?> replacedById;
@@ -8159,6 +8200,7 @@ class MyEventAssignmentsTableCompanion
     this.respondedAt = const Value.absent(),
     this.notifiedAt = const Value.absent(),
     this.seenAt = const Value.absent(),
+    this.acceptedAt = const Value.absent(),
     this.staffName = const Value.absent(),
     this.staffPhone = const Value.absent(),
     this.replacedById = const Value.absent(),
@@ -8182,6 +8224,7 @@ class MyEventAssignmentsTableCompanion
     this.respondedAt = const Value.absent(),
     this.notifiedAt = const Value.absent(),
     this.seenAt = const Value.absent(),
+    this.acceptedAt = const Value.absent(),
     this.staffName = const Value.absent(),
     this.staffPhone = const Value.absent(),
     this.replacedById = const Value.absent(),
@@ -8207,6 +8250,7 @@ class MyEventAssignmentsTableCompanion
     Expression<DateTime>? respondedAt,
     Expression<DateTime>? notifiedAt,
     Expression<DateTime>? seenAt,
+    Expression<DateTime>? acceptedAt,
     Expression<String>? staffName,
     Expression<String>? staffPhone,
     Expression<int>? replacedById,
@@ -8230,6 +8274,7 @@ class MyEventAssignmentsTableCompanion
       if (respondedAt != null) 'responded_at': respondedAt,
       if (notifiedAt != null) 'notified_at': notifiedAt,
       if (seenAt != null) 'seen_at': seenAt,
+      if (acceptedAt != null) 'accepted_at': acceptedAt,
       if (staffName != null) 'staff_name': staffName,
       if (staffPhone != null) 'staff_phone': staffPhone,
       if (replacedById != null) 'replaced_by_id': replacedById,
@@ -8255,6 +8300,7 @@ class MyEventAssignmentsTableCompanion
     Value<DateTime?>? respondedAt,
     Value<DateTime?>? notifiedAt,
     Value<DateTime?>? seenAt,
+    Value<DateTime?>? acceptedAt,
     Value<String>? staffName,
     Value<String>? staffPhone,
     Value<int?>? replacedById,
@@ -8278,6 +8324,7 @@ class MyEventAssignmentsTableCompanion
       respondedAt: respondedAt ?? this.respondedAt,
       notifiedAt: notifiedAt ?? this.notifiedAt,
       seenAt: seenAt ?? this.seenAt,
+      acceptedAt: acceptedAt ?? this.acceptedAt,
       staffName: staffName ?? this.staffName,
       staffPhone: staffPhone ?? this.staffPhone,
       replacedById: replacedById ?? this.replacedById,
@@ -8337,6 +8384,9 @@ class MyEventAssignmentsTableCompanion
     if (seenAt.present) {
       map['seen_at'] = Variable<DateTime>(seenAt.value);
     }
+    if (acceptedAt.present) {
+      map['accepted_at'] = Variable<DateTime>(acceptedAt.value);
+    }
     if (staffName.present) {
       map['staff_name'] = Variable<String>(staffName.value);
     }
@@ -8374,6 +8424,7 @@ class MyEventAssignmentsTableCompanion
           ..write('respondedAt: $respondedAt, ')
           ..write('notifiedAt: $notifiedAt, ')
           ..write('seenAt: $seenAt, ')
+          ..write('acceptedAt: $acceptedAt, ')
           ..write('staffName: $staffName, ')
           ..write('staffPhone: $staffPhone, ')
           ..write('replacedById: $replacedById, ')
@@ -15505,6 +15556,7 @@ typedef $$MyEventAssignmentsTableTableCreateCompanionBuilder =
       Value<DateTime?> respondedAt,
       Value<DateTime?> notifiedAt,
       Value<DateTime?> seenAt,
+      Value<DateTime?> acceptedAt,
       Value<String> staffName,
       Value<String> staffPhone,
       Value<int?> replacedById,
@@ -15529,6 +15581,7 @@ typedef $$MyEventAssignmentsTableTableUpdateCompanionBuilder =
       Value<DateTime?> respondedAt,
       Value<DateTime?> notifiedAt,
       Value<DateTime?> seenAt,
+      Value<DateTime?> acceptedAt,
       Value<String> staffName,
       Value<String> staffPhone,
       Value<int?> replacedById,
@@ -15622,6 +15675,11 @@ class $$MyEventAssignmentsTableTableFilterComposer
 
   ColumnFilters<DateTime> get seenAt => $composableBuilder(
     column: $table.seenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15740,6 +15798,11 @@ class $$MyEventAssignmentsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get staffName => $composableBuilder(
     column: $table.staffName,
     builder: (column) => ColumnOrderings(column),
@@ -15841,6 +15904,11 @@ class $$MyEventAssignmentsTableTableAnnotationComposer
   GeneratedColumn<DateTime> get seenAt =>
       $composableBuilder(column: $table.seenAt, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get staffName =>
       $composableBuilder(column: $table.staffName, builder: (column) => column);
 
@@ -15923,6 +15991,7 @@ class $$MyEventAssignmentsTableTableTableManager
                 Value<DateTime?> respondedAt = const Value.absent(),
                 Value<DateTime?> notifiedAt = const Value.absent(),
                 Value<DateTime?> seenAt = const Value.absent(),
+                Value<DateTime?> acceptedAt = const Value.absent(),
                 Value<String> staffName = const Value.absent(),
                 Value<String> staffPhone = const Value.absent(),
                 Value<int?> replacedById = const Value.absent(),
@@ -15945,6 +16014,7 @@ class $$MyEventAssignmentsTableTableTableManager
                 respondedAt: respondedAt,
                 notifiedAt: notifiedAt,
                 seenAt: seenAt,
+                acceptedAt: acceptedAt,
                 staffName: staffName,
                 staffPhone: staffPhone,
                 replacedById: replacedById,
@@ -15969,6 +16039,7 @@ class $$MyEventAssignmentsTableTableTableManager
                 Value<DateTime?> respondedAt = const Value.absent(),
                 Value<DateTime?> notifiedAt = const Value.absent(),
                 Value<DateTime?> seenAt = const Value.absent(),
+                Value<DateTime?> acceptedAt = const Value.absent(),
                 Value<String> staffName = const Value.absent(),
                 Value<String> staffPhone = const Value.absent(),
                 Value<int?> replacedById = const Value.absent(),
@@ -15991,6 +16062,7 @@ class $$MyEventAssignmentsTableTableTableManager
                 respondedAt: respondedAt,
                 notifiedAt: notifiedAt,
                 seenAt: seenAt,
+                acceptedAt: acceptedAt,
                 staffName: staffName,
                 staffPhone: staffPhone,
                 replacedById: replacedById,

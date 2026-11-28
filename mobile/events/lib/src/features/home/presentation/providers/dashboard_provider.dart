@@ -74,8 +74,11 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void _rebuildDashboardFromLocal() {
-    _events = _rawLocalEvents.map((e) => EventSummaryModel.fromLocal(e)).toList();
     _venues = _rawLocalVenues.map((v) => VenueModel.fromLocal(v)).toList();
+    final venueById = <int, VenueModel>{for (final v in _venues) v.id: v};
+    _events = _rawLocalEvents
+        .map((e) => EventSummaryModel.fromLocal(e, e.venueId != null ? venueById[e.venueId!] : null))
+        .toList();
 
     if (_events.isEmpty) {
       _selectedEvent = null;

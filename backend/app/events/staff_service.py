@@ -108,10 +108,12 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
     Replaces all staff assignments for an event atomically.
     Validates tenant ownership, active status, and capability names.
     Supports replaced_staff_id linking for declined staff replacements.
-    Returns (new_instances, affected_staff, conflict_warnings).
+    Returns (new_instances, replaced_instances, deleted_assignment_ids, affected_staff, warnings).
     """
     warnings = []
     new_instances = []
+    replaced_instances = []
+    deleted_assignment_ids = []
     new_staff_users = []
 
     event_start = event.date
@@ -177,6 +179,7 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
                 replaced_es.replaced_by = staff
                 replaced_es.version = (replaced_es.version or 1) + 1
                 replaced_es.save(update_fields=['replaced_by', 'version', 'updated_at'])
+                replaced_instances.append(replaced_es)
 
             if staff.id in old_assignments:
                 es = old_assignments[staff.id]
@@ -200,6 +203,7 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
                     instructions=instructions,
                     source=EventStaff.Source.MANUAL,
                     response_status=EventStaff.ResponseStatus.ACCEPTED,
+                    accepted_at=timezone.now(),
                 )
             new_instances.append(es)
 
@@ -211,6 +215,7 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
                 # Keep declined row with replaced_by reference
                 pass
             else:
+                deleted_assignment_ids.append(rem_es.id)
                 rem_es.delete()
 
         event.version = (event.version or 1) + 1
@@ -220,4 +225,4 @@ def replace_event_staff_atomically(event: Event, staff_items: list, user):
         affected_staff_ids = old_staff_ids.union(s.id for s in new_staff_users)
         affected_staff = list(UserModel.objects.filter(id__in=affected_staff_ids, role=UserModel.Role.STAFF))
 
-    return new_instances, affected_staff, warnings
+    return new_instances, replaced_instances, deleted_assignment_ids, affected_staff, warnings

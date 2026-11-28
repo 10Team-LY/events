@@ -5,6 +5,7 @@ import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/utils/arabic_text_utils.dart';
 import '../../../home/data/models/event_summary_model.dart';
+import '../../../home/data/models/venue_model.dart';
 import '../../data/repositories/events_repository.dart';
 
 enum EventsLoadingState { initial, loading, loadingMore, success, error, empty }
@@ -16,8 +17,10 @@ class EventsProvider extends ChangeNotifier {
 
   StreamSubscription? _eventsSub;
   StreamSubscription? _draftsSub;
+  StreamSubscription? _venuesSub;
   List<LocalEvent> _rawLocalEvents = [];
   List<LocalEventDraft> _rawLocalDrafts = [];
+  List<LocalVenue> _rawLocalVenues = [];
 
   EventsLoadingState _state = EventsLoadingState.initial;
   EventsLoadingState get state => _state;
@@ -66,10 +69,19 @@ class EventsProvider extends ChangeNotifier {
       _rawLocalDrafts = localDrafts;
       _applyLocalFilter();
     });
+    _venuesSub = _db.watchVenues().listen((localVenues) {
+      _rawLocalVenues = localVenues;
+      _applyLocalFilter();
+    });
   }
 
   void _applyLocalFilter() {
-    final allEvents = _rawLocalEvents.map((e) => EventSummaryModel.fromLocal(e)).toList();
+    final venueById = <int, VenueModel>{
+      for (final v in _rawLocalVenues) v.id: VenueModel.fromLocal(v),
+    };
+    final allEvents = _rawLocalEvents
+        .map((e) => EventSummaryModel.fromLocal(e, e.venueId != null ? venueById[e.venueId!] : null))
+        .toList();
     final allDrafts = _rawLocalDrafts.map((d) => EventSummaryModel.fromLocalDraft(d)).toList();
 
     var filtered = allEvents;
@@ -310,6 +322,7 @@ class EventsProvider extends ChangeNotifier {
   void dispose() {
     _eventsSub?.cancel();
     _draftsSub?.cancel();
+    _venuesSub?.cancel();
     _searchDebounce?.cancel();
     super.dispose();
   }

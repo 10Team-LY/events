@@ -91,7 +91,9 @@ class _VenueDetailsSheetState extends State<VenueDetailsSheet> {
       lat,
       lng,
       label: widget.venue.name,
-      fallbackUrl: urlString,
+      address: widget.venue.address,
+      fallbackUrl: urlString ?? widget.venue.mapsUrl,
+      onEditVenueLocation: widget.onEdit,
       context: context,
     );
   }

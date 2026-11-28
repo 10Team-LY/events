@@ -71,21 +71,27 @@ def assign_staff_to_events(staff_user: User, event_ids: List[int]):
         existing_assignments = {es.event_id: es for es in EventStaff.objects.filter(staff=staff_user)}
         target_event_ids = {e.id for e in events}
         to_remove = set(existing_assignments.keys()) - target_event_ids
+        deleted_es_ids = [existing_assignments[eid].id for eid in to_remove]
         if to_remove:
             EventStaff.objects.filter(staff=staff_user, event_id__in=to_remove).delete()
 
         role = getattr(staff_user, 'default_role', 'gate_scanner') or 'gate_scanner'
+        upserted_es = []
+        now = timezone.now()
         for ev in events:
             if ev.id not in existing_assignments:
-                EventStaff.objects.create(
+                es = EventStaff.objects.create(
                     event=ev,
                     staff=staff_user,
                     role=role,
                     capabilities=get_preset_capabilities(role),
+                    accepted_at=now,
                 )
+                upserted_es.append(es)
+            else:
+                upserted_es.append(existing_assignments[ev.id])
 
         # Bump versions and updated_at
-        now = timezone.now()
         for ev in all_affected.values():
             ev.version = (ev.version or 1) + 1
             ev.updated_at = now
@@ -94,17 +100,25 @@ def assign_staff_to_events(staff_user: User, event_ids: List[int]):
         # Record changes in sync changelog if sync is active
         try:
             from sync.service import record_changes_bulk
-            record_changes_bulk(
+            changelog_entries = (
                 [{'entity': 'events', 'object_id': ev.id, 'op': 'upsert', 'version': getattr(ev, 'version', 1)} for ev in all_affected.values()] +
-                [{'entity': 'staff', 'object_id': staff_user.id, 'op': 'upsert', 'version': getattr(staff_user, 'version', 1)}]
+                [{'entity': 'staff', 'object_id': staff_user.id, 'op': 'upsert', 'version': getattr(staff_user, 'version', 1)}] +
+                [{'entity': 'event_staff', 'object_id': es.id, 'op': 'upsert', 'version': getattr(es, 'version', 1)} for es in upserted_es] +
+                [{'entity': 'event_staff', 'object_id': es_id, 'op': 'delete', 'version': 1} for es_id in deleted_es_ids]
             )
+            record_changes_bulk(changelog_entries)
         except Exception:
             pass
 
         return list(all_affected.values())
 
 
-def assign_staff_to_event(event, staff_ids: List[int]) -> List[User]:
+def assign_staff_to_event(
+    event,
+    staff_ids: List[int],
+    record_sync: bool = True,
+    return_details: bool = False,
+):
     """
     Atomically assigns staff users to an event, validating staff role and tenant ownership.
     Shared service used by both EventViewSet and StaffViewSet.
@@ -126,31 +140,45 @@ def assign_staff_to_event(event, staff_ids: List[int]) -> List[User]:
 
         existing_es = {es.staff_id: es for es in EventStaff.objects.filter(event=event)}
         to_remove = set(existing_es.keys()) - found_ids
+        deleted_es_ids = [existing_es[sid].id for sid in to_remove]
         if to_remove:
             EventStaff.objects.filter(event=event, staff_id__in=to_remove).delete()
 
+        now = timezone.now()
+        upserted_es = []
         for s in staff_members:
             if s.id not in existing_es:
                 role = getattr(s, 'default_role', 'gate_scanner') or 'gate_scanner'
-                EventStaff.objects.create(
+                es = EventStaff.objects.create(
                     event=event,
                     staff=s,
                     role=role,
                     capabilities=get_preset_capabilities(role),
+                    source=EventStaff.Source.MANUAL,
+                    response_status=EventStaff.ResponseStatus.ACCEPTED,
+                    accepted_at=now,
                 )
+                upserted_es.append(es)
+            else:
+                upserted_es.append(existing_es[s.id])
 
         event.version = (event.version or 1) + 1
-        event.updated_at = timezone.now()
+        event.updated_at = now
         event.save(update_fields=['version', 'updated_at'])
 
-        try:
-            from sync.service import record_changes_bulk
-            record_changes_bulk(
-                [{'entity': 'events', 'object_id': event.id, 'op': 'upsert', 'version': getattr(event, 'version', 1)}] +
-                [{'entity': 'staff', 'object_id': s.id, 'op': 'upsert', 'version': getattr(s, 'version', 1)} for s in all_affected.values()]
-            )
-        except Exception:
-            pass
+        if record_sync:
+            try:
+                from sync.service import record_changes_bulk
+                record_changes_bulk(
+                    [{'entity': 'events', 'object_id': event.id, 'op': 'upsert', 'version': getattr(event, 'version', 1)}] +
+                    [{'entity': 'staff', 'object_id': s.id, 'op': 'upsert', 'version': getattr(s, 'version', 1)} for s in all_affected.values()] +
+                    [{'entity': 'event_staff', 'object_id': es.id, 'op': 'upsert', 'version': getattr(es, 'version', 1)} for es in upserted_es] +
+                    [{'entity': 'event_staff', 'object_id': es_id, 'op': 'delete', 'version': 1} for es_id in deleted_es_ids]
+                )
+            except Exception:
+                pass
 
+        if return_details:
+            return list(all_affected.values()), upserted_es, deleted_es_ids
         return list(all_affected.values())
 

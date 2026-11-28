@@ -265,6 +265,51 @@ class StaffRepository {
     return (data['temporary_password'] as String?) ?? '';
   }
 
+  /// Atomically replaces staff assignments for an event via PUT /events/{id}/staff/.
+  Future<void> replaceEventStaff(
+    int eventId,
+    List<Map<String, dynamic>> staffItems,
+  ) async {
+    final response = await _dio.put(
+      ApiConstants.eventStaff(eventId),
+      data: {'staff': staffItems},
+      options: Options(
+        headers: {'Idempotency-Key': generateIdempotencyKey()},
+      ),
+    );
+    await _applyEnvelope(response.data);
+  }
+
+  /// Re-notifies (and optionally re-adds declined) staff assigned to [eventId] via POST /events/{id}/staff/renotify/.
+  Future<({int renotifiedCount, List<int> skippedRateLimited})> renotifyEventStaff(
+    int eventId,
+    List<int> staffIds, {
+    bool readd = false,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.eventStaffRenotify(eventId),
+      data: {
+        'staff_ids': staffIds,
+        if (readd) 'readd': true,
+      },
+      options: Options(
+        headers: {'Idempotency-Key': generateIdempotencyKey()},
+      ),
+    );
+    await _applyEnvelope(response.data);
+
+    final raw = response.data is Map ? response.data as Map : const {};
+    final data = raw['data'] is Map ? raw['data'] as Map : raw;
+    final count = (data['renotified_count'] as num?)?.toInt() ??
+        (raw['renotified_count'] as num?)?.toInt() ??
+        0;
+    final skippedRaw = data['skipped_rate_limited'] ?? raw['skipped_rate_limited'];
+    final skipped = skippedRaw is List
+        ? skippedRaw.map((e) => (e as num).toInt()).toList()
+        : <int>[];
+    return (renotifiedCount: count, skippedRateLimited: skipped);
+  }
+
   /// Assigns staff members to a specific event using the event endpoint.
   Future<void> assignStaffToEvent(int eventId, List<int> staffIds) async {
     final response = await _dio.post(

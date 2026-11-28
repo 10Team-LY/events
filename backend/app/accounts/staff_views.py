@@ -502,9 +502,13 @@ class StaffViewSet(viewsets.ModelViewSet):
 
         try:
             from sync.envelope import build_mutation_envelope
+            from sync.serializers import SyncRegistry
+            from events.models import EventStaff
+            es_instances = list(EventStaff.objects.filter(staff=staff).select_related('staff'))
             changes = {
-                'staff': [data],
-                'events': [{'id': ev.id, 'version': ev.version} for ev in affected_events],
+                'staff': SyncRegistry.serialize_instances('staff', [staff], user=request.user),
+                'events': SyncRegistry.serialize_instances('events', affected_events, user=request.user),
+                'event_staff': SyncRegistry.serialize_instances('event_staff', es_instances, user=request.user),
             }
             envelope = build_mutation_envelope(data, changes=changes)
             return Response(envelope, status=status.HTTP_200_OK)

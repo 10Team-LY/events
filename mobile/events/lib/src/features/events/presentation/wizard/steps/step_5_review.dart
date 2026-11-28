@@ -201,6 +201,36 @@ class Step5ReviewView extends StatelessWidget {
               isRtl ? 'إجمالي الموظفين' : 'Total Staff',
               isRtl ? '$totalStaff موظف' : '$totalStaff staff members',
             ),
+            if (totalStaff > 0) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: payload.staff.where((s) => s.included).map((s) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Text(
+                      s.gateName.isNotEmpty
+                          ? '${s.staffName} · ${s.gateName}'
+                          : s.staffName,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
             const SizedBox(height: 6),
             Row(
               children: [

@@ -95,7 +95,14 @@ def send_push_notification(self, delivery_id: str, schema_name: str):
         # Prepare PushMessage DTO
         remaining_ttl = max(60, int((delivery.expires_at - timezone.now()).total_seconds()))
         is_test = bool(delivery.data_payload.get('is_test', False))
-        is_high_priority = is_test or delivery.notification_type in ('staff_assigned', 'event_cancelled')
+        is_high_priority = is_test or delivery.notification_type in (
+            'event_assigned',
+            'staff_assigned',
+            'staff_declined',
+            'staff_accepted_again',
+            'event_updated',
+            'event_cancelled',
+        )
 
         push_msg = PushMessage(
             device_token=delivery.device_token,

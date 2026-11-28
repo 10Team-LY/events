@@ -168,6 +168,8 @@ class _AppState extends State<App> {
     notifService.attachDioClient(_dioClient);
     notifService.attachSyncService(_syncService);
     notifService.attachConnectivityMonitor(_connectivityMonitor);
+    notifService.attachAuthProvider(_authProvider);
+    notifService.attachStaffCapabilitiesProvider(_staffCapabilitiesProvider);
     notifService.initialize();
 
     final liveUpdateService = LiveUpdateService.instance;
@@ -224,6 +226,7 @@ class _AppState extends State<App> {
           value: _connectivityMonitor,
         ),
         Provider<AppDatabase>.value(value: _database),
+        Provider<DioClient>.value(value: _dioClient),
         ChangeNotifierProvider<SyncService>.value(value: _syncService),
         ChangeNotifierProvider<OutboxService>.value(value: _outboxService),
         Provider<DashboardRepository>.value(value: _dashboardRepository),

@@ -388,6 +388,162 @@ class SyncAPITestCase(TenantTestCase):
         self.assertEqual(envelope['deleted'], {'tables': [12]})
         self.assertEqual(envelope['cursor'], 5)
 
+    def test_sync_venue_numeric_coords_and_event_declined_summary(self):
+        # Add a declined guest alongside existing confirmed & pending guests
+        EventGuest.objects.create(
+            event=self.event_assigned,
+            snapshot_name='Declined Guest',
+            snapshot_phone='+966509998877',
+            allowed_companions=0,
+            confirmed_companions=0,
+            rsvp_status=RSVPStatus.DECLINED,
+        )
+
+        req = self.factory.get('/api/sync/bootstrap/')
+        force_authenticate(req, user=self.organizer)
+        res = self.bootstrap_view(req)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+        venue_payload = res.data['data']['venues'][0]
+        self.assertIsInstance(venue_payload['latitude'], (float, int, Decimal))
+        self.assertNotIsInstance(venue_payload['latitude'], str)
+        self.assertIsInstance(venue_payload['longitude'], (float, int, Decimal))
+        self.assertNotIsInstance(venue_payload['longitude'], str)
+
+        event_payload = next(
+            e for e in res.data['data']['events'] if e['id'] == self.event_assigned.id
+        )
+        summary = event_payload['guest_summary']
+        self.assertIn('total_people', summary)
+        self.assertIn('invited_count', summary)
+        self.assertIn('confirmed_total', summary)
+        self.assertEqual(summary['declined'], 1)
+        self.assertEqual(summary['confirmed'], 1)
+        self.assertEqual(summary['confirmed_total'], 2)
+
+    def test_event_staff_mutations_return_full_envelopes_and_record_changelog(self):
+        from events.models import EventStaff
+        from events.views import EventViewSet
+
+        update_staff_view = EventViewSet.as_view({'put': 'update_staff'})
+        assign_staff_view = EventViewSet.as_view({'post': 'assign_staff'})
+        publish_view = EventViewSet.as_view({'post': 'publish'})
+
+        event = Event.objects.create(
+            organizer=self.organizer,
+            title='Draft Gala',
+            date=timezone.now() + timedelta(days=6),
+            venue=self.venue,
+            venue_name=self.venue.name,
+            venue_address=self.venue.address,
+            status=EventStatus.DRAFT,
+        )
+
+        # 1. PUT .../staff/ adds staff_assigned & returns event_staff + events + staff in envelope
+        put_req = self.factory.put(
+            f'/api/events/events/{event.id}/staff/',
+            data=[
+                {
+                    'staff_id': self.staff_assigned.id,
+                    'role': 'gate_scanner',
+                    'capabilities': ['scan_tickets'],
+                    'gate_name': 'Gate North',
+                }
+            ],
+            format='json',
+        )
+        force_authenticate(put_req, user=self.organizer)
+        put_res = update_staff_view(put_req, pk=event.id)
+        self.assertEqual(put_res.status_code, status.HTTP_200_OK)
+        self.assertIn('event_staff', put_res.data['changes'])
+        self.assertEqual(len(put_res.data['changes']['event_staff']), 1)
+        first_es = put_res.data['changes']['event_staff'][0]
+        self.assertIsNotNone(first_es['accepted_at'])
+        self.assertIn('events', put_res.data['changes'])
+        self.assertIn('staff', put_res.data['changes'])
+        self.assertTrue(
+            ChangeLog.objects.filter(entity='event_staff', object_id=first_es['id'], op='upsert').exists()
+        )
+
+        # 2. POST .../publish/ emits event_staff + events in envelope
+        pub_req = self.factory.post(f'/api/events/events/{event.id}/publish/', format='json')
+        force_authenticate(pub_req, user=self.organizer)
+        pub_res = publish_view(pub_req, pk=event.id)
+        self.assertEqual(pub_res.status_code, status.HTTP_200_OK)
+        self.assertIn('events', pub_res.data['changes'])
+        self.assertIn('event_staff', pub_res.data['changes'])
+
+        # 3. POST .../assign-staff/ replaces with staff_unassigned and emits deleted.event_staff
+        assign_req = self.factory.post(
+            f'/api/events/events/{event.id}/assign-staff/',
+            data={'staff_ids': [self.staff_unassigned.id]},
+            format='json',
+        )
+        force_authenticate(assign_req, user=self.organizer)
+        assign_res = assign_staff_view(assign_req, pk=event.id)
+        self.assertEqual(assign_res.status_code, status.HTTP_200_OK)
+        self.assertIn('event_staff', assign_res.data['changes'])
+        self.assertEqual(
+            assign_res.data['changes']['event_staff'][0]['staff'],
+            self.staff_unassigned.id,
+        )
+        self.assertIn('event_staff', assign_res.data['deleted'])
+        self.assertIn(first_es['id'], assign_res.data['deleted']['event_staff'])
+        self.assertTrue(EventStaff.objects.filter(event=event, staff=self.staff_unassigned).exists())
+
+        # 4. POST .../staff/renotify/ with readd=True re-accepts declined staff, emits event + event_staff envelope, and restores visibility in delta sync
+        es_obj = EventStaff.objects.get(event=event, staff=self.staff_unassigned)
+        es_obj.response_status = EventStaff.ResponseStatus.DECLINED
+        es_obj.declined_at = timezone.now()
+        es_obj.save(update_fields=['response_status', 'declined_at'])
+        cursor_before_readd = get_current_cursor()
+
+        renotify_view = EventViewSet.as_view({'post': 'renotify_staff'})
+        renotify_req = self.factory.post(
+            f'/api/events/events/{event.id}/staff/renotify/',
+            data={'staff_ids': [self.staff_unassigned.id], 'readd': True},
+            format='json',
+        )
+        force_authenticate(renotify_req, user=self.organizer)
+        renotify_res = renotify_view(renotify_req, pk=event.id)
+        self.assertEqual(renotify_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(renotify_res.data['renotified_count'], 1)
+        self.assertIn('event_staff', renotify_res.data['changes'])
+        self.assertIn('events', renotify_res.data['changes'])
+        es_obj.refresh_from_db()
+        self.assertEqual(es_obj.response_status, EventStaff.ResponseStatus.ACCEPTED)
+
+        # Staff delta sync immediately receives the re-added event and assignment
+        staff_delta_req = self.factory.get(f'/api/sync/changes/?since={cursor_before_readd}')
+        force_authenticate(staff_delta_req, user=self.staff_unassigned)
+        staff_delta_res = self.changes_view(staff_delta_req)
+        self.assertEqual(staff_delta_res.status_code, status.HTTP_200_OK)
+        self.assertIn('events', staff_delta_res.data['changes'])
+        self.assertEqual(staff_delta_res.data['changes']['events'][0]['id'], event.id)
+
+    def test_public_rsvp_confirm_cascades_event_in_changelog(self):
+        from events.views import GuestConfirmView
+
+        cursor_before = get_current_cursor()
+        confirm_view = GuestConfirmView.as_view()
+        req = self.factory.post(
+            f'/api/events/rsvp/{self.event_guest_unassigned.qr_token}/confirm/'
+        )
+        res = confirm_view(req, qr_token=self.event_guest_unassigned.qr_token)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.event_guest_unassigned.refresh_from_db()
+        self.assertEqual(self.event_guest_unassigned.rsvp_status, RSVPStatus.CONFIRMED)
+
+        # Delta sync should return both the updated event_guest and its parent event
+        delta_req = self.factory.get(f'/api/sync/changes/?since={cursor_before}')
+        force_authenticate(delta_req, user=self.organizer)
+        delta_res = self.changes_view(delta_req)
+        self.assertEqual(delta_res.status_code, status.HTTP_200_OK)
+        self.assertIn('event_guests', delta_res.data['changes'])
+        self.assertIn('events', delta_res.data['changes'])
+        updated_event_ids = [e['id'] for e in delta_res.data['changes']['events']]
+        self.assertIn(self.event_unassigned.id, updated_event_ids)
+
 
 class MutationEnvelopeAndIdempotencyTestCase(TenantTestCase):
     @classmethod
@@ -595,4 +751,5 @@ class MutationEnvelopeAndIdempotencyTestCase(TenantTestCase):
         self.assertIn('events', changes)
         self.assertEqual(len(changes['events']), 1)
         self.assertEqual(changes['events'][0]['id'], event.id)
+
 

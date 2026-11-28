@@ -10,11 +10,13 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../firebase_options.dart';
+import '../../features/staff_shell/presentation/providers/staff_capabilities_provider.dart';
 import '../live_update/live_update_event.dart';
 import '../live_update/live_update_service.dart';
 import '../network/api_constants.dart';
 import '../network/connectivity/connectivity_monitor.dart';
 import '../network/dio_client.dart';
+import '../providers/auth_provider.dart';
 import '../sync/sync_service.dart';
 import '../utils/secure_storage_service.dart';
 
@@ -46,6 +48,8 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
   DioClient? _dioClient;
   SyncService? _syncService;
   ConnectivityMonitor? _connectivityMonitor;
+  AuthProvider? _authProvider;
+  StaffCapabilitiesProvider? _staffCapabilitiesProvider;
   GoRouter? _router;
 
   bool _isInitialized = false;
@@ -113,6 +117,14 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
     if (_isInitialized) {
       unawaited(registerDeviceToken());
     }
+  }
+
+  void attachAuthProvider(AuthProvider authProvider) {
+    _authProvider = authProvider;
+  }
+
+  void attachStaffCapabilitiesProvider(StaffCapabilitiesProvider provider) {
+    _staffCapabilitiesProvider = provider;
   }
 
   @override
@@ -260,8 +272,13 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      debugPrint('[NOTIF_RESUME] App resumed. Verifying single-flight device registration.');
+      debugPrint('[NOTIF_RESUME] App resumed. Verifying device registration & triggering delta sync.');
       registerDeviceToken();
+      final isOnline = _connectivityMonitor?.isOnline ?? true;
+      final isAuthed = _authProvider?.isAuthenticated ?? true;
+      if (isOnline && isAuthed && _syncService != null) {
+        unawaited(_syncService!.syncDelta(source: 'app_resumed', force: true));
+      }
     }
   }
 
@@ -292,11 +309,7 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
 
     // 2. Deep-link navigation on user tap
     if (isUserTap) {
-      if (eventIdStr != null && int.tryParse(eventIdStr) != null) {
-        _router?.push('/events/$eventIdStr');
-      } else {
-        _router?.push('/notifications');
-      }
+      _navigateToEventOrInbox(eventIdStr);
       return;
     }
 
@@ -357,15 +370,26 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
     }
   }
 
+  void _navigateToEventOrInbox(String? eventIdStr) {
+    final parsedId = eventIdStr != null ? int.tryParse(eventIdStr) : null;
+    if (parsedId != null) {
+      final isRegularStaff =
+          (_authProvider?.isStaff ?? false) && !(_authProvider?.isSupervisor ?? false);
+      if (isRegularStaff) {
+        _staffCapabilitiesProvider?.setActiveEventId(parsedId);
+        _router?.go('/home');
+      } else {
+        _router?.push('/events/$parsedId');
+      }
+    } else {
+      _router?.push('/notifications');
+    }
+  }
+
   void _handlePayloadNavigation(String payloadStr) {
     try {
       final map = jsonDecode(payloadStr);
-      final eventId = map['event_id'];
-      if (eventId != null && int.tryParse(eventId.toString()) != null) {
-        _router?.push('/events/$eventId');
-      } else {
-        _router?.push('/notifications');
-      }
+      _navigateToEventOrInbox(map['event_id']?.toString());
     } catch (_) {
       _router?.push('/notifications');
     }

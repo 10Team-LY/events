@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/network/api_constants.dart';
-import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_confirmation_dialog.dart';
@@ -15,6 +14,7 @@ import '../../../../core/widgets/app_stacked_bar.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import '../../../home/data/models/event_summary_model.dart';
+import '../../../staff/presentation/providers/staff_provider.dart';
 import '../../../staff/presentation/widgets/staff_picker_sheet.dart';
 
 enum StaffTabFilter { all, accepted, declined, notSeen }
@@ -38,10 +38,20 @@ class _EventStaffTabState extends State<EventStaffTab> {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final db = context.watch<AppDatabase>();
 
-    return StreamBuilder<List<LocalEventAssignment>>(
-      stream: db.watchAssignmentsForEvent(widget.eventId),
+    return StreamBuilder<List<EventStaffWithDetails>>(
+      stream: db.watchEventStaff(widget.eventId),
       builder: (context, snapshot) {
-        final assignments = snapshot.data ?? [];
+        final joined = snapshot.data ?? [];
+        final assignments = joined.map((e) {
+          final a = e.assignment;
+          if (a.staffName.isEmpty || a.staffPhone.isEmpty) {
+            return a.copyWith(
+              staffName: a.staffName.isEmpty ? e.displayName : a.staffName,
+              staffPhone: a.staffPhone.isEmpty ? e.phone : a.staffPhone,
+            );
+          }
+          return a;
+        }).toList();
 
         return StreamBuilder<List<LocalCheckInLog>>(
           stream: db.watchCheckInLogsForEvent(widget.eventId),
@@ -771,7 +781,7 @@ class _EventStaffTabState extends State<EventStaffTab> {
     int scansCount,
     int tasksCount,
   ) {
-    final colors = context.read<AppColors>();
+    final colors = context.colors;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final isDeclined = assignment.responseStatus == 'declined';
 
@@ -895,58 +905,73 @@ class _EventStaffTabState extends State<EventStaffTab> {
                 const SizedBox(height: 20),
               ],
 
-              // Actions Row: Call, WhatsApp, Replace, Remove, Re-notify
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  if (assignment.staffPhone.isNotEmpty) ...[
-                    IconButton.filledTonal(
-                      icon: const Icon(Icons.call_rounded),
-                      tooltip: isArabic ? 'اتصال' : 'Call',
-                      onPressed: () => ExternalLauncher.openPhone(
-                        assignment.staffPhone,
-                        context: context,
+              // Actions: Call, WhatsApp, Re-notify, Replace, Remove (each icon clearly labeled)
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceEvenly,
+                  spacing: 8,
+                  runSpacing: 12,
+                  children: [
+                    if (assignment.staffPhone.isNotEmpty) ...[
+                      _buildSheetActionButton(
+                        colors,
+                        icon: Icons.call_rounded,
+                        label: isArabic ? 'اتصال' : 'Call',
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          ExternalLauncher.openPhone(
+                            assignment.staffPhone,
+                            context: this.context,
+                          );
+                        },
                       ),
+                      _buildSheetActionButton(
+                        colors,
+                        icon: Icons.chat_bubble_outline_rounded,
+                        iconColor: const Color(0xFF25D366),
+                        label: isArabic ? 'واتساب' : 'WhatsApp',
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          ExternalLauncher.openWhatsAppChat(
+                            assignment.staffPhone,
+                            '',
+                            context: this.context,
+                          );
+                        },
+                      ),
+                    ],
+                    _buildSheetActionButton(
+                      colors,
+                      icon: Icons.person_add_alt_1_rounded,
+                      label: isArabic ? 'إضافة مجدداً' : 'Add again',
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        _handleRenotify(assignment.staffId);
+                      },
                     ),
-                    IconButton.filledTonal(
-                      icon: const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        color: Color(0xFF25D366),
-                      ),
-                      tooltip: isArabic ? 'واتساب' : 'WhatsApp',
-                      onPressed: () => ExternalLauncher.openWhatsAppChat(
-                        assignment.staffPhone,
-                        '',
-                        context: context,
-                      ),
+                    _buildSheetActionButton(
+                      colors,
+                      icon: Icons.swap_horiz_rounded,
+                      label: isArabic ? 'استبدال' : 'Replace',
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        _handleReplaceStaff(assignment);
+                      },
+                    ),
+                    _buildSheetActionButton(
+                      colors,
+                      icon: Icons.delete_outline_rounded,
+                      iconColor: colors.danger,
+                      labelColor: colors.danger,
+                      label: isArabic ? 'إزالة' : 'Remove',
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        _handleRemoveStaff(assignment);
+                      },
                     ),
                   ],
-                  IconButton.filledTonal(
-                    icon: const Icon(Icons.sync_rounded),
-                    tooltip: isArabic ? 'إعادة الإشعار' : 'Re-notify',
-                    onPressed: () =>
-                        _handleRenotify(context, assignment.staffId),
-                  ),
-                  IconButton.filledTonal(
-                    icon: const Icon(Icons.person_add_rounded),
-                    tooltip: isArabic ? 'استبدال الموظف' : 'Replace Staff',
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      _handleReplaceStaff(context, assignment);
-                    },
-                  ),
-                  IconButton.filledTonal(
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      color: colors.danger,
-                    ),
-                    tooltip: isArabic ? 'إزالة' : 'Remove',
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      _handleRemoveStaff(context, assignment);
-                    },
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 16),
             ],
@@ -956,53 +981,95 @@ class _EventStaffTabState extends State<EventStaffTab> {
     );
   }
 
-  Future<void> _handleRenotify(BuildContext context, int staffId) async {
-    final dio = context.read<DioClient>().dio;
+  Widget _buildSheetActionButton(
+    AppColors colors, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color? iconColor,
+    Color? labelColor,
+  }) {
+    final effectiveIconColor = iconColor ?? colors.accent;
+    return Tooltip(
+      message: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 58, minHeight: 58),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: effectiveIconColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 20, color: effectiveIconColor),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: labelColor ?? colors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleRenotify(int staffId) async {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     try {
-      final res = await dio.post(
-        ApiConstants.eventStaffRenotify(widget.eventId),
-        data: {
-          'staff_ids': [staffId],
-        },
+      final result = await context.read<StaffProvider>().renotifyEventStaff(
+        widget.eventId,
+        [staffId],
+        readd: true,
       );
-      if (context.mounted) {
-        if (res.data['renotified_count'] > 0) {
-          AppToast.success(
-            context,
-            isArabic
-                ? 'تمت إعادة إشعار الموظف بنجاح'
-                : 'Staff re-notified successfully',
-          );
-        } else {
-          AppToast.info(
-            context,
-            isArabic
-                ? 'تم إشعار الموظف مسبقاً خلال الـ 5 دقائق الماضية'
-                : 'Staff was already notified recently',
-          );
-        }
+      if (!mounted) return;
+      if (result.renotifiedCount > 0) {
+        AppToast.success(
+          context,
+          isArabic
+              ? 'تمت إعادة إضافة الموظف وإشعاره بنجاح'
+              : 'Staff re-added and notified successfully',
+        );
+      } else {
+        AppToast.info(
+          context,
+          isArabic
+              ? 'تم إشعار الموظف مسبقاً خلال الـ 5 دقائق الماضية'
+              : 'Staff was already notified recently',
+        );
       }
     } catch (e) {
-      if (context.mounted) AppToast.error(context, e.toString());
+      if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
     }
   }
 
-  Future<void> _handleReplaceStaff(
-    BuildContext context,
-    LocalEventAssignment oldAssignment,
-  ) async {
+  Future<void> _handleReplaceStaff(LocalEventAssignment oldAssignment) async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final newStaff = await StaffPickerSheet.showSingle(
       context,
-      title: 'اختر الموظف البديل',
+      title: isArabic ? 'اختر الموظف البديل' : 'Select Replacement Staff',
     );
-    if (newStaff == null || !context.mounted) return;
-
-    final dio = context.read<DioClient>().dio;
-    final db = context.read<AppDatabase>();
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    if (newStaff == null || !mounted) return;
 
     try {
+      final db = context.read<AppDatabase>();
+      final staffProvider = context.read<StaffProvider>();
       final currentAssignments = await db.getAssignmentsForEvent(
         widget.eventId,
       );
@@ -1026,26 +1093,20 @@ class _EventStaffTabState extends State<EventStaffTab> {
         'replaced_staff_id': oldAssignment.staffId,
       });
 
-      await dio.put(
-        ApiConstants.eventStaff(widget.eventId),
-        data: {'staff': staffPayload},
-      );
+      await staffProvider.replaceEventStaff(widget.eventId, staffPayload);
 
-      if (context.mounted) {
+      if (mounted) {
         AppToast.success(
           context,
           isArabic ? 'تم استبدال الموظف بنجاح' : 'Staff replaced successfully',
         );
       }
     } catch (e) {
-      if (context.mounted) AppToast.error(context, e.toString());
+      if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
     }
   }
 
-  Future<void> _handleRemoveStaff(
-    BuildContext context,
-    LocalEventAssignment assignment,
-  ) async {
+  Future<void> _handleRemoveStaff(LocalEventAssignment assignment) async {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final confirmed = await AppConfirmationDialog.show(
       context,
@@ -1057,12 +1118,11 @@ class _EventStaffTabState extends State<EventStaffTab> {
       isDestructive: true,
     );
 
-    if (confirmed != true || !context.mounted) return;
-
-    final dio = context.read<DioClient>().dio;
-    final db = context.read<AppDatabase>();
+    if (confirmed != true || !mounted) return;
 
     try {
+      final db = context.read<AppDatabase>();
+      final staffProvider = context.read<StaffProvider>();
       final currentAssignments = await db.getAssignmentsForEvent(
         widget.eventId,
       );
@@ -1078,12 +1138,9 @@ class _EventStaffTabState extends State<EventStaffTab> {
           )
           .toList();
 
-      await dio.put(
-        ApiConstants.eventStaff(widget.eventId),
-        data: {'staff': staffPayload},
-      );
+      await staffProvider.replaceEventStaff(widget.eventId, staffPayload);
 
-      if (context.mounted) {
+      if (mounted) {
         AppToast.success(
           context,
           isArabic
@@ -1092,21 +1149,27 @@ class _EventStaffTabState extends State<EventStaffTab> {
         );
       }
     } catch (e) {
-      if (context.mounted) AppToast.error(context, e.toString());
+      if (mounted) AppToast.error(context, ApiErrorParser.parse(e));
     }
   }
 
   Future<void> _openAddStaffPicker(BuildContext context) async {
-    final selected = await StaffPickerSheet.showMulti(context);
-    if (selected == null || selected.isEmpty || !context.mounted) return;
-
-    final dio = context.read<DioClient>().dio;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final db = context.read<AppDatabase>();
+    final staffProvider = context.read<StaffProvider>();
+    final existing = await db.getAssignmentsForEvent(widget.eventId);
+    if (!context.mounted) return;
+
+    final selected = await StaffPickerSheet.showMulti(
+      context,
+      initialSelectedIds: existing.map((a) => a.staffId).toSet(),
+    );
+    if (selected == null || !context.mounted) return;
 
     try {
-      await dio.post(
-        ApiConstants.eventAssignStaff(widget.eventId),
-        data: {'staff_ids': selected.map((s) => s.id).toList()},
+      await staffProvider.assignStaffToEvent(
+        widget.eventId,
+        selected.map((s) => s.id).toList(),
       );
       if (context.mounted) {
         AppToast.success(
@@ -1115,7 +1178,7 @@ class _EventStaffTabState extends State<EventStaffTab> {
         );
       }
     } catch (e) {
-      if (context.mounted) AppToast.error(context, e.toString());
+      if (context.mounted) AppToast.error(context, ApiErrorParser.parse(e));
     }
   }
 }

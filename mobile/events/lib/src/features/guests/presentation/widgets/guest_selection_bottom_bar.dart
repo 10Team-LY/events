@@ -69,7 +69,7 @@ class GuestSelectionBottomBar extends StatelessWidget {
                   color: Color(0xFF10B981),
                 ),
                 title: Text(l10n.filterAccepted),
-                onTap: () => Navigator.of(ctx).pop('accepted'),
+                onTap: () => Navigator.of(ctx).pop('confirmed'),
               ),
               ListTile(
                 leading: const Icon(

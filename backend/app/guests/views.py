@@ -803,15 +803,27 @@ class CopyFromEventGuestsView(APIView):
                     qr_token=uuid.uuid4(),
                     rsvp_token=uuid.uuid4(),
                 ))
+            created_instances = []
             if new_guests:
-                EventGuest.objects.bulk_create(new_guests)
-                copied = len(new_guests)
+                created_instances = EventGuest.objects.bulk_create(new_guests)
+                copied = len(created_instances)
 
-        return Response({
-            "copied_count": copied,
-            "duplicates_count": duplicates,
-            "total_source": total_source,
-        }, status=status.HTTP_200_OK)
+            res_data = {
+                "copied_count": copied,
+                "duplicates_count": duplicates,
+                "total_source": total_source,
+            }
+            if created_instances:
+                from sync.envelope import create_mutation_envelope_for_instances
+                envelope = create_mutation_envelope_for_instances(
+                    data=res_data,
+                    upserted_instances=list(created_instances),
+                    user=request.user,
+                    parent_event_id=target_event.id,
+                )
+                return Response(envelope, status=status.HTTP_200_OK)
+
+        return Response(res_data, status=status.HTTP_200_OK)
 
 
 from events.views import BulkActionGuestsView

@@ -844,10 +844,12 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                     shift_end=s_item.get('shift_end'),
                     instructions=s_item.get('instructions', ''),
                     response_status='accepted',
+                    accepted_at=now,
                     version=1,
                 )
                 assigned_staff_instances.append(es)
                 upserted_instances.append(es)
+                upserted_instances.append(staff_user)
 
             # 6. Guests & Seating setup
             event_guest_instances = []
@@ -1117,6 +1119,7 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 })
 
         # Notify assigned staff on publish
+        updated_assignments = []
         try:
             from notifications.services import notify
             assignments = list(event.event_staff_assignments.select_related('staff'))
@@ -1138,13 +1141,15 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                         event=event,
                     )
                     es.notified_at = now_time
-                    es.save(update_fields=['notified_at'])
+                    es.version = (es.version or 1) + 1
+                    es.save(update_fields=['notified_at', 'version', 'updated_at'])
+                    updated_assignments.append(es)
         except Exception as e:
             logger.warning("[EVENT_PUBLISH_NOTIFY_ERROR] %s", e)
 
         envelope = create_mutation_envelope_for_instances(
             data=EventSerializer(event).data,
-            upserted_instances=[event],
+            upserted_instances=[event] + updated_assignments,
             user=request.user,
         )
         envelope['warnings'] = warnings
@@ -1287,7 +1292,9 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                         )
 
         from .staff_service import replace_event_staff_atomically
-        new_assignments, affected_staff, warnings = replace_event_staff_atomically(event, raw_items, request.user)
+        new_assignments, replaced_assignments, deleted_es_ids, affected_staff, warnings = replace_event_staff_atomically(
+            event, raw_items, request.user
+        )
 
         try:
             from notifications.services import notify
@@ -1317,7 +1324,8 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         event_data = EventSerializer(event).data
         envelope = create_mutation_envelope_for_instances(
             data=event_data,
-            upserted_instances=[event] + (affected_staff or []),
+            upserted_instances=[event] + list(new_assignments) + list(replaced_assignments) + (affected_staff or []),
+            deleted_entities={'event_staff': deleted_es_ids} if deleted_es_ids else None,
             user=request.user,
         )
         envelope['warnings'] = warnings
@@ -1334,10 +1342,6 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        event = self.get_object()
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-
         staff_ids = request.data.get('staff_ids')
         single_staff_id = request.data.get('staff_id')
         if single_staff_id:
@@ -1346,32 +1350,16 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             return Response({"detail": "staff_id or staff_ids is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         from accounts.staff_service import assign_staff_to_event
-        affected_staff = assign_staff_to_event(event, staff_ids)
-
-        # Ensure EventStaff records exist for each assigned staff member
-        from .models import EventStaff
-        from .capabilities import get_preset_capabilities
-        created_event_staff = []
-        for s in affected_staff:
-            role = getattr(s, 'default_role', 'gate_scanner') or 'gate_scanner'
-            es, _ = EventStaff.objects.get_or_create(
-                event=event,
-                staff=s,
-                defaults={
-                    'role': role,
-                    'capabilities': get_preset_capabilities(role),
-                    'source': EventStaff.Source.MANUAL,
-                    'response_status': EventStaff.ResponseStatus.ACCEPTED,
-                },
-            )
-            created_event_staff.append(es)
+        affected_staff, upserted_es, deleted_es_ids = assign_staff_to_event(
+            event, staff_ids, record_sync=False, return_details=True
+        )
 
         try:
             from notifications.services import notify
             if affected_staff and event.status != EventStatus.DRAFT:
                 now_time = timezone.now()
-                for es in created_event_staff:
-                    if es.staff and es.staff.is_active:
+                for es in upserted_es:
+                    if es.staff and es.staff.is_active and es.response_status == 'accepted':
                         notify(
                             'event_assigned',
                             recipients=es.staff,
@@ -1397,7 +1385,8 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             from sync.envelope import create_mutation_envelope_for_instances
             envelope = create_mutation_envelope_for_instances(
                 data=event_data,
-                upserted_instances=[event] + affected_staff,
+                upserted_instances=[event] + list(affected_staff) + list(upserted_es),
+                deleted_entities={'event_staff': deleted_es_ids} if deleted_es_ids else None,
                 user=request.user,
             )
             return Response(envelope, status=status.HTTP_200_OK)
@@ -1421,12 +1410,6 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             assignment.seen_at = timezone.now()
             assignment.version = (assignment.version or 1) + 1
             assignment.save(update_fields=['seen_at', 'version', 'updated_at'])
-            try:
-                from sync.service import record_changes
-                from sync.models import ChangeLog
-                record_changes(EventStaff, assignment.id, ChangeLog.Operation.UPDATE)
-            except Exception:
-                pass
 
         from sync.serializers import SyncEventStaffSerializer
         from sync.envelope import create_mutation_envelope_for_instances
@@ -1489,13 +1472,6 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             'response_status', 'decline_reason_code', 'decline_note',
             'declined_at', 'responded_at', 'version', 'updated_at',
         ])
-
-        try:
-            from sync.service import record_changes
-            from sync.models import ChangeLog
-            record_changes(EventStaff, assignment.id, ChangeLog.Operation.UPDATE)
-        except Exception:
-            pass
 
         # 3. Notify organizer and event supervisors immediately
         try:
@@ -1562,13 +1538,6 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         assignment.version = (assignment.version or 1) + 1
         assignment.save(update_fields=['response_status', 'responded_at', 'version', 'updated_at'])
 
-        try:
-            from sync.service import record_changes
-            from sync.models import ChangeLog
-            record_changes(EventStaff, assignment.id, ChangeLog.Operation.UPDATE)
-        except Exception:
-            pass
-
         # Notify organizer & supervisors
         try:
             from notifications.services import notify
@@ -1624,18 +1593,37 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        readd = bool(request.data.get('readd') or request.data.get('force'))
         now = timezone.now()
         throttle_window = timedelta(minutes=5)
         renotified_staff = []
+        updated_assignments = []
         skipped_rate_limited = []
+        cascade_needed = False
 
         from notifications.services import notify
+        from sync.models import ChangeLog
+        from sync.service import record_changes_bulk
         for es in assignments:
             if not es.staff or not es.staff.is_active:
                 continue
-            if es.notified_at and (now - es.notified_at < throttle_window):
+            was_declined = es.response_status == EventStaff.ResponseStatus.DECLINED
+            if not (readd or was_declined) and es.notified_at and (now - es.notified_at < throttle_window):
                 skipped_rate_limited.append(es.staff_id)
                 continue
+
+            if was_declined or readd:
+                es.response_status = EventStaff.ResponseStatus.ACCEPTED
+                es.declined_at = None
+                es.decline_reason_code = ''
+                es.decline_note = ''
+                es.responded_at = None
+                es.seen_at = None
+                es.replaced_by = None
+                if not es.accepted_at:
+                    es.accepted_at = now
+                event.assigned_staff.add(es.staff)
+                cascade_needed = True
 
             notify(
                 'event_assigned',
@@ -1654,14 +1642,63 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             )
             es.notified_at = now
             es.version = (es.version or 1) + 1
-            es.save(update_fields=['notified_at', 'version', 'updated_at'])
+            es.save(update_fields=[
+                'response_status', 'declined_at', 'decline_reason_code', 'decline_note',
+                'responded_at', 'seen_at', 'replaced_by', 'accepted_at',
+                'notified_at', 'version', 'updated_at',
+            ])
             renotified_staff.append(es.staff_id)
+            updated_assignments.append(es)
 
-        return Response({
+        upserted = list(updated_assignments)
+        if cascade_needed:
+            event.version = (event.version or 1) + 1
+            event.save(update_fields=['version', 'updated_at'])
+            upserted.insert(0, event)
+
+            extra_logs = []
+            if event.venue_id:
+                extra_logs.append({
+                    'entity': 'venues',
+                    'object_id': event.venue_id,
+                    'op': ChangeLog.Operation.UPSERT,
+                    'version': getattr(event.venue, 'version', 1) or 1,
+                })
+            for t in event.tables.all():
+                extra_logs.append({
+                    'entity': 'tables',
+                    'object_id': t.id,
+                    'op': ChangeLog.Operation.UPSERT,
+                    'version': getattr(t, 'version', 1) or 1,
+                })
+            for eg in event.guests.all():
+                extra_logs.append({
+                    'entity': 'event_guests',
+                    'object_id': eg.id,
+                    'op': ChangeLog.Operation.UPSERT,
+                    'version': getattr(eg, 'version', 1) or 1,
+                })
+            for task in event.tasks.filter(assigned_to_id__in=renotified_staff):
+                extra_logs.append({
+                    'entity': 'tasks',
+                    'object_id': task.id,
+                    'op': ChangeLog.Operation.UPSERT,
+                    'version': getattr(task, 'version', 1) or 1,
+                })
+            if extra_logs:
+                record_changes_bulk(extra_logs)
+
+        payload = {
             "renotified_count": len(renotified_staff),
             "renotified_staff_ids": renotified_staff,
             "skipped_rate_limited": skipped_rate_limited,
-        }, status=status.HTTP_200_OK)
+        }
+        envelope = create_mutation_envelope_for_instances(
+            data=payload,
+            upserted_instances=upserted,
+            user=user,
+        )
+        return Response(envelope, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=['post'], url_path='generate-tables')
     def generate_tables(self, request, pk=None):
@@ -2595,10 +2632,24 @@ class GuestConfirmView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, qr_token):
-        guest = get_object_or_404(Guest, qr_token=qr_token)
-        if not guest.is_confirmed:
-            guest.is_confirmed = True
-            guest.save(update_fields=['rsvp_status', 'rsvp_responded_at'])
+        with transaction.atomic():
+            guest = get_object_or_404(Guest.objects.select_for_update(), qr_token=qr_token)
+            if not guest.is_confirmed:
+                guest.is_confirmed = True
+                guest.version = (guest.version or 1) + 1
+                guest.save(update_fields=['rsvp_status', 'rsvp_responded_at', 'version', 'updated_at'])
+                try:
+                    from sync.service import record_change
+                    from sync.models import ChangeLog
+                    record_change(
+                        entity='event_guests',
+                        object_id=guest.id,
+                        op=ChangeLog.Operation.UPSERT,
+                        version=guest.version,
+                        parent_event_id=guest.event_id,
+                    )
+                except Exception:
+                    pass
         return Response(GuestRSVPSerializer(guest).data, status=status.HTTP_200_OK)
 
 

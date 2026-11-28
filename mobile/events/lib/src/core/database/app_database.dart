@@ -272,6 +272,7 @@ class MyEventAssignmentsTable extends Table {
   DateTimeColumn get respondedAt => dateTime().nullable()();
   DateTimeColumn get notifiedAt => dateTime().nullable()();
   DateTimeColumn get seenAt => dateTime().nullable()();
+  DateTimeColumn get acceptedAt => dateTime().nullable()();
   TextColumn get staffName => text().withDefault(const Constant(''))();
   TextColumn get staffPhone => text().withDefault(const Constant(''))();
   IntColumn get replacedById => integer().nullable()();
@@ -410,6 +411,40 @@ class EventDraftsTable extends Table {
 // DRIFT DATABASE IMPLEMENTATION
 // ==========================================
 
+class EventStaffWithDetails {
+  final LocalEventAssignment assignment;
+  final LocalStaff? staff;
+
+  const EventStaffWithDetails({required this.assignment, this.staff});
+
+  int get staffId => assignment.staffId;
+  String get displayName {
+    final fromStaff = staff?.fullName.trim() ?? '';
+    if (fromStaff.isNotEmpty) return fromStaff;
+    final fromAssign = assignment.staffName.trim();
+    if (fromAssign.isNotEmpty) return fromAssign;
+    final uname = staff?.username.trim() ?? '';
+    if (uname.isNotEmpty) return uname;
+    return 'Staff #${assignment.staffId}';
+  }
+
+  String get phone {
+    final fromAssign = assignment.staffPhone.trim();
+    if (fromAssign.isNotEmpty) return fromAssign;
+    return staff?.phoneNumber.trim() ?? '';
+  }
+
+  String get initials {
+    final clean = displayName.trim();
+    if (clean.isEmpty) return 'S';
+    final parts = clean.split(RegExp(r'\s+'));
+    if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
+      return '${String.fromCharCode(parts[0].runes.first)}${String.fromCharCode(parts[1].runes.first)}'.toUpperCase();
+    }
+    return String.fromCharCode(clean.runes.first).toUpperCase();
+  }
+}
+
 @DriftDatabase(
   tables: [
     VenuesTable,
@@ -436,7 +471,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -504,6 +539,11 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 8) {
           await m.createTable(eventDraftsTable);
+        }
+        if (from < 9) {
+          await customStatement(
+            'ALTER TABLE my_event_assignments ADD COLUMN accepted_at INTEGER;',
+          );
         }
       }
     },
@@ -638,7 +678,12 @@ class AppDatabase extends _$AppDatabase {
                 isActive: Value(_parseBool(m['is_active'], true)),
                 status: Value(m['status']?.toString() ?? 'upcoming'),
                 totalGuests: Value(
-                  _parseInt(summary?['total_guests'] ?? m['total_guests'], 0),
+                  _parseInt(
+                    summary?['total_guests'] ??
+                        summary?['invited_count'] ??
+                        m['total_guests'],
+                    0,
+                  ),
                 ),
                 confirmedGuests: Value(
                   _parseInt(summary?['confirmed'] ?? m['confirmed_guests'], 0),
@@ -657,7 +702,9 @@ class AppDatabase extends _$AppDatabase {
                 ),
                 confirmedPeople: Value(
                   _parseInt(
-                    summary?['confirmed_people'] ?? m['confirmed_people'],
+                    summary?['confirmed_people'] ??
+                        summary?['confirmed_total'] ??
+                        m['confirmed_people'],
                     0,
                   ),
                 ),
@@ -966,7 +1013,13 @@ class AppDatabase extends _$AppDatabase {
                 respondedAt: Value(_parseDateTime(m['responded_at'])),
                 notifiedAt: Value(_parseDateTime(m['notified_at'])),
                 seenAt: Value(_parseDateTime(m['seen_at'])),
-                staffName: Value(m['staff_name']?.toString() ?? ''),
+                acceptedAt: Value(_parseDateTime(m['accepted_at'])),
+                staffName: Value(
+                  m['staff_name']?.toString() ??
+                      m['staff_full_name']?.toString() ??
+                      m['staff_username']?.toString() ??
+                      '',
+                ),
                 staffPhone: Value(m['staff_phone']?.toString() ?? ''),
                 replacedById: Value(_parseNullableInt(m['replaced_by'])),
                 version: Value(_parseInt(m['version'], 1)),
@@ -1169,6 +1222,13 @@ class AppDatabase extends _$AppDatabase {
           (t) => OrderingTerm(expression: t.name, mode: OrderingMode.asc),
         ]))
         .watch();
+  }
+
+  Stream<LocalVenue?> watchVenue(int id) {
+    debugPrint('[LOCAL_READ] Table: venues, id: $id');
+    return (select(
+      venuesTable,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
   }
 
   Future<LocalVenue?> getVenue(int id) {
@@ -1718,16 +1778,30 @@ class AppDatabase extends _$AppDatabase {
     return select(myEventAssignmentsTable).get();
   }
 
-  Future<LocalEventAssignment?> getAssignmentForEvent(int eventId) {
-    return (select(myEventAssignmentsTable)
-          ..where((t) => t.eventId.equals(eventId)))
-        .getSingleOrNull();
+  Future<LocalEventAssignment?> getAssignmentForEvent(int eventId, {int? staffId}) {
+    final query = select(myEventAssignmentsTable)
+      ..where((t) {
+        var pred = t.eventId.equals(eventId);
+        if (staffId != null) {
+          pred = pred & t.staffId.equals(staffId);
+        }
+        return pred;
+      })
+      ..limit(1);
+    return query.getSingleOrNull();
   }
 
-  Stream<LocalEventAssignment?> watchAssignmentForEvent(int eventId) {
-    return (select(myEventAssignmentsTable)
-          ..where((t) => t.eventId.equals(eventId)))
-        .watchSingleOrNull();
+  Stream<LocalEventAssignment?> watchAssignmentForEvent(int eventId, {int? staffId}) {
+    final query = select(myEventAssignmentsTable)
+      ..where((t) {
+        var pred = t.eventId.equals(eventId);
+        if (staffId != null) {
+          pred = pred & t.staffId.equals(staffId);
+        }
+        return pred;
+      })
+      ..limit(1);
+    return query.watchSingleOrNull();
   }
 
   Stream<List<LocalEventAssignment>> watchAssignmentsForEvent(int eventId) {
@@ -1736,6 +1810,28 @@ class AppDatabase extends _$AppDatabase {
           ..where((t) => t.eventId.equals(eventId))
           ..orderBy([(t) => OrderingTerm.asc(t.staffName)]))
         .watch();
+  }
+
+  /// Watches EventStaff rows joined with local StaffTable for reactive UI display.
+  Stream<List<EventStaffWithDetails>> watchEventStaff(int eventId) {
+    debugPrint('[LOCAL_READ] Table: my_event_assignments JOIN staff for event: $eventId');
+    final query = select(myEventAssignmentsTable).join([
+      leftOuterJoin(
+        staffTable,
+        staffTable.id.equalsExp(myEventAssignmentsTable.staffId),
+      ),
+    ])
+      ..where(myEventAssignmentsTable.eventId.equals(eventId))
+      ..orderBy([OrderingTerm.asc(myEventAssignmentsTable.staffName)]);
+
+    return query.watch().map((rows) {
+      return rows.map((row) {
+        return EventStaffWithDetails(
+          assignment: row.readTable(myEventAssignmentsTable),
+          staff: row.readTableOrNull(staffTable),
+        );
+      }).toList();
+    });
   }
 
   Future<List<LocalEventAssignment>> getAssignmentsForEvent(int eventId) {

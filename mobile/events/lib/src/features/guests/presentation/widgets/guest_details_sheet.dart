@@ -127,7 +127,7 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
         await widget.provider.updateGuestRsvp(_guest.id, selected);
         setState(() {
           _guest = _guest.copyWith(
-            rsvpStatus: selected == 'confirmed' ? 'accepted' : selected,
+            rsvpStatus: selected,
             isConfirmed: selected == 'confirmed',
           );
         });

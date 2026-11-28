@@ -11,6 +11,13 @@ from notifications.serializers import SyncNotificationSerializer
 
 
 class SyncVenueSerializer(serializers.ModelSerializer):
+    latitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True, coerce_to_string=False
+    )
+    longitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True, coerce_to_string=False
+    )
+
     class Meta:
         model = Venue
         fields = [
@@ -68,16 +75,24 @@ class SyncEventSerializer(serializers.ModelSerializer):
             total_declined=Count('id', filter=Q(rsvp_status=RSVPStatus.DECLINED)),
             total_pending=Count('id', filter=Q(rsvp_status=RSVPStatus.PENDING)),
             total_checked_in=Count('id', filter=Q(is_checked_in=True)),
+            allowed_comp=Sum('allowed_companions'),
             confirmed_comp=Sum('confirmed_companions', filter=Q(rsvp_status=RSVPStatus.CONFIRMED)),
         )
+        total_guests = aggregates['total_guests'] or 0
+        confirmed = aggregates['total_accepted'] or 0
+        confirmed_people = confirmed + (aggregates['confirmed_comp'] or 0)
+        total_people = total_guests + (aggregates['allowed_comp'] or 0)
         return {
-            'total_guests': aggregates['total_guests'] or 0,
-            'confirmed': aggregates['total_accepted'] or 0,
+            'total_guests': total_guests,
+            'total_people': total_people,
+            'invited_count': total_guests,
+            'confirmed': confirmed,
+            'confirmed_total': confirmed_people,
             'declined': aggregates['total_declined'] or 0,
             'pending': aggregates['total_pending'] or 0,
             'checked_in': aggregates['total_checked_in'] or 0,
             'expected_guests': obj.expected_guests,
-            'confirmed_people': (aggregates['total_accepted'] or 0) + (aggregates['confirmed_comp'] or 0),
+            'confirmed_people': confirmed_people,
         }
 
 
@@ -239,8 +254,8 @@ class SyncEventStaffSerializer(serializers.ModelSerializer):
             'id', 'event', 'staff', 'staff_name', 'staff_phone', 'role', 'capabilities',
             'gate_name', 'shift_start', 'shift_end', 'instructions',
             'response_status', 'decline_reason_code', 'decline_note',
-            'declined_at', 'responded_at', 'notified_at', 'seen_at', 'replaced_by',
-            'version', 'updated_at',
+            'declined_at', 'responded_at', 'notified_at', 'seen_at', 'accepted_at',
+            'replaced_by', 'version', 'updated_at',
         ]
 
     def get_staff_name(self, obj):

@@ -61,7 +61,8 @@ class VenueShareSheet extends StatelessWidget {
       lat,
       lng,
       label: venue.name,
-      fallbackUrl: urlString,
+      address: venue.address,
+      fallbackUrl: urlString ?? venue.mapsUrl,
       context: context,
     );
   }

@@ -16,12 +16,15 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../routing/app_router.dart';
+import '../../../../core/widgets/app_stacked_bar.dart';
 import '../../../home/data/models/event_summary_model.dart';
+import '../../../home/data/models/venue_model.dart';
 import '../../../home/presentation/providers/navigation_provider.dart';
 import '../../data/repositories/events_repository.dart';
-import 'package:events/src/features/staff/data/models/staff_member_model.dart';
+import '../../wizard/domain/event_draft_models.dart';
 import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
+import 'package:events/src/features/venues/presentation/screens/venue_form_screen.dart';
 import '../providers/events_provider.dart';
 import '../widgets/event_seating_tab.dart';
 import '../widgets/event_staff_tab.dart';
@@ -67,9 +70,17 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
   Timer? _countdownTimer;
 
   EventSummaryModel? _event;
+  VenueModel? _resolvedVenue;
+  List<EventStaffWithDetails> _eventStaff = const [];
+  List<LocalEventGuest> _localGuests = const [];
+  List<DraftStaffAssignment> _draftStaff = const [];
   bool _isLoading = true;
   String? _errorMessage;
   StreamSubscription? _eventSub;
+  StreamSubscription? _venueSub;
+  StreamSubscription? _eventStaffSub;
+  StreamSubscription? _guestsSub;
+  int? _watchingVenueId;
 
   @override
   void initState() {
@@ -81,13 +92,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
       initialIndex: widget.initialTabIndex.clamp(0, 3),
     );
     _event = widget.initialEvent;
+    _resolvedVenue = widget.initialEvent?.venue;
     _loadEvent();
     _startCountdownTimer();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<StaffProvider>().refreshStaff();
-      }
-    });
   }
 
   @override
@@ -95,6 +102,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     WidgetsBinding.instance.removeObserver(this);
     _countdownTimer?.cancel();
     _eventSub?.cancel();
+    _venueSub?.cancel();
+    _eventStaffSub?.cancel();
+    _guestsSub?.cancel();
     _tabController.dispose();
     super.dispose();
   }
@@ -116,6 +126,61 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     });
   }
 
+  void _attachVenueStream(AppDatabase db, int? venueId) {
+    if (venueId == null) {
+      _venueSub?.cancel();
+      _venueSub = null;
+      _watchingVenueId = null;
+      return;
+    }
+    if (_watchingVenueId == venueId && _venueSub != null) return;
+    _watchingVenueId = venueId;
+    _venueSub?.cancel();
+    db.getVenue(venueId).then((localVenue) {
+      if (localVenue != null && mounted) {
+        setState(() => _resolvedVenue = VenueModel.fromLocal(localVenue));
+      }
+    });
+    _venueSub = db.watchVenue(venueId).listen((localVenue) {
+      if (mounted) {
+        setState(() {
+          _resolvedVenue =
+              localVenue != null ? VenueModel.fromLocal(localVenue) : null;
+        });
+      }
+    });
+  }
+
+  void _attachEventDetailsStreams(AppDatabase db, EventSummaryModel ev) {
+    _attachVenueStream(db, ev.effectiveVenueId);
+
+    _eventStaffSub ??= db.watchEventStaff(widget.eventId).listen((rows) {
+      if (mounted) {
+        setState(() => _eventStaff = rows);
+      }
+    });
+
+    _guestsSub ??= db.watchEventGuests(widget.eventId).listen((guests) {
+      if (mounted) {
+        setState(() => _localGuests = guests);
+      }
+    });
+
+    if (ev.isDraft && ev.draftId != null) {
+      db.getDraft(ev.draftId!).then((draftRow) {
+        if (draftRow != null && mounted) {
+          try {
+            final payload = EventDraft.deserializePayload(draftRow.payloadJson);
+            setState(() {
+              _draftStaff =
+                  payload.staff.where((s) => s.included).toList();
+            });
+          } catch (_) {}
+        }
+      });
+    }
+  }
+
   Future<void> _loadEvent() async {
     setState(() {
       _isLoading = _event == null;
@@ -127,19 +192,25 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
       // 1. Check local cache immediately - zero network read
       final local = await db.getEvent(widget.eventId);
       if (local != null && mounted) {
+        final model = EventSummaryModel.fromLocal(local, _resolvedVenue);
         setState(() {
-          _event = EventSummaryModel.fromLocal(local);
+          _event = model;
           _isLoading = false;
         });
+        _attachEventDetailsStreams(db, model);
+      } else if (_event != null && mounted) {
+        _attachEventDetailsStreams(db, _event!);
       }
 
       // 2. Attach reactive stream for live updates without network
       _eventSub ??= db.watchEvent(widget.eventId).listen((localEvent) {
         if (localEvent != null && mounted) {
+          final model = EventSummaryModel.fromLocal(localEvent, _resolvedVenue);
           setState(() {
-            _event = EventSummaryModel.fromLocal(localEvent);
+            _event = model;
             _isLoading = false;
           });
+          _attachEventDetailsStreams(db, model);
         }
       });
       return;
@@ -202,29 +273,77 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     }
   }
 
+  Future<VenueModel?> _resolveVenue() async {
+    if (_resolvedVenue != null) return _resolvedVenue;
+    if (_event?.venue != null) return _event!.venue;
+    final vId = _event?.effectiveVenueId;
+    if (vId != null) {
+      try {
+        final db = context.read<AppDatabase?>();
+        final localVenue = await db?.getVenue(vId);
+        if (localVenue != null) {
+          final model = VenueModel.fromLocal(localVenue);
+          if (mounted) {
+            setState(() => _resolvedVenue = model);
+          }
+          return model;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
   Future<void> _openDirections() async {
-    final v = _event?.venue;
+    final v = await _resolveVenue();
+    if (!mounted) return;
     final lat = v?.latitude;
     final lng = v?.longitude;
     final fallbackUrl = v?.mapsUrl;
+    final label =
+        (v?.name.isNotEmpty == true ? v!.name : _event?.effectiveVenueName) ??
+        '';
+    final address = (v?.address.isNotEmpty == true
+            ? v!.address
+            : _event?.effectiveVenueAddress) ??
+        '';
 
     await ExternalLauncher.openDirections(
       lat,
       lng,
-      label: _event?.effectiveVenueName,
+      placeId: v?.placeId,
+      label: label,
+      address: address,
       fallbackUrl: fallbackUrl,
+      onEditVenueLocation: v != null
+          ? () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => VenueFormScreen(initialVenue: v),
+                ),
+              );
+            }
+          : null,
       context: context,
     );
   }
 
   Future<void> _shareDirections() async {
-    final v = _event?.venue;
-    final venueName = _event?.effectiveVenueName ?? 'Venue';
+    final v = await _resolveVenue();
+    if (!mounted) return;
+    final venueName =
+        (v?.name.isNotEmpty == true ? v!.name : _event?.effectiveVenueName) ??
+        'Venue';
     final lat = v?.latitude;
     final lng = v?.longitude;
-    final mapLink = (lat != null && lng != null)
+    final mapLink = (lat != null && lng != null && !(lat == 0.0 && lng == 0.0))
         ? 'https://maps.google.com/?q=$lat,$lng'
-        : (v?.mapsUrl ?? '');
+        : (v?.mapsUrl.isNotEmpty == true
+            ? v!.mapsUrl
+            : ExternalLauncher.googleSearchUri(
+                [venueName, v?.address ?? _event?.effectiveVenueAddress ?? '']
+                    .where((s) => s.trim().isNotEmpty)
+                    .join(', '),
+              ).toString());
 
     final text =
         'Location of ${_event?.title ?? 'Event'} at $venueName:\n$mapLink';
@@ -589,6 +708,14 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     Color textSecondary,
     AppLocalizations l10n,
   ) {
+    final venueName = _resolvedVenue?.name.isNotEmpty == true
+        ? _resolvedVenue!.name
+        : ev.effectiveVenueName;
+    final venueAddress = _resolvedVenue?.address.isNotEmpty == true
+        ? _resolvedVenue!.address
+        : ev.effectiveVenueAddress;
+    final venueCity = _resolvedVenue?.city ?? ev.venue?.city ?? '';
+
     return ElevatedFieldCard(
       backgroundColor: cardBg,
       borderRadius: 14,
@@ -619,7 +746,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    ev.effectiveVenueName,
+                    venueName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -630,9 +757,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    ev.effectiveVenueAddress.isNotEmpty
-                        ? ev.effectiveVenueAddress
-                        : (ev.venue?.city ?? 'Location'),
+                    venueAddress.isNotEmpty
+                        ? venueAddress
+                        : (venueCity.isNotEmpty ? venueCity : 'Location'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: textSecondary),
@@ -673,12 +800,37 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     Color textSecondary,
     AppLocalizations l10n,
   ) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final s = ev.guestSummary;
-    final total = ev.totalInvitedPeople;
-    final confirmed = s.confirmed;
-    final declined = s.declined;
-    final pending = s.pending;
-    final checkedIn = s.checkedIn;
+
+    final int total;
+    final int confirmed;
+    final int declined;
+    final int pending;
+    final int checkedIn;
+
+    if (_localGuests.isNotEmpty) {
+      total = _localGuests.length;
+      confirmed = _localGuests
+          .where((g) {
+            final r = g.rsvpStatus.toLowerCase();
+            return r == 'confirmed' || r == 'accepted';
+          })
+          .length;
+      declined = _localGuests
+          .where((g) => g.rsvpStatus.toLowerCase() == 'declined')
+          .length;
+      pending = _localGuests.length - confirmed - declined;
+      checkedIn = _localGuests.where((g) => g.isCheckedIn).length;
+    } else {
+      confirmed = s.confirmed;
+      declined = s.declined;
+      pending = s.pending;
+      checkedIn = s.checkedIn;
+      total = ev.totalInvitedPeople > 0
+          ? ev.totalInvitedPeople
+          : (confirmed + declined + pending);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -687,7 +839,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Attendance Overview',
+              isArabic ? 'نظرة عامة على الحضور' : 'Attendance Overview',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -696,7 +848,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
             ),
             if (ev.expectedGuests > 0)
               Text(
-                '${((total / ev.expectedGuests) * 100).toInt()}% of target',
+                isArabic
+                    ? '${((total / ev.expectedGuests) * 100).toInt()}% من المستهدف'
+                    : '${((total / ev.expectedGuests) * 100).toInt()}% of target',
                 style: const TextStyle(
                   fontSize: 12,
                   color: Color(0xFF8B6BF7),
@@ -706,6 +860,17 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           ],
         ),
         const SizedBox(height: 10),
+        if (confirmed + declined + pending > 0) ...[
+          AppStackedBar(
+            confirmed: confirmed,
+            declined: declined,
+            pending: pending,
+            height: 8,
+            borderRadius: 4,
+            showLegend: true,
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             Expanded(
@@ -864,7 +1029,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                 fontWeight: FontWeight.bold,
               ),
             ),
-            onPressed: () => _tabController.animateTo(1),
+            onPressed: () => _tabController.animateTo(2),
           ),
         ),
         const SizedBox(width: 10),
@@ -897,35 +1062,47 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     Color textSecondary,
     AppLocalizations l10n,
   ) {
-    final staffProv = context.watch<StaffProvider>();
-    final assignedStaff = staffProv.allStaff
-        .where((s) => s.assignedEventIds.contains(ev.id))
-        .toList();
-    final seenIds = assignedStaff.map((s) => s.id).toSet();
-    for (final asm in ev.assignedStaffMembers) {
-      if (!seenIds.contains(asm.staffId)) {
-        final existingInAll = staffProv.allStaff
-            .where((s) => s.id == asm.staffId)
-            .firstOrNull;
-        if (existingInAll != null) {
-          assignedStaff.add(existingInAll);
-        } else {
-          assignedStaff.add(
-            StaffMemberModel(
-              id: asm.staffId,
-              fullName: asm.displayName,
-              username: asm.username,
-              phoneNumber: asm.phone,
-              defaultRole: asm.role,
-              assignedEvents: [
-                StaffAssignedEventModel(id: ev.id, title: ev.title),
-              ],
+    final db = context.read<AppDatabase?>();
+
+    final List<({int id, String name, String initials, bool isDeclined})> chips;
+    if (ev.isDraft && _draftStaff.isNotEmpty) {
+      chips = _draftStaff.map((d) {
+        final parts = d.staffName.trim().split(RegExp(r'\s+'));
+        final initials = parts.length >= 2
+            ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
+            : (d.staffName.isNotEmpty ? d.staffName[0].toUpperCase() : 'S');
+        return (
+          id: d.staffId,
+          name: d.staffName,
+          initials: initials,
+          isDeclined: false,
+        );
+      }).toList();
+    } else if (db != null) {
+      chips = _eventStaff
+          .map(
+            (es) => (
+              id: es.staffId,
+              name: es.displayName,
+              initials: es.initials,
+              isDeclined: es.assignment.responseStatus == 'declined',
             ),
-          );
-        }
-        seenIds.add(asm.staffId);
-      }
+          )
+          .toList();
+    } else {
+      chips = ev.assignedStaffMembers
+          .map(
+            (asm) => (
+              id: asm.staffId,
+              name: asm.displayName,
+              initials: asm.initials,
+              isDeclined: false,
+            ),
+          )
+          .toList();
     }
+
+    final currentAssignedIds = chips.map((c) => c.id).toSet();
 
     return ElevatedFieldCard(
       backgroundColor: cardBg,
@@ -969,23 +1146,25 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                     ),
                   ],
                 ),
-                TextButton.icon(
-                  onPressed: () => _manageEventStaff(ev, assignedStaff, l10n),
-                  icon: const Icon(Icons.edit_rounded, size: 16),
-                  label: Text(l10n.manageStaff),
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF0284C7),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                if (!ev.isDraft)
+                  TextButton.icon(
+                    onPressed: () =>
+                        _manageEventStaff(ev, currentAssignedIds, l10n),
+                    icon: const Icon(Icons.edit_rounded, size: 16),
+                    label: Text(l10n.manageStaff),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF0284C7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      visualDensity: VisualDensity.compact,
                     ),
-                    visualDensity: VisualDensity.compact,
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 12),
-            if (assignedStaff.isEmpty)
+            if (chips.isEmpty)
               Text(
                 l10n.noStaffAssignedToEvent,
                 style: TextStyle(fontSize: 13, color: textSecondary),
@@ -994,10 +1173,12 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: assignedStaff.map((staff) {
+                children: chips.map((staff) {
                   return ActionChip(
                     avatar: CircleAvatar(
-                      backgroundColor: const Color(0xFF0284C7),
+                      backgroundColor: staff.isDeclined
+                          ? const Color(0xFFEF4444)
+                          : const Color(0xFF0284C7),
                       child: Text(
                         staff.initials,
                         style: const TextStyle(
@@ -1008,12 +1189,22 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                       ),
                     ),
                     label: Text(
-                      staff.fullName,
-                      style: TextStyle(fontSize: 12, color: textPrimary),
+                      staff.name,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: textPrimary,
+                        decoration: staff.isDeclined
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
                     ),
                     onPressed: () => context.push('/staff/${staff.id}'),
                     backgroundColor: cardBorder.withValues(alpha: 0.5),
-                    side: BorderSide(color: cardBorder),
+                    side: BorderSide(
+                      color: staff.isDeclined
+                          ? const Color(0xFFEF4444).withValues(alpha: 0.5)
+                          : cardBorder,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -1028,11 +1219,10 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
 
   Future<void> _manageEventStaff(
     EventSummaryModel ev,
-    List<StaffMemberModel> currentAssigned,
+    Set<int> currentIds,
     AppLocalizations l10n,
   ) async {
     final staffProv = context.read<StaffProvider>();
-    final currentIds = currentAssigned.map((s) => s.id).toSet();
 
     final selected = await StaffPickerSheet.showMulti(
       context,
