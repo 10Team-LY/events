@@ -221,12 +221,21 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Event Pass').first);
+      expect(find.text('How will you invite guests?'), findsOneWidget);
+      expect(
+        find.text('Great for weddings and family occasions'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Great for conferences, corporate and formal events'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Shared Entry Pass').first);
       await tester.pumpAndSettle();
-      expect(find.text('Switch Access Mode?'), findsOneWidget);
+      expect(find.text('Switch to Shared Entry Pass?'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Switch Mode'));
-      await tester.tap(find.text('Switch Mode'));
+      await tester.ensureVisible(find.text('Switch method'));
+      await tester.tap(find.text('Switch method'));
       await tester.pumpAndSettle();
       expect(wizard.isEventPassMode, isTrue);
       expect(wizard.draft.payload.guests.length, 1);

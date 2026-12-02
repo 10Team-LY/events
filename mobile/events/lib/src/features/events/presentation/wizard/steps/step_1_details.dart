@@ -40,6 +40,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
 
   VenueModel? _selectedVenue;
   bool _isCheckingConflict = false;
+  int? _lastAutoCheckedVenueId;
   Map<String, dynamic>? _conflictingEvent;
   List<Map<String, dynamic>> _nextAvailableSlots = [];
   Timer? _debounceTimer;
@@ -364,6 +365,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
       required IconData icon,
       required String title,
       required String subtitle,
+      required String bestFor,
     }) {
       final selected = currentMode == modeKey;
       return InkWell(
@@ -380,6 +382,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
             ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
@@ -405,17 +408,44 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       subtitle,
                       style: TextStyle(
                         color: colors.textSecondary,
                         fontSize: 12,
+                        height: 1.35,
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            Icons.tips_and_updates_outlined,
+                            size: 13,
+                            color: selected ? colors.accent : colors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            bestFor,
+                            style: TextStyle(
+                              color: selected ? colors.accent : colors.textSecondary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Icon(
                 selected
                     ? Icons.radio_button_checked_rounded
@@ -444,6 +474,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
           icon: Icons.qr_code_2_rounded,
           title: l10n.accessModePassName,
           subtitle: l10n.accessModePassSubtitle,
+          bestFor: l10n.accessModePassBestFor,
         ),
         const SizedBox(height: 8),
         modeCard(
@@ -451,6 +482,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
           icon: Icons.mark_chat_read_outlined,
           title: l10n.accessModeInvitesName,
           subtitle: l10n.accessModeInvitesSubtitle,
+          bestFor: l10n.accessModeInvitesBestFor,
         ),
       ],
     );
@@ -459,9 +491,34 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = AppLocalizations.of(context)!;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final venuesProv = context.watch<VenuesProvider>();
     final venues = venuesProv.allVenues;
+    final wizardProv = context.watch<EventWizardProvider>();
+
+    final preselectedVenueId = wizardProv.payload.venueId;
+    if (_selectedVenue == null &&
+        preselectedVenueId != null &&
+        wizardProv.isVenuePreselectedFromHistory) {
+      final matches = venues.where((v) => v.id == preselectedVenueId);
+      _selectedVenue = matches.isNotEmpty
+          ? matches.first
+          : VenueModel(
+              id: preselectedVenueId,
+              name: wizardProv.payload.venueName,
+              address: wizardProv.payload.venueAddress,
+              city: '',
+            );
+      if (_lastAutoCheckedVenueId != preselectedVenueId) {
+        _lastAutoCheckedVenueId = preselectedVenueId;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _selectedVenue?.id == preselectedVenueId) {
+            _checkVenueAvailability();
+          }
+        });
+      }
+    }
 
     if (_selectedVenue != null && venues.isNotEmpty) {
       final match = venues.where((v) => v.id == _selectedVenue!.id);
@@ -815,6 +872,39 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (wizardProv.isVenuePreselectedFromHistory)
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.history_rounded,
+                                      size: 13,
+                                      color: colors.accent,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        l10n.wizardVenueDefaultPreviousBadge,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.accent,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             Text(
                               _selectedVenue!.name,
                               style: TextStyle(
@@ -825,7 +915,7 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${_selectedVenue!.city} • ${_selectedVenue!.address.isNotEmpty ? _selectedVenue!.address : (isRtl ? "بدون عنوان محدد" : "No address specified")}',
+                              '${_selectedVenue!.city.isNotEmpty ? '${_selectedVenue!.city} • ' : ''}${_selectedVenue!.address.isNotEmpty ? _selectedVenue!.address : (isRtl ? "بدون عنوان محدد" : "No address specified")}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colors.textSecondary,
@@ -855,7 +945,13 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                     children: [
                       TextButton.icon(
                         onPressed: () {
-                          setState(() => _selectedVenue = null);
+                          setState(() {
+                            _selectedVenue = null;
+                            _lastAutoCheckedVenueId = null;
+                          });
+                          context.read<EventWizardProvider>().updateDetails(
+                            clearVenueId: true,
+                          );
                           _onScheduleOrVenueChanged();
                         },
                         icon: const Icon(Icons.close, size: 15),
@@ -900,7 +996,13 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
                 _onScheduleOrVenueChanged();
               },
               onSwitchVenue: () {
-                setState(() => _selectedVenue = null);
+                setState(() {
+                  _selectedVenue = null;
+                  _lastAutoCheckedVenueId = null;
+                });
+                context.read<EventWizardProvider>().updateDetails(
+                  clearVenueId: true,
+                );
                 _onScheduleOrVenueChanged();
               },
             ),

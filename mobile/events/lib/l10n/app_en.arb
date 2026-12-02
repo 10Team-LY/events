@@ -1376,8 +1376,8 @@
   "guestFilterConfirmed": "Confirmed",
   "myGate": "My Gate",
   "noAssignedTasks": "No tasks assigned for this event",
-  "accessModePassName": "Event Pass",
-  "accessModeInvitesName": "Send Invitations",
+  "accessModePassName": "Shared Entry Pass",
+  "accessModeInvitesName": "Personal Invitations",
   "passEntrySheetTitle": "Event Pass Check-In",
   "passEnteredProgress": "{entered} / {quota} entered",
   "passEnteredCount": "{count, plural, =0{0 entered} =1{1 person entered} other{{count} people entered}}",
@@ -1399,12 +1399,14 @@
   "passNotFoundError": "Event pass not found",
   "passDefaultLabel": "General Pass",
   "actionDesignInvitation": "Design Invitation",
-  "accessModeSectionTitle": "Guest Access Mode",
-  "accessModePassSubtitle": "Single shareable QR pass (or per host) with zero guest PII stored",
-  "accessModeInvitesSubtitle": "Personalized QR and card sent individually to each guest via WhatsApp",
-  "switchModeWithGuestsTitle": "Switch Access Mode?",
-  "switchModeWithGuestsBody": "Your added guests and seating will be hidden (not deleted). Switch back anytime to restore them.",
-  "switchModeConfirmBtn": "Switch Mode",
+  "accessModeSectionTitle": "How will you invite guests?",
+  "accessModePassSubtitle": "One pass for the event—give it to the host to forward to their guests. No guest list or seating needed.",
+  "accessModePassBestFor": "Great for weddings and family occasions",
+  "accessModeInvitesSubtitle": "Add your guest list and we send each guest a personal card and QR on WhatsApp, with RSVP tracking and table seating.",
+  "accessModeInvitesBestFor": "Great for conferences, corporate and formal events",
+  "switchModeWithGuestsTitle": "Switch to Shared Entry Pass?",
+  "switchModeWithGuestsBody": "Your guests and seating will be hidden, not deleted. Switch back to Personal Invitations anytime to restore them.",
+  "switchModeConfirmBtn": "Switch method",
   "wizardStepHostPassTitle": "Host & Pass",
   "wizardStepHostPassSubtitle": "Add host contacts, configure pass quota, and design the invitation.",
   "hostsSectionTitle": "Event Hosts",
@@ -1654,5 +1656,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wizardVenueDefaultPreviousBadge": "From previous event"
 }

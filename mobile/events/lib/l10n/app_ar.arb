@@ -1376,8 +1376,8 @@
   "guestFilterConfirmed": "مؤكد",
   "myGate": "بوابتي",
   "noAssignedTasks": "لا توجد مهام مسندة لهذه الفعالية",
-  "accessModePassName": "باركود الفعالية",
-  "accessModeInvitesName": "إرسال الدعوات",
+  "accessModePassName": "بطاقة دخول مشتركة",
+  "accessModeInvitesName": "دعوات شخصية",
   "passEntrySheetTitle": "تسجيل دخول عبر باركود الفعالية",
   "passEnteredProgress": "{entered} / {quota} دخلوا",
   "@passEnteredProgress": {
@@ -1421,12 +1421,14 @@
   "passNotFoundError": "لم يتم العثور على باركود الفعالية",
   "passDefaultLabel": "الباركود العام",
   "actionDesignInvitation": "تصميم بطاقة الدعوة",
-  "accessModeSectionTitle": "نوع الدخول للمدعوين",
-  "accessModePassSubtitle": "باركود واحد للفعالية (أو لكل مضيف) بدون تخزين بيانات الضيوف",
-  "accessModeInvitesSubtitle": "باركود وبطاقة مخصصة لكل ضيف عبر واتساب",
-  "switchModeWithGuestsTitle": "تغيير نوع الدخول؟",
-  "switchModeWithGuestsBody": "سيتم إخفاء قائمة الضيوف والطاولات المضافة دون حذفها، ويمكنك استعادتها بالعودة للوضع السابق.",
-  "switchModeConfirmBtn": "تغيير الوضع",
+  "accessModeSectionTitle": "كيف ستدعو ضيوفك؟",
+  "accessModePassSubtitle": "بطاقة بباركود واحد للفعالية تسلّمها للمضيف ليرسلها لضيوفه بنفسه، بدون قائمة أسماء ولا طاولات.",
+  "accessModePassBestFor": "مناسب للأفراح والمناسبات العائلية",
+  "accessModeInvitesSubtitle": "تضيف قائمة المدعوين ونرسل لكل ضيف بطاقة وباركود خاصاً عبر واتساب، مع تتبّع الحضور وتوزيع الطاولات.",
+  "accessModeInvitesBestFor": "مناسب للمؤتمرات والفعاليات الرسمية وحفلات الشركات",
+  "switchModeWithGuestsTitle": "التبديل إلى بطاقة دخول مشتركة؟",
+  "switchModeWithGuestsBody": "ستُخفى قائمة الضيوف والطاولات دون حذفها، وتعود كما هي عند الرجوع إلى «دعوات شخصية».",
+  "switchModeConfirmBtn": "تبديل الطريقة",
   "wizardStepHostPassTitle": "المضيف والباركود",
   "wizardStepHostPassSubtitle": "أضف جهات اتصال المضيفين واضبط الحد الاستيعابي وتصميم البطاقة.",
   "hostsSectionTitle": "المضيفون (أصحاب الدعوة)",
@@ -1687,5 +1689,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wizardVenueDefaultPreviousBadge": "من اختيارك السابق"
 }

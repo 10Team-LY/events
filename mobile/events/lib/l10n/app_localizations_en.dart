@@ -2900,10 +2900,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAssignedTasks => 'No tasks assigned for this event';
 
   @override
-  String get accessModePassName => 'Event Pass';
+  String get accessModePassName => 'Shared Entry Pass';
 
   @override
-  String get accessModeInvitesName => 'Send Invitations';
+  String get accessModeInvitesName => 'Personal Invitations';
 
   @override
   String get passEntrySheetTitle => 'Event Pass Check-In';
@@ -2992,25 +2992,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDesignInvitation => 'Design Invitation';
 
   @override
-  String get accessModeSectionTitle => 'Guest Access Mode';
+  String get accessModeSectionTitle => 'How will you invite guests?';
 
   @override
   String get accessModePassSubtitle =>
-      'Single shareable QR pass (or per host) with zero guest PII stored';
+      'One pass for the event—give it to the host to forward to their guests. No guest list or seating needed.';
+
+  @override
+  String get accessModePassBestFor => 'Great for weddings and family occasions';
 
   @override
   String get accessModeInvitesSubtitle =>
-      'Personalized QR and card sent individually to each guest via WhatsApp';
+      'Add your guest list and we send each guest a personal card and QR on WhatsApp, with RSVP tracking and table seating.';
 
   @override
-  String get switchModeWithGuestsTitle => 'Switch Access Mode?';
+  String get accessModeInvitesBestFor =>
+      'Great for conferences, corporate and formal events';
+
+  @override
+  String get switchModeWithGuestsTitle => 'Switch to Shared Entry Pass?';
 
   @override
   String get switchModeWithGuestsBody =>
-      'Your added guests and seating will be hidden (not deleted). Switch back anytime to restore them.';
+      'Your guests and seating will be hidden, not deleted. Switch back to Personal Invitations anytime to restore them.';
 
   @override
-  String get switchModeConfirmBtn => 'Switch Mode';
+  String get switchModeConfirmBtn => 'Switch method';
 
   @override
   String get wizardStepHostPassTitle => 'Host & Pass';
@@ -3555,4 +3562,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String estimatedCostLabel(String cost) {
     return 'Est. messaging cost: $cost';
   }
+
+  @override
+  String get wizardVenueDefaultPreviousBadge => 'From previous event';
 }

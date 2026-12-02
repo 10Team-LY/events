@@ -5331,13 +5331,13 @@ abstract class AppLocalizations {
   /// No description provided for @accessModePassName.
   ///
   /// In ar, this message translates to:
-  /// **'باركود الفعالية'**
+  /// **'بطاقة دخول مشتركة'**
   String get accessModePassName;
 
   /// No description provided for @accessModeInvitesName.
   ///
   /// In ar, this message translates to:
-  /// **'إرسال الدعوات'**
+  /// **'دعوات شخصية'**
   String get accessModeInvitesName;
 
   /// No description provided for @passEntrySheetTitle.
@@ -5469,37 +5469,49 @@ abstract class AppLocalizations {
   /// No description provided for @accessModeSectionTitle.
   ///
   /// In ar, this message translates to:
-  /// **'نوع الدخول للمدعوين'**
+  /// **'كيف ستدعو ضيوفك؟'**
   String get accessModeSectionTitle;
 
   /// No description provided for @accessModePassSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'باركود واحد للفعالية (أو لكل مضيف) بدون تخزين بيانات الضيوف'**
+  /// **'بطاقة بباركود واحد للفعالية تسلّمها للمضيف ليرسلها لضيوفه بنفسه، بدون قائمة أسماء ولا طاولات.'**
   String get accessModePassSubtitle;
+
+  /// No description provided for @accessModePassBestFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسب للأفراح والمناسبات العائلية'**
+  String get accessModePassBestFor;
 
   /// No description provided for @accessModeInvitesSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'باركود وبطاقة مخصصة لكل ضيف عبر واتساب'**
+  /// **'تضيف قائمة المدعوين ونرسل لكل ضيف بطاقة وباركود خاصاً عبر واتساب، مع تتبّع الحضور وتوزيع الطاولات.'**
   String get accessModeInvitesSubtitle;
+
+  /// No description provided for @accessModeInvitesBestFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسب للمؤتمرات والفعاليات الرسمية وحفلات الشركات'**
+  String get accessModeInvitesBestFor;
 
   /// No description provided for @switchModeWithGuestsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تغيير نوع الدخول؟'**
+  /// **'التبديل إلى بطاقة دخول مشتركة؟'**
   String get switchModeWithGuestsTitle;
 
   /// No description provided for @switchModeWithGuestsBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيتم إخفاء قائمة الضيوف والطاولات المضافة دون حذفها، ويمكنك استعادتها بالعودة للوضع السابق.'**
+  /// **'ستُخفى قائمة الضيوف والطاولات دون حذفها، وتعود كما هي عند الرجوع إلى «دعوات شخصية».'**
   String get switchModeWithGuestsBody;
 
   /// No description provided for @switchModeConfirmBtn.
   ///
   /// In ar, this message translates to:
-  /// **'تغيير الوضع'**
+  /// **'تبديل الطريقة'**
   String get switchModeConfirmBtn;
 
   /// No description provided for @wizardStepHostPassTitle.
@@ -6479,6 +6491,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التكلفة التقديرية للإرسال: {cost}'**
   String estimatedCostLabel(String cost);
+
+  /// No description provided for @wizardVenueDefaultPreviousBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'من اختيارك السابق'**
+  String get wizardVenueDefaultPreviousBadge;
 }
 
 class _AppLocalizationsDelegate

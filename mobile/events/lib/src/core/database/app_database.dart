@@ -2255,6 +2255,51 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  static const String _lastSelectedVenueKey = 'last_selected_venue_id';
+
+  /// Persist the organizer's most recently selected venue ID in sync_metadata
+  /// without requiring a schema migration (wiped automatically on logout/switch).
+  Future<void> setLastSelectedVenueId(int venueId) {
+    if (venueId <= 0) return Future.value();
+    return into(syncMetadataTable).insertOnConflictUpdate(
+      SyncMetadataTableCompanion(
+        key: const Value(_lastSelectedVenueKey),
+        directoryTotal: Value(venueId),
+      ),
+    );
+  }
+
+  /// Resolve the organizer's previous active venue locally in O(1):
+  /// checks explicit selection metadata first, then falls back to the most
+  /// recently updated event's active venue.
+  Future<LocalVenue?> getDefaultPreviousActiveVenue() async {
+    final meta = await (select(syncMetadataTable)
+          ..where((t) => t.key.equals(_lastSelectedVenueKey)))
+        .getSingleOrNull();
+    final savedVenueId = meta?.directoryTotal ?? 0;
+    if (savedVenueId > 0) {
+      final savedVenue = await (select(venuesTable)
+            ..where(
+              (t) => t.id.equals(savedVenueId) & t.isActive.equals(true),
+            ))
+          .getSingleOrNull();
+      if (savedVenue != null) return savedVenue;
+    }
+
+    final latestEventVenue = await (select(venuesTable).join([
+      innerJoin(eventsTable, eventsTable.venueId.equalsExp(venuesTable.id)),
+    ])
+          ..where(venuesTable.isActive.equals(true))
+          ..orderBy([
+            OrderingTerm.desc(eventsTable.updatedAt),
+            OrderingTerm.desc(eventsTable.id),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+
+    return latestEventVenue?.readTable(venuesTable);
+  }
+
   // ---------- MY EVENT ASSIGNMENTS ----------
 
   Stream<List<LocalEventAssignment>> watchMyAssignments() {

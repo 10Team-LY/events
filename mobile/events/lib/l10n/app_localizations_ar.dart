@@ -2892,10 +2892,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noAssignedTasks => 'لا توجد مهام مسندة لهذه الفعالية';
 
   @override
-  String get accessModePassName => 'باركود الفعالية';
+  String get accessModePassName => 'بطاقة دخول مشتركة';
 
   @override
-  String get accessModeInvitesName => 'إرسال الدعوات';
+  String get accessModeInvitesName => 'دعوات شخصية';
 
   @override
   String get passEntrySheetTitle => 'تسجيل دخول عبر باركود الفعالية';
@@ -2990,25 +2990,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionDesignInvitation => 'تصميم بطاقة الدعوة';
 
   @override
-  String get accessModeSectionTitle => 'نوع الدخول للمدعوين';
+  String get accessModeSectionTitle => 'كيف ستدعو ضيوفك؟';
 
   @override
   String get accessModePassSubtitle =>
-      'باركود واحد للفعالية (أو لكل مضيف) بدون تخزين بيانات الضيوف';
+      'بطاقة بباركود واحد للفعالية تسلّمها للمضيف ليرسلها لضيوفه بنفسه، بدون قائمة أسماء ولا طاولات.';
+
+  @override
+  String get accessModePassBestFor => 'مناسب للأفراح والمناسبات العائلية';
 
   @override
   String get accessModeInvitesSubtitle =>
-      'باركود وبطاقة مخصصة لكل ضيف عبر واتساب';
+      'تضيف قائمة المدعوين ونرسل لكل ضيف بطاقة وباركود خاصاً عبر واتساب، مع تتبّع الحضور وتوزيع الطاولات.';
 
   @override
-  String get switchModeWithGuestsTitle => 'تغيير نوع الدخول؟';
+  String get accessModeInvitesBestFor =>
+      'مناسب للمؤتمرات والفعاليات الرسمية وحفلات الشركات';
+
+  @override
+  String get switchModeWithGuestsTitle => 'التبديل إلى بطاقة دخول مشتركة؟';
 
   @override
   String get switchModeWithGuestsBody =>
-      'سيتم إخفاء قائمة الضيوف والطاولات المضافة دون حذفها، ويمكنك استعادتها بالعودة للوضع السابق.';
+      'ستُخفى قائمة الضيوف والطاولات دون حذفها، وتعود كما هي عند الرجوع إلى «دعوات شخصية».';
 
   @override
-  String get switchModeConfirmBtn => 'تغيير الوضع';
+  String get switchModeConfirmBtn => 'تبديل الطريقة';
 
   @override
   String get wizardStepHostPassTitle => 'المضيف والباركود';
@@ -3555,4 +3562,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String estimatedCostLabel(String cost) {
     return 'التكلفة التقديرية للإرسال: $cost';
   }
+
+  @override
+  String get wizardVenueDefaultPreviousBadge => 'من اختيارك السابق';
 }

@@ -229,6 +229,13 @@ class Step5ReviewView extends StatelessWidget {
           stepIndex: 0,
           children: [
             _buildRow(context, isRtl ? 'العنوان' : 'Title', payload.title),
+            _buildRow(
+              context,
+              isRtl ? 'طريقة الدعوة' : 'Invitation Method',
+              isEventPass
+                  ? l10n.accessModePassName
+                  : l10n.accessModeInvitesName,
+            ),
             _buildRow(context, isRtl ? 'التاريخ' : 'Date', dateFormatted),
             if (payload.date != null && payload.endsAt != null)
               _buildRow(
@@ -619,12 +626,16 @@ class Step5ReviewView extends StatelessWidget {
             label,
             style: TextStyle(color: colors.textSecondary, fontSize: 12),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: colors.textPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: colors.textPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

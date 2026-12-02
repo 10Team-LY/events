@@ -22,6 +22,9 @@ class EventWizardProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool _isSaving = false;
   bool _isSubmitting = false;
+  bool _isDisposed = false;
+  bool _isVenuePreselectedFromHistory = false;
+  bool _hasUserTouchedVenue = false;
   String? _errorMessage;
   int? _errorStep;
   List<AvailableSlot> _conflictSuggestedSlots = const [];
@@ -44,6 +47,8 @@ class EventWizardProvider extends ChangeNotifier {
        ) {
     if (initialDraftId != null) {
       _loadDraftFromDb(initialDraftId);
+    } else if (initialPayload?.venueId == null) {
+      _applyDefaultPreviousVenueIfNeeded();
     }
   }
 
@@ -60,9 +65,35 @@ class EventWizardProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
   bool get isSubmitting => _isSubmitting;
+  bool get isVenuePreselectedFromHistory => _isVenuePreselectedFromHistory;
   String? get errorMessage => _errorMessage;
   int? get errorStep => _errorStep;
   List<AvailableSlot> get conflictSuggestedSlots => _conflictSuggestedSlots;
+
+  Future<void> _applyDefaultPreviousVenueIfNeeded() async {
+    try {
+      final venue = await _db.getDefaultPreviousActiveVenue();
+      if (_isDisposed ||
+          _hasUserTouchedVenue ||
+          _draft.payload.venueId != null ||
+          venue == null) {
+        return;
+      }
+      final resolvedAddress =
+          venue.address.isNotEmpty ? venue.address : venue.city;
+      _draft = _draft.copyWith(
+        payload: _draft.payload.copyWith(
+          venueId: venue.id,
+          venueName: venue.name,
+          venueAddress: resolvedAddress,
+        ),
+      );
+      _isVenuePreselectedFromHistory = true;
+      notifyListeners();
+    } catch (_) {
+      // Non-critical default lookup; fail silently without blocking wizard.
+    }
+  }
 
   Future<void> _loadDraftFromDb(String draftId) async {
     _isLoading = true;
@@ -260,6 +291,14 @@ class EventWizardProvider extends ChangeNotifier {
     int? expectedGuests,
     bool? publish,
   }) {
+    final venueChanged = venueId != null || clearVenueId;
+    if (venueChanged) {
+      _hasUserTouchedVenue = true;
+      _isVenuePreselectedFromHistory = false;
+      if (venueId != null && !clearVenueId) {
+        unawaited(_db.setLastSelectedVenueId(venueId));
+      }
+    }
     _draft = _draft.copyWith(
       payload: _draft.payload.copyWith(
         title: title,
@@ -547,6 +586,11 @@ class EventWizardProvider extends ChangeNotifier {
           draftId: _draft.draftId,
         );
 
+        final finalVenueId = _draft.payload.venueId;
+        if (finalVenueId != null && finalVenueId > 0) {
+          await _db.setLastSelectedVenueId(finalVenueId);
+        }
+
         // Clean up local draft upon successful submission
         await _db.deleteDraft(_draft.draftId);
         onSuccess();
@@ -603,6 +647,7 @@ class EventWizardProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _debounceTimer?.cancel();
     super.dispose();
   }
