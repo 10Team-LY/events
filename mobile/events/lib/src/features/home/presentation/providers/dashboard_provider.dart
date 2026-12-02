@@ -22,11 +22,26 @@ class DashboardProvider extends ChangeNotifier {
   StreamSubscription? _venuesSub;
   StreamSubscription? _tasksSub;
   StreamSubscription? _shiftsSub;
+  StreamSubscription? _allPassTotalsSub;
+  StreamSubscription? _allGuestSummariesSub;
+  StreamSubscription? _passesSub;
+  StreamSubscription? _hostsSub;
+  StreamSubscription? _passStatsSub;
 
   List<LocalEvent> _rawLocalEvents = [];
   List<LocalVenue> _rawLocalVenues = [];
   List<LocalTask> _rawLocalTasks = [];
   List<LocalStaffShift> _rawLocalStaffShifts = [];
+  Map<int, ({int passCount, int enteredTotal, int? quotaTotal, bool hasSent})>
+      _passTotalsByEvent = const {};
+  Map<int, LocalEventGuestSummary> _guestSummariesByEvent = const {};
+  List<EventPassWithLiveCount> _selectedEventPasses = const [];
+  List<LocalEventHost> _selectedEventHosts = const [];
+  PassEntryStats _selectedEventPassStats = const PassEntryStats();
+
+  List<EventPassWithLiveCount> get selectedEventPasses => _selectedEventPasses;
+  List<LocalEventHost> get selectedEventHosts => _selectedEventHosts;
+  PassEntryStats get selectedEventPassStats => _selectedEventPassStats;
 
   DashboardStatus _status = DashboardStatus.initial;
   DashboardStatus get status => _status;
@@ -71,17 +86,43 @@ class DashboardProvider extends ChangeNotifier {
       _rawLocalVenues = venues;
       _rebuildDashboardFromLocal();
     });
+
+    _allPassTotalsSub = _db.watchPassTotalsByEvent().listen((totals) {
+      _passTotalsByEvent = totals;
+      _rebuildDashboardFromLocal();
+    });
+
+    _allGuestSummariesSub = _db.watchEventGuestSummariesByEvent().listen((
+      summaries,
+    ) {
+      _guestSummariesByEvent = summaries;
+      _rebuildDashboardFromLocal();
+    });
   }
 
   void _rebuildDashboardFromLocal() {
     _venues = _rawLocalVenues.map((v) => VenueModel.fromLocal(v)).toList();
     final venueById = <int, VenueModel>{for (final v in _venues) v.id: v};
-    _events = _rawLocalEvents
-        .map((e) => EventSummaryModel.fromLocal(e, e.venueId != null ? venueById[e.venueId!] : null))
-        .toList();
+    _events = _rawLocalEvents.map((e) {
+      final pt = _passTotalsByEvent[e.id];
+      final passSummary = pt == null
+          ? null
+          : PassSummaryModel(
+              passCount: pt.passCount,
+              enteredCount: pt.enteredTotal,
+              totalQuota: pt.quotaTotal,
+            );
+      return EventSummaryModel.fromLocal(
+        e,
+        e.venueId != null ? venueById[e.venueId!] : null,
+        passSummary,
+        _guestSummariesByEvent[e.id],
+      );
+    }).toList();
 
     if (_events.isEmpty) {
       _selectedEvent = null;
+      _listenToEventDetails(null);
       _stopLiveTimer();
     } else if (_selectedEvent == null || !_events.any((e) => e.id == _selectedEvent!.id)) {
       _selectedEvent = _events.firstWhere(
@@ -99,6 +140,9 @@ class DashboardProvider extends ChangeNotifier {
   void _listenToEventDetails(int? eventId) {
     _tasksSub?.cancel();
     _shiftsSub?.cancel();
+    _passesSub?.cancel();
+    _hostsSub?.cancel();
+    _passStatsSub?.cancel();
 
     if (eventId != null && _db != null) {
       _tasksSub = _db.watchTasks(eventId).listen((tasks) {
@@ -110,6 +154,25 @@ class DashboardProvider extends ChangeNotifier {
         _rawLocalStaffShifts = shifts;
         _assembleDashboardModel();
       });
+
+      _passesSub = _db.watchPassesWithLiveCountsForEvent(eventId).listen((passes) {
+        _selectedEventPasses = passes;
+        notifyListeners();
+      });
+
+      _hostsSub = _db.watchEventHostsForEvent(eventId).listen((hosts) {
+        _selectedEventHosts = hosts;
+        notifyListeners();
+      });
+
+      _passStatsSub = _db.watchPassEntryStats(eventId).listen((stats) {
+        _selectedEventPassStats = stats;
+        notifyListeners();
+      });
+    } else {
+      _selectedEventPasses = const [];
+      _selectedEventHosts = const [];
+      _selectedEventPassStats = const PassEntryStats();
     }
   }
 
@@ -485,6 +548,11 @@ class DashboardProvider extends ChangeNotifier {
     _rawLocalVenues = [];
     _rawLocalTasks = [];
     _rawLocalStaffShifts = [];
+    _passTotalsByEvent = const {};
+    _guestSummariesByEvent = const {};
+    _selectedEventPasses = const [];
+    _selectedEventHosts = const [];
+    _selectedEventPassStats = const PassEntryStats();
     _selectedEvent = null;
     _errorMessage = null;
     _status = DashboardStatus.initial;
@@ -498,6 +566,11 @@ class DashboardProvider extends ChangeNotifier {
     _venuesSub?.cancel();
     _tasksSub?.cancel();
     _shiftsSub?.cancel();
+    _allPassTotalsSub?.cancel();
+    _allGuestSummariesSub?.cancel();
+    _passesSub?.cancel();
+    _hostsSub?.cancel();
+    _passStatsSub?.cancel();
     _stopLiveTimer();
     super.dispose();
   }

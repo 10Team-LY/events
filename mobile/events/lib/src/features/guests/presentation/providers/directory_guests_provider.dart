@@ -393,6 +393,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
     String? phone,
     int? defaultCompanions,
     String? notes,
+    bool? doNotMessage,
     bool? isActive,
     List<int>? groupIds,
   }) async {
@@ -403,6 +404,7 @@ class DirectoryGuestsProvider extends ChangeNotifier {
         phone: phone,
         defaultCompanions: defaultCompanions,
         notes: notes,
+        doNotMessage: doNotMessage,
         isActive: isActive,
         groupIds: groupIds,
       );

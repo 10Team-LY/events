@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/sync/outbox_service.dart';
 import '../../../../core/utils/idempotency_utils.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../guests/data/models/table_model.dart';
@@ -683,6 +684,91 @@ class EventsRepository {
       }
     } catch (_) {
       // Offline or network error: caller will show local data + not downloaded notice
+      rethrow;
+    }
+  }
+
+  /// Updates Event.invitation_config on server and reconciles Drift envelope.
+  Future<void> updateEventInvitationConfig(
+    int eventId,
+    Map<String, dynamic> config,
+  ) async {
+    final response = await _dio.patch(
+      ApiConstants.eventDetail(eventId),
+      data: {'invitation_config': config},
+      options: _idempotentOptions(),
+    );
+    await _applyEnvelope(response.data);
+  }
+
+  /// Updates an EventPass (quota, validity window, label) and reconciles Drift.
+  Future<void> updatePass(
+    int passId, {
+    int? quota,
+    bool clearQuota = false,
+    DateTime? validFrom,
+    DateTime? validUntil,
+    String? label,
+  }) async {
+    final payload = <String, dynamic>{};
+    if (clearQuota) {
+      payload['quota'] = null;
+    } else if (quota != null) {
+      payload['quota'] = quota;
+    }
+    if (validFrom != null) payload['valid_from'] = validFrom.toUtc().toIso8601String();
+    if (validUntil != null) payload['valid_until'] = validUntil.toUtc().toIso8601String();
+    if (label != null) payload['label'] = label;
+
+    final response = await _dio.patch(
+      ApiConstants.eventPassDetail(passId),
+      data: payload,
+      options: _idempotentOptions(),
+    );
+    await _applyEnvelope(response.data);
+  }
+
+  /// Rotates an EventPass token (old token saved in previous_token) and reconciles Drift.
+  Future<void> rotatePass(int passId) async {
+    final response = await _dio.post(
+      ApiConstants.eventPassRotate(passId),
+      options: _idempotentOptions(),
+    );
+    await _applyEnvelope(response.data);
+  }
+
+  /// Permanently revokes an EventPass and reconciles Drift.
+  Future<void> revokePass(int passId) async {
+    final response = await _dio.post(
+      ApiConstants.eventPassRevoke(passId),
+      options: _idempotentOptions(),
+    );
+    await _applyEnvelope(response.data);
+  }
+
+  /// Marks an EventPass card as sent; falls back to OutboxService when offline.
+  Future<void> markPassSent(
+    int passId, {
+    OutboxService? outbox,
+  }) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.eventPassMarkSent(passId),
+        options: _idempotentOptions(),
+      );
+      await _applyEnvelope(response.data);
+    } on DioException catch (e) {
+      if (outbox != null &&
+          (e.type == DioExceptionType.connectionError ||
+              e.type == DioExceptionType.connectionTimeout ||
+              e.response == null)) {
+        await outbox.enqueueMutation(
+          endpoint: ApiConstants.eventPassMarkSent(passId),
+          httpMethod: 'POST',
+          payload: const {},
+        );
+        return;
+      }
       rethrow;
     }
   }

@@ -1375,5 +1375,284 @@
   "guestFilterNotArrived": "Not Arrived",
   "guestFilterConfirmed": "Confirmed",
   "myGate": "My Gate",
-  "noAssignedTasks": "No tasks assigned for this event"
+  "noAssignedTasks": "No tasks assigned for this event",
+  "accessModePassName": "Event Pass",
+  "accessModeInvitesName": "Send Invitations",
+  "passEntrySheetTitle": "Event Pass Check-In",
+  "passEnteredProgress": "{entered} / {quota} entered",
+  "passEnteredCount": "{count, plural, =0{0 entered} =1{1 person entered} other{{count} people entered}}",
+  "passQuotaAlertTitle": "Alert: Quota Reached",
+  "passQuotaAlertBody": "Entered headcount ({entered}) has reached or exceeded quota ({quota}). Confirm to admit anyway.",
+  "passRevokedTitle": "Pass Revoked",
+  "passRevokedBody": "This pass is no longer valid for entry.",
+  "passReplacedTitle": "Pass Replaced",
+  "passReplacedBody": "Please use the latest rotated pass QR code.",
+  "passOutsideWindowWarning": "Warning: Current time is outside the pass validity window.",
+  "partySizeLabel": "Party Size",
+  "walkInsBtn": "Walk-ins",
+  "selectPassTitle": "Select Event Pass",
+  "noActivePassesAvailable": "No active passes available for this event",
+  "confirmEntryBtn": "Confirm Entry",
+  "confirmOverQuotaBtn": "Admit Despite Quota",
+  "passEntrySuccessMsg": "{count, plural, =1{Checked in 1 person} other{Checked in {count} people}}",
+  "passWrongEventError": "This pass belongs to a different event",
+  "passNotFoundError": "Event pass not found",
+  "passDefaultLabel": "General Pass",
+  "actionDesignInvitation": "Design Invitation",
+  "accessModeSectionTitle": "Guest Access Mode",
+  "accessModePassSubtitle": "Single shareable QR pass (or per host) with zero guest PII stored",
+  "accessModeInvitesSubtitle": "Personalized QR and card sent individually to each guest via WhatsApp",
+  "switchModeWithGuestsTitle": "Switch Access Mode?",
+  "switchModeWithGuestsBody": "Your added guests and seating will be hidden (not deleted). Switch back anytime to restore them.",
+  "switchModeConfirmBtn": "Switch Mode",
+  "wizardStepHostPassTitle": "Host & Pass",
+  "wizardStepHostPassSubtitle": "Add host contacts, configure pass quota, and design the invitation.",
+  "hostsSectionTitle": "Event Hosts",
+  "addHostBtn": "Add Host",
+  "pickHostFromContactsBtn": "Pick from Contacts",
+  "hostNameLabel": "Host Name",
+  "hostNotesLabel": "Notes (optional)",
+  "passQuotaLabel": "Soft Entry Quota",
+  "passQuotaUnlimitedHint": "Leave blank for unlimited",
+  "passQuotaAboveCapacityWarning": "Warning: Quota ({quota}) exceeds venue capacity ({capacity})",
+  "advancedPassSettingsTitle": "Advanced Pass Settings",
+  "validityWindowLabel": "Scanning Validity Window",
+  "validFromLabel": "Valid From",
+  "validUntilLabel": "Valid Until",
+  "separatePassPerHostLabel": "Separate pass per host",
+  "separatePassPerHostDesc": "Tracks entry headcounts separately per host",
+  "designInvitationCardTitle": "Design the Invitation",
+  "designInvitationCardConfigured": "Selected template: {template}",
+  "designInvitationCardUnconfigured": "Choose template, palette colors, and invitation message",
+  "noHostAddedWarning": "No host contact added yet to send the invitation card to.",
+  "sendCardToHostBtn": "Send Card to Host",
+  "openPassTabBtn": "Open Pass",
+  "personalInvitesSendingComingNext": "Direct WhatsApp invitation sending coming next",
+  "invitationDesignerTitle": "Invitation Designer",
+  "designerTabDesign": "Design & Fields",
+  "designerTabMessage": "Invitation Message",
+  "categoryLabel": "Category",
+  "templateGalleryLabel": "Templates",
+  "paletteLabel": "Color Palette",
+  "fieldsSectionLabel": "Card Details",
+  "sampleGuestPreviewLabel": "Preview guest name",
+  "previewThrottleWarning": "Too many preview requests — cooling down briefly...",
+  "messageLanguageLabel": "Message Language",
+  "insertPlaceholderLabel": "Insert Placeholder",
+  "liveMessagePreviewLabel": "Live Message Preview",
+  "saveInvitationDesignBtn": "Save Design",
+  "cardAlreadySentTitle": "Invitation Already Sent",
+  "cardAlreadySentBody": "An invitation card has already been sent. Save the updated design anyway?",
+  "didYouSendCardTitle": "Did you send it?",
+  "didYouSendCardBody": "Confirm if you completed sending the card to mark this pass as sent.",
+  "markAsSentBtn": "Yes, Mark Sent",
+  "notSentYetBtn": "Not Yet",
+  "passMarkedSentSuccess": "Pass marked as sent",
+  "tabPass": "Pass",
+  "invitationQuickAction": "Invitation",
+  "editQuotaTitle": "Edit Pass Quota",
+  "editValidityTitle": "Edit Validity Window",
+  "rotatePassTitle": "Rotate Pass QR?",
+  "rotatePassBody": "The previous QR code will stop working immediately and a new QR will be issued.",
+  "rotatePassBtn": "Rotate Pass",
+  "revokePassTitle": "Revoke This Pass?",
+  "revokePassBody": "No entries will be accepted on this pass once revoked.",
+  "revokePassBtn": "Revoke Pass",
+  "entryStatsTitle": "Live Entry Stats",
+  "last15MinRateLabel": "Last 15 min",
+  "hourlyTimelineLabel": "Hourly Entry Timeline",
+  "passActiveLabel": "Active",
+  "passRevokedBadge": "Revoked",
+  "passSentBadge": "Sent",
+  "perPassBreakdownTitle": "Entries by Pass",
+  "setupChecklistTitle": "Event Setup Checklist",
+  "checklistCreateEvent": "Create event",
+  "checklistAddHost": "Add host",
+  "checklistDesignInvitation": "Design invitation",
+  "checklistSendCard": "Send card",
+  "placeholderEventTitle": "Event title",
+  "placeholderGuestName": "Guest name",
+  "placeholderDate": "Date",
+  "placeholderTime": "Time",
+  "placeholderVenueName": "Venue",
+  "placeholderAddress": "Address",
+  "placeholderLocationLink": "Map link",
+  "placeholderHostNames": "Host names",
+  "passRotatedSuccess": "Pass QR rotated — previous code deactivated",
+  "passRevokedSuccess": "Pass revoked permanently",
+  "fieldRequiredError": "This field is required",
+  "offlineModeTitle": "You are offline",
+  "offlineModeSubtitle": "Connect to the internet to preview and save invitation card designs.",
+  "venueLocationMissingError": "Venue map coordinates are not set yet — location link will be omitted.",
+  "yesLabel": "Yes",
+  "sendInvitationsBtn": "Send Invitations",
+  "sendInvitationsTitle": "Send WhatsApp Invitations",
+  "sendInvitationsSubtitle": "Queue personalized invitation templates for selected recipients.",
+  "sendFilterUnsent": "Unsent",
+  "sendFilterFailed": "Failed",
+  "sendFilterAll": "All Pending",
+  "sendInvitationsQueuedSuccess": "{count, plural, =0{No invitations queued} =1{1 invitation queued} other{{count} invitations queued}}",
+  "@sendInvitationsQueuedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsappSandboxNotice": "Placeholder Sandbox active — messages are simulated until WAAPI or WhatsApp Cloud API credentials are assigned.",
+  "waStatusNotSent": "Not Sent",
+  "waStatusQueued": "Queued",
+  "waStatusSent": "Sent",
+  "waStatusDelivered": "Delivered",
+  "waStatusFailed": "Failed",
+  "resendInvitationBtn": "Resend Invitation",
+  "sandboxTestingTitle": "Sandbox Webhook Test",
+  "simulateAcceptBtn": "Simulate Accept",
+  "simulateDeclineBtn": "Simulate Decline",
+  "simulateDeliveredBtn": "Simulate Delivered",
+  "whatsappDeliveryStatsTitle": "Invitation Delivery Status",
+  "personalInvitesDispatchReady": "Design your card and queue WhatsApp invitations (Sandbox mode ready for WAAPI)",
+  "tabInvitations": "Invitations",
+  "waStatusRead": "Read",
+  "rsvpAcceptedLabel": "Accepted",
+  "rsvpDeclinedLabel": "Declined",
+  "rsvpNoReplyLabel": "No Reply",
+  "sendFilterNoReply": "No Reply",
+  "sendFilterSelected": "Selected ({count})",
+  "@sendFilterSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readinessChecklistTitle": "Messaging Readiness",
+  "estimatedCompletionLabel": "Estimated time: ~{duration}",
+  "@estimatedCompletionLabel": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleGuestCardPreviewTitle": "Sample Invitation Preview",
+  "sendConsentLabel": "I confirm recipients consented to receive WhatsApp invitations for this event.",
+  "sendConsentRequiredError": "Please confirm recipient consent before sending or scheduling.",
+  "sendNowBtn": "Send Now",
+  "scheduleSendBtn": "Schedule",
+  "saveDraftCampaignBtn": "Save for Later",
+  "campaignScheduledSuccess": "Campaign scheduled successfully",
+  "campaignDraftSavedSuccess": "Campaign saved as draft",
+  "openSendInvitationsBtn": "Open Invitations Center",
+  "activeCampaignLabel": "Campaign",
+  "campaignStatusSending": "Sending",
+  "campaignStatusPaused": "Paused",
+  "campaignStatusScheduled": "Scheduled",
+  "campaignStatusDraft": "Draft",
+  "campaignStatusCompleted": "Completed",
+  "campaignStatusCancelled": "Cancelled",
+  "campaignStatusFailed": "Failed",
+  "pauseCampaignBtn": "Pause",
+  "resumeCampaignBtn": "Resume",
+  "cancelCampaignBtn": "Cancel",
+  "cancelCampaignConfirmBody": "Pending queued invitations will be cancelled and reverted to Not Sent.",
+  "retryFailedBulkBtn": "Retry Failed ({count})",
+  "@retryFailedBulkBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resendNoReplyBulkBtn": "Resend No Reply ({count})",
+  "@resendNoReplyBulkBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareManuallyBtn": "Share Manually",
+  "viewGuestCardBtn": "View Card",
+  "guestCardTitle": "{name}'s Card",
+  "@guestCardTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationsCenterEmpty": "No guests match this filter.",
+  "launchCampaignBtn": "Prepare & Send",
+  "declinedGuestAlertTitle": "Guest Declined",
+  "declinedGuestAlertBody": "{name} previously declined this invitation. Confirm entry anyway?",
+  "@declinedGuestAlertBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDeclinedEntryBtn": "Confirm Entry",
+  "tableBadgeLabel": "Table {table}",
+  "@tableBadgeLabel": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "statSent": "Sent",
+  "checklistAddGuests": "Add guests",
+  "checklistAssignSeating": "Assign seating",
+  "checklistSendInvites": "Send invitations",
+  "deliveryTimelineTitle": "WhatsApp Delivery Timeline",
+  "deliveredAtLabel": "Delivered at",
+  "readAtLabel": "Read at",
+  "failedAtLabel": "Failed at",
+  "rsvpSourceLabel": "RSVP Source",
+  "rsvpSourceWhatsapp": "WhatsApp",
+  "rsvpSourceManual": "Manual",
+  "rsvpSourcePublicLink": "Invitation Link",
+  "doNotMessageLabel": "Do not message via WhatsApp",
+  "doNotMessageSubtitle": "Exclude this guest from WhatsApp invitations and reminders",
+  "optedOutBadge": "Opted Out",
+  "campaignKindInitial": "Initial Invite",
+  "campaignKindNoReply": "No-Reply Reminder",
+  "campaignKindDayBefore": "Day-Before Reminder",
+  "quietHoursNotice": "Outside send window ({window}). Messages will be scheduled for morning.",
+  "@quietHoursNotice": {
+    "placeholders": {
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCapNotice": "Daily quota: {remaining} of {cap} remaining today. Overflow auto-schedules tomorrow.",
+  "@dailyCapNotice": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "optedOutExcludedNote": "{count} opted-out guests excluded automatically.",
+  "@optedOutExcludedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "estimatedCostLabel": "Est. messaging cost: {cost}",
+  "@estimatedCostLabel": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  }
 }

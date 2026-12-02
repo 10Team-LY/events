@@ -23,6 +23,7 @@ import '../features/venues/presentation/screens/venues_hub_screen.dart';
 import '../features/events/presentation/screens/event_details_screen.dart';
 import '../features/events/presentation/screens/event_form_screen.dart';
 import '../features/events/presentation/wizard/event_wizard_screen.dart';
+import '../features/invitations/presentation/screens/invitation_designer_screen.dart';
 import '../features/home/data/models/event_summary_model.dart';
 import '../features/staff/presentation/screens/staff_list_screen.dart';
 import '../features/staff/presentation/screens/staff_form_screen.dart';
@@ -50,6 +51,7 @@ class RouteNames {
   static const String newEvent = '/events/new';
   static const String eventSetup = '/events/:id/setup';
   static const String eventDetails = '/events/:id';
+  static const String eventInvitation = '/events/:id/invitation';
   static const String editEvent = '/events/:id/edit';
   static const String staff = '/staff';
   static const String newStaff = '/staff/new';
@@ -262,14 +264,40 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: RouteNames.eventInvitation,
+          name: 'eventInvitation',
+          pageBuilder: (context, state) {
+            final extra = state.extra;
+            InvitationDesignerArgs args;
+            if (extra is InvitationDesignerArgs) {
+              args = extra;
+            } else {
+              final id = int.tryParse(state.pathParameters['id'] ?? '');
+              args = InvitationDesignerArgs(eventId: id);
+            }
+            return AppPageTransition.fade(
+              key: state.pageKey,
+              child: InvitationDesignerScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
           path: RouteNames.eventDetails,
           name: 'eventDetails',
           pageBuilder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
             final tabParam = state.uri.queryParameters['tab'];
-            final initialTabIndex = tabParam == 'staff'
-                ? 1
-                : (tabParam == 'guests' ? 2 : (tabParam == 'seating' ? 3 : 0));
+            final extraTab = state.extra is Map
+                ? (state.extra as Map)['initialTabIndex'] as int?
+                : null;
+            final initialTabIndex = extraTab ??
+                (tabParam == 'pass' || tabParam == 'staff'
+                    ? 1
+                    : (tabParam == 'guests'
+                        ? 2
+                        : (tabParam == 'seating'
+                            ? 3
+                            : (tabParam == 'invitations' ? 4 : 0))));
             return AppPageTransition.fade(
               key: state.pageKey,
               child: EventDetailsScreen(

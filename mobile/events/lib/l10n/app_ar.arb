@@ -1375,5 +1375,317 @@
   "guestFilterNotArrived": "لم يحضروا",
   "guestFilterConfirmed": "مؤكد",
   "myGate": "بوابتي",
-  "noAssignedTasks": "لا توجد مهام مسندة لهذه الفعالية"
+  "noAssignedTasks": "لا توجد مهام مسندة لهذه الفعالية",
+  "accessModePassName": "باركود الفعالية",
+  "accessModeInvitesName": "إرسال الدعوات",
+  "passEntrySheetTitle": "تسجيل دخول عبر باركود الفعالية",
+  "passEnteredProgress": "{entered} / {quota} دخلوا",
+  "@passEnteredProgress": {
+    "placeholders": {
+      "entered": { "type": "int" },
+      "quota": { "type": "int" }
+    }
+  },
+  "passEnteredCount": "{count, plural, =0{0 دخول} =1{شخص واحد دخل} =2{شخصان دخلا} few{{count} أشخاص دخلوا} many{{count} شخصاً دخلوا} other{{count} شخص دخل}}",
+  "@passEnteredCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "passQuotaAlertTitle": "تنبيه: تم بلوغ الحد الاستيعابي",
+  "passQuotaAlertBody": "العدد الحالي {entered} وصل أو تجاوز الحد ({quota}). يمكنك المتابعة بعد التأكيد.",
+  "@passQuotaAlertBody": {
+    "placeholders": {
+      "entered": { "type": "int" },
+      "quota": { "type": "int" }
+    }
+  },
+  "passRevokedTitle": "تم إلغاء هذا الباركود",
+  "passRevokedBody": "لا يمكن استخدام هذا الباركود للدخول بعد الآن.",
+  "passReplacedTitle": "تم استبدال هذا الباركود",
+  "passReplacedBody": "يرجى استخدام أحدث نسخة من باركود الفعالية.",
+  "passOutsideWindowWarning": "تنبيه: الوقت الحالي خارج نافذة الصلاحية المعتادة للفعالية.",
+  "partySizeLabel": "عدد الأشخاص",
+  "walkInsBtn": "دخول يدوي",
+  "selectPassTitle": "اختر باركود الفعالية",
+  "noActivePassesAvailable": "لا توجد بطاقات دخول فعالة لهذه الفعالية",
+  "confirmEntryBtn": "تأكيد الدخول",
+  "confirmOverQuotaBtn": "تأكيد الدخول رغم تجاوز الحد",
+  "passEntrySuccessMsg": "{count, plural, =1{تم تسجيل دخول شخص واحد} =2{تم تسجيل دخول شخصين} few{تم تسجيل دخول {count} أشخاص} many{تم تسجيل دخول {count} شخصاً} other{تم تسجيل دخول {count} شخص}}",
+  "@passEntrySuccessMsg": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "passWrongEventError": "هذا الباركود لا يتبع هذه الفعالية",
+  "passNotFoundError": "لم يتم العثور على باركود الفعالية",
+  "passDefaultLabel": "الباركود العام",
+  "actionDesignInvitation": "تصميم بطاقة الدعوة",
+  "accessModeSectionTitle": "نوع الدخول للمدعوين",
+  "accessModePassSubtitle": "باركود واحد للفعالية (أو لكل مضيف) بدون تخزين بيانات الضيوف",
+  "accessModeInvitesSubtitle": "باركود وبطاقة مخصصة لكل ضيف عبر واتساب",
+  "switchModeWithGuestsTitle": "تغيير نوع الدخول؟",
+  "switchModeWithGuestsBody": "سيتم إخفاء قائمة الضيوف والطاولات المضافة دون حذفها، ويمكنك استعادتها بالعودة للوضع السابق.",
+  "switchModeConfirmBtn": "تغيير الوضع",
+  "wizardStepHostPassTitle": "المضيف والباركود",
+  "wizardStepHostPassSubtitle": "أضف جهات اتصال المضيفين واضبط الحد الاستيعابي وتصميم البطاقة.",
+  "hostsSectionTitle": "المضيفون (أصحاب الدعوة)",
+  "addHostBtn": "إضافة مضيف",
+  "pickHostFromContactsBtn": "اختيار من جهات الاتصال",
+  "hostNameLabel": "اسم المضيف",
+  "hostNotesLabel": "ملاحظات (اختياري)",
+  "passQuotaLabel": "الحد الاستيعابي للباركود",
+  "passQuotaUnlimitedHint": "اتركه فارغاً بدون حد أقصى",
+  "passQuotaAboveCapacityWarning": "تنبيه: الحد الاستيعابي ({quota}) يتجاوز سعة القاعة ({capacity})",
+  "@passQuotaAboveCapacityWarning": {
+    "placeholders": {
+      "quota": { "type": "int" },
+      "capacity": { "type": "int" }
+    }
+  },
+  "advancedPassSettingsTitle": "إعدادات متقدمة للباركود",
+  "validityWindowLabel": "فترة صلاحية المسح",
+  "validFromLabel": "يبدأ من",
+  "validUntilLabel": "ينتهي في",
+  "separatePassPerHostLabel": "إصدار باركود مستقل لكل مضيف",
+  "separatePassPerHostDesc": "يتتبع عدد الداخلين من جهة كل مضيف على حدة",
+  "designInvitationCardTitle": "تصميم بطاقة الدعوة",
+  "designInvitationCardConfigured": "تم اختيار القالب: {template}",
+  "@designInvitationCardConfigured": {
+    "placeholders": {
+      "template": { "type": "String" }
+    }
+  },
+  "designInvitationCardUnconfigured": "اختر القالب والألوان ونص الرسالة الآن أو لاحقاً",
+  "noHostAddedWarning": "لم تقم بإضافة أي مضيف لإرسال بطاقة الدعوة إليه لاحقاً.",
+  "sendCardToHostBtn": "إرسال البطاقة للمضيف",
+  "openPassTabBtn": "عرض الباركود",
+  "personalInvitesSendingComingNext": "إرسال الدعوات المباشر عبر واتساب قادم في التحديث القادم",
+  "invitationDesignerTitle": "مصمم بطاقة الدعوة",
+  "designerTabDesign": "التصميم والحقول",
+  "designerTabMessage": "رسالة الدعوة",
+  "categoryLabel": "التصنيف",
+  "templateGalleryLabel": "القوالب الجاهزة",
+  "paletteLabel": "لوحة الألوان",
+  "fieldsSectionLabel": "بيانات البطاقة",
+  "sampleGuestPreviewLabel": "معاينة باسم ضيف افتراضي",
+  "previewThrottleWarning": "تم تجاوز حد المعاينة السريعة، يرجى الانتظار بضع ثوانٍ...",
+  "messageLanguageLabel": "لغة الرسالة",
+  "insertPlaceholderLabel": "إدراج متغير",
+  "liveMessagePreviewLabel": "معاينة الرسالة النهائية",
+  "saveInvitationDesignBtn": "حفظ التصميم",
+  "cardAlreadySentTitle": "تم إرسال البطاقة مسبقاً",
+  "cardAlreadySentBody": "تم إرسال بطاقة الدعوة سابقاً. هل تريد تحديث التصميم والاحتفاظ بالتعديلات الجديدة؟",
+  "didYouSendCardTitle": "هل تم إرسال البطاقة؟",
+  "didYouSendCardBody": "هل قمت بإرسال بطاقة الدعوة إلى المضيف لتأكيد الإرسال وتحديث حالة الفعالية؟",
+  "markAsSentBtn": "نعم، تم الإرسال",
+  "notSentYetBtn": "ليس بعد",
+  "passMarkedSentSuccess": "تم تأكيد إرسال بطاقة الدعوة",
+  "tabPass": "الباركود",
+  "invitationQuickAction": "الدعوة",
+  "editQuotaTitle": "تعديل الحد الاستيعابي",
+  "editValidityTitle": "تعديل فترة الصلاحية",
+  "rotatePassTitle": "تجديد رمز الباركود؟",
+  "rotatePassBody": "سيتم إيقاف رمز الباركود القديم فوراً وإصدار رمز جديد. سيظهر تنبيه إذا مسح أحد الرمز القديم.",
+  "rotatePassBtn": "تجديد الباركود",
+  "revokePassTitle": "إلغاء الباركود نهائياً؟",
+  "revokePassBody": "لن يتمكن أي ضيف من الدخول باستخدام هذا الباركود بعد الإلغاء.",
+  "revokePassBtn": "إلغاء الباركود",
+  "entryStatsTitle": "إحصائيات الدخول المباشرة",
+  "last15MinRateLabel": "آخر 15 دقيقة",
+  "hourlyTimelineLabel": "توزيع الدخول بالساعة",
+  "passActiveLabel": "نشط",
+  "passRevokedBadge": "ملغى",
+  "passSentBadge": "تم الإرسال",
+  "perPassBreakdownTitle": "تفصيل الدخول حسب الباركود",
+  "setupChecklistTitle": "خطوات جاهزية الفعالية",
+  "checklistCreateEvent": "إنشاء الفعالية",
+  "checklistAddHost": "إضافة مضيف",
+  "checklistDesignInvitation": "تصميم بطاقة الدعوة",
+  "checklistSendCard": "إرسال البطاقة",
+  "placeholderEventTitle": "اسم الفعالية",
+  "placeholderGuestName": "اسم الضيف",
+  "placeholderDate": "التاريخ",
+  "placeholderTime": "الوقت",
+  "placeholderVenueName": "القاعة",
+  "placeholderAddress": "العنوان",
+  "placeholderLocationLink": "رابط الخريطة",
+  "placeholderHostNames": "أسماء المضيفين",
+  "passRotatedSuccess": "تم تجديد الباركود وإيقاف الرمز السابق",
+  "passRevokedSuccess": "تم إلغاء الباركود نهائياً",
+  "fieldRequiredError": "هذا الحقل مطلوب",
+  "offlineModeTitle": "أنت غير متصل بالإنترنت",
+  "offlineModeSubtitle": "يرجى الاتصال بالإنترنت لمعاينة وحفظ تصميم بطاقة الدعوة.",
+  "venueLocationMissingError": "لم يتم تحديد موقع القاعة على الخريطة بعد — لن يتم تضمين رابط الخريطة.",
+  "yesLabel": "نعم",
+  "sendInvitationsBtn": "إرسال الدعوات",
+  "sendInvitationsTitle": "إرسال دعوات واتساب",
+  "sendInvitationsSubtitle": "جدولة قوالب الدعوات المخصصة للضيوف عبر قائمة الانتظار.",
+  "sendFilterUnsent": "غير المرسلة",
+  "sendFilterFailed": "الفاشلة",
+  "sendFilterAll": "الكل",
+  "sendInvitationsQueuedSuccess": "{count, plural, =0{لم يتم جدولة أي دعوة} =1{تمت جدولة دعوة واحدة} =2{تمت جدولة دعوتين} few{تمت جدولة {count} دعوات} many{تمت جدولة {count} دعوة} other{تمت جدولة {count} دعوة}}",
+  "@sendInvitationsQueuedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsappSandboxNotice": "وضع التجربة (Placeholder) مفعل — تتم محاكاة الإرسال بأمان حتى ربط WAAPI أو WhatsApp Cloud API.",
+  "waStatusNotSent": "لم تُرسل",
+  "waStatusQueued": "قيد الإرسال",
+  "waStatusSent": "تم الإرسال",
+  "waStatusDelivered": "تم التوصيل",
+  "waStatusFailed": "فشل الإرسال",
+  "resendInvitationBtn": "إعادة إرسال الدعوة",
+  "sandboxTestingTitle": "محاكاة رد واتساب (للتجربة)",
+  "simulateAcceptBtn": "محاكاة القبول",
+  "simulateDeclineBtn": "محاكاة الاعتذار",
+  "simulateDeliveredBtn": "محاكاة التوصيل",
+  "whatsappDeliveryStatsTitle": "حالة إرسال الدعوات",
+  "personalInvitesDispatchReady": "صمم بطاقة الدعوة وجدول الإرسال عبر واتساب (جاهز للربط مع WAAPI)",
+  "tabInvitations": "الدعوات",
+  "waStatusRead": "مقروءة",
+  "rsvpAcceptedLabel": "موافق",
+  "rsvpDeclinedLabel": "معتذر",
+  "rsvpNoReplyLabel": "بانتظار الرد",
+  "sendFilterNoReply": "بانتظار الرد",
+  "sendFilterSelected": "المحددون ({count})",
+  "@sendFilterSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readinessChecklistTitle": "جاهزية الإرسال",
+  "estimatedCompletionLabel": "الوقت المتوقع: ~{duration}",
+  "@estimatedCompletionLabel": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleGuestCardPreviewTitle": "معاينة بطاقة الدعوة (عينة)",
+  "sendConsentLabel": "أؤكد أن الضيوف وافقوا على استلام دعوات واتساب لهذه الفعالية.",
+  "sendConsentRequiredError": "يرجى تأكيد موافقة الضيوف قبل الإرسال أو الجدولة.",
+  "sendNowBtn": "إرسال الآن",
+  "scheduleSendBtn": "جدولة",
+  "saveDraftCampaignBtn": "حفظ لوقت لاحق",
+  "campaignScheduledSuccess": "تمت جدولة الحملة بنجاح",
+  "campaignDraftSavedSuccess": "تم حفظ الحملة كمسودة",
+  "openSendInvitationsBtn": "فتح مركز الدعوات",
+  "activeCampaignLabel": "الحملة",
+  "campaignStatusSending": "جارٍ الإرسال",
+  "campaignStatusPaused": "متوقفة مؤقتاً",
+  "campaignStatusScheduled": "مجدولة",
+  "campaignStatusDraft": "مسودة",
+  "campaignStatusCompleted": "مكتملة",
+  "campaignStatusCancelled": "ملغاة",
+  "campaignStatusFailed": "فشلت",
+  "pauseCampaignBtn": "إيقاف مؤقت",
+  "resumeCampaignBtn": "استئناف",
+  "cancelCampaignBtn": "إلغاء",
+  "cancelCampaignConfirmBody": "سيتم إلغاء الدعوات المعلقة في قائمة الانتظار وإعادتها إلى لم تُرسل.",
+  "retryFailedBulkBtn": "إعادة الفاشلة ({count})",
+  "@retryFailedBulkBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resendNoReplyBulkBtn": "تذكير من لم يرد ({count})",
+  "@resendNoReplyBulkBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareManuallyBtn": "مشاركة يدوية",
+  "viewGuestCardBtn": "عرض البطاقة",
+  "guestCardTitle": "بطاقة {name}",
+  "@guestCardTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationsCenterEmpty": "لا يوجد ضيوف مطابقون لهذا التصنيف.",
+  "launchCampaignBtn": "تجهيز وإرسال",
+  "declinedGuestAlertTitle": "الضيف اعتذر عن الحضور",
+  "declinedGuestAlertBody": "سبق أن اعتذر {name} عن هذه الدعوة. هل تؤكد دخوله؟",
+  "@declinedGuestAlertBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDeclinedEntryBtn": "تأكيد الدخول",
+  "tableBadgeLabel": "طاولة {table}",
+  "@tableBadgeLabel": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "statSent": "مُرسلة",
+  "checklistAddGuests": "إضافة الضيوف",
+  "checklistAssignSeating": "توزيع الطاولات",
+  "checklistSendInvites": "إرسال الدعوات",
+  "deliveryTimelineTitle": "سجل توصيل واتساب",
+  "deliveredAtLabel": "تم التوصيل",
+  "readAtLabel": "تمت القراءة",
+  "failedAtLabel": "فشل الإرسال",
+  "rsvpSourceLabel": "مصدر الرد",
+  "rsvpSourceWhatsapp": "واتساب",
+  "rsvpSourceManual": "يدوي",
+  "rsvpSourcePublicLink": "رابط الدعوة",
+  "doNotMessageLabel": "إيقاف رسائل واتساب",
+  "doNotMessageSubtitle": "استبعاد هذا الضيف من جميع الدعوات والتذكيرات عبر واتساب",
+  "optedOutBadge": "متوقف",
+  "campaignKindInitial": "دعوة أولى",
+  "campaignKindNoReply": "تذكير عدم الرد",
+  "campaignKindDayBefore": "تذكير قبل الموعد",
+  "quietHoursNotice": "خارج وقت الإرسال ({window}). سيتم جدولة الإرسال لصباح اليوم التالي تلقائياً.",
+  "@quietHoursNotice": {
+    "placeholders": {
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCapNotice": "الحصة اليومية: متبقي {remaining} من {cap} اليوم. يتم تأجيل الزيادة تلقائياً للغد.",
+  "@dailyCapNotice": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "optedOutExcludedNote": "تم استبعاد {count} ضيف متوقف عن الاستلام تلقائياً.",
+  "@optedOutExcludedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "estimatedCostLabel": "التكلفة التقديرية للإرسال: {cost}",
+  "@estimatedCostLabel": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/elevated_card.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/guest_model.dart';
 
@@ -190,6 +191,27 @@ class GuestListItem extends StatelessWidget {
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF8B6BF7),
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (guest.doNotMessage) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.colors.danger.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              l10n.optedOutBadge,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: context.colors.danger,
                               ),
                             ),
                           ),

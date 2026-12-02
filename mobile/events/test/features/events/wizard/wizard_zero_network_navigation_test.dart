@@ -58,6 +58,7 @@ void main() {
       // 1. Initial Step (0-indexed: Step 0 is Details)
       expect(provider.currentStep, 0);
       expect(repo.submitCount, 0, reason: '[AUDIT_ZERO_NETWORK] No network calls on init');
+      provider.setAccessMode('personal_invites');
 
       provider.updateDetails(
         title: 'Zero Network Gala',

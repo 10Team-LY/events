@@ -35,6 +35,7 @@ class _DirectoryGuestDetailsSheetState
   late final TextEditingController _notesController;
   late int _defaultCompanions;
   late Set<int> _selectedGroupIds;
+  late bool _doNotMessage;
   bool _isSaving = false;
 
   @override
@@ -45,6 +46,7 @@ class _DirectoryGuestDetailsSheetState
     _notesController = TextEditingController(text: widget.guest.notes);
     _defaultCompanions = widget.guest.defaultCompanions;
     _selectedGroupIds = widget.guest.groups.map((g) => g.id).toSet();
+    _doNotMessage = widget.guest.doNotMessage;
   }
 
   @override
@@ -320,6 +322,42 @@ class _DirectoryGuestDetailsSheetState
                   alignLabelWithHint: true,
                 ),
               ),
+              const SizedBox(height: 16),
+
+              // Do-Not-Message opt-out toggle
+              Container(
+                decoration: BoxDecoration(
+                  color: _doNotMessage
+                      ? colors.danger.withValues(alpha: 0.08)
+                      : colors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _doNotMessage
+                        ? colors.danger.withValues(alpha: 0.4)
+                        : borderColor,
+                  ),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    value: _doNotMessage,
+                    activeThumbColor: colors.danger,
+                    onChanged: (val) => setState(() => _doNotMessage = val),
+                    title: Text(
+                      l10n?.doNotMessageLabel ?? 'إيقاف رسائل واتساب',
+                      style: AppTypography.bodyMd.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    subtitle: Text(
+                      l10n?.doNotMessageSubtitle ??
+                          'استبعاد الضيف من حملات الدعوات والتذكيرات عبر واتساب',
+                      style: AppTypography.bodySm.copyWith(color: mutedColor),
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 24),
 
               // Action buttons
@@ -368,6 +406,7 @@ class _DirectoryGuestDetailsSheetState
       phone: phone,
       defaultCompanions: _defaultCompanions,
       notes: _notesController.text.trim(),
+      doNotMessage: _doNotMessage,
       groupIds: _selectedGroupIds.toList(),
     );
 

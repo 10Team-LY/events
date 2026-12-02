@@ -23,7 +23,10 @@ class RoleGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = context.watch<AuthProvider>();
+    final authProvider = Provider.of<AuthProvider?>(context);
+    if (authProvider == null) {
+      return fallback ?? const SizedBox.shrink();
+    }
 
     // 1. Check Owner requirement
     if (requireOwner && !authProvider.isOwner) {

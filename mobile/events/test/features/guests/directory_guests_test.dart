@@ -89,6 +89,7 @@ class FakeDirectoryGuestRepository implements DirectoryGuestRepository {
     String? phone,
     int? defaultCompanions,
     String? notes,
+    bool? doNotMessage,
     bool? isActive,
     List<int>? groupIds,
   }) async {
@@ -100,6 +101,7 @@ class FakeDirectoryGuestRepository implements DirectoryGuestRepository {
         phone: phone,
         defaultCompanions: defaultCompanions,
         notes: notes,
+        doNotMessage: doNotMessage,
         isActive: isActive,
       );
       guestsToReturn[index] = updated;

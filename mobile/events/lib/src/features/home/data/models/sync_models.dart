@@ -1,19 +1,43 @@
 class SyncItemPayload {
+  final String? type;
   final String qrToken;
   final int companionsCount;
+  final String? passToken;
+  final int partySize;
+  final String source;
+  final String gateName;
   final DateTime scannedAt;
   final String idempotencyKey;
   final String deviceInfo;
 
   const SyncItemPayload({
-    required this.qrToken,
+    this.type,
+    this.qrToken = '',
     this.companionsCount = 0,
+    this.passToken,
+    this.partySize = 1,
+    this.source = 'scan',
+    this.gateName = '',
     required this.scannedAt,
     required this.idempotencyKey,
     this.deviceInfo = 'Flutter Mobile',
   });
 
+  bool get isPassEntry => type == 'pass_entry' || passToken != null;
+
   Map<String, dynamic> toJson() {
+    if (isPassEntry) {
+      return {
+        'type': 'pass_entry',
+        'pass_token': passToken ?? qrToken,
+        'party_size': partySize,
+        'source': source,
+        'gate_name': gateName,
+        'scanned_at': scannedAt.toIso8601String(),
+        'idempotency_key': idempotencyKey,
+        'device_info': deviceInfo,
+      };
+    }
     return {
       'qr_token': qrToken,
       'companions_count': companionsCount,
@@ -25,8 +49,13 @@ class SyncItemPayload {
 
   factory SyncItemPayload.fromJson(Map<String, dynamic> json) {
     return SyncItemPayload(
+      type: json['type'] as String?,
       qrToken: json['qr_token'] as String? ?? '',
       companionsCount: json['companions_count'] as int? ?? 0,
+      passToken: json['pass_token'] as String?,
+      partySize: json['party_size'] as int? ?? 1,
+      source: json['source'] as String? ?? 'scan',
+      gateName: json['gate_name'] as String? ?? '',
       scannedAt: DateTime.tryParse(json['scanned_at'].toString()) ?? DateTime.now(),
       idempotencyKey: json['idempotency_key'] as String? ?? '',
       deviceInfo: json['device_info'] as String? ?? 'Flutter Mobile',
@@ -38,11 +67,17 @@ class SyncResultItem {
   final String idempotencyKey;
   final String status; // 'accepted' | 'duplicate' | 'invalid'
   final String? reason;
+  final List<String> flags;
+  final int? enteredCount;
+  final int? passId;
 
   const SyncResultItem({
     required this.idempotencyKey,
     required this.status,
     this.reason,
+    this.flags = const [],
+    this.enteredCount,
+    this.passId,
   });
 
   bool get isAccepted => status.toLowerCase() == 'accepted';
@@ -54,6 +89,12 @@ class SyncResultItem {
       idempotencyKey: json['idempotency_key'] as String? ?? '',
       status: json['status'] as String? ?? 'invalid',
       reason: json['reason'] as String?,
+      flags: (json['flags'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
+      enteredCount: json['entered_count'] as int?,
+      passId: json['pass_id'] as int?,
     );
   }
 }

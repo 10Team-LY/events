@@ -915,6 +915,30 @@ class $EventsTableTable extends EventsTable
     requiredDuringInsert: false,
     defaultValue: const Constant('upcoming'),
   );
+  static const VerificationMeta _accessModeMeta = const VerificationMeta(
+    'accessMode',
+  );
+  @override
+  late final GeneratedColumn<String> accessMode = GeneratedColumn<String>(
+    'access_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('personal_invites'),
+  );
+  static const VerificationMeta _invitationConfigJsonMeta =
+      const VerificationMeta('invitationConfigJson');
+  @override
+  late final GeneratedColumn<String> invitationConfigJson =
+      GeneratedColumn<String>(
+        'invitation_config_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
   static const VerificationMeta _totalGuestsMeta = const VerificationMeta(
     'totalGuests',
   );
@@ -1053,6 +1077,8 @@ class $EventsTableTable extends EventsTable
     venueAddress,
     isActive,
     status,
+    accessMode,
+    invitationConfigJson,
     totalGuests,
     confirmedGuests,
     declinedGuests,
@@ -1186,6 +1212,21 @@ class $EventsTableTable extends EventsTable
       context.handle(
         _statusMeta,
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('access_mode')) {
+      context.handle(
+        _accessModeMeta,
+        accessMode.isAcceptableOrUnknown(data['access_mode']!, _accessModeMeta),
+      );
+    }
+    if (data.containsKey('invitation_config_json')) {
+      context.handle(
+        _invitationConfigJsonMeta,
+        invitationConfigJson.isAcceptableOrUnknown(
+          data['invitation_config_json']!,
+          _invitationConfigJsonMeta,
+        ),
       );
     }
     if (data.containsKey('total_guests')) {
@@ -1341,6 +1382,14 @@ class $EventsTableTable extends EventsTable
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      accessMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}access_mode'],
+      )!,
+      invitationConfigJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invitation_config_json'],
+      )!,
       totalGuests: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}total_guests'],
@@ -1406,6 +1455,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
   final String venueAddress;
   final bool isActive;
   final String status;
+  final String accessMode;
+  final String invitationConfigJson;
   final int totalGuests;
   final int confirmedGuests;
   final int declinedGuests;
@@ -1432,6 +1483,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     required this.venueAddress,
     required this.isActive,
     required this.status,
+    required this.accessMode,
+    required this.invitationConfigJson,
     required this.totalGuests,
     required this.confirmedGuests,
     required this.declinedGuests,
@@ -1471,6 +1524,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     map['venue_address'] = Variable<String>(venueAddress);
     map['is_active'] = Variable<bool>(isActive);
     map['status'] = Variable<String>(status);
+    map['access_mode'] = Variable<String>(accessMode);
+    map['invitation_config_json'] = Variable<String>(invitationConfigJson);
     map['total_guests'] = Variable<int>(totalGuests);
     map['confirmed_guests'] = Variable<int>(confirmedGuests);
     map['declined_guests'] = Variable<int>(declinedGuests);
@@ -1513,6 +1568,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       venueAddress: Value(venueAddress),
       isActive: Value(isActive),
       status: Value(status),
+      accessMode: Value(accessMode),
+      invitationConfigJson: Value(invitationConfigJson),
       totalGuests: Value(totalGuests),
       confirmedGuests: Value(confirmedGuests),
       declinedGuests: Value(declinedGuests),
@@ -1553,6 +1610,10 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       venueAddress: serializer.fromJson<String>(json['venueAddress']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       status: serializer.fromJson<String>(json['status']),
+      accessMode: serializer.fromJson<String>(json['accessMode']),
+      invitationConfigJson: serializer.fromJson<String>(
+        json['invitationConfigJson'],
+      ),
       totalGuests: serializer.fromJson<int>(json['totalGuests']),
       confirmedGuests: serializer.fromJson<int>(json['confirmedGuests']),
       declinedGuests: serializer.fromJson<int>(json['declinedGuests']),
@@ -1586,6 +1647,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
       'venueAddress': serializer.toJson<String>(venueAddress),
       'isActive': serializer.toJson<bool>(isActive),
       'status': serializer.toJson<String>(status),
+      'accessMode': serializer.toJson<String>(accessMode),
+      'invitationConfigJson': serializer.toJson<String>(invitationConfigJson),
       'totalGuests': serializer.toJson<int>(totalGuests),
       'confirmedGuests': serializer.toJson<int>(confirmedGuests),
       'declinedGuests': serializer.toJson<int>(declinedGuests),
@@ -1615,6 +1678,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     String? venueAddress,
     bool? isActive,
     String? status,
+    String? accessMode,
+    String? invitationConfigJson,
     int? totalGuests,
     int? confirmedGuests,
     int? declinedGuests,
@@ -1642,6 +1707,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     venueAddress: venueAddress ?? this.venueAddress,
     isActive: isActive ?? this.isActive,
     status: status ?? this.status,
+    accessMode: accessMode ?? this.accessMode,
+    invitationConfigJson: invitationConfigJson ?? this.invitationConfigJson,
     totalGuests: totalGuests ?? this.totalGuests,
     confirmedGuests: confirmedGuests ?? this.confirmedGuests,
     declinedGuests: declinedGuests ?? this.declinedGuests,
@@ -1684,6 +1751,12 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
           : this.venueAddress,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       status: data.status.present ? data.status.value : this.status,
+      accessMode: data.accessMode.present
+          ? data.accessMode.value
+          : this.accessMode,
+      invitationConfigJson: data.invitationConfigJson.present
+          ? data.invitationConfigJson.value
+          : this.invitationConfigJson,
       totalGuests: data.totalGuests.present
           ? data.totalGuests.value
           : this.totalGuests,
@@ -1731,6 +1804,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
           ..write('venueAddress: $venueAddress, ')
           ..write('isActive: $isActive, ')
           ..write('status: $status, ')
+          ..write('accessMode: $accessMode, ')
+          ..write('invitationConfigJson: $invitationConfigJson, ')
           ..write('totalGuests: $totalGuests, ')
           ..write('confirmedGuests: $confirmedGuests, ')
           ..write('declinedGuests: $declinedGuests, ')
@@ -1762,6 +1837,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
     venueAddress,
     isActive,
     status,
+    accessMode,
+    invitationConfigJson,
     totalGuests,
     confirmedGuests,
     declinedGuests,
@@ -1792,6 +1869,8 @@ class LocalEvent extends DataClass implements Insertable<LocalEvent> {
           other.venueAddress == this.venueAddress &&
           other.isActive == this.isActive &&
           other.status == this.status &&
+          other.accessMode == this.accessMode &&
+          other.invitationConfigJson == this.invitationConfigJson &&
           other.totalGuests == this.totalGuests &&
           other.confirmedGuests == this.confirmedGuests &&
           other.declinedGuests == this.declinedGuests &&
@@ -1820,6 +1899,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
   final Value<String> venueAddress;
   final Value<bool> isActive;
   final Value<String> status;
+  final Value<String> accessMode;
+  final Value<String> invitationConfigJson;
   final Value<int> totalGuests;
   final Value<int> confirmedGuests;
   final Value<int> declinedGuests;
@@ -1846,6 +1927,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     this.venueAddress = const Value.absent(),
     this.isActive = const Value.absent(),
     this.status = const Value.absent(),
+    this.accessMode = const Value.absent(),
+    this.invitationConfigJson = const Value.absent(),
     this.totalGuests = const Value.absent(),
     this.confirmedGuests = const Value.absent(),
     this.declinedGuests = const Value.absent(),
@@ -1873,6 +1956,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     this.venueAddress = const Value.absent(),
     this.isActive = const Value.absent(),
     this.status = const Value.absent(),
+    this.accessMode = const Value.absent(),
+    this.invitationConfigJson = const Value.absent(),
     this.totalGuests = const Value.absent(),
     this.confirmedGuests = const Value.absent(),
     this.declinedGuests = const Value.absent(),
@@ -1901,6 +1986,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     Expression<String>? venueAddress,
     Expression<bool>? isActive,
     Expression<String>? status,
+    Expression<String>? accessMode,
+    Expression<String>? invitationConfigJson,
     Expression<int>? totalGuests,
     Expression<int>? confirmedGuests,
     Expression<int>? declinedGuests,
@@ -1929,6 +2016,9 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
       if (venueAddress != null) 'venue_address': venueAddress,
       if (isActive != null) 'is_active': isActive,
       if (status != null) 'status': status,
+      if (accessMode != null) 'access_mode': accessMode,
+      if (invitationConfigJson != null)
+        'invitation_config_json': invitationConfigJson,
       if (totalGuests != null) 'total_guests': totalGuests,
       if (confirmedGuests != null) 'confirmed_guests': confirmedGuests,
       if (declinedGuests != null) 'declined_guests': declinedGuests,
@@ -1958,6 +2048,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     Value<String>? venueAddress,
     Value<bool>? isActive,
     Value<String>? status,
+    Value<String>? accessMode,
+    Value<String>? invitationConfigJson,
     Value<int>? totalGuests,
     Value<int>? confirmedGuests,
     Value<int>? declinedGuests,
@@ -1986,6 +2078,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
       venueAddress: venueAddress ?? this.venueAddress,
       isActive: isActive ?? this.isActive,
       status: status ?? this.status,
+      accessMode: accessMode ?? this.accessMode,
+      invitationConfigJson: invitationConfigJson ?? this.invitationConfigJson,
       totalGuests: totalGuests ?? this.totalGuests,
       confirmedGuests: confirmedGuests ?? this.confirmedGuests,
       declinedGuests: declinedGuests ?? this.declinedGuests,
@@ -2049,6 +2143,14 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (accessMode.present) {
+      map['access_mode'] = Variable<String>(accessMode.value);
+    }
+    if (invitationConfigJson.present) {
+      map['invitation_config_json'] = Variable<String>(
+        invitationConfigJson.value,
+      );
+    }
     if (totalGuests.present) {
       map['total_guests'] = Variable<int>(totalGuests.value);
     }
@@ -2100,6 +2202,8 @@ class EventsTableCompanion extends UpdateCompanion<LocalEvent> {
           ..write('venueAddress: $venueAddress, ')
           ..write('isActive: $isActive, ')
           ..write('status: $status, ')
+          ..write('accessMode: $accessMode, ')
+          ..write('invitationConfigJson: $invitationConfigJson, ')
           ..write('totalGuests: $totalGuests, ')
           ..write('confirmedGuests: $confirmedGuests, ')
           ..write('declinedGuests: $declinedGuests, ')
@@ -2626,6 +2730,21 @@ class $DirectoryGuestsTableTable extends DirectoryGuestsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _doNotMessageMeta = const VerificationMeta(
+    'doNotMessage',
+  );
+  @override
+  late final GeneratedColumn<bool> doNotMessage = GeneratedColumn<bool>(
+    'do_not_message',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("do_not_message" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -2683,6 +2802,7 @@ class $DirectoryGuestsTableTable extends DirectoryGuestsTable
     phone,
     defaultCompanions,
     notes,
+    doNotMessage,
     isActive,
     groupIds,
     version,
@@ -2730,6 +2850,15 @@ class $DirectoryGuestsTableTable extends DirectoryGuestsTable
       context.handle(
         _notesMeta,
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('do_not_message')) {
+      context.handle(
+        _doNotMessageMeta,
+        doNotMessage.isAcceptableOrUnknown(
+          data['do_not_message']!,
+          _doNotMessageMeta,
+        ),
       );
     }
     if (data.containsKey('is_active')) {
@@ -2785,6 +2914,10 @@ class $DirectoryGuestsTableTable extends DirectoryGuestsTable
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       )!,
+      doNotMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}do_not_message'],
+      )!,
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -2817,6 +2950,7 @@ class LocalDirectoryGuest extends DataClass
   final String phone;
   final int defaultCompanions;
   final String notes;
+  final bool doNotMessage;
   final bool isActive;
   final String groupIds;
   final int version;
@@ -2827,6 +2961,7 @@ class LocalDirectoryGuest extends DataClass
     required this.phone,
     required this.defaultCompanions,
     required this.notes,
+    required this.doNotMessage,
     required this.isActive,
     required this.groupIds,
     required this.version,
@@ -2840,6 +2975,7 @@ class LocalDirectoryGuest extends DataClass
     map['phone'] = Variable<String>(phone);
     map['default_companions'] = Variable<int>(defaultCompanions);
     map['notes'] = Variable<String>(notes);
+    map['do_not_message'] = Variable<bool>(doNotMessage);
     map['is_active'] = Variable<bool>(isActive);
     map['group_ids'] = Variable<String>(groupIds);
     map['version'] = Variable<int>(version);
@@ -2856,6 +2992,7 @@ class LocalDirectoryGuest extends DataClass
       phone: Value(phone),
       defaultCompanions: Value(defaultCompanions),
       notes: Value(notes),
+      doNotMessage: Value(doNotMessage),
       isActive: Value(isActive),
       groupIds: Value(groupIds),
       version: Value(version),
@@ -2876,6 +3013,7 @@ class LocalDirectoryGuest extends DataClass
       phone: serializer.fromJson<String>(json['phone']),
       defaultCompanions: serializer.fromJson<int>(json['defaultCompanions']),
       notes: serializer.fromJson<String>(json['notes']),
+      doNotMessage: serializer.fromJson<bool>(json['doNotMessage']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       groupIds: serializer.fromJson<String>(json['groupIds']),
       version: serializer.fromJson<int>(json['version']),
@@ -2891,6 +3029,7 @@ class LocalDirectoryGuest extends DataClass
       'phone': serializer.toJson<String>(phone),
       'defaultCompanions': serializer.toJson<int>(defaultCompanions),
       'notes': serializer.toJson<String>(notes),
+      'doNotMessage': serializer.toJson<bool>(doNotMessage),
       'isActive': serializer.toJson<bool>(isActive),
       'groupIds': serializer.toJson<String>(groupIds),
       'version': serializer.toJson<int>(version),
@@ -2904,6 +3043,7 @@ class LocalDirectoryGuest extends DataClass
     String? phone,
     int? defaultCompanions,
     String? notes,
+    bool? doNotMessage,
     bool? isActive,
     String? groupIds,
     int? version,
@@ -2914,6 +3054,7 @@ class LocalDirectoryGuest extends DataClass
     phone: phone ?? this.phone,
     defaultCompanions: defaultCompanions ?? this.defaultCompanions,
     notes: notes ?? this.notes,
+    doNotMessage: doNotMessage ?? this.doNotMessage,
     isActive: isActive ?? this.isActive,
     groupIds: groupIds ?? this.groupIds,
     version: version ?? this.version,
@@ -2928,6 +3069,9 @@ class LocalDirectoryGuest extends DataClass
           ? data.defaultCompanions.value
           : this.defaultCompanions,
       notes: data.notes.present ? data.notes.value : this.notes,
+      doNotMessage: data.doNotMessage.present
+          ? data.doNotMessage.value
+          : this.doNotMessage,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       groupIds: data.groupIds.present ? data.groupIds.value : this.groupIds,
       version: data.version.present ? data.version.value : this.version,
@@ -2943,6 +3087,7 @@ class LocalDirectoryGuest extends DataClass
           ..write('phone: $phone, ')
           ..write('defaultCompanions: $defaultCompanions, ')
           ..write('notes: $notes, ')
+          ..write('doNotMessage: $doNotMessage, ')
           ..write('isActive: $isActive, ')
           ..write('groupIds: $groupIds, ')
           ..write('version: $version, ')
@@ -2958,6 +3103,7 @@ class LocalDirectoryGuest extends DataClass
     phone,
     defaultCompanions,
     notes,
+    doNotMessage,
     isActive,
     groupIds,
     version,
@@ -2972,6 +3118,7 @@ class LocalDirectoryGuest extends DataClass
           other.phone == this.phone &&
           other.defaultCompanions == this.defaultCompanions &&
           other.notes == this.notes &&
+          other.doNotMessage == this.doNotMessage &&
           other.isActive == this.isActive &&
           other.groupIds == this.groupIds &&
           other.version == this.version &&
@@ -2985,6 +3132,7 @@ class DirectoryGuestsTableCompanion
   final Value<String> phone;
   final Value<int> defaultCompanions;
   final Value<String> notes;
+  final Value<bool> doNotMessage;
   final Value<bool> isActive;
   final Value<String> groupIds;
   final Value<int> version;
@@ -2995,6 +3143,7 @@ class DirectoryGuestsTableCompanion
     this.phone = const Value.absent(),
     this.defaultCompanions = const Value.absent(),
     this.notes = const Value.absent(),
+    this.doNotMessage = const Value.absent(),
     this.isActive = const Value.absent(),
     this.groupIds = const Value.absent(),
     this.version = const Value.absent(),
@@ -3006,6 +3155,7 @@ class DirectoryGuestsTableCompanion
     this.phone = const Value.absent(),
     this.defaultCompanions = const Value.absent(),
     this.notes = const Value.absent(),
+    this.doNotMessage = const Value.absent(),
     this.isActive = const Value.absent(),
     this.groupIds = const Value.absent(),
     this.version = const Value.absent(),
@@ -3017,6 +3167,7 @@ class DirectoryGuestsTableCompanion
     Expression<String>? phone,
     Expression<int>? defaultCompanions,
     Expression<String>? notes,
+    Expression<bool>? doNotMessage,
     Expression<bool>? isActive,
     Expression<String>? groupIds,
     Expression<int>? version,
@@ -3028,6 +3179,7 @@ class DirectoryGuestsTableCompanion
       if (phone != null) 'phone': phone,
       if (defaultCompanions != null) 'default_companions': defaultCompanions,
       if (notes != null) 'notes': notes,
+      if (doNotMessage != null) 'do_not_message': doNotMessage,
       if (isActive != null) 'is_active': isActive,
       if (groupIds != null) 'group_ids': groupIds,
       if (version != null) 'version': version,
@@ -3041,6 +3193,7 @@ class DirectoryGuestsTableCompanion
     Value<String>? phone,
     Value<int>? defaultCompanions,
     Value<String>? notes,
+    Value<bool>? doNotMessage,
     Value<bool>? isActive,
     Value<String>? groupIds,
     Value<int>? version,
@@ -3052,6 +3205,7 @@ class DirectoryGuestsTableCompanion
       phone: phone ?? this.phone,
       defaultCompanions: defaultCompanions ?? this.defaultCompanions,
       notes: notes ?? this.notes,
+      doNotMessage: doNotMessage ?? this.doNotMessage,
       isActive: isActive ?? this.isActive,
       groupIds: groupIds ?? this.groupIds,
       version: version ?? this.version,
@@ -3077,6 +3231,9 @@ class DirectoryGuestsTableCompanion
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (doNotMessage.present) {
+      map['do_not_message'] = Variable<bool>(doNotMessage.value);
+    }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
@@ -3100,6 +3257,7 @@ class DirectoryGuestsTableCompanion
           ..write('phone: $phone, ')
           ..write('defaultCompanions: $defaultCompanions, ')
           ..write('notes: $notes, ')
+          ..write('doNotMessage: $doNotMessage, ')
           ..write('isActive: $isActive, ')
           ..write('groupIds: $groupIds, ')
           ..write('version: $version, ')
@@ -4085,6 +4243,92 @@ class $EventGuestsTableTable extends EventGuestsTable
     requiredDuringInsert: false,
     defaultValue: const Constant('not_sent'),
   );
+  static const VerificationMeta _whatsappErrorMeta = const VerificationMeta(
+    'whatsappError',
+  );
+  @override
+  late final GeneratedColumn<String> whatsappError = GeneratedColumn<String>(
+    'whatsapp_error',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _whatsappSentAtMeta = const VerificationMeta(
+    'whatsappSentAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> whatsappSentAt =
+      GeneratedColumn<DateTime>(
+        'whatsapp_sent_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _whatsappDeliveredAtMeta =
+      const VerificationMeta('whatsappDeliveredAt');
+  @override
+  late final GeneratedColumn<DateTime> whatsappDeliveredAt =
+      GeneratedColumn<DateTime>(
+        'whatsapp_delivered_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _whatsappReadAtMeta = const VerificationMeta(
+    'whatsappReadAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> whatsappReadAt =
+      GeneratedColumn<DateTime>(
+        'whatsapp_read_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _whatsappFailedAtMeta = const VerificationMeta(
+    'whatsappFailedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> whatsappFailedAt =
+      GeneratedColumn<DateTime>(
+        'whatsapp_failed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _rsvpSourceMeta = const VerificationMeta(
+    'rsvpSource',
+  );
+  @override
+  late final GeneratedColumn<String> rsvpSource = GeneratedColumn<String>(
+    'rsvp_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
+  static const VerificationMeta _doNotMessageMeta = const VerificationMeta(
+    'doNotMessage',
+  );
+  @override
+  late final GeneratedColumn<bool> doNotMessage = GeneratedColumn<bool>(
+    'do_not_message',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("do_not_message" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _tableIdMeta = const VerificationMeta(
     'tableId',
   );
@@ -4172,6 +4416,13 @@ class $EventGuestsTableTable extends EventGuestsTable
     rsvpSentAt,
     rsvpRespondedAt,
     whatsappStatus,
+    whatsappError,
+    whatsappSentAt,
+    whatsappDeliveredAt,
+    whatsappReadAt,
+    whatsappFailedAt,
+    rsvpSource,
+    doNotMessage,
     tableId,
     tableNumber,
     isCheckedIn,
@@ -4307,6 +4558,66 @@ class $EventGuestsTableTable extends EventGuestsTable
         ),
       );
     }
+    if (data.containsKey('whatsapp_error')) {
+      context.handle(
+        _whatsappErrorMeta,
+        whatsappError.isAcceptableOrUnknown(
+          data['whatsapp_error']!,
+          _whatsappErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('whatsapp_sent_at')) {
+      context.handle(
+        _whatsappSentAtMeta,
+        whatsappSentAt.isAcceptableOrUnknown(
+          data['whatsapp_sent_at']!,
+          _whatsappSentAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('whatsapp_delivered_at')) {
+      context.handle(
+        _whatsappDeliveredAtMeta,
+        whatsappDeliveredAt.isAcceptableOrUnknown(
+          data['whatsapp_delivered_at']!,
+          _whatsappDeliveredAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('whatsapp_read_at')) {
+      context.handle(
+        _whatsappReadAtMeta,
+        whatsappReadAt.isAcceptableOrUnknown(
+          data['whatsapp_read_at']!,
+          _whatsappReadAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('whatsapp_failed_at')) {
+      context.handle(
+        _whatsappFailedAtMeta,
+        whatsappFailedAt.isAcceptableOrUnknown(
+          data['whatsapp_failed_at']!,
+          _whatsappFailedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rsvp_source')) {
+      context.handle(
+        _rsvpSourceMeta,
+        rsvpSource.isAcceptableOrUnknown(data['rsvp_source']!, _rsvpSourceMeta),
+      );
+    }
+    if (data.containsKey('do_not_message')) {
+      context.handle(
+        _doNotMessageMeta,
+        doNotMessage.isAcceptableOrUnknown(
+          data['do_not_message']!,
+          _doNotMessageMeta,
+        ),
+      );
+    }
     if (data.containsKey('table_id')) {
       context.handle(
         _tableIdMeta,
@@ -4422,6 +4733,34 @@ class $EventGuestsTableTable extends EventGuestsTable
         DriftSqlType.string,
         data['${effectivePrefix}whatsapp_status'],
       )!,
+      whatsappError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}whatsapp_error'],
+      )!,
+      whatsappSentAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}whatsapp_sent_at'],
+      ),
+      whatsappDeliveredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}whatsapp_delivered_at'],
+      ),
+      whatsappReadAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}whatsapp_read_at'],
+      ),
+      whatsappFailedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}whatsapp_failed_at'],
+      ),
+      rsvpSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rsvp_source'],
+      )!,
+      doNotMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}do_not_message'],
+      )!,
       tableId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}table_id'],
@@ -4471,6 +4810,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
   final DateTime? rsvpSentAt;
   final DateTime? rsvpRespondedAt;
   final String whatsappStatus;
+  final String whatsappError;
+  final DateTime? whatsappSentAt;
+  final DateTime? whatsappDeliveredAt;
+  final DateTime? whatsappReadAt;
+  final DateTime? whatsappFailedAt;
+  final String rsvpSource;
+  final bool doNotMessage;
   final int? tableId;
   final String? tableNumber;
   final bool isCheckedIn;
@@ -4493,6 +4839,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
     this.rsvpSentAt,
     this.rsvpRespondedAt,
     required this.whatsappStatus,
+    required this.whatsappError,
+    this.whatsappSentAt,
+    this.whatsappDeliveredAt,
+    this.whatsappReadAt,
+    this.whatsappFailedAt,
+    required this.rsvpSource,
+    required this.doNotMessage,
     this.tableId,
     this.tableNumber,
     required this.isCheckedIn,
@@ -4524,6 +4877,21 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
       map['rsvp_responded_at'] = Variable<DateTime>(rsvpRespondedAt);
     }
     map['whatsapp_status'] = Variable<String>(whatsappStatus);
+    map['whatsapp_error'] = Variable<String>(whatsappError);
+    if (!nullToAbsent || whatsappSentAt != null) {
+      map['whatsapp_sent_at'] = Variable<DateTime>(whatsappSentAt);
+    }
+    if (!nullToAbsent || whatsappDeliveredAt != null) {
+      map['whatsapp_delivered_at'] = Variable<DateTime>(whatsappDeliveredAt);
+    }
+    if (!nullToAbsent || whatsappReadAt != null) {
+      map['whatsapp_read_at'] = Variable<DateTime>(whatsappReadAt);
+    }
+    if (!nullToAbsent || whatsappFailedAt != null) {
+      map['whatsapp_failed_at'] = Variable<DateTime>(whatsappFailedAt);
+    }
+    map['rsvp_source'] = Variable<String>(rsvpSource);
+    map['do_not_message'] = Variable<bool>(doNotMessage);
     if (!nullToAbsent || tableId != null) {
       map['table_id'] = Variable<int>(tableId);
     }
@@ -4562,6 +4930,21 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
           ? const Value.absent()
           : Value(rsvpRespondedAt),
       whatsappStatus: Value(whatsappStatus),
+      whatsappError: Value(whatsappError),
+      whatsappSentAt: whatsappSentAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whatsappSentAt),
+      whatsappDeliveredAt: whatsappDeliveredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whatsappDeliveredAt),
+      whatsappReadAt: whatsappReadAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whatsappReadAt),
+      whatsappFailedAt: whatsappFailedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whatsappFailedAt),
+      rsvpSource: Value(rsvpSource),
+      doNotMessage: Value(doNotMessage),
       tableId: tableId == null && nullToAbsent
           ? const Value.absent()
           : Value(tableId),
@@ -4600,6 +4983,17 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
       rsvpSentAt: serializer.fromJson<DateTime?>(json['rsvpSentAt']),
       rsvpRespondedAt: serializer.fromJson<DateTime?>(json['rsvpRespondedAt']),
       whatsappStatus: serializer.fromJson<String>(json['whatsappStatus']),
+      whatsappError: serializer.fromJson<String>(json['whatsappError']),
+      whatsappSentAt: serializer.fromJson<DateTime?>(json['whatsappSentAt']),
+      whatsappDeliveredAt: serializer.fromJson<DateTime?>(
+        json['whatsappDeliveredAt'],
+      ),
+      whatsappReadAt: serializer.fromJson<DateTime?>(json['whatsappReadAt']),
+      whatsappFailedAt: serializer.fromJson<DateTime?>(
+        json['whatsappFailedAt'],
+      ),
+      rsvpSource: serializer.fromJson<String>(json['rsvpSource']),
+      doNotMessage: serializer.fromJson<bool>(json['doNotMessage']),
       tableId: serializer.fromJson<int?>(json['tableId']),
       tableNumber: serializer.fromJson<String?>(json['tableNumber']),
       isCheckedIn: serializer.fromJson<bool>(json['isCheckedIn']),
@@ -4627,6 +5021,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
       'rsvpSentAt': serializer.toJson<DateTime?>(rsvpSentAt),
       'rsvpRespondedAt': serializer.toJson<DateTime?>(rsvpRespondedAt),
       'whatsappStatus': serializer.toJson<String>(whatsappStatus),
+      'whatsappError': serializer.toJson<String>(whatsappError),
+      'whatsappSentAt': serializer.toJson<DateTime?>(whatsappSentAt),
+      'whatsappDeliveredAt': serializer.toJson<DateTime?>(whatsappDeliveredAt),
+      'whatsappReadAt': serializer.toJson<DateTime?>(whatsappReadAt),
+      'whatsappFailedAt': serializer.toJson<DateTime?>(whatsappFailedAt),
+      'rsvpSource': serializer.toJson<String>(rsvpSource),
+      'doNotMessage': serializer.toJson<bool>(doNotMessage),
       'tableId': serializer.toJson<int?>(tableId),
       'tableNumber': serializer.toJson<String?>(tableNumber),
       'isCheckedIn': serializer.toJson<bool>(isCheckedIn),
@@ -4652,6 +5053,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
     Value<DateTime?> rsvpSentAt = const Value.absent(),
     Value<DateTime?> rsvpRespondedAt = const Value.absent(),
     String? whatsappStatus,
+    String? whatsappError,
+    Value<DateTime?> whatsappSentAt = const Value.absent(),
+    Value<DateTime?> whatsappDeliveredAt = const Value.absent(),
+    Value<DateTime?> whatsappReadAt = const Value.absent(),
+    Value<DateTime?> whatsappFailedAt = const Value.absent(),
+    String? rsvpSource,
+    bool? doNotMessage,
     Value<int?> tableId = const Value.absent(),
     Value<String?> tableNumber = const Value.absent(),
     bool? isCheckedIn,
@@ -4676,6 +5084,21 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
         ? rsvpRespondedAt.value
         : this.rsvpRespondedAt,
     whatsappStatus: whatsappStatus ?? this.whatsappStatus,
+    whatsappError: whatsappError ?? this.whatsappError,
+    whatsappSentAt: whatsappSentAt.present
+        ? whatsappSentAt.value
+        : this.whatsappSentAt,
+    whatsappDeliveredAt: whatsappDeliveredAt.present
+        ? whatsappDeliveredAt.value
+        : this.whatsappDeliveredAt,
+    whatsappReadAt: whatsappReadAt.present
+        ? whatsappReadAt.value
+        : this.whatsappReadAt,
+    whatsappFailedAt: whatsappFailedAt.present
+        ? whatsappFailedAt.value
+        : this.whatsappFailedAt,
+    rsvpSource: rsvpSource ?? this.rsvpSource,
+    doNotMessage: doNotMessage ?? this.doNotMessage,
     tableId: tableId.present ? tableId.value : this.tableId,
     tableNumber: tableNumber.present ? tableNumber.value : this.tableNumber,
     isCheckedIn: isCheckedIn ?? this.isCheckedIn,
@@ -4716,6 +5139,27 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
       whatsappStatus: data.whatsappStatus.present
           ? data.whatsappStatus.value
           : this.whatsappStatus,
+      whatsappError: data.whatsappError.present
+          ? data.whatsappError.value
+          : this.whatsappError,
+      whatsappSentAt: data.whatsappSentAt.present
+          ? data.whatsappSentAt.value
+          : this.whatsappSentAt,
+      whatsappDeliveredAt: data.whatsappDeliveredAt.present
+          ? data.whatsappDeliveredAt.value
+          : this.whatsappDeliveredAt,
+      whatsappReadAt: data.whatsappReadAt.present
+          ? data.whatsappReadAt.value
+          : this.whatsappReadAt,
+      whatsappFailedAt: data.whatsappFailedAt.present
+          ? data.whatsappFailedAt.value
+          : this.whatsappFailedAt,
+      rsvpSource: data.rsvpSource.present
+          ? data.rsvpSource.value
+          : this.rsvpSource,
+      doNotMessage: data.doNotMessage.present
+          ? data.doNotMessage.value
+          : this.doNotMessage,
       tableId: data.tableId.present ? data.tableId.value : this.tableId,
       tableNumber: data.tableNumber.present
           ? data.tableNumber.value
@@ -4747,6 +5191,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
           ..write('rsvpSentAt: $rsvpSentAt, ')
           ..write('rsvpRespondedAt: $rsvpRespondedAt, ')
           ..write('whatsappStatus: $whatsappStatus, ')
+          ..write('whatsappError: $whatsappError, ')
+          ..write('whatsappSentAt: $whatsappSentAt, ')
+          ..write('whatsappDeliveredAt: $whatsappDeliveredAt, ')
+          ..write('whatsappReadAt: $whatsappReadAt, ')
+          ..write('whatsappFailedAt: $whatsappFailedAt, ')
+          ..write('rsvpSource: $rsvpSource, ')
+          ..write('doNotMessage: $doNotMessage, ')
           ..write('tableId: $tableId, ')
           ..write('tableNumber: $tableNumber, ')
           ..write('isCheckedIn: $isCheckedIn, ')
@@ -4774,6 +5225,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
     rsvpSentAt,
     rsvpRespondedAt,
     whatsappStatus,
+    whatsappError,
+    whatsappSentAt,
+    whatsappDeliveredAt,
+    whatsappReadAt,
+    whatsappFailedAt,
+    rsvpSource,
+    doNotMessage,
     tableId,
     tableNumber,
     isCheckedIn,
@@ -4800,6 +5258,13 @@ class LocalEventGuest extends DataClass implements Insertable<LocalEventGuest> {
           other.rsvpSentAt == this.rsvpSentAt &&
           other.rsvpRespondedAt == this.rsvpRespondedAt &&
           other.whatsappStatus == this.whatsappStatus &&
+          other.whatsappError == this.whatsappError &&
+          other.whatsappSentAt == this.whatsappSentAt &&
+          other.whatsappDeliveredAt == this.whatsappDeliveredAt &&
+          other.whatsappReadAt == this.whatsappReadAt &&
+          other.whatsappFailedAt == this.whatsappFailedAt &&
+          other.rsvpSource == this.rsvpSource &&
+          other.doNotMessage == this.doNotMessage &&
           other.tableId == this.tableId &&
           other.tableNumber == this.tableNumber &&
           other.isCheckedIn == this.isCheckedIn &&
@@ -4824,6 +5289,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
   final Value<DateTime?> rsvpSentAt;
   final Value<DateTime?> rsvpRespondedAt;
   final Value<String> whatsappStatus;
+  final Value<String> whatsappError;
+  final Value<DateTime?> whatsappSentAt;
+  final Value<DateTime?> whatsappDeliveredAt;
+  final Value<DateTime?> whatsappReadAt;
+  final Value<DateTime?> whatsappFailedAt;
+  final Value<String> rsvpSource;
+  final Value<bool> doNotMessage;
   final Value<int?> tableId;
   final Value<String?> tableNumber;
   final Value<bool> isCheckedIn;
@@ -4846,6 +5318,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
     this.rsvpSentAt = const Value.absent(),
     this.rsvpRespondedAt = const Value.absent(),
     this.whatsappStatus = const Value.absent(),
+    this.whatsappError = const Value.absent(),
+    this.whatsappSentAt = const Value.absent(),
+    this.whatsappDeliveredAt = const Value.absent(),
+    this.whatsappReadAt = const Value.absent(),
+    this.whatsappFailedAt = const Value.absent(),
+    this.rsvpSource = const Value.absent(),
+    this.doNotMessage = const Value.absent(),
     this.tableId = const Value.absent(),
     this.tableNumber = const Value.absent(),
     this.isCheckedIn = const Value.absent(),
@@ -4869,6 +5348,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
     this.rsvpSentAt = const Value.absent(),
     this.rsvpRespondedAt = const Value.absent(),
     this.whatsappStatus = const Value.absent(),
+    this.whatsappError = const Value.absent(),
+    this.whatsappSentAt = const Value.absent(),
+    this.whatsappDeliveredAt = const Value.absent(),
+    this.whatsappReadAt = const Value.absent(),
+    this.whatsappFailedAt = const Value.absent(),
+    this.rsvpSource = const Value.absent(),
+    this.doNotMessage = const Value.absent(),
     this.tableId = const Value.absent(),
     this.tableNumber = const Value.absent(),
     this.isCheckedIn = const Value.absent(),
@@ -4895,6 +5381,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
     Expression<DateTime>? rsvpSentAt,
     Expression<DateTime>? rsvpRespondedAt,
     Expression<String>? whatsappStatus,
+    Expression<String>? whatsappError,
+    Expression<DateTime>? whatsappSentAt,
+    Expression<DateTime>? whatsappDeliveredAt,
+    Expression<DateTime>? whatsappReadAt,
+    Expression<DateTime>? whatsappFailedAt,
+    Expression<String>? rsvpSource,
+    Expression<bool>? doNotMessage,
     Expression<int>? tableId,
     Expression<String>? tableNumber,
     Expression<bool>? isCheckedIn,
@@ -4919,6 +5412,14 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
       if (rsvpSentAt != null) 'rsvp_sent_at': rsvpSentAt,
       if (rsvpRespondedAt != null) 'rsvp_responded_at': rsvpRespondedAt,
       if (whatsappStatus != null) 'whatsapp_status': whatsappStatus,
+      if (whatsappError != null) 'whatsapp_error': whatsappError,
+      if (whatsappSentAt != null) 'whatsapp_sent_at': whatsappSentAt,
+      if (whatsappDeliveredAt != null)
+        'whatsapp_delivered_at': whatsappDeliveredAt,
+      if (whatsappReadAt != null) 'whatsapp_read_at': whatsappReadAt,
+      if (whatsappFailedAt != null) 'whatsapp_failed_at': whatsappFailedAt,
+      if (rsvpSource != null) 'rsvp_source': rsvpSource,
+      if (doNotMessage != null) 'do_not_message': doNotMessage,
       if (tableId != null) 'table_id': tableId,
       if (tableNumber != null) 'table_number': tableNumber,
       if (isCheckedIn != null) 'is_checked_in': isCheckedIn,
@@ -4944,6 +5445,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
     Value<DateTime?>? rsvpSentAt,
     Value<DateTime?>? rsvpRespondedAt,
     Value<String>? whatsappStatus,
+    Value<String>? whatsappError,
+    Value<DateTime?>? whatsappSentAt,
+    Value<DateTime?>? whatsappDeliveredAt,
+    Value<DateTime?>? whatsappReadAt,
+    Value<DateTime?>? whatsappFailedAt,
+    Value<String>? rsvpSource,
+    Value<bool>? doNotMessage,
     Value<int?>? tableId,
     Value<String?>? tableNumber,
     Value<bool>? isCheckedIn,
@@ -4967,6 +5475,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
       rsvpSentAt: rsvpSentAt ?? this.rsvpSentAt,
       rsvpRespondedAt: rsvpRespondedAt ?? this.rsvpRespondedAt,
       whatsappStatus: whatsappStatus ?? this.whatsappStatus,
+      whatsappError: whatsappError ?? this.whatsappError,
+      whatsappSentAt: whatsappSentAt ?? this.whatsappSentAt,
+      whatsappDeliveredAt: whatsappDeliveredAt ?? this.whatsappDeliveredAt,
+      whatsappReadAt: whatsappReadAt ?? this.whatsappReadAt,
+      whatsappFailedAt: whatsappFailedAt ?? this.whatsappFailedAt,
+      rsvpSource: rsvpSource ?? this.rsvpSource,
+      doNotMessage: doNotMessage ?? this.doNotMessage,
       tableId: tableId ?? this.tableId,
       tableNumber: tableNumber ?? this.tableNumber,
       isCheckedIn: isCheckedIn ?? this.isCheckedIn,
@@ -5024,6 +5539,29 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
     if (whatsappStatus.present) {
       map['whatsapp_status'] = Variable<String>(whatsappStatus.value);
     }
+    if (whatsappError.present) {
+      map['whatsapp_error'] = Variable<String>(whatsappError.value);
+    }
+    if (whatsappSentAt.present) {
+      map['whatsapp_sent_at'] = Variable<DateTime>(whatsappSentAt.value);
+    }
+    if (whatsappDeliveredAt.present) {
+      map['whatsapp_delivered_at'] = Variable<DateTime>(
+        whatsappDeliveredAt.value,
+      );
+    }
+    if (whatsappReadAt.present) {
+      map['whatsapp_read_at'] = Variable<DateTime>(whatsappReadAt.value);
+    }
+    if (whatsappFailedAt.present) {
+      map['whatsapp_failed_at'] = Variable<DateTime>(whatsappFailedAt.value);
+    }
+    if (rsvpSource.present) {
+      map['rsvp_source'] = Variable<String>(rsvpSource.value);
+    }
+    if (doNotMessage.present) {
+      map['do_not_message'] = Variable<bool>(doNotMessage.value);
+    }
     if (tableId.present) {
       map['table_id'] = Variable<int>(tableId.value);
     }
@@ -5063,6 +5601,13 @@ class EventGuestsTableCompanion extends UpdateCompanion<LocalEventGuest> {
           ..write('rsvpSentAt: $rsvpSentAt, ')
           ..write('rsvpRespondedAt: $rsvpRespondedAt, ')
           ..write('whatsappStatus: $whatsappStatus, ')
+          ..write('whatsappError: $whatsappError, ')
+          ..write('whatsappSentAt: $whatsappSentAt, ')
+          ..write('whatsappDeliveredAt: $whatsappDeliveredAt, ')
+          ..write('whatsappReadAt: $whatsappReadAt, ')
+          ..write('whatsappFailedAt: $whatsappFailedAt, ')
+          ..write('rsvpSource: $rsvpSource, ')
+          ..write('doNotMessage: $doNotMessage, ')
           ..write('tableId: $tableId, ')
           ..write('tableNumber: $tableNumber, ')
           ..write('isCheckedIn: $isCheckedIn, ')
@@ -8435,6 +8980,1237 @@ class MyEventAssignmentsTableCompanion
   }
 }
 
+class $EventHostsTableTable extends EventHostsTable
+    with TableInfo<$EventHostsTableTable, LocalEventHost> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventHostsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<int> eventId = GeneratedColumn<int>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    eventId,
+    name,
+    phone,
+    notes,
+    version,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_hosts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalEventHost> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalEventHost map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalEventHost(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $EventHostsTableTable createAlias(String alias) {
+    return $EventHostsTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalEventHost extends DataClass implements Insertable<LocalEventHost> {
+  final int id;
+  final int eventId;
+  final String name;
+  final String phone;
+  final String notes;
+  final int version;
+  final DateTime? updatedAt;
+  const LocalEventHost({
+    required this.id,
+    required this.eventId,
+    required this.name,
+    required this.phone,
+    required this.notes,
+    required this.version,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['event_id'] = Variable<int>(eventId);
+    map['name'] = Variable<String>(name);
+    map['phone'] = Variable<String>(phone);
+    map['notes'] = Variable<String>(notes);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  EventHostsTableCompanion toCompanion(bool nullToAbsent) {
+    return EventHostsTableCompanion(
+      id: Value(id),
+      eventId: Value(eventId),
+      name: Value(name),
+      phone: Value(phone),
+      notes: Value(notes),
+      version: Value(version),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory LocalEventHost.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalEventHost(
+      id: serializer.fromJson<int>(json['id']),
+      eventId: serializer.fromJson<int>(json['eventId']),
+      name: serializer.fromJson<String>(json['name']),
+      phone: serializer.fromJson<String>(json['phone']),
+      notes: serializer.fromJson<String>(json['notes']),
+      version: serializer.fromJson<int>(json['version']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'eventId': serializer.toJson<int>(eventId),
+      'name': serializer.toJson<String>(name),
+      'phone': serializer.toJson<String>(phone),
+      'notes': serializer.toJson<String>(notes),
+      'version': serializer.toJson<int>(version),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  LocalEventHost copyWith({
+    int? id,
+    int? eventId,
+    String? name,
+    String? phone,
+    String? notes,
+    int? version,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => LocalEventHost(
+    id: id ?? this.id,
+    eventId: eventId ?? this.eventId,
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    notes: notes ?? this.notes,
+    version: version ?? this.version,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  LocalEventHost copyWithCompanion(EventHostsTableCompanion data) {
+    return LocalEventHost(
+      id: data.id.present ? data.id.value : this.id,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      name: data.name.present ? data.name.value : this.name,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      version: data.version.present ? data.version.value : this.version,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEventHost(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('notes: $notes, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, eventId, name, phone, notes, version, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalEventHost &&
+          other.id == this.id &&
+          other.eventId == this.eventId &&
+          other.name == this.name &&
+          other.phone == this.phone &&
+          other.notes == this.notes &&
+          other.version == this.version &&
+          other.updatedAt == this.updatedAt);
+}
+
+class EventHostsTableCompanion extends UpdateCompanion<LocalEventHost> {
+  final Value<int> id;
+  final Value<int> eventId;
+  final Value<String> name;
+  final Value<String> phone;
+  final Value<String> notes;
+  final Value<int> version;
+  final Value<DateTime?> updatedAt;
+  const EventHostsTableCompanion({
+    this.id = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  EventHostsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int eventId,
+    required String name,
+    this.phone = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : eventId = Value(eventId),
+       name = Value(name);
+  static Insertable<LocalEventHost> custom({
+    Expression<int>? id,
+    Expression<int>? eventId,
+    Expression<String>? name,
+    Expression<String>? phone,
+    Expression<String>? notes,
+    Expression<int>? version,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (eventId != null) 'event_id': eventId,
+      if (name != null) 'name': name,
+      if (phone != null) 'phone': phone,
+      if (notes != null) 'notes': notes,
+      if (version != null) 'version': version,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  EventHostsTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? eventId,
+    Value<String>? name,
+    Value<String>? phone,
+    Value<String>? notes,
+    Value<int>? version,
+    Value<DateTime?>? updatedAt,
+  }) {
+    return EventHostsTableCompanion(
+      id: id ?? this.id,
+      eventId: eventId ?? this.eventId,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      notes: notes ?? this.notes,
+      version: version ?? this.version,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<int>(eventId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventHostsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('notes: $notes, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EventPassesTableTable extends EventPassesTable
+    with TableInfo<$EventPassesTableTable, LocalEventPass> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EventPassesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<int> eventId = GeneratedColumn<int>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hostIdMeta = const VerificationMeta('hostId');
+  @override
+  late final GeneratedColumn<int> hostId = GeneratedColumn<int>(
+    'host_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tokenMeta = const VerificationMeta('token');
+  @override
+  late final GeneratedColumn<String> token = GeneratedColumn<String>(
+    'token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousTokenMeta = const VerificationMeta(
+    'previousToken',
+  );
+  @override
+  late final GeneratedColumn<String> previousToken = GeneratedColumn<String>(
+    'previous_token',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _quotaMeta = const VerificationMeta('quota');
+  @override
+  late final GeneratedColumn<int> quota = GeneratedColumn<int>(
+    'quota',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validFrom = GeneratedColumn<DateTime>(
+    'valid_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _validUntilMeta = const VerificationMeta(
+    'validUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validUntil = GeneratedColumn<DateTime>(
+    'valid_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revokedAtMeta = const VerificationMeta(
+    'revokedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> revokedAt = GeneratedColumn<DateTime>(
+    'revoked_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _enteredCountMeta = const VerificationMeta(
+    'enteredCount',
+  );
+  @override
+  late final GeneratedColumn<int> enteredCount = GeneratedColumn<int>(
+    'entered_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _cardSentAtMeta = const VerificationMeta(
+    'cardSentAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cardSentAt = GeneratedColumn<DateTime>(
+    'card_sent_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    eventId,
+    hostId,
+    token,
+    previousToken,
+    label,
+    quota,
+    validFrom,
+    validUntil,
+    revokedAt,
+    enteredCount,
+    cardSentAt,
+    version,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'event_passes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalEventPass> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('host_id')) {
+      context.handle(
+        _hostIdMeta,
+        hostId.isAcceptableOrUnknown(data['host_id']!, _hostIdMeta),
+      );
+    }
+    if (data.containsKey('token')) {
+      context.handle(
+        _tokenMeta,
+        token.isAcceptableOrUnknown(data['token']!, _tokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tokenMeta);
+    }
+    if (data.containsKey('previous_token')) {
+      context.handle(
+        _previousTokenMeta,
+        previousToken.isAcceptableOrUnknown(
+          data['previous_token']!,
+          _previousTokenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    }
+    if (data.containsKey('quota')) {
+      context.handle(
+        _quotaMeta,
+        quota.isAcceptableOrUnknown(data['quota']!, _quotaMeta),
+      );
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    }
+    if (data.containsKey('valid_until')) {
+      context.handle(
+        _validUntilMeta,
+        validUntil.isAcceptableOrUnknown(data['valid_until']!, _validUntilMeta),
+      );
+    }
+    if (data.containsKey('revoked_at')) {
+      context.handle(
+        _revokedAtMeta,
+        revokedAt.isAcceptableOrUnknown(data['revoked_at']!, _revokedAtMeta),
+      );
+    }
+    if (data.containsKey('entered_count')) {
+      context.handle(
+        _enteredCountMeta,
+        enteredCount.isAcceptableOrUnknown(
+          data['entered_count']!,
+          _enteredCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('card_sent_at')) {
+      context.handle(
+        _cardSentAtMeta,
+        cardSentAt.isAcceptableOrUnknown(
+          data['card_sent_at']!,
+          _cardSentAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalEventPass map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalEventPass(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_id'],
+      )!,
+      hostId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}host_id'],
+      ),
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      )!,
+      previousToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}previous_token'],
+      ),
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      quota: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quota'],
+      ),
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_from'],
+      ),
+      validUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_until'],
+      ),
+      revokedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}revoked_at'],
+      ),
+      enteredCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entered_count'],
+      )!,
+      cardSentAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}card_sent_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $EventPassesTableTable createAlias(String alias) {
+    return $EventPassesTableTable(attachedDatabase, alias);
+  }
+}
+
+class LocalEventPass extends DataClass implements Insertable<LocalEventPass> {
+  final int id;
+  final int eventId;
+  final int? hostId;
+  final String token;
+  final String? previousToken;
+  final String label;
+  final int? quota;
+  final DateTime? validFrom;
+  final DateTime? validUntil;
+  final DateTime? revokedAt;
+  final int enteredCount;
+  final DateTime? cardSentAt;
+  final int version;
+  final DateTime? updatedAt;
+  const LocalEventPass({
+    required this.id,
+    required this.eventId,
+    this.hostId,
+    required this.token,
+    this.previousToken,
+    required this.label,
+    this.quota,
+    this.validFrom,
+    this.validUntil,
+    this.revokedAt,
+    required this.enteredCount,
+    this.cardSentAt,
+    required this.version,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['event_id'] = Variable<int>(eventId);
+    if (!nullToAbsent || hostId != null) {
+      map['host_id'] = Variable<int>(hostId);
+    }
+    map['token'] = Variable<String>(token);
+    if (!nullToAbsent || previousToken != null) {
+      map['previous_token'] = Variable<String>(previousToken);
+    }
+    map['label'] = Variable<String>(label);
+    if (!nullToAbsent || quota != null) {
+      map['quota'] = Variable<int>(quota);
+    }
+    if (!nullToAbsent || validFrom != null) {
+      map['valid_from'] = Variable<DateTime>(validFrom);
+    }
+    if (!nullToAbsent || validUntil != null) {
+      map['valid_until'] = Variable<DateTime>(validUntil);
+    }
+    if (!nullToAbsent || revokedAt != null) {
+      map['revoked_at'] = Variable<DateTime>(revokedAt);
+    }
+    map['entered_count'] = Variable<int>(enteredCount);
+    if (!nullToAbsent || cardSentAt != null) {
+      map['card_sent_at'] = Variable<DateTime>(cardSentAt);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  EventPassesTableCompanion toCompanion(bool nullToAbsent) {
+    return EventPassesTableCompanion(
+      id: Value(id),
+      eventId: Value(eventId),
+      hostId: hostId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hostId),
+      token: Value(token),
+      previousToken: previousToken == null && nullToAbsent
+          ? const Value.absent()
+          : Value(previousToken),
+      label: Value(label),
+      quota: quota == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quota),
+      validFrom: validFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validFrom),
+      validUntil: validUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validUntil),
+      revokedAt: revokedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revokedAt),
+      enteredCount: Value(enteredCount),
+      cardSentAt: cardSentAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardSentAt),
+      version: Value(version),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory LocalEventPass.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalEventPass(
+      id: serializer.fromJson<int>(json['id']),
+      eventId: serializer.fromJson<int>(json['eventId']),
+      hostId: serializer.fromJson<int?>(json['hostId']),
+      token: serializer.fromJson<String>(json['token']),
+      previousToken: serializer.fromJson<String?>(json['previousToken']),
+      label: serializer.fromJson<String>(json['label']),
+      quota: serializer.fromJson<int?>(json['quota']),
+      validFrom: serializer.fromJson<DateTime?>(json['validFrom']),
+      validUntil: serializer.fromJson<DateTime?>(json['validUntil']),
+      revokedAt: serializer.fromJson<DateTime?>(json['revokedAt']),
+      enteredCount: serializer.fromJson<int>(json['enteredCount']),
+      cardSentAt: serializer.fromJson<DateTime?>(json['cardSentAt']),
+      version: serializer.fromJson<int>(json['version']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'eventId': serializer.toJson<int>(eventId),
+      'hostId': serializer.toJson<int?>(hostId),
+      'token': serializer.toJson<String>(token),
+      'previousToken': serializer.toJson<String?>(previousToken),
+      'label': serializer.toJson<String>(label),
+      'quota': serializer.toJson<int?>(quota),
+      'validFrom': serializer.toJson<DateTime?>(validFrom),
+      'validUntil': serializer.toJson<DateTime?>(validUntil),
+      'revokedAt': serializer.toJson<DateTime?>(revokedAt),
+      'enteredCount': serializer.toJson<int>(enteredCount),
+      'cardSentAt': serializer.toJson<DateTime?>(cardSentAt),
+      'version': serializer.toJson<int>(version),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  LocalEventPass copyWith({
+    int? id,
+    int? eventId,
+    Value<int?> hostId = const Value.absent(),
+    String? token,
+    Value<String?> previousToken = const Value.absent(),
+    String? label,
+    Value<int?> quota = const Value.absent(),
+    Value<DateTime?> validFrom = const Value.absent(),
+    Value<DateTime?> validUntil = const Value.absent(),
+    Value<DateTime?> revokedAt = const Value.absent(),
+    int? enteredCount,
+    Value<DateTime?> cardSentAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => LocalEventPass(
+    id: id ?? this.id,
+    eventId: eventId ?? this.eventId,
+    hostId: hostId.present ? hostId.value : this.hostId,
+    token: token ?? this.token,
+    previousToken: previousToken.present
+        ? previousToken.value
+        : this.previousToken,
+    label: label ?? this.label,
+    quota: quota.present ? quota.value : this.quota,
+    validFrom: validFrom.present ? validFrom.value : this.validFrom,
+    validUntil: validUntil.present ? validUntil.value : this.validUntil,
+    revokedAt: revokedAt.present ? revokedAt.value : this.revokedAt,
+    enteredCount: enteredCount ?? this.enteredCount,
+    cardSentAt: cardSentAt.present ? cardSentAt.value : this.cardSentAt,
+    version: version ?? this.version,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  LocalEventPass copyWithCompanion(EventPassesTableCompanion data) {
+    return LocalEventPass(
+      id: data.id.present ? data.id.value : this.id,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      hostId: data.hostId.present ? data.hostId.value : this.hostId,
+      token: data.token.present ? data.token.value : this.token,
+      previousToken: data.previousToken.present
+          ? data.previousToken.value
+          : this.previousToken,
+      label: data.label.present ? data.label.value : this.label,
+      quota: data.quota.present ? data.quota.value : this.quota,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      validUntil: data.validUntil.present
+          ? data.validUntil.value
+          : this.validUntil,
+      revokedAt: data.revokedAt.present ? data.revokedAt.value : this.revokedAt,
+      enteredCount: data.enteredCount.present
+          ? data.enteredCount.value
+          : this.enteredCount,
+      cardSentAt: data.cardSentAt.present
+          ? data.cardSentAt.value
+          : this.cardSentAt,
+      version: data.version.present ? data.version.value : this.version,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalEventPass(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('hostId: $hostId, ')
+          ..write('token: $token, ')
+          ..write('previousToken: $previousToken, ')
+          ..write('label: $label, ')
+          ..write('quota: $quota, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validUntil: $validUntil, ')
+          ..write('revokedAt: $revokedAt, ')
+          ..write('enteredCount: $enteredCount, ')
+          ..write('cardSentAt: $cardSentAt, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    eventId,
+    hostId,
+    token,
+    previousToken,
+    label,
+    quota,
+    validFrom,
+    validUntil,
+    revokedAt,
+    enteredCount,
+    cardSentAt,
+    version,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalEventPass &&
+          other.id == this.id &&
+          other.eventId == this.eventId &&
+          other.hostId == this.hostId &&
+          other.token == this.token &&
+          other.previousToken == this.previousToken &&
+          other.label == this.label &&
+          other.quota == this.quota &&
+          other.validFrom == this.validFrom &&
+          other.validUntil == this.validUntil &&
+          other.revokedAt == this.revokedAt &&
+          other.enteredCount == this.enteredCount &&
+          other.cardSentAt == this.cardSentAt &&
+          other.version == this.version &&
+          other.updatedAt == this.updatedAt);
+}
+
+class EventPassesTableCompanion extends UpdateCompanion<LocalEventPass> {
+  final Value<int> id;
+  final Value<int> eventId;
+  final Value<int?> hostId;
+  final Value<String> token;
+  final Value<String?> previousToken;
+  final Value<String> label;
+  final Value<int?> quota;
+  final Value<DateTime?> validFrom;
+  final Value<DateTime?> validUntil;
+  final Value<DateTime?> revokedAt;
+  final Value<int> enteredCount;
+  final Value<DateTime?> cardSentAt;
+  final Value<int> version;
+  final Value<DateTime?> updatedAt;
+  const EventPassesTableCompanion({
+    this.id = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.hostId = const Value.absent(),
+    this.token = const Value.absent(),
+    this.previousToken = const Value.absent(),
+    this.label = const Value.absent(),
+    this.quota = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validUntil = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+    this.enteredCount = const Value.absent(),
+    this.cardSentAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  EventPassesTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int eventId,
+    this.hostId = const Value.absent(),
+    required String token,
+    this.previousToken = const Value.absent(),
+    this.label = const Value.absent(),
+    this.quota = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validUntil = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+    this.enteredCount = const Value.absent(),
+    this.cardSentAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : eventId = Value(eventId),
+       token = Value(token);
+  static Insertable<LocalEventPass> custom({
+    Expression<int>? id,
+    Expression<int>? eventId,
+    Expression<int>? hostId,
+    Expression<String>? token,
+    Expression<String>? previousToken,
+    Expression<String>? label,
+    Expression<int>? quota,
+    Expression<DateTime>? validFrom,
+    Expression<DateTime>? validUntil,
+    Expression<DateTime>? revokedAt,
+    Expression<int>? enteredCount,
+    Expression<DateTime>? cardSentAt,
+    Expression<int>? version,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (eventId != null) 'event_id': eventId,
+      if (hostId != null) 'host_id': hostId,
+      if (token != null) 'token': token,
+      if (previousToken != null) 'previous_token': previousToken,
+      if (label != null) 'label': label,
+      if (quota != null) 'quota': quota,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (validUntil != null) 'valid_until': validUntil,
+      if (revokedAt != null) 'revoked_at': revokedAt,
+      if (enteredCount != null) 'entered_count': enteredCount,
+      if (cardSentAt != null) 'card_sent_at': cardSentAt,
+      if (version != null) 'version': version,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  EventPassesTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? eventId,
+    Value<int?>? hostId,
+    Value<String>? token,
+    Value<String?>? previousToken,
+    Value<String>? label,
+    Value<int?>? quota,
+    Value<DateTime?>? validFrom,
+    Value<DateTime?>? validUntil,
+    Value<DateTime?>? revokedAt,
+    Value<int>? enteredCount,
+    Value<DateTime?>? cardSentAt,
+    Value<int>? version,
+    Value<DateTime?>? updatedAt,
+  }) {
+    return EventPassesTableCompanion(
+      id: id ?? this.id,
+      eventId: eventId ?? this.eventId,
+      hostId: hostId ?? this.hostId,
+      token: token ?? this.token,
+      previousToken: previousToken ?? this.previousToken,
+      label: label ?? this.label,
+      quota: quota ?? this.quota,
+      validFrom: validFrom ?? this.validFrom,
+      validUntil: validUntil ?? this.validUntil,
+      revokedAt: revokedAt ?? this.revokedAt,
+      enteredCount: enteredCount ?? this.enteredCount,
+      cardSentAt: cardSentAt ?? this.cardSentAt,
+      version: version ?? this.version,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<int>(eventId.value);
+    }
+    if (hostId.present) {
+      map['host_id'] = Variable<int>(hostId.value);
+    }
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (previousToken.present) {
+      map['previous_token'] = Variable<String>(previousToken.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (quota.present) {
+      map['quota'] = Variable<int>(quota.value);
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<DateTime>(validFrom.value);
+    }
+    if (validUntil.present) {
+      map['valid_until'] = Variable<DateTime>(validUntil.value);
+    }
+    if (revokedAt.present) {
+      map['revoked_at'] = Variable<DateTime>(revokedAt.value);
+    }
+    if (enteredCount.present) {
+      map['entered_count'] = Variable<int>(enteredCount.value);
+    }
+    if (cardSentAt.present) {
+      map['card_sent_at'] = Variable<DateTime>(cardSentAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EventPassesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('eventId: $eventId, ')
+          ..write('hostId: $hostId, ')
+          ..write('token: $token, ')
+          ..write('previousToken: $previousToken, ')
+          ..write('label: $label, ')
+          ..write('quota: $quota, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validUntil: $validUntil, ')
+          ..write('revokedAt: $revokedAt, ')
+          ..write('enteredCount: $enteredCount, ')
+          ..write('cardSentAt: $cardSentAt, ')
+          ..write('version: $version, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CheckInLogsTableTable extends CheckInLogsTable
     with TableInfo<$CheckInLogsTableTable, LocalCheckInLog> {
   @override
@@ -8457,9 +10233,9 @@ class $CheckInLogsTableTable extends CheckInLogsTable
   late final GeneratedColumn<int> guestId = GeneratedColumn<int>(
     'guest_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _guestNameMeta = const VerificationMeta(
     'guestName',
@@ -8472,6 +10248,37 @@ class $CheckInLogsTableTable extends CheckInLogsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _passIdMeta = const VerificationMeta('passId');
+  @override
+  late final GeneratedColumn<int> passId = GeneratedColumn<int>(
+    'pass_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _partySizeMeta = const VerificationMeta(
+    'partySize',
+  );
+  @override
+  late final GeneratedColumn<int> partySize = GeneratedColumn<int>(
+    'party_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('scan'),
   );
   static const VerificationMeta _staffIdMeta = const VerificationMeta(
     'staffId',
@@ -8559,6 +10366,9 @@ class $CheckInLogsTableTable extends CheckInLogsTable
     id,
     guestId,
     guestName,
+    passId,
+    partySize,
+    source,
     staffId,
     staffName,
     companionsCount,
@@ -8587,13 +10397,29 @@ class $CheckInLogsTableTable extends CheckInLogsTable
         _guestIdMeta,
         guestId.isAcceptableOrUnknown(data['guest_id']!, _guestIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_guestIdMeta);
     }
     if (data.containsKey('guest_name')) {
       context.handle(
         _guestNameMeta,
         guestName.isAcceptableOrUnknown(data['guest_name']!, _guestNameMeta),
+      );
+    }
+    if (data.containsKey('pass_id')) {
+      context.handle(
+        _passIdMeta,
+        passId.isAcceptableOrUnknown(data['pass_id']!, _passIdMeta),
+      );
+    }
+    if (data.containsKey('party_size')) {
+      context.handle(
+        _partySizeMeta,
+        partySize.isAcceptableOrUnknown(data['party_size']!, _partySizeMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
       );
     }
     if (data.containsKey('staff_id')) {
@@ -8662,10 +10488,22 @@ class $CheckInLogsTableTable extends CheckInLogsTable
       guestId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}guest_id'],
-      )!,
+      ),
       guestName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}guest_name'],
+      )!,
+      passId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pass_id'],
+      ),
+      partySize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}party_size'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
       )!,
       staffId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -8706,8 +10544,11 @@ class $CheckInLogsTableTable extends CheckInLogsTable
 
 class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
   final int id;
-  final int guestId;
+  final int? guestId;
   final String guestName;
+  final int? passId;
+  final int partySize;
+  final String source;
   final int? staffId;
   final String staffName;
   final int companionsCount;
@@ -8717,8 +10558,11 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
   final DateTime timestamp;
   const LocalCheckInLog({
     required this.id,
-    required this.guestId,
+    this.guestId,
     required this.guestName,
+    this.passId,
+    required this.partySize,
+    required this.source,
     this.staffId,
     required this.staffName,
     required this.companionsCount,
@@ -8731,8 +10575,15 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['guest_id'] = Variable<int>(guestId);
+    if (!nullToAbsent || guestId != null) {
+      map['guest_id'] = Variable<int>(guestId);
+    }
     map['guest_name'] = Variable<String>(guestName);
+    if (!nullToAbsent || passId != null) {
+      map['pass_id'] = Variable<int>(passId);
+    }
+    map['party_size'] = Variable<int>(partySize);
+    map['source'] = Variable<String>(source);
     if (!nullToAbsent || staffId != null) {
       map['staff_id'] = Variable<int>(staffId);
     }
@@ -8750,8 +10601,15 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
   CheckInLogsTableCompanion toCompanion(bool nullToAbsent) {
     return CheckInLogsTableCompanion(
       id: Value(id),
-      guestId: Value(guestId),
+      guestId: guestId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(guestId),
       guestName: Value(guestName),
+      passId: passId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(passId),
+      partySize: Value(partySize),
+      source: Value(source),
       staffId: staffId == null && nullToAbsent
           ? const Value.absent()
           : Value(staffId),
@@ -8773,8 +10631,11 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalCheckInLog(
       id: serializer.fromJson<int>(json['id']),
-      guestId: serializer.fromJson<int>(json['guestId']),
+      guestId: serializer.fromJson<int?>(json['guestId']),
       guestName: serializer.fromJson<String>(json['guestName']),
+      passId: serializer.fromJson<int?>(json['passId']),
+      partySize: serializer.fromJson<int>(json['partySize']),
+      source: serializer.fromJson<String>(json['source']),
       staffId: serializer.fromJson<int?>(json['staffId']),
       staffName: serializer.fromJson<String>(json['staffName']),
       companionsCount: serializer.fromJson<int>(json['companionsCount']),
@@ -8789,8 +10650,11 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'guestId': serializer.toJson<int>(guestId),
+      'guestId': serializer.toJson<int?>(guestId),
       'guestName': serializer.toJson<String>(guestName),
+      'passId': serializer.toJson<int?>(passId),
+      'partySize': serializer.toJson<int>(partySize),
+      'source': serializer.toJson<String>(source),
       'staffId': serializer.toJson<int?>(staffId),
       'staffName': serializer.toJson<String>(staffName),
       'companionsCount': serializer.toJson<int>(companionsCount),
@@ -8803,8 +10667,11 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
 
   LocalCheckInLog copyWith({
     int? id,
-    int? guestId,
+    Value<int?> guestId = const Value.absent(),
     String? guestName,
+    Value<int?> passId = const Value.absent(),
+    int? partySize,
+    String? source,
     Value<int?> staffId = const Value.absent(),
     String? staffName,
     int? companionsCount,
@@ -8814,8 +10681,11 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
     DateTime? timestamp,
   }) => LocalCheckInLog(
     id: id ?? this.id,
-    guestId: guestId ?? this.guestId,
+    guestId: guestId.present ? guestId.value : this.guestId,
     guestName: guestName ?? this.guestName,
+    passId: passId.present ? passId.value : this.passId,
+    partySize: partySize ?? this.partySize,
+    source: source ?? this.source,
     staffId: staffId.present ? staffId.value : this.staffId,
     staffName: staffName ?? this.staffName,
     companionsCount: companionsCount ?? this.companionsCount,
@@ -8829,6 +10699,9 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
       id: data.id.present ? data.id.value : this.id,
       guestId: data.guestId.present ? data.guestId.value : this.guestId,
       guestName: data.guestName.present ? data.guestName.value : this.guestName,
+      passId: data.passId.present ? data.passId.value : this.passId,
+      partySize: data.partySize.present ? data.partySize.value : this.partySize,
+      source: data.source.present ? data.source.value : this.source,
       staffId: data.staffId.present ? data.staffId.value : this.staffId,
       staffName: data.staffName.present ? data.staffName.value : this.staffName,
       companionsCount: data.companionsCount.present
@@ -8849,6 +10722,9 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
           ..write('id: $id, ')
           ..write('guestId: $guestId, ')
           ..write('guestName: $guestName, ')
+          ..write('passId: $passId, ')
+          ..write('partySize: $partySize, ')
+          ..write('source: $source, ')
           ..write('staffId: $staffId, ')
           ..write('staffName: $staffName, ')
           ..write('companionsCount: $companionsCount, ')
@@ -8865,6 +10741,9 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
     id,
     guestId,
     guestName,
+    passId,
+    partySize,
+    source,
     staffId,
     staffName,
     companionsCount,
@@ -8880,6 +10759,9 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
           other.id == this.id &&
           other.guestId == this.guestId &&
           other.guestName == this.guestName &&
+          other.passId == this.passId &&
+          other.partySize == this.partySize &&
+          other.source == this.source &&
           other.staffId == this.staffId &&
           other.staffName == this.staffName &&
           other.companionsCount == this.companionsCount &&
@@ -8891,8 +10773,11 @@ class LocalCheckInLog extends DataClass implements Insertable<LocalCheckInLog> {
 
 class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
   final Value<int> id;
-  final Value<int> guestId;
+  final Value<int?> guestId;
   final Value<String> guestName;
+  final Value<int?> passId;
+  final Value<int> partySize;
+  final Value<String> source;
   final Value<int?> staffId;
   final Value<String> staffName;
   final Value<int> companionsCount;
@@ -8904,6 +10789,9 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
     this.id = const Value.absent(),
     this.guestId = const Value.absent(),
     this.guestName = const Value.absent(),
+    this.passId = const Value.absent(),
+    this.partySize = const Value.absent(),
+    this.source = const Value.absent(),
     this.staffId = const Value.absent(),
     this.staffName = const Value.absent(),
     this.companionsCount = const Value.absent(),
@@ -8914,8 +10802,11 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
   });
   CheckInLogsTableCompanion.insert({
     this.id = const Value.absent(),
-    required int guestId,
+    this.guestId = const Value.absent(),
     this.guestName = const Value.absent(),
+    this.passId = const Value.absent(),
+    this.partySize = const Value.absent(),
+    this.source = const Value.absent(),
     this.staffId = const Value.absent(),
     this.staffName = const Value.absent(),
     this.companionsCount = const Value.absent(),
@@ -8923,12 +10814,14 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
     this.scannedAt = const Value.absent(),
     this.gateName = const Value.absent(),
     required DateTime timestamp,
-  }) : guestId = Value(guestId),
-       timestamp = Value(timestamp);
+  }) : timestamp = Value(timestamp);
   static Insertable<LocalCheckInLog> custom({
     Expression<int>? id,
     Expression<int>? guestId,
     Expression<String>? guestName,
+    Expression<int>? passId,
+    Expression<int>? partySize,
+    Expression<String>? source,
     Expression<int>? staffId,
     Expression<String>? staffName,
     Expression<int>? companionsCount,
@@ -8941,6 +10834,9 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
       if (id != null) 'id': id,
       if (guestId != null) 'guest_id': guestId,
       if (guestName != null) 'guest_name': guestName,
+      if (passId != null) 'pass_id': passId,
+      if (partySize != null) 'party_size': partySize,
+      if (source != null) 'source': source,
       if (staffId != null) 'staff_id': staffId,
       if (staffName != null) 'staff_name': staffName,
       if (companionsCount != null) 'companions_count': companionsCount,
@@ -8953,8 +10849,11 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
 
   CheckInLogsTableCompanion copyWith({
     Value<int>? id,
-    Value<int>? guestId,
+    Value<int?>? guestId,
     Value<String>? guestName,
+    Value<int?>? passId,
+    Value<int>? partySize,
+    Value<String>? source,
     Value<int?>? staffId,
     Value<String>? staffName,
     Value<int>? companionsCount,
@@ -8967,6 +10866,9 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
       id: id ?? this.id,
       guestId: guestId ?? this.guestId,
       guestName: guestName ?? this.guestName,
+      passId: passId ?? this.passId,
+      partySize: partySize ?? this.partySize,
+      source: source ?? this.source,
       staffId: staffId ?? this.staffId,
       staffName: staffName ?? this.staffName,
       companionsCount: companionsCount ?? this.companionsCount,
@@ -8988,6 +10890,15 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
     }
     if (guestName.present) {
       map['guest_name'] = Variable<String>(guestName.value);
+    }
+    if (passId.present) {
+      map['pass_id'] = Variable<int>(passId.value);
+    }
+    if (partySize.present) {
+      map['party_size'] = Variable<int>(partySize.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
     }
     if (staffId.present) {
       map['staff_id'] = Variable<int>(staffId.value);
@@ -9019,6 +10930,9 @@ class CheckInLogsTableCompanion extends UpdateCompanion<LocalCheckInLog> {
           ..write('id: $id, ')
           ..write('guestId: $guestId, ')
           ..write('guestName: $guestName, ')
+          ..write('passId: $passId, ')
+          ..write('partySize: $partySize, ')
+          ..write('source: $source, ')
           ..write('staffId: $staffId, ')
           ..write('staffName: $staffName, ')
           ..write('companionsCount: $companionsCount, ')
@@ -9506,6 +11420,575 @@ class PendingScansCompanion extends UpdateCompanion<PendingScan> {
           ..write('qrToken: $qrToken, ')
           ..write('companionsCount: $companionsCount, ')
           ..write('scannedAt: $scannedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PendingPassEntriesTable extends PendingPassEntries
+    with TableInfo<$PendingPassEntriesTable, PendingPassEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingPassEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
+    'idempotencyKey',
+  );
+  @override
+  late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
+    'idempotency_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<int> eventId = GeneratedColumn<int>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passTokenMeta = const VerificationMeta(
+    'passToken',
+  );
+  @override
+  late final GeneratedColumn<String> passToken = GeneratedColumn<String>(
+    'pass_token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partySizeMeta = const VerificationMeta(
+    'partySize',
+  );
+  @override
+  late final GeneratedColumn<int> partySize = GeneratedColumn<int>(
+    'party_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('scan'),
+  );
+  static const VerificationMeta _scannedAtMeta = const VerificationMeta(
+    'scannedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scannedAt = GeneratedColumn<DateTime>(
+    'scanned_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gateNameMeta = const VerificationMeta(
+    'gateName',
+  );
+  @override
+  late final GeneratedColumn<String> gateName = GeneratedColumn<String>(
+    'gate_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    idempotencyKey,
+    eventId,
+    passToken,
+    partySize,
+    source,
+    scannedAt,
+    gateName,
+    syncStatus,
+    errorMessage,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_pass_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingPassEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('idempotency_key')) {
+      context.handle(
+        _idempotencyKeyMeta,
+        idempotencyKey.isAcceptableOrUnknown(
+          data['idempotency_key']!,
+          _idempotencyKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_idempotencyKeyMeta);
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('pass_token')) {
+      context.handle(
+        _passTokenMeta,
+        passToken.isAcceptableOrUnknown(data['pass_token']!, _passTokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passTokenMeta);
+    }
+    if (data.containsKey('party_size')) {
+      context.handle(
+        _partySizeMeta,
+        partySize.isAcceptableOrUnknown(data['party_size']!, _partySizeMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('scanned_at')) {
+      context.handle(
+        _scannedAtMeta,
+        scannedAt.isAcceptableOrUnknown(data['scanned_at']!, _scannedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scannedAtMeta);
+    }
+    if (data.containsKey('gate_name')) {
+      context.handle(
+        _gateNameMeta,
+        gateName.isAcceptableOrUnknown(data['gate_name']!, _gateNameMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {idempotencyKey};
+  @override
+  PendingPassEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingPassEntry(
+      idempotencyKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idempotency_key'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_id'],
+      )!,
+      passToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pass_token'],
+      )!,
+      partySize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}party_size'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      scannedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scanned_at'],
+      )!,
+      gateName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gate_name'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
+    );
+  }
+
+  @override
+  $PendingPassEntriesTable createAlias(String alias) {
+    return $PendingPassEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class PendingPassEntry extends DataClass
+    implements Insertable<PendingPassEntry> {
+  final String idempotencyKey;
+  final int eventId;
+  final String passToken;
+  final int partySize;
+  final String source;
+  final DateTime scannedAt;
+  final String gateName;
+  final String syncStatus;
+  final String? errorMessage;
+  const PendingPassEntry({
+    required this.idempotencyKey,
+    required this.eventId,
+    required this.passToken,
+    required this.partySize,
+    required this.source,
+    required this.scannedAt,
+    required this.gateName,
+    required this.syncStatus,
+    this.errorMessage,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['idempotency_key'] = Variable<String>(idempotencyKey);
+    map['event_id'] = Variable<int>(eventId);
+    map['pass_token'] = Variable<String>(passToken);
+    map['party_size'] = Variable<int>(partySize);
+    map['source'] = Variable<String>(source);
+    map['scanned_at'] = Variable<DateTime>(scannedAt);
+    map['gate_name'] = Variable<String>(gateName);
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
+    return map;
+  }
+
+  PendingPassEntriesCompanion toCompanion(bool nullToAbsent) {
+    return PendingPassEntriesCompanion(
+      idempotencyKey: Value(idempotencyKey),
+      eventId: Value(eventId),
+      passToken: Value(passToken),
+      partySize: Value(partySize),
+      source: Value(source),
+      scannedAt: Value(scannedAt),
+      gateName: Value(gateName),
+      syncStatus: Value(syncStatus),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
+    );
+  }
+
+  factory PendingPassEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingPassEntry(
+      idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
+      eventId: serializer.fromJson<int>(json['eventId']),
+      passToken: serializer.fromJson<String>(json['passToken']),
+      partySize: serializer.fromJson<int>(json['partySize']),
+      source: serializer.fromJson<String>(json['source']),
+      scannedAt: serializer.fromJson<DateTime>(json['scannedAt']),
+      gateName: serializer.fromJson<String>(json['gateName']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'idempotencyKey': serializer.toJson<String>(idempotencyKey),
+      'eventId': serializer.toJson<int>(eventId),
+      'passToken': serializer.toJson<String>(passToken),
+      'partySize': serializer.toJson<int>(partySize),
+      'source': serializer.toJson<String>(source),
+      'scannedAt': serializer.toJson<DateTime>(scannedAt),
+      'gateName': serializer.toJson<String>(gateName),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
+    };
+  }
+
+  PendingPassEntry copyWith({
+    String? idempotencyKey,
+    int? eventId,
+    String? passToken,
+    int? partySize,
+    String? source,
+    DateTime? scannedAt,
+    String? gateName,
+    String? syncStatus,
+    Value<String?> errorMessage = const Value.absent(),
+  }) => PendingPassEntry(
+    idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+    eventId: eventId ?? this.eventId,
+    passToken: passToken ?? this.passToken,
+    partySize: partySize ?? this.partySize,
+    source: source ?? this.source,
+    scannedAt: scannedAt ?? this.scannedAt,
+    gateName: gateName ?? this.gateName,
+    syncStatus: syncStatus ?? this.syncStatus,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+  );
+  PendingPassEntry copyWithCompanion(PendingPassEntriesCompanion data) {
+    return PendingPassEntry(
+      idempotencyKey: data.idempotencyKey.present
+          ? data.idempotencyKey.value
+          : this.idempotencyKey,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      passToken: data.passToken.present ? data.passToken.value : this.passToken,
+      partySize: data.partySize.present ? data.partySize.value : this.partySize,
+      source: data.source.present ? data.source.value : this.source,
+      scannedAt: data.scannedAt.present ? data.scannedAt.value : this.scannedAt,
+      gateName: data.gateName.present ? data.gateName.value : this.gateName,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPassEntry(')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('eventId: $eventId, ')
+          ..write('passToken: $passToken, ')
+          ..write('partySize: $partySize, ')
+          ..write('source: $source, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('gateName: $gateName, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('errorMessage: $errorMessage')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    idempotencyKey,
+    eventId,
+    passToken,
+    partySize,
+    source,
+    scannedAt,
+    gateName,
+    syncStatus,
+    errorMessage,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingPassEntry &&
+          other.idempotencyKey == this.idempotencyKey &&
+          other.eventId == this.eventId &&
+          other.passToken == this.passToken &&
+          other.partySize == this.partySize &&
+          other.source == this.source &&
+          other.scannedAt == this.scannedAt &&
+          other.gateName == this.gateName &&
+          other.syncStatus == this.syncStatus &&
+          other.errorMessage == this.errorMessage);
+}
+
+class PendingPassEntriesCompanion extends UpdateCompanion<PendingPassEntry> {
+  final Value<String> idempotencyKey;
+  final Value<int> eventId;
+  final Value<String> passToken;
+  final Value<int> partySize;
+  final Value<String> source;
+  final Value<DateTime> scannedAt;
+  final Value<String> gateName;
+  final Value<String> syncStatus;
+  final Value<String?> errorMessage;
+  final Value<int> rowid;
+  const PendingPassEntriesCompanion({
+    this.idempotencyKey = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.passToken = const Value.absent(),
+    this.partySize = const Value.absent(),
+    this.source = const Value.absent(),
+    this.scannedAt = const Value.absent(),
+    this.gateName = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingPassEntriesCompanion.insert({
+    required String idempotencyKey,
+    required int eventId,
+    required String passToken,
+    this.partySize = const Value.absent(),
+    this.source = const Value.absent(),
+    required DateTime scannedAt,
+    this.gateName = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : idempotencyKey = Value(idempotencyKey),
+       eventId = Value(eventId),
+       passToken = Value(passToken),
+       scannedAt = Value(scannedAt);
+  static Insertable<PendingPassEntry> custom({
+    Expression<String>? idempotencyKey,
+    Expression<int>? eventId,
+    Expression<String>? passToken,
+    Expression<int>? partySize,
+    Expression<String>? source,
+    Expression<DateTime>? scannedAt,
+    Expression<String>? gateName,
+    Expression<String>? syncStatus,
+    Expression<String>? errorMessage,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (eventId != null) 'event_id': eventId,
+      if (passToken != null) 'pass_token': passToken,
+      if (partySize != null) 'party_size': partySize,
+      if (source != null) 'source': source,
+      if (scannedAt != null) 'scanned_at': scannedAt,
+      if (gateName != null) 'gate_name': gateName,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (errorMessage != null) 'error_message': errorMessage,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingPassEntriesCompanion copyWith({
+    Value<String>? idempotencyKey,
+    Value<int>? eventId,
+    Value<String>? passToken,
+    Value<int>? partySize,
+    Value<String>? source,
+    Value<DateTime>? scannedAt,
+    Value<String>? gateName,
+    Value<String>? syncStatus,
+    Value<String?>? errorMessage,
+    Value<int>? rowid,
+  }) {
+    return PendingPassEntriesCompanion(
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      eventId: eventId ?? this.eventId,
+      passToken: passToken ?? this.passToken,
+      partySize: partySize ?? this.partySize,
+      source: source ?? this.source,
+      scannedAt: scannedAt ?? this.scannedAt,
+      gateName: gateName ?? this.gateName,
+      syncStatus: syncStatus ?? this.syncStatus,
+      errorMessage: errorMessage ?? this.errorMessage,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (idempotencyKey.present) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<int>(eventId.value);
+    }
+    if (passToken.present) {
+      map['pass_token'] = Variable<String>(passToken.value);
+    }
+    if (partySize.present) {
+      map['party_size'] = Variable<int>(partySize.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (scannedAt.present) {
+      map['scanned_at'] = Variable<DateTime>(scannedAt.value);
+    }
+    if (gateName.present) {
+      map['gate_name'] = Variable<String>(gateName.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingPassEntriesCompanion(')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('eventId: $eventId, ')
+          ..write('passToken: $passToken, ')
+          ..write('partySize: $partySize, ')
+          ..write('source: $source, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('gateName: $gateName, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('errorMessage: $errorMessage, ')
           ..write('rowid: $rowid')
@@ -12020,10 +14503,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StaffTableTable staffTable = $StaffTableTable(this);
   late final $MyEventAssignmentsTableTable myEventAssignmentsTable =
       $MyEventAssignmentsTableTable(this);
+  late final $EventHostsTableTable eventHostsTable = $EventHostsTableTable(
+    this,
+  );
+  late final $EventPassesTableTable eventPassesTable = $EventPassesTableTable(
+    this,
+  );
   late final $CheckInLogsTableTable checkInLogsTable = $CheckInLogsTableTable(
     this,
   );
   late final $PendingScansTable pendingScans = $PendingScansTable(this);
+  late final $PendingPassEntriesTable pendingPassEntries =
+      $PendingPassEntriesTable(this);
   late final $SyncMetadataTableTable syncMetadataTable =
       $SyncMetadataTableTable(this);
   late final $OutboxMutationsTableTable outboxMutationsTable =
@@ -12051,8 +14542,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     staffShiftsTable,
     staffTable,
     myEventAssignmentsTable,
+    eventHostsTable,
+    eventPassesTable,
     checkInLogsTable,
     pendingScans,
+    pendingPassEntries,
     syncMetadataTable,
     outboxMutationsTable,
     loadedRangesTable,
@@ -12428,6 +14922,8 @@ typedef $$EventsTableTableCreateCompanionBuilder =
       Value<String> venueAddress,
       Value<bool> isActive,
       Value<String> status,
+      Value<String> accessMode,
+      Value<String> invitationConfigJson,
       Value<int> totalGuests,
       Value<int> confirmedGuests,
       Value<int> declinedGuests,
@@ -12456,6 +14952,8 @@ typedef $$EventsTableTableUpdateCompanionBuilder =
       Value<String> venueAddress,
       Value<bool> isActive,
       Value<String> status,
+      Value<String> accessMode,
+      Value<String> invitationConfigJson,
       Value<int> totalGuests,
       Value<int> confirmedGuests,
       Value<int> declinedGuests,
@@ -12549,6 +15047,16 @@ class $$EventsTableTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accessMode => $composableBuilder(
+    column: $table.accessMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get invitationConfigJson => $composableBuilder(
+    column: $table.invitationConfigJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12687,6 +15195,16 @@ class $$EventsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get accessMode => $composableBuilder(
+    column: $table.accessMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get invitationConfigJson => $composableBuilder(
+    column: $table.invitationConfigJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get totalGuests => $composableBuilder(
     column: $table.totalGuests,
     builder: (column) => ColumnOrderings(column),
@@ -12806,6 +15324,16 @@ class $$EventsTableTableAnnotationComposer
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
+  GeneratedColumn<String> get accessMode => $composableBuilder(
+    column: $table.accessMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get invitationConfigJson => $composableBuilder(
+    column: $table.invitationConfigJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get totalGuests => $composableBuilder(
     column: $table.totalGuests,
     builder: (column) => column,
@@ -12899,6 +15427,8 @@ class $$EventsTableTableTableManager
                 Value<String> venueAddress = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String> accessMode = const Value.absent(),
+                Value<String> invitationConfigJson = const Value.absent(),
                 Value<int> totalGuests = const Value.absent(),
                 Value<int> confirmedGuests = const Value.absent(),
                 Value<int> declinedGuests = const Value.absent(),
@@ -12925,6 +15455,8 @@ class $$EventsTableTableTableManager
                 venueAddress: venueAddress,
                 isActive: isActive,
                 status: status,
+                accessMode: accessMode,
+                invitationConfigJson: invitationConfigJson,
                 totalGuests: totalGuests,
                 confirmedGuests: confirmedGuests,
                 declinedGuests: declinedGuests,
@@ -12953,6 +15485,8 @@ class $$EventsTableTableTableManager
                 Value<String> venueAddress = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String> accessMode = const Value.absent(),
+                Value<String> invitationConfigJson = const Value.absent(),
                 Value<int> totalGuests = const Value.absent(),
                 Value<int> confirmedGuests = const Value.absent(),
                 Value<int> declinedGuests = const Value.absent(),
@@ -12979,6 +15513,8 @@ class $$EventsTableTableTableManager
                 venueAddress: venueAddress,
                 isActive: isActive,
                 status: status,
+                accessMode: accessMode,
+                invitationConfigJson: invitationConfigJson,
                 totalGuests: totalGuests,
                 confirmedGuests: confirmedGuests,
                 declinedGuests: declinedGuests,
@@ -13258,6 +15794,7 @@ typedef $$DirectoryGuestsTableTableCreateCompanionBuilder =
       Value<String> phone,
       Value<int> defaultCompanions,
       Value<String> notes,
+      Value<bool> doNotMessage,
       Value<bool> isActive,
       Value<String> groupIds,
       Value<int> version,
@@ -13270,6 +15807,7 @@ typedef $$DirectoryGuestsTableTableUpdateCompanionBuilder =
       Value<String> phone,
       Value<int> defaultCompanions,
       Value<String> notes,
+      Value<bool> doNotMessage,
       Value<bool> isActive,
       Value<String> groupIds,
       Value<int> version,
@@ -13307,6 +15845,11 @@ class $$DirectoryGuestsTableTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get doNotMessage => $composableBuilder(
+    column: $table.doNotMessage,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13365,6 +15908,11 @@ class $$DirectoryGuestsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get doNotMessage => $composableBuilder(
+    column: $table.doNotMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -13411,6 +15959,11 @@ class $$DirectoryGuestsTableTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get doNotMessage => $composableBuilder(
+    column: $table.doNotMessage,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
@@ -13473,6 +16026,7 @@ class $$DirectoryGuestsTableTableTableManager
                 Value<String> phone = const Value.absent(),
                 Value<int> defaultCompanions = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<bool> doNotMessage = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<String> groupIds = const Value.absent(),
                 Value<int> version = const Value.absent(),
@@ -13483,6 +16037,7 @@ class $$DirectoryGuestsTableTableTableManager
                 phone: phone,
                 defaultCompanions: defaultCompanions,
                 notes: notes,
+                doNotMessage: doNotMessage,
                 isActive: isActive,
                 groupIds: groupIds,
                 version: version,
@@ -13495,6 +16050,7 @@ class $$DirectoryGuestsTableTableTableManager
                 Value<String> phone = const Value.absent(),
                 Value<int> defaultCompanions = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<bool> doNotMessage = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<String> groupIds = const Value.absent(),
                 Value<int> version = const Value.absent(),
@@ -13505,6 +16061,7 @@ class $$DirectoryGuestsTableTableTableManager
                 phone: phone,
                 defaultCompanions: defaultCompanions,
                 notes: notes,
+                doNotMessage: doNotMessage,
                 isActive: isActive,
                 groupIds: groupIds,
                 version: version,
@@ -14011,6 +16568,13 @@ typedef $$EventGuestsTableTableCreateCompanionBuilder =
       Value<DateTime?> rsvpSentAt,
       Value<DateTime?> rsvpRespondedAt,
       Value<String> whatsappStatus,
+      Value<String> whatsappError,
+      Value<DateTime?> whatsappSentAt,
+      Value<DateTime?> whatsappDeliveredAt,
+      Value<DateTime?> whatsappReadAt,
+      Value<DateTime?> whatsappFailedAt,
+      Value<String> rsvpSource,
+      Value<bool> doNotMessage,
       Value<int?> tableId,
       Value<String?> tableNumber,
       Value<bool> isCheckedIn,
@@ -14035,6 +16599,13 @@ typedef $$EventGuestsTableTableUpdateCompanionBuilder =
       Value<DateTime?> rsvpSentAt,
       Value<DateTime?> rsvpRespondedAt,
       Value<String> whatsappStatus,
+      Value<String> whatsappError,
+      Value<DateTime?> whatsappSentAt,
+      Value<DateTime?> whatsappDeliveredAt,
+      Value<DateTime?> whatsappReadAt,
+      Value<DateTime?> whatsappFailedAt,
+      Value<String> rsvpSource,
+      Value<bool> doNotMessage,
       Value<int?> tableId,
       Value<String?> tableNumber,
       Value<bool> isCheckedIn,
@@ -14124,6 +16695,41 @@ class $$EventGuestsTableTableFilterComposer
 
   ColumnFilters<String> get whatsappStatus => $composableBuilder(
     column: $table.whatsappStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get whatsappError => $composableBuilder(
+    column: $table.whatsappError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get whatsappSentAt => $composableBuilder(
+    column: $table.whatsappSentAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get whatsappDeliveredAt => $composableBuilder(
+    column: $table.whatsappDeliveredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get whatsappReadAt => $composableBuilder(
+    column: $table.whatsappReadAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get whatsappFailedAt => $composableBuilder(
+    column: $table.whatsappFailedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rsvpSource => $composableBuilder(
+    column: $table.rsvpSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get doNotMessage => $composableBuilder(
+    column: $table.doNotMessage,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14242,6 +16848,41 @@ class $$EventGuestsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get whatsappError => $composableBuilder(
+    column: $table.whatsappError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get whatsappSentAt => $composableBuilder(
+    column: $table.whatsappSentAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get whatsappDeliveredAt => $composableBuilder(
+    column: $table.whatsappDeliveredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get whatsappReadAt => $composableBuilder(
+    column: $table.whatsappReadAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get whatsappFailedAt => $composableBuilder(
+    column: $table.whatsappFailedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rsvpSource => $composableBuilder(
+    column: $table.rsvpSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get doNotMessage => $composableBuilder(
+    column: $table.doNotMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get tableId => $composableBuilder(
     column: $table.tableId,
     builder: (column) => ColumnOrderings(column),
@@ -14343,6 +16984,41 @@ class $$EventGuestsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get whatsappError => $composableBuilder(
+    column: $table.whatsappError,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get whatsappSentAt => $composableBuilder(
+    column: $table.whatsappSentAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get whatsappDeliveredAt => $composableBuilder(
+    column: $table.whatsappDeliveredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get whatsappReadAt => $composableBuilder(
+    column: $table.whatsappReadAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get whatsappFailedAt => $composableBuilder(
+    column: $table.whatsappFailedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rsvpSource => $composableBuilder(
+    column: $table.rsvpSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get doNotMessage => $composableBuilder(
+    column: $table.doNotMessage,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get tableId =>
       $composableBuilder(column: $table.tableId, builder: (column) => column);
 
@@ -14418,6 +17094,13 @@ class $$EventGuestsTableTableTableManager
                 Value<DateTime?> rsvpSentAt = const Value.absent(),
                 Value<DateTime?> rsvpRespondedAt = const Value.absent(),
                 Value<String> whatsappStatus = const Value.absent(),
+                Value<String> whatsappError = const Value.absent(),
+                Value<DateTime?> whatsappSentAt = const Value.absent(),
+                Value<DateTime?> whatsappDeliveredAt = const Value.absent(),
+                Value<DateTime?> whatsappReadAt = const Value.absent(),
+                Value<DateTime?> whatsappFailedAt = const Value.absent(),
+                Value<String> rsvpSource = const Value.absent(),
+                Value<bool> doNotMessage = const Value.absent(),
                 Value<int?> tableId = const Value.absent(),
                 Value<String?> tableNumber = const Value.absent(),
                 Value<bool> isCheckedIn = const Value.absent(),
@@ -14440,6 +17123,13 @@ class $$EventGuestsTableTableTableManager
                 rsvpSentAt: rsvpSentAt,
                 rsvpRespondedAt: rsvpRespondedAt,
                 whatsappStatus: whatsappStatus,
+                whatsappError: whatsappError,
+                whatsappSentAt: whatsappSentAt,
+                whatsappDeliveredAt: whatsappDeliveredAt,
+                whatsappReadAt: whatsappReadAt,
+                whatsappFailedAt: whatsappFailedAt,
+                rsvpSource: rsvpSource,
+                doNotMessage: doNotMessage,
                 tableId: tableId,
                 tableNumber: tableNumber,
                 isCheckedIn: isCheckedIn,
@@ -14464,6 +17154,13 @@ class $$EventGuestsTableTableTableManager
                 Value<DateTime?> rsvpSentAt = const Value.absent(),
                 Value<DateTime?> rsvpRespondedAt = const Value.absent(),
                 Value<String> whatsappStatus = const Value.absent(),
+                Value<String> whatsappError = const Value.absent(),
+                Value<DateTime?> whatsappSentAt = const Value.absent(),
+                Value<DateTime?> whatsappDeliveredAt = const Value.absent(),
+                Value<DateTime?> whatsappReadAt = const Value.absent(),
+                Value<DateTime?> whatsappFailedAt = const Value.absent(),
+                Value<String> rsvpSource = const Value.absent(),
+                Value<bool> doNotMessage = const Value.absent(),
                 Value<int?> tableId = const Value.absent(),
                 Value<String?> tableNumber = const Value.absent(),
                 Value<bool> isCheckedIn = const Value.absent(),
@@ -14486,6 +17183,13 @@ class $$EventGuestsTableTableTableManager
                 rsvpSentAt: rsvpSentAt,
                 rsvpRespondedAt: rsvpRespondedAt,
                 whatsappStatus: whatsappStatus,
+                whatsappError: whatsappError,
+                whatsappSentAt: whatsappSentAt,
+                whatsappDeliveredAt: whatsappDeliveredAt,
+                whatsappReadAt: whatsappReadAt,
+                whatsappFailedAt: whatsappFailedAt,
+                rsvpSource: rsvpSource,
+                doNotMessage: doNotMessage,
                 tableId: tableId,
                 tableNumber: tableNumber,
                 isCheckedIn: isCheckedIn,
@@ -16098,11 +18802,631 @@ typedef $$MyEventAssignmentsTableTableProcessedTableManager =
       LocalEventAssignment,
       PrefetchHooks Function()
     >;
+typedef $$EventHostsTableTableCreateCompanionBuilder =
+    EventHostsTableCompanion Function({
+      Value<int> id,
+      required int eventId,
+      required String name,
+      Value<String> phone,
+      Value<String> notes,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+typedef $$EventHostsTableTableUpdateCompanionBuilder =
+    EventHostsTableCompanion Function({
+      Value<int> id,
+      Value<int> eventId,
+      Value<String> name,
+      Value<String> phone,
+      Value<String> notes,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+
+class $$EventHostsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $EventHostsTableTable> {
+  $$EventHostsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventHostsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventHostsTableTable> {
+  $$EventHostsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventHostsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventHostsTableTable> {
+  $$EventHostsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$EventHostsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventHostsTableTable,
+          LocalEventHost,
+          $$EventHostsTableTableFilterComposer,
+          $$EventHostsTableTableOrderingComposer,
+          $$EventHostsTableTableAnnotationComposer,
+          $$EventHostsTableTableCreateCompanionBuilder,
+          $$EventHostsTableTableUpdateCompanionBuilder,
+          (
+            LocalEventHost,
+            BaseReferences<
+              _$AppDatabase,
+              $EventHostsTableTable,
+              LocalEventHost
+            >,
+          ),
+          LocalEventHost,
+          PrefetchHooks Function()
+        > {
+  $$EventHostsTableTableTableManager(
+    _$AppDatabase db,
+    $EventHostsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventHostsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventHostsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventHostsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> eventId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => EventHostsTableCompanion(
+                id: id,
+                eventId: eventId,
+                name: name,
+                phone: phone,
+                notes: notes,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int eventId,
+                required String name,
+                Value<String> phone = const Value.absent(),
+                Value<String> notes = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => EventHostsTableCompanion.insert(
+                id: id,
+                eventId: eventId,
+                name: name,
+                phone: phone,
+                notes: notes,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventHostsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventHostsTableTable,
+      LocalEventHost,
+      $$EventHostsTableTableFilterComposer,
+      $$EventHostsTableTableOrderingComposer,
+      $$EventHostsTableTableAnnotationComposer,
+      $$EventHostsTableTableCreateCompanionBuilder,
+      $$EventHostsTableTableUpdateCompanionBuilder,
+      (
+        LocalEventHost,
+        BaseReferences<_$AppDatabase, $EventHostsTableTable, LocalEventHost>,
+      ),
+      LocalEventHost,
+      PrefetchHooks Function()
+    >;
+typedef $$EventPassesTableTableCreateCompanionBuilder =
+    EventPassesTableCompanion Function({
+      Value<int> id,
+      required int eventId,
+      Value<int?> hostId,
+      required String token,
+      Value<String?> previousToken,
+      Value<String> label,
+      Value<int?> quota,
+      Value<DateTime?> validFrom,
+      Value<DateTime?> validUntil,
+      Value<DateTime?> revokedAt,
+      Value<int> enteredCount,
+      Value<DateTime?> cardSentAt,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+typedef $$EventPassesTableTableUpdateCompanionBuilder =
+    EventPassesTableCompanion Function({
+      Value<int> id,
+      Value<int> eventId,
+      Value<int?> hostId,
+      Value<String> token,
+      Value<String?> previousToken,
+      Value<String> label,
+      Value<int?> quota,
+      Value<DateTime?> validFrom,
+      Value<DateTime?> validUntil,
+      Value<DateTime?> revokedAt,
+      Value<int> enteredCount,
+      Value<DateTime?> cardSentAt,
+      Value<int> version,
+      Value<DateTime?> updatedAt,
+    });
+
+class $$EventPassesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $EventPassesTableTable> {
+  $$EventPassesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hostId => $composableBuilder(
+    column: $table.hostId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get previousToken => $composableBuilder(
+    column: $table.previousToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quota => $composableBuilder(
+    column: $table.quota,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validUntil => $composableBuilder(
+    column: $table.validUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get revokedAt => $composableBuilder(
+    column: $table.revokedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get enteredCount => $composableBuilder(
+    column: $table.enteredCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cardSentAt => $composableBuilder(
+    column: $table.cardSentAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EventPassesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $EventPassesTableTable> {
+  $$EventPassesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hostId => $composableBuilder(
+    column: $table.hostId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get previousToken => $composableBuilder(
+    column: $table.previousToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quota => $composableBuilder(
+    column: $table.quota,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get validUntil => $composableBuilder(
+    column: $table.validUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get revokedAt => $composableBuilder(
+    column: $table.revokedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get enteredCount => $composableBuilder(
+    column: $table.enteredCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cardSentAt => $composableBuilder(
+    column: $table.cardSentAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EventPassesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EventPassesTableTable> {
+  $$EventPassesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<int> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => column);
+
+  GeneratedColumn<String> get token =>
+      $composableBuilder(column: $table.token, builder: (column) => column);
+
+  GeneratedColumn<String> get previousToken => $composableBuilder(
+    column: $table.previousToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<int> get quota =>
+      $composableBuilder(column: $table.quota, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validUntil => $composableBuilder(
+    column: $table.validUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get revokedAt =>
+      $composableBuilder(column: $table.revokedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get enteredCount => $composableBuilder(
+    column: $table.enteredCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cardSentAt => $composableBuilder(
+    column: $table.cardSentAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$EventPassesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EventPassesTableTable,
+          LocalEventPass,
+          $$EventPassesTableTableFilterComposer,
+          $$EventPassesTableTableOrderingComposer,
+          $$EventPassesTableTableAnnotationComposer,
+          $$EventPassesTableTableCreateCompanionBuilder,
+          $$EventPassesTableTableUpdateCompanionBuilder,
+          (
+            LocalEventPass,
+            BaseReferences<
+              _$AppDatabase,
+              $EventPassesTableTable,
+              LocalEventPass
+            >,
+          ),
+          LocalEventPass,
+          PrefetchHooks Function()
+        > {
+  $$EventPassesTableTableTableManager(
+    _$AppDatabase db,
+    $EventPassesTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EventPassesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EventPassesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EventPassesTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> eventId = const Value.absent(),
+                Value<int?> hostId = const Value.absent(),
+                Value<String> token = const Value.absent(),
+                Value<String?> previousToken = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int?> quota = const Value.absent(),
+                Value<DateTime?> validFrom = const Value.absent(),
+                Value<DateTime?> validUntil = const Value.absent(),
+                Value<DateTime?> revokedAt = const Value.absent(),
+                Value<int> enteredCount = const Value.absent(),
+                Value<DateTime?> cardSentAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => EventPassesTableCompanion(
+                id: id,
+                eventId: eventId,
+                hostId: hostId,
+                token: token,
+                previousToken: previousToken,
+                label: label,
+                quota: quota,
+                validFrom: validFrom,
+                validUntil: validUntil,
+                revokedAt: revokedAt,
+                enteredCount: enteredCount,
+                cardSentAt: cardSentAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int eventId,
+                Value<int?> hostId = const Value.absent(),
+                required String token,
+                Value<String?> previousToken = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int?> quota = const Value.absent(),
+                Value<DateTime?> validFrom = const Value.absent(),
+                Value<DateTime?> validUntil = const Value.absent(),
+                Value<DateTime?> revokedAt = const Value.absent(),
+                Value<int> enteredCount = const Value.absent(),
+                Value<DateTime?> cardSentAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+              }) => EventPassesTableCompanion.insert(
+                id: id,
+                eventId: eventId,
+                hostId: hostId,
+                token: token,
+                previousToken: previousToken,
+                label: label,
+                quota: quota,
+                validFrom: validFrom,
+                validUntil: validUntil,
+                revokedAt: revokedAt,
+                enteredCount: enteredCount,
+                cardSentAt: cardSentAt,
+                version: version,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EventPassesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EventPassesTableTable,
+      LocalEventPass,
+      $$EventPassesTableTableFilterComposer,
+      $$EventPassesTableTableOrderingComposer,
+      $$EventPassesTableTableAnnotationComposer,
+      $$EventPassesTableTableCreateCompanionBuilder,
+      $$EventPassesTableTableUpdateCompanionBuilder,
+      (
+        LocalEventPass,
+        BaseReferences<_$AppDatabase, $EventPassesTableTable, LocalEventPass>,
+      ),
+      LocalEventPass,
+      PrefetchHooks Function()
+    >;
 typedef $$CheckInLogsTableTableCreateCompanionBuilder =
     CheckInLogsTableCompanion Function({
       Value<int> id,
-      required int guestId,
+      Value<int?> guestId,
       Value<String> guestName,
+      Value<int?> passId,
+      Value<int> partySize,
+      Value<String> source,
       Value<int?> staffId,
       Value<String> staffName,
       Value<int> companionsCount,
@@ -16114,8 +19438,11 @@ typedef $$CheckInLogsTableTableCreateCompanionBuilder =
 typedef $$CheckInLogsTableTableUpdateCompanionBuilder =
     CheckInLogsTableCompanion Function({
       Value<int> id,
-      Value<int> guestId,
+      Value<int?> guestId,
       Value<String> guestName,
+      Value<int?> passId,
+      Value<int> partySize,
+      Value<String> source,
       Value<int?> staffId,
       Value<String> staffName,
       Value<int> companionsCount,
@@ -16146,6 +19473,21 @@ class $$CheckInLogsTableTableFilterComposer
 
   ColumnFilters<String> get guestName => $composableBuilder(
     column: $table.guestName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get passId => $composableBuilder(
+    column: $table.passId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partySize => $composableBuilder(
+    column: $table.partySize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16209,6 +19551,21 @@ class $$CheckInLogsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get passId => $composableBuilder(
+    column: $table.passId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partySize => $composableBuilder(
+    column: $table.partySize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get staffId => $composableBuilder(
     column: $table.staffId,
     builder: (column) => ColumnOrderings(column),
@@ -16262,6 +19619,15 @@ class $$CheckInLogsTableTableAnnotationComposer
 
   GeneratedColumn<String> get guestName =>
       $composableBuilder(column: $table.guestName, builder: (column) => column);
+
+  GeneratedColumn<int> get passId =>
+      $composableBuilder(column: $table.passId, builder: (column) => column);
+
+  GeneratedColumn<int> get partySize =>
+      $composableBuilder(column: $table.partySize, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 
   GeneratedColumn<int> get staffId =>
       $composableBuilder(column: $table.staffId, builder: (column) => column);
@@ -16327,8 +19693,11 @@ class $$CheckInLogsTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int> guestId = const Value.absent(),
+                Value<int?> guestId = const Value.absent(),
                 Value<String> guestName = const Value.absent(),
+                Value<int?> passId = const Value.absent(),
+                Value<int> partySize = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<int?> staffId = const Value.absent(),
                 Value<String> staffName = const Value.absent(),
                 Value<int> companionsCount = const Value.absent(),
@@ -16340,6 +19709,9 @@ class $$CheckInLogsTableTableTableManager
                 id: id,
                 guestId: guestId,
                 guestName: guestName,
+                passId: passId,
+                partySize: partySize,
+                source: source,
                 staffId: staffId,
                 staffName: staffName,
                 companionsCount: companionsCount,
@@ -16351,8 +19723,11 @@ class $$CheckInLogsTableTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required int guestId,
+                Value<int?> guestId = const Value.absent(),
                 Value<String> guestName = const Value.absent(),
+                Value<int?> passId = const Value.absent(),
+                Value<int> partySize = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<int?> staffId = const Value.absent(),
                 Value<String> staffName = const Value.absent(),
                 Value<int> companionsCount = const Value.absent(),
@@ -16364,6 +19739,9 @@ class $$CheckInLogsTableTableTableManager
                 id: id,
                 guestId: guestId,
                 guestName: guestName,
+                passId: passId,
+                partySize: partySize,
+                source: source,
                 staffId: staffId,
                 staffName: staffName,
                 companionsCount: companionsCount,
@@ -16641,6 +20019,301 @@ typedef $$PendingScansTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $PendingScansTable, PendingScan>,
       ),
       PendingScan,
+      PrefetchHooks Function()
+    >;
+typedef $$PendingPassEntriesTableCreateCompanionBuilder =
+    PendingPassEntriesCompanion Function({
+      required String idempotencyKey,
+      required int eventId,
+      required String passToken,
+      Value<int> partySize,
+      Value<String> source,
+      required DateTime scannedAt,
+      Value<String> gateName,
+      Value<String> syncStatus,
+      Value<String?> errorMessage,
+      Value<int> rowid,
+    });
+typedef $$PendingPassEntriesTableUpdateCompanionBuilder =
+    PendingPassEntriesCompanion Function({
+      Value<String> idempotencyKey,
+      Value<int> eventId,
+      Value<String> passToken,
+      Value<int> partySize,
+      Value<String> source,
+      Value<DateTime> scannedAt,
+      Value<String> gateName,
+      Value<String> syncStatus,
+      Value<String?> errorMessage,
+      Value<int> rowid,
+    });
+
+class $$PendingPassEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingPassEntriesTable> {
+  $$PendingPassEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passToken => $composableBuilder(
+    column: $table.passToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get partySize => $composableBuilder(
+    column: $table.partySize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gateName => $composableBuilder(
+    column: $table.gateName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingPassEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingPassEntriesTable> {
+  $$PendingPassEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passToken => $composableBuilder(
+    column: $table.passToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get partySize => $composableBuilder(
+    column: $table.partySize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gateName => $composableBuilder(
+    column: $table.gateName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingPassEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingPassEntriesTable> {
+  $$PendingPassEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get passToken =>
+      $composableBuilder(column: $table.passToken, builder: (column) => column);
+
+  GeneratedColumn<int> get partySize =>
+      $composableBuilder(column: $table.partySize, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scannedAt =>
+      $composableBuilder(column: $table.scannedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get gateName =>
+      $composableBuilder(column: $table.gateName, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
+}
+
+class $$PendingPassEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingPassEntriesTable,
+          PendingPassEntry,
+          $$PendingPassEntriesTableFilterComposer,
+          $$PendingPassEntriesTableOrderingComposer,
+          $$PendingPassEntriesTableAnnotationComposer,
+          $$PendingPassEntriesTableCreateCompanionBuilder,
+          $$PendingPassEntriesTableUpdateCompanionBuilder,
+          (
+            PendingPassEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $PendingPassEntriesTable,
+              PendingPassEntry
+            >,
+          ),
+          PendingPassEntry,
+          PrefetchHooks Function()
+        > {
+  $$PendingPassEntriesTableTableManager(
+    _$AppDatabase db,
+    $PendingPassEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingPassEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingPassEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PendingPassEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> idempotencyKey = const Value.absent(),
+                Value<int> eventId = const Value.absent(),
+                Value<String> passToken = const Value.absent(),
+                Value<int> partySize = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<DateTime> scannedAt = const Value.absent(),
+                Value<String> gateName = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingPassEntriesCompanion(
+                idempotencyKey: idempotencyKey,
+                eventId: eventId,
+                passToken: passToken,
+                partySize: partySize,
+                source: source,
+                scannedAt: scannedAt,
+                gateName: gateName,
+                syncStatus: syncStatus,
+                errorMessage: errorMessage,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String idempotencyKey,
+                required int eventId,
+                required String passToken,
+                Value<int> partySize = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                required DateTime scannedAt,
+                Value<String> gateName = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingPassEntriesCompanion.insert(
+                idempotencyKey: idempotencyKey,
+                eventId: eventId,
+                passToken: passToken,
+                partySize: partySize,
+                source: source,
+                scannedAt: scannedAt,
+                gateName: gateName,
+                syncStatus: syncStatus,
+                errorMessage: errorMessage,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingPassEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingPassEntriesTable,
+      PendingPassEntry,
+      $$PendingPassEntriesTableFilterComposer,
+      $$PendingPassEntriesTableOrderingComposer,
+      $$PendingPassEntriesTableAnnotationComposer,
+      $$PendingPassEntriesTableCreateCompanionBuilder,
+      $$PendingPassEntriesTableUpdateCompanionBuilder,
+      (
+        PendingPassEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $PendingPassEntriesTable,
+          PendingPassEntry
+        >,
+      ),
+      PendingPassEntry,
       PrefetchHooks Function()
     >;
 typedef $$SyncMetadataTableTableCreateCompanionBuilder =
@@ -17996,10 +21669,16 @@ class $AppDatabaseManager {
         _db,
         _db.myEventAssignmentsTable,
       );
+  $$EventHostsTableTableTableManager get eventHostsTable =>
+      $$EventHostsTableTableTableManager(_db, _db.eventHostsTable);
+  $$EventPassesTableTableTableManager get eventPassesTable =>
+      $$EventPassesTableTableTableManager(_db, _db.eventPassesTable);
   $$CheckInLogsTableTableTableManager get checkInLogsTable =>
       $$CheckInLogsTableTableTableManager(_db, _db.checkInLogsTable);
   $$PendingScansTableTableManager get pendingScans =>
       $$PendingScansTableTableManager(_db, _db.pendingScans);
+  $$PendingPassEntriesTableTableManager get pendingPassEntries =>
+      $$PendingPassEntriesTableTableManager(_db, _db.pendingPassEntries);
   $$SyncMetadataTableTableTableManager get syncMetadataTable =>
       $$SyncMetadataTableTableTableManager(_db, _db.syncMetadataTable);
   $$OutboxMutationsTableTableTableManager get outboxMutationsTable =>

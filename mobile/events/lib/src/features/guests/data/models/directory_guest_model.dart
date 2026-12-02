@@ -98,6 +98,7 @@ class DirectoryGuestModel {
   final String email;
   final int defaultCompanions;
   final String notes;
+  final bool doNotMessage;
   final bool isActive;
   final List<GuestGroupModel> groups;
   final int eventsCount;
@@ -111,6 +112,7 @@ class DirectoryGuestModel {
     this.email = '',
     this.defaultCompanions = 0,
     this.notes = '',
+    this.doNotMessage = false,
     this.isActive = true,
     this.groups = const [],
     this.eventsCount = 0,
@@ -147,6 +149,7 @@ class DirectoryGuestModel {
       email: json['email'] as String? ?? '',
       defaultCompanions: json['default_companions'] as int? ?? 0,
       notes: json['notes'] as String? ?? '',
+      doNotMessage: json['do_not_message'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       groups: groupsRaw
           .whereType<Map<String, dynamic>>()
@@ -171,6 +174,7 @@ class DirectoryGuestModel {
       email: '',
       defaultCompanions: local.defaultCompanions,
       notes: local.notes,
+      doNotMessage: local.doNotMessage,
       isActive: local.isActive,
       groups: groups,
       eventsCount: 0,
@@ -187,6 +191,7 @@ class DirectoryGuestModel {
       'email': email,
       'default_companions': defaultCompanions,
       'notes': notes,
+      'do_not_message': doNotMessage,
       'is_active': isActive,
       'group_ids': groups.map((g) => g.id).toList(),
     };
@@ -199,6 +204,7 @@ class DirectoryGuestModel {
     String? email,
     int? defaultCompanions,
     String? notes,
+    bool? doNotMessage,
     bool? isActive,
     List<GuestGroupModel>? groups,
     int? eventsCount,
@@ -212,6 +218,7 @@ class DirectoryGuestModel {
       email: email ?? this.email,
       defaultCompanions: defaultCompanions ?? this.defaultCompanions,
       notes: notes ?? this.notes,
+      doNotMessage: doNotMessage ?? this.doNotMessage,
       isActive: isActive ?? this.isActive,
       groups: groups ?? this.groups,
       eventsCount: eventsCount ?? this.eventsCount,

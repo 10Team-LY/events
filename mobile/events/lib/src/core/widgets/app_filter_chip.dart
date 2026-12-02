@@ -91,7 +91,7 @@ class AppFilterChip extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            height: height,
+            constraints: BoxConstraints(minHeight: height),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: defaultBgColor,
@@ -108,13 +108,19 @@ class AppFilterChip extends StatelessWidget {
                   Icon(icon, size: 16, color: defaultTextColor),
                   const SizedBox(width: 6),
                 ],
-                Text(
-                  displayText,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: defaultTextColor,
-                    letterSpacing: -0.1,
+                Flexible(
+                  child: Text(
+                    displayText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: defaultTextColor,
+                      letterSpacing: -0.1,
+                    ),
                   ),
                 ),
                 if (trailing != null) ...[const SizedBox(width: 6), trailing!],

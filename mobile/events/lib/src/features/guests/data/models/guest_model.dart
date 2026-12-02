@@ -10,7 +10,14 @@ class GuestItemModel {
   final int allowedCompanions;
   final int confirmedCompanions;
   final String rsvpStatus; // pending, confirmed, declined
-  final String whatsappStatus; // not_sent, queued, sent, delivered, failed
+  final String whatsappStatus; // not_sent, queued, sent, delivered, read, failed
+  final String whatsappError;
+  final DateTime? whatsappSentAt;
+  final DateTime? whatsappDeliveredAt;
+  final DateTime? whatsappReadAt;
+  final DateTime? whatsappFailedAt;
+  final String rsvpSource; // manual, whatsapp, public_link
+  final bool doNotMessage;
   final DateTime? rsvpSentAt;
   final DateTime? rsvpRespondedAt;
   final String qrToken;
@@ -31,6 +38,13 @@ class GuestItemModel {
     this.confirmedCompanions = 0,
     this.rsvpStatus = 'pending',
     this.whatsappStatus = 'not_sent',
+    this.whatsappError = '',
+    this.whatsappSentAt,
+    this.whatsappDeliveredAt,
+    this.whatsappReadAt,
+    this.whatsappFailedAt,
+    this.rsvpSource = 'manual',
+    this.doNotMessage = false,
     this.rsvpSentAt,
     this.rsvpRespondedAt,
     required this.qrToken,
@@ -80,6 +94,13 @@ class GuestItemModel {
       rsvpStatus: json['rsvp_status'] as String? ??
           (json['is_confirmed'] == true ? 'confirmed' : 'pending'),
       whatsappStatus: json['whatsapp_status'] as String? ?? 'not_sent',
+      whatsappError: json['whatsapp_error']?.toString() ?? '',
+      whatsappSentAt: parseNullableDate(json['whatsapp_sent_at']),
+      whatsappDeliveredAt: parseNullableDate(json['whatsapp_delivered_at']),
+      whatsappReadAt: parseNullableDate(json['whatsapp_read_at']),
+      whatsappFailedAt: parseNullableDate(json['whatsapp_failed_at']),
+      rsvpSource: json['rsvp_source']?.toString() ?? 'manual',
+      doNotMessage: json['do_not_message'] as bool? ?? false,
       rsvpSentAt: parseNullableDate(json['rsvp_sent_at']),
       rsvpRespondedAt: parseNullableDate(json['rsvp_responded_at']),
       qrToken: json['qr_token']?.toString() ?? '',
@@ -103,6 +124,13 @@ class GuestItemModel {
       confirmedCompanions: local.confirmedCompanions,
       rsvpStatus: local.rsvpStatus,
       whatsappStatus: local.whatsappStatus,
+      whatsappError: local.whatsappError,
+      whatsappSentAt: local.whatsappSentAt,
+      whatsappDeliveredAt: local.whatsappDeliveredAt,
+      whatsappReadAt: local.whatsappReadAt,
+      whatsappFailedAt: local.whatsappFailedAt,
+      rsvpSource: local.rsvpSource,
+      doNotMessage: local.doNotMessage,
       rsvpSentAt: local.rsvpSentAt,
       rsvpRespondedAt: local.rsvpRespondedAt,
       qrToken: local.qrToken,
@@ -126,6 +154,17 @@ class GuestItemModel {
       'confirmed_companions': confirmedCompanions,
       'rsvp_status': rsvpStatus,
       'whatsapp_status': whatsappStatus,
+      'whatsapp_error': whatsappError,
+      if (whatsappSentAt != null)
+        'whatsapp_sent_at': whatsappSentAt!.toIso8601String(),
+      if (whatsappDeliveredAt != null)
+        'whatsapp_delivered_at': whatsappDeliveredAt!.toIso8601String(),
+      if (whatsappReadAt != null)
+        'whatsapp_read_at': whatsappReadAt!.toIso8601String(),
+      if (whatsappFailedAt != null)
+        'whatsapp_failed_at': whatsappFailedAt!.toIso8601String(),
+      'rsvp_source': rsvpSource,
+      'do_not_message': doNotMessage,
       if (rsvpRespondedAt != null)
         'rsvp_responded_at': rsvpRespondedAt!.toIso8601String(),
       'qr_token': qrToken,
@@ -148,6 +187,13 @@ class GuestItemModel {
     int? confirmedCompanions,
     String? rsvpStatus,
     String? whatsappStatus,
+    String? whatsappError,
+    DateTime? whatsappSentAt,
+    DateTime? whatsappDeliveredAt,
+    DateTime? whatsappReadAt,
+    DateTime? whatsappFailedAt,
+    String? rsvpSource,
+    bool? doNotMessage,
     DateTime? rsvpSentAt,
     DateTime? rsvpRespondedAt,
     String? qrToken,
@@ -168,6 +214,13 @@ class GuestItemModel {
       confirmedCompanions: confirmedCompanions ?? this.confirmedCompanions,
       rsvpStatus: rsvpStatus ?? this.rsvpStatus,
       whatsappStatus: whatsappStatus ?? this.whatsappStatus,
+      whatsappError: whatsappError ?? this.whatsappError,
+      whatsappSentAt: whatsappSentAt ?? this.whatsappSentAt,
+      whatsappDeliveredAt: whatsappDeliveredAt ?? this.whatsappDeliveredAt,
+      whatsappReadAt: whatsappReadAt ?? this.whatsappReadAt,
+      whatsappFailedAt: whatsappFailedAt ?? this.whatsappFailedAt,
+      rsvpSource: rsvpSource ?? this.rsvpSource,
+      doNotMessage: doNotMessage ?? this.doNotMessage,
       rsvpSentAt: rsvpSentAt ?? this.rsvpSentAt,
       rsvpRespondedAt: rsvpRespondedAt ?? this.rsvpRespondedAt,
       qrToken: qrToken ?? this.qrToken,

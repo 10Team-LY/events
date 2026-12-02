@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/live_update/live_update_listener.dart';
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
+import '../../../../core/network/connectivity/connectivity_monitor.dart';
 import '../../../../core/sync/sync_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/countdown_formatter.dart';
@@ -14,18 +17,22 @@ import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_pull_to_refresh.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
+import '../../../../core/widgets/role_gate.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../routing/app_router.dart';
 import '../../../../core/widgets/app_stacked_bar.dart';
 import '../../../home/data/models/event_summary_model.dart';
 import '../../../home/data/models/venue_model.dart';
 import '../../../home/presentation/providers/navigation_provider.dart';
+import '../../../invitations/presentation/screens/invitation_designer_screen.dart';
+import '../../../invitations/presentation/widgets/event_invitations_tab.dart';
 import '../../data/repositories/events_repository.dart';
 import '../../wizard/domain/event_draft_models.dart';
 import 'package:events/src/features/staff/presentation/providers/staff_provider.dart';
 import 'package:events/src/features/staff/presentation/widgets/staff_picker_sheet.dart';
 import 'package:events/src/features/venues/presentation/screens/venue_form_screen.dart';
 import '../providers/events_provider.dart';
+import '../widgets/event_pass_tab.dart';
 import '../widgets/event_seating_tab.dart';
 import '../widgets/event_staff_tab.dart';
 import '../widgets/guests_tab_view.dart';
@@ -65,8 +72,8 @@ class EventDetailsScreen extends StatefulWidget {
 }
 
 class _EventDetailsScreenState extends State<EventDetailsScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final TabController _tabController;
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late TabController _tabController;
   Timer? _countdownTimer;
 
   EventSummaryModel? _event;
@@ -82,19 +89,60 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
   StreamSubscription? _guestsSub;
   int? _watchingVenueId;
 
+  int _tabCountFor(EventSummaryModel? ev) =>
+      (ev?.isEventPassMode ?? false) ? 2 : 5;
+
+  void _syncTabControllerLength(EventSummaryModel? ev, {int? preferredIndex}) {
+    final desiredLen = _tabCountFor(ev);
+    if (_tabController.length == desiredLen) {
+      if (preferredIndex != null) {
+        final target = preferredIndex.clamp(0, desiredLen - 1);
+        if (_tabController.index != target) {
+          _tabController.index = target;
+        }
+      }
+      return;
+    }
+    final nextIdx = (preferredIndex ?? _tabController.index).clamp(0, desiredLen - 1);
+    final old = _tabController;
+    _tabController = TabController(
+      length: desiredLen,
+      vsync: this,
+      initialIndex: nextIdx,
+    );
+    old.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final initialLen = _tabCountFor(widget.initialEvent);
     _tabController = TabController(
-      length: 4,
+      length: initialLen,
       vsync: this,
-      initialIndex: widget.initialTabIndex.clamp(0, 3),
+      initialIndex: widget.initialTabIndex.clamp(0, initialLen - 1),
     );
     _event = widget.initialEvent;
     _resolvedVenue = widget.initialEvent?.venue;
     _loadEvent();
     _startCountdownTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant EventDetailsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.eventId != oldWidget.eventId) {
+      _event = widget.initialEvent;
+      _resolvedVenue = widget.initialEvent?.venue;
+      _localGuests = const [];
+      _eventStaff = const [];
+      _syncTabControllerLength(
+        _event,
+        preferredIndex: widget.initialTabIndex,
+      );
+      _loadEvent();
+    }
   }
 
   @override
@@ -194,6 +242,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
       if (local != null && mounted) {
         final model = EventSummaryModel.fromLocal(local, _resolvedVenue);
         setState(() {
+          _syncTabControllerLength(model, preferredIndex: widget.initialTabIndex);
           _event = model;
           _isLoading = false;
         });
@@ -207,6 +256,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
         if (localEvent != null && mounted) {
           final model = EventSummaryModel.fromLocal(localEvent, _resolvedVenue);
           setState(() {
+            _syncTabControllerLength(model);
             _event = model;
             _isLoading = false;
           });
@@ -223,6 +273,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
       final loaded = await repo.fetchEvent(widget.eventId);
       if (mounted) {
         setState(() {
+          _syncTabControllerLength(loaded, preferredIndex: widget.initialTabIndex);
           _event = loaded;
           _isLoading = false;
         });
@@ -477,20 +528,27 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
           ],
           bottom: TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF8B6BF7),
+            isScrollable: !ev.isEventPassMode,
+            labelColor: context.colors.accent,
             unselectedLabelColor: textSecondary,
-            indicatorColor: const Color(0xFF8B6BF7),
+            indicatorColor: context.colors.accent,
             indicatorWeight: 3,
             labelStyle: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
-            tabs: [
-              Tab(text: l10n.overviewTab),
-              Tab(text: isArabic ? 'فريق العمل' : 'Staff'),
-              Tab(text: '${l10n.guestsHeader} (${ev.totalInvitedPeople})'),
-              const Tab(text: 'Seating'),
-            ],
+            tabs: ev.isEventPassMode
+                ? [
+                    Tab(text: l10n.overviewTab),
+                    Tab(text: l10n.tabPass),
+                  ]
+                : [
+                    Tab(text: l10n.overviewTab),
+                    Tab(text: isArabic ? 'فريق العمل' : 'Staff'),
+                    Tab(text: '${l10n.guestsHeader} (${ev.totalInvitedPeople})'),
+                    const Tab(text: 'Seating'),
+                    Tab(text: l10n.tabInvitations),
+                  ],
           ),
         ),
         body: LiveUpdateListener(
@@ -617,24 +675,45 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
                 ),
               ),
 
-              // Tab 2: Staff
-              EventStaffTab(eventId: ev.id, event: ev),
+              if (ev.isEventPassMode)
+                // Tab 2 (Event Pass Mode): Pass & Hosts Management
+                EventPassTab(event: ev)
+              else ...[
+                // Tab 2: Staff
+                EventStaffTab(eventId: ev.id, event: ev),
 
-              // Tab 3: Guests
-              GuestsTabView(
-                eventId: ev.id,
-                isOwner: true,
-                onGuestMetricsChanged: _loadEvent,
-              ),
-
-              // Tab 4: Seating
-              SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: EventSeatingTab(
+                // Tab 3: Guests
+                GuestsTabView(
                   eventId: ev.id,
-                  onGoBackToGuests: () => _tabController.animateTo(2),
+                  isOwner: true,
+                  onGuestMetricsChanged: _loadEvent,
                 ),
-              ),
+
+                // Tab 4: Seating
+                SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: EventSeatingTab(
+                    eventId: ev.id,
+                    onGoBackToGuests: () => _tabController.animateTo(2),
+                  ),
+                ),
+                // Tab 5: Invitations Center
+                StreamBuilder<InvitationStatusCounters>(
+                  stream: context.read<AppDatabase>().watchInvitationCounters(
+                    ev.id,
+                  ),
+                  initialData: const InvitationStatusCounters(),
+                  builder: (context, snapshot) {
+                    return EventInvitationsTab(
+                      event: ev,
+                      guests: _localGuests,
+                      counters:
+                          snapshot.data ?? const InvitationStatusCounters(),
+                      isOwner: true,
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),
@@ -800,6 +879,17 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     Color textSecondary,
     AppLocalizations l10n,
   ) {
+    if (ev.isEventPassMode) {
+      return _buildPassKpiMetricsGrid(
+        ev,
+        cardBg,
+        cardBorder,
+        textPrimary,
+        textSecondary,
+        l10n,
+      );
+    }
+
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final s = ev.guestSummary;
 
@@ -998,6 +1088,104 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     );
   }
 
+  Widget _buildPassKpiMetricsGrid(
+    EventSummaryModel ev,
+    Color cardBg,
+    Color cardBorder,
+    Color textPrimary,
+    Color textSecondary,
+    AppLocalizations l10n,
+  ) {
+    final db = context.watch<AppDatabase?>();
+    final colors = context.colors;
+    final fallbackEntered = ev.passSummary?.enteredCount ?? 0;
+    final fallbackQuota = ev.passSummary?.totalQuota;
+
+    Widget buildGrid(PassEntryStats stats) {
+      final totalEntered = stats.totalEntered > 0 || db != null
+          ? stats.totalEntered
+          : fallbackEntered;
+      final totalQuota = stats.totalQuota ?? fallbackQuota;
+      final quotaText = totalQuota != null ? '$totalQuota' : '∞';
+      final isOverQuota = totalQuota != null && totalEntered > totalQuota;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.entryStatsTitle,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: textPrimary,
+                ),
+              ),
+              if (totalQuota != null && totalQuota > 0)
+                Text(
+                  '${((totalEntered / totalQuota) * 100).toInt()}%',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isOverQuota ? colors.danger : colors.accent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildKpiTile(
+                  l10n.checkedInKpi,
+                  '$totalEntered / $quotaText',
+                  isOverQuota ? colors.danger : colors.success,
+                  cardBg,
+                  cardBorder,
+                  textPrimary,
+                  textSecondary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildKpiTile(
+                  l10n.last15MinRateLabel,
+                  '${stats.last15MinEntered}',
+                  colors.accent,
+                  cardBg,
+                  cardBorder,
+                  textPrimary,
+                  textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    if (db == null) {
+      return buildGrid(
+        PassEntryStats(totalEntered: fallbackEntered, totalQuota: fallbackQuota),
+      );
+    }
+
+    return StreamBuilder<PassEntryStats>(
+      stream: db.watchPassEntryStats(ev.id),
+      builder: (context, snapshot) {
+        return buildGrid(
+          snapshot.data ??
+              PassEntryStats(
+                totalEntered: fallbackEntered,
+                totalQuota: fallbackQuota,
+              ),
+        );
+      },
+    );
+  }
+
   Widget _buildQuickActionsRow(
     EventSummaryModel ev,
     Color cardBg,
@@ -1005,51 +1193,125 @@ class _EventDetailsScreenState extends State<EventDetailsScreen>
     Color textPrimary,
     AppLocalizations l10n,
   ) {
-    return Row(
+    final colors = context.colors;
+
+    Future<void> openDesigner() async {
+      final monitor = context.read<ConnectivityMonitor?>();
+      if (monitor != null) {
+        final allowed = await ConnectivityGate.ensureActionAllowed(
+          context,
+          action: AppAction.designInvitation,
+          monitorOverride: monitor,
+        );
+        if (!allowed || !mounted) return;
+      }
+      if (!mounted) return;
+      context.push(
+        '/events/${ev.id}/invitation',
+        extra: InvitationDesignerArgs(
+          eventId: ev.id,
+          initialConfig: ev.invitationConfig,
+          eventTitle: ev.title,
+          eventDate: ev.date,
+          venueName: ev.effectiveVenueName,
+          venueAddress: ev.effectiveVenueAddress,
+        ),
+      );
+    }
+
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
       children: [
-        Expanded(
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            side: BorderSide(color: colors.accent),
+          ),
+          icon: Icon(
+            ev.isEventPassMode
+                ? Icons.qr_code_2_rounded
+                : Icons.person_add_alt_1_rounded,
+            size: 18,
+            color: colors.accent,
+          ),
+          label: Text(
+            ev.isEventPassMode ? l10n.openPassTabBtn : l10n.addGuestsAction,
+            style: TextStyle(
+              fontSize: 13,
+              color: colors.accent,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          onPressed: () =>
+              _tabController.animateTo(ev.isEventPassMode ? 1 : 2),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            side: BorderSide(color: cardBorder),
+          ),
+          icon: const Icon(Icons.share_location_rounded, size: 18),
+          label: Text(
+            l10n.shareDirectionsBtn,
+            style: TextStyle(fontSize: 13, color: textPrimary),
+          ),
+          onPressed: _shareDirections,
+        ),
+        RoleGate(
+          requireOwner: true,
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
-              side: const BorderSide(color: Color(0xFF8B6BF7)),
+              side: BorderSide(color: colors.accent.withValues(alpha: 0.55)),
             ),
-            icon: const Icon(
-              Icons.person_add_alt_1_rounded,
-              size: 18,
-              color: Color(0xFF8B6BF7),
-            ),
+            icon: Icon(Icons.palette_outlined, size: 18, color: colors.accent),
             label: Text(
-              l10n.addGuestsAction,
-              style: const TextStyle(
+              l10n.invitationQuickAction,
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF8B6BF7),
-                fontWeight: FontWeight.bold,
+                color: colors.accent,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            onPressed: () => _tabController.animateTo(2),
+            onPressed: openDesigner,
           ),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+        if (!ev.isEventPassMode)
+          RoleGate(
+            requireOwner: true,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                side: BorderSide(color: colors.accent),
               ),
-              side: BorderSide(color: cardBorder),
+              icon: Icon(Icons.send_rounded, size: 18, color: colors.accent),
+              label: Text(
+                l10n.sendInvitationsBtn,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: colors.accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onPressed: () => _tabController.animateTo(4),
             ),
-            icon: const Icon(Icons.share_location_rounded, size: 18),
-            label: Text(
-              l10n.shareDirectionsBtn,
-              style: TextStyle(fontSize: 13, color: textPrimary),
-            ),
-            onPressed: _shareDirections,
           ),
-        ),
       ],
     );
   }

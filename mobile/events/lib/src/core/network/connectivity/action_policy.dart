@@ -36,6 +36,7 @@ enum AppAction {
   createGuest,
   deleteItem,
   sendInvitations,
+  designInvitation,
   copyFromEvent,
   exportData,
   changePassword,
@@ -69,6 +70,7 @@ enum AppAction {
       case AppAction.createGuest:
       case AppAction.deleteItem:
       case AppAction.sendInvitations:
+      case AppAction.designInvitation:
       case AppAction.copyFromEvent:
       case AppAction.exportData:
       case AppAction.changePassword:
@@ -121,6 +123,8 @@ enum AppAction {
         return l10n.actionDelete;
       case AppAction.sendInvitations:
         return l10n.actionSendInvitations;
+      case AppAction.designInvitation:
+        return l10n.actionDesignInvitation;
       case AppAction.copyFromEvent:
         return l10n.actionCopyFromEvent;
       case AppAction.exportData:

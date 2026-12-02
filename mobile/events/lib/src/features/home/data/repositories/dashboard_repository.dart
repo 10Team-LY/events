@@ -249,7 +249,7 @@ class DashboardRepository {
     throw Exception('Failed to update task');
   }
 
-  /// Perform online gate check-in
+  /// Perform online gate check-in for a guest QR ticket
   Future<Map<String, dynamic>> checkInOnline(String qrToken, int companionsCount) async {
     final response = await _dio.post(
       ApiConstants.checkIn,
@@ -258,6 +258,36 @@ class DashboardRepository {
         'companions_count': companionsCount,
       },
       options: _idempotentOptions(),
+    );
+    await _applyEnvelope(response.data);
+    return response.data as Map<String, dynamic>;
+  }
+
+  /// Perform online Event Pass entry recording (atomic headcount)
+  Future<Map<String, dynamic>> recordPassEntryOnline({
+    required String passToken,
+    int partySize = 1,
+    String source = 'scan',
+    String gateName = '',
+    String deviceInfo = 'Gate Scanner',
+    bool confirmOverride = false,
+    String? idempotencyKey,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.checkIn,
+      data: {
+        'pass_token': passToken,
+        'party_size': partySize,
+        'source': source,
+        'gate_name': gateName,
+        'device_info': deviceInfo,
+        'confirm_override': confirmOverride,
+      },
+      options: Options(
+        headers: {
+          'Idempotency-Key': idempotencyKey ?? generateIdempotencyKey(),
+        },
+      ),
     );
     await _applyEnvelope(response.data);
     return response.data as Map<String, dynamic>;

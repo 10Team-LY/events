@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/countdown_formatter.dart';
 import '../../../../core/widgets/app_stacked_bar.dart';
 import '../../../../core/widgets/elevated_card.dart';
@@ -26,20 +27,14 @@ class EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
-    final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
-    final cardBorder = isDark
-        ? const Color(0xFF3E4042)
-        : const Color(0xFFE4E6EB);
-    final textPrimary = isDark
-        ? const Color(0xFFE4E6EB)
-        : const Color(0xFF050505);
-    final textSecondary = isDark
-        ? const Color(0xFFB0B3B8)
-        : const Color(0xFF65676B);
+    final cardBg = colors.surface;
+    final cardBorder = colors.border;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
 
     final statusConfig = _getStatusConfig(event.status, l10n);
     final countdownText = EventCountdownFormatter.format(
@@ -58,12 +53,16 @@ class EventCard extends StatelessWidget {
               : event.venueName)
         : (isArabic ? 'الموقع غير محدد' : 'Venue TBD');
 
-    final guestsText = event.expectedGuests > 0
-        ? l10n.expectedGuestsFormat(
-            event.totalInvitedPeople,
-            event.expectedGuests,
-          )
-        : l10n.guestsSimpleCount(event.totalInvitedPeople);
+    final passEntered = event.passSummary?.enteredCount ?? 0;
+    final passQuota = event.passSummary?.totalQuota;
+    final guestsText = event.isEventPassMode
+        ? '${l10n.checkedInKpi}: $passEntered / ${passQuota ?? '∞'}'
+        : (event.expectedGuests > 0
+              ? l10n.expectedGuestsFormat(
+                  event.totalInvitedPeople,
+                  event.expectedGuests,
+                )
+              : l10n.guestsSimpleCount(event.totalInvitedPeople));
 
     return InkWell(
       onTap: onTap,
@@ -99,27 +98,31 @@ class EventCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusConfig.color.withValues(
-                        alpha: isDark ? 0.2 : 0.12,
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: statusConfig.color.withValues(alpha: 0.3),
-                        width: 1,
+                      decoration: BoxDecoration(
+                        color: statusConfig.color.withValues(
+                          alpha: isDark ? 0.2 : 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: statusConfig.color.withValues(alpha: 0.3),
+                          width: 1,
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      statusConfig.label,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: statusConfig.color,
+                      child: Text(
+                        statusConfig.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: statusConfig.color,
+                        ),
                       ),
                     ),
                   ),
@@ -142,12 +145,16 @@ class EventCard extends StatelessWidget {
                       color: statusConfig.color,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      countdownText,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: statusConfig.color,
+                    Expanded(
+                      child: Text(
+                        countdownText,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: statusConfig.color,
+                        ),
                       ),
                     ),
                   ],
@@ -210,98 +217,182 @@ class EventCard extends StatelessWidget {
                 },
               ),
 
-              // Date & Venue Row
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 13,
-                    color: textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    dateFormatted,
-                    style: TextStyle(fontSize: 12, color: textSecondary),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 14,
-                          color: textSecondary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            venueDisplay,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: textSecondary,
+              // Date & Venue Wrap
+              LayoutBuilder(
+                builder: (context, constraints) => Wrap(
+                  spacing: 14,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.calendar_today_rounded,
+                            size: 13,
+                            color: textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              dateFormatted,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              venueDisplay,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: 12),
               const Divider(height: 1),
               const SizedBox(height: 10),
 
-              // Guests Metric Line
+              // Guests / Pass Headcount Line
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.people_alt_outlined,
-                        size: 15,
-                        color: textPrimary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        guestsText,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Icon(
+                          event.isEventPassMode
+                              ? Icons.qr_code_2_rounded
+                              : Icons.people_alt_outlined,
+                          size: 15,
                           color: textPrimary,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            guestsText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  if (event.detailsChangedAfterInvite)
+                  if (!event.isEventPassMode &&
+                      event.detailsChangedAfterInvite)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                        color: colors.warning.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         l10n.guestsNeedUpdate,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFD97706),
+                          color: colors.warning,
                         ),
                       ),
                     ),
                 ],
               ),
 
-              // Stacked Mini RSVP Bar (Confirmed, Declined, Pending)
-              if (event.totalInvitedPeople > 0) ...[
+              if (event.isEventPassMode &&
+                  passQuota != null &&
+                  passQuota > 0) ...[
                 const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (passEntered / passQuota).clamp(0.0, 1.0),
+                    minHeight: 6,
+                    backgroundColor: colors.border.withValues(alpha: 0.4),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      passEntered > passQuota ? colors.danger : colors.accent,
+                    ),
+                  ),
+                ),
+              ] else if (!event.isEventPassMode &&
+                  event.totalInvitedPeople > 0) ...[
+                // Sent / Accepted / Declined / No reply summary row + stacked RSVP bar
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      '${l10n.statSent}: ${event.guestSummary.sent}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.info,
+                      ),
+                    ),
+                    Text(
+                      '${l10n.rsvpAcceptedLabel}: ${event.guestSummary.confirmed}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.success,
+                      ),
+                    ),
+                    Text(
+                      '${l10n.rsvpDeclinedLabel}: ${event.guestSummary.declined}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.danger,
+                      ),
+                    ),
+                    Text(
+                      '${l10n.rsvpNoReplyLabel}: ${event.guestSummary.pending}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
                 AppStackedBar(
                   confirmed: event.guestSummary.confirmed,
                   declined: event.guestSummary.declined,
@@ -334,7 +425,13 @@ class EventCard extends StatelessWidget {
             children: [
               const Icon(Icons.edit_outlined, size: 18),
               const SizedBox(width: 10),
-              Text(l10n.editEventAction),
+              Flexible(
+                child: Text(
+                  l10n.editEventAction,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
@@ -344,20 +441,33 @@ class EventCard extends StatelessWidget {
             children: [
               const Icon(Icons.copy_rounded, size: 18),
               const SizedBox(width: 10),
-              Text(l10n.duplicateEventAction),
+              Flexible(
+                child: Text(
+                  l10n.duplicateEventAction,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
         ),
-        PopupMenuItem(
-          value: EventCardAction.addGuests,
-          child: Row(
-            children: [
-              const Icon(Icons.person_add_alt_1_outlined, size: 18),
-              const SizedBox(width: 10),
-              Text(l10n.addGuestsAction),
-            ],
+        if (!event.isEventPassMode)
+          PopupMenuItem(
+            value: EventCardAction.addGuests,
+            child: Row(
+              children: [
+                const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    l10n.addGuestsAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
         const PopupMenuDivider(),
         if (event.guestCount > 0 && !event.isCancelled)
           PopupMenuItem(
@@ -370,9 +480,13 @@ class EventCard extends StatelessWidget {
                   color: Color(0xFFEF4444),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  l10n.cancelEventAction,
-                  style: const TextStyle(color: Color(0xFFEF4444)),
+                Flexible(
+                  child: Text(
+                    l10n.cancelEventAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFFEF4444)),
+                  ),
                 ),
               ],
             ),
@@ -388,9 +502,13 @@ class EventCard extends StatelessWidget {
                   color: Color(0xFFEF4444),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  l10n.deleteEventAction,
-                  style: const TextStyle(color: Color(0xFFEF4444)),
+                Flexible(
+                  child: Text(
+                    l10n.deleteEventAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFFEF4444)),
+                  ),
                 ),
               ],
             ),

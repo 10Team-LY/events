@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../invitations/presentation/widgets/send_invitations_sheet.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../providers/guests_provider.dart';
 import 'table_picker_sheet.dart';
@@ -231,8 +233,10 @@ class GuestSelectionBottomBar extends StatelessWidget {
           const SizedBox(height: 8),
 
           // Actions row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          Wrap(
+            alignment: WrapAlignment.spaceEvenly,
+            spacing: 6,
+            runSpacing: 4,
             children: [
               _buildActionButton(
                 context: context,
@@ -255,18 +259,24 @@ class GuestSelectionBottomBar extends StatelessWidget {
                 color: const Color(0xFF3B82F6),
                 onTap: () => _exportCsv(context),
               ),
-              Tooltip(
-                message: l10n.comingNextBadge,
-                child: Opacity(
-                  opacity: 0.4,
-                  child: _buildActionButton(
-                    context: context,
-                    icon: Icons.send_rounded,
-                    label: l10n.sendReminderAction,
-                    color: Colors.grey,
-                    onTap: null,
-                  ),
-                ),
+              _buildActionButton(
+                context: context,
+                icon: Icons.send_rounded,
+                label: l10n.sendInvitationsBtn,
+                color: context.colors.accent,
+                onTap: provider.currentEventId == null
+                    ? null
+                    : () async {
+                        final res = await SendInvitationsSheet.show(
+                          context,
+                          eventId: provider.currentEventId!,
+                          preselectedGuestIds: provider.selectedIds.toList(),
+                        );
+                        if (res != null && context.mounted) {
+                          provider.clearSelection();
+                          onActionCompleted?.call();
+                        }
+                      },
               ),
               _buildActionButton(
                 context: context,

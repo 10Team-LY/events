@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'venue_model.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../events/wizard/domain/event_draft_models.dart';
@@ -5,6 +6,7 @@ import '../../../events/wizard/domain/event_draft_models.dart';
 class GuestSummaryModel {
   final int totalPeople;
   final int invitedCount;
+  final int sent;
   final int confirmed;
   final int confirmedTotal;
   final int declined;
@@ -14,6 +16,7 @@ class GuestSummaryModel {
   const GuestSummaryModel({
     this.totalPeople = 0,
     this.invitedCount = 0,
+    this.sent = 0,
     this.confirmed = 0,
     this.confirmedTotal = 0,
     this.declined = 0,
@@ -25,6 +28,7 @@ class GuestSummaryModel {
     return GuestSummaryModel(
       totalPeople: json['total_people'] as int? ?? 0,
       invitedCount: json['invited_count'] as int? ?? 0,
+      sent: json['sent'] as int? ?? 0,
       confirmed: json['confirmed'] as int? ?? 0,
       confirmedTotal: json['confirmed_total'] as int? ?? (json['confirmed'] as int? ?? 0),
       declined: json['declined'] as int? ?? 0,
@@ -37,11 +41,48 @@ class GuestSummaryModel {
     return {
       'total_people': totalPeople,
       'invited_count': invitedCount,
+      'sent': sent,
       'confirmed': confirmed,
       'confirmed_total': confirmedTotal,
       'declined': declined,
       'pending': pending,
       'checked_in': checkedIn,
+    };
+  }
+}
+
+class PassSummaryModel {
+  final int passCount;
+  final int activeCount;
+  final int enteredCount;
+  final int? totalQuota;
+
+  const PassSummaryModel({
+    this.passCount = 0,
+    this.activeCount = 0,
+    this.enteredCount = 0,
+    this.totalQuota,
+  });
+
+  factory PassSummaryModel.fromJson(Map<String, dynamic> json) {
+    final passesList = json['passes'] as List<dynamic>?;
+    return PassSummaryModel(
+      passCount: json['pass_count'] as int? ?? (passesList?.length ?? 0),
+      activeCount: json['active_count'] as int? ?? (passesList?.length ?? 0),
+      enteredCount:
+          json['entered_total'] as int? ?? (json['entered_count'] as int? ?? 0),
+      totalQuota: json['quota_total'] as int? ?? json['total_quota'] as int?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'pass_count': passCount,
+      'active_count': activeCount,
+      'entered_count': enteredCount,
+      'entered_total': enteredCount,
+      'total_quota': totalQuota,
+      'quota_total': totalQuota,
     };
   }
 }
@@ -134,6 +175,9 @@ class EventSummaryModel {
   final int confirmedCount;
   final int checkedInCount;
   final GuestSummaryModel guestSummary;
+  final String accessMode;
+  final PassSummaryModel? passSummary;
+  final Map<String, dynamic> invitationConfig;
   final List<EventStaffAssignmentModel> assignedStaffMembers;
   final String? draftId;
 
@@ -158,9 +202,14 @@ class EventSummaryModel {
     this.confirmedCount = 0,
     this.checkedInCount = 0,
     this.guestSummary = const GuestSummaryModel(),
+    this.accessMode = 'personal_invites',
+    this.passSummary,
+    this.invitationConfig = const {},
     this.assignedStaffMembers = const [],
     this.draftId,
   });
+
+  bool get isEventPassMode => accessMode == 'event_pass';
 
   factory EventSummaryModel.fromLocalDraft(LocalEventDraft draft) {
     EventDraftPayload payload = const EventDraftPayload();
@@ -181,6 +230,8 @@ class EventSummaryModel {
       venueId: payload.venueId,
       expectedGuests: payload.expectedGuests,
       wizardStep: draft.currentStep + 1,
+      accessMode: payload.accessMode,
+      invitationConfig: payload.invitationConfig,
       draftId: draft.draftId,
     );
   }
@@ -260,6 +311,13 @@ class EventSummaryModel {
       guestSummary: json['guest_summary'] != null && json['guest_summary'] is Map<String, dynamic>
           ? GuestSummaryModel.fromJson(json['guest_summary'] as Map<String, dynamic>)
           : const GuestSummaryModel(),
+      accessMode: json['access_mode'] as String? ?? 'personal_invites',
+      passSummary: json['pass_summary'] != null && json['pass_summary'] is Map<String, dynamic>
+          ? PassSummaryModel.fromJson(json['pass_summary'] as Map<String, dynamic>)
+          : null,
+      invitationConfig: json['invitation_config'] is Map<String, dynamic>
+          ? Map<String, dynamic>.from(json['invitation_config'] as Map)
+          : const {},
       assignedStaffMembers: (json['assigned_staff_members'] as List<dynamic>?)
               ?.map((e) => EventStaffAssignmentModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
@@ -267,16 +325,44 @@ class EventSummaryModel {
     );
   }
 
-  factory EventSummaryModel.fromLocal(LocalEvent local, [VenueModel? venue]) {
+  factory EventSummaryModel.fromLocal(
+    LocalEvent local, [
+    VenueModel? venue,
+    PassSummaryModel? passSummary,
+    LocalEventGuestSummary? localGuestSummary,
+  ]) {
     final summary = GuestSummaryModel(
-      totalPeople: local.totalGuests,
-      invitedCount: local.totalGuests,
-      confirmed: local.confirmedGuests,
-      confirmedTotal: local.confirmedPeople,
-      declined: local.declinedGuests,
-      pending: local.pendingGuests,
-      checkedIn: local.checkedInGuests,
+      totalPeople: localGuestSummary != null
+          ? localGuestSummary.totalPeople
+          : local.totalGuests,
+      invitedCount: localGuestSummary != null
+          ? localGuestSummary.total
+          : local.totalGuests,
+      sent: localGuestSummary?.sent ?? 0,
+      confirmed: localGuestSummary != null
+          ? localGuestSummary.confirmed
+          : local.confirmedGuests,
+      confirmedTotal: localGuestSummary != null
+          ? localGuestSummary.confirmedTotal
+          : local.confirmedPeople,
+      declined: localGuestSummary != null
+          ? localGuestSummary.declined
+          : local.declinedGuests,
+      pending: localGuestSummary != null
+          ? localGuestSummary.pending
+          : local.pendingGuests,
+      checkedIn: localGuestSummary != null
+          ? localGuestSummary.checkedIn
+          : local.checkedInGuests,
     );
+
+    Map<String, dynamic> decodedInvCfg = const {};
+    try {
+      final raw = jsonDecode(local.invitationConfigJson);
+      if (raw is Map) {
+        decodedInvCfg = Map<String, dynamic>.from(raw);
+      }
+    } catch (_) {}
 
     return EventSummaryModel(
       id: local.id,
@@ -298,6 +384,9 @@ class EventSummaryModel {
       confirmedCount: local.confirmedGuests,
       checkedInCount: local.checkedInGuests,
       guestSummary: summary,
+      accessMode: local.accessMode,
+      passSummary: passSummary,
+      invitationConfig: decodedInvCfg,
     );
   }
 
@@ -323,6 +412,9 @@ class EventSummaryModel {
       'confirmed_count': confirmedCount,
       'checked_in_count': checkedInCount,
       'guest_summary': guestSummary.toJson(),
+      'access_mode': accessMode,
+      if (passSummary != null) 'pass_summary': passSummary!.toJson(),
+      'invitation_config': invitationConfig,
       'assigned_staff_members': assignedStaffMembers.map((e) => e.toJson()).toList(),
     };
   }

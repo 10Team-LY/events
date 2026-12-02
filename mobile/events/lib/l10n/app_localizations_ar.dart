@@ -2890,4 +2890,669 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noAssignedTasks => 'لا توجد مهام مسندة لهذه الفعالية';
+
+  @override
+  String get accessModePassName => 'باركود الفعالية';
+
+  @override
+  String get accessModeInvitesName => 'إرسال الدعوات';
+
+  @override
+  String get passEntrySheetTitle => 'تسجيل دخول عبر باركود الفعالية';
+
+  @override
+  String passEnteredProgress(int entered, int quota) {
+    return '$entered / $quota دخلوا';
+  }
+
+  @override
+  String passEnteredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص دخل',
+      many: '$count شخصاً دخلوا',
+      few: '$count أشخاص دخلوا',
+      two: 'شخصان دخلا',
+      one: 'شخص واحد دخل',
+      zero: '0 دخول',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passQuotaAlertTitle => 'تنبيه: تم بلوغ الحد الاستيعابي';
+
+  @override
+  String passQuotaAlertBody(int entered, int quota) {
+    return 'العدد الحالي $entered وصل أو تجاوز الحد ($quota). يمكنك المتابعة بعد التأكيد.';
+  }
+
+  @override
+  String get passRevokedTitle => 'تم إلغاء هذا الباركود';
+
+  @override
+  String get passRevokedBody => 'لا يمكن استخدام هذا الباركود للدخول بعد الآن.';
+
+  @override
+  String get passReplacedTitle => 'تم استبدال هذا الباركود';
+
+  @override
+  String get passReplacedBody => 'يرجى استخدام أحدث نسخة من باركود الفعالية.';
+
+  @override
+  String get passOutsideWindowWarning =>
+      'تنبيه: الوقت الحالي خارج نافذة الصلاحية المعتادة للفعالية.';
+
+  @override
+  String get partySizeLabel => 'عدد الأشخاص';
+
+  @override
+  String get walkInsBtn => 'دخول يدوي';
+
+  @override
+  String get selectPassTitle => 'اختر باركود الفعالية';
+
+  @override
+  String get noActivePassesAvailable =>
+      'لا توجد بطاقات دخول فعالة لهذه الفعالية';
+
+  @override
+  String get confirmEntryBtn => 'تأكيد الدخول';
+
+  @override
+  String get confirmOverQuotaBtn => 'تأكيد الدخول رغم تجاوز الحد';
+
+  @override
+  String passEntrySuccessMsg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تسجيل دخول $count شخص',
+      many: 'تم تسجيل دخول $count شخصاً',
+      few: 'تم تسجيل دخول $count أشخاص',
+      two: 'تم تسجيل دخول شخصين',
+      one: 'تم تسجيل دخول شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passWrongEventError => 'هذا الباركود لا يتبع هذه الفعالية';
+
+  @override
+  String get passNotFoundError => 'لم يتم العثور على باركود الفعالية';
+
+  @override
+  String get passDefaultLabel => 'الباركود العام';
+
+  @override
+  String get actionDesignInvitation => 'تصميم بطاقة الدعوة';
+
+  @override
+  String get accessModeSectionTitle => 'نوع الدخول للمدعوين';
+
+  @override
+  String get accessModePassSubtitle =>
+      'باركود واحد للفعالية (أو لكل مضيف) بدون تخزين بيانات الضيوف';
+
+  @override
+  String get accessModeInvitesSubtitle =>
+      'باركود وبطاقة مخصصة لكل ضيف عبر واتساب';
+
+  @override
+  String get switchModeWithGuestsTitle => 'تغيير نوع الدخول؟';
+
+  @override
+  String get switchModeWithGuestsBody =>
+      'سيتم إخفاء قائمة الضيوف والطاولات المضافة دون حذفها، ويمكنك استعادتها بالعودة للوضع السابق.';
+
+  @override
+  String get switchModeConfirmBtn => 'تغيير الوضع';
+
+  @override
+  String get wizardStepHostPassTitle => 'المضيف والباركود';
+
+  @override
+  String get wizardStepHostPassSubtitle =>
+      'أضف جهات اتصال المضيفين واضبط الحد الاستيعابي وتصميم البطاقة.';
+
+  @override
+  String get hostsSectionTitle => 'المضيفون (أصحاب الدعوة)';
+
+  @override
+  String get addHostBtn => 'إضافة مضيف';
+
+  @override
+  String get pickHostFromContactsBtn => 'اختيار من جهات الاتصال';
+
+  @override
+  String get hostNameLabel => 'اسم المضيف';
+
+  @override
+  String get hostNotesLabel => 'ملاحظات (اختياري)';
+
+  @override
+  String get passQuotaLabel => 'الحد الاستيعابي للباركود';
+
+  @override
+  String get passQuotaUnlimitedHint => 'اتركه فارغاً بدون حد أقصى';
+
+  @override
+  String passQuotaAboveCapacityWarning(int quota, int capacity) {
+    return 'تنبيه: الحد الاستيعابي ($quota) يتجاوز سعة القاعة ($capacity)';
+  }
+
+  @override
+  String get advancedPassSettingsTitle => 'إعدادات متقدمة للباركود';
+
+  @override
+  String get validityWindowLabel => 'فترة صلاحية المسح';
+
+  @override
+  String get validFromLabel => 'يبدأ من';
+
+  @override
+  String get validUntilLabel => 'ينتهي في';
+
+  @override
+  String get separatePassPerHostLabel => 'إصدار باركود مستقل لكل مضيف';
+
+  @override
+  String get separatePassPerHostDesc =>
+      'يتتبع عدد الداخلين من جهة كل مضيف على حدة';
+
+  @override
+  String get designInvitationCardTitle => 'تصميم بطاقة الدعوة';
+
+  @override
+  String designInvitationCardConfigured(String template) {
+    return 'تم اختيار القالب: $template';
+  }
+
+  @override
+  String get designInvitationCardUnconfigured =>
+      'اختر القالب والألوان ونص الرسالة الآن أو لاحقاً';
+
+  @override
+  String get noHostAddedWarning =>
+      'لم تقم بإضافة أي مضيف لإرسال بطاقة الدعوة إليه لاحقاً.';
+
+  @override
+  String get sendCardToHostBtn => 'إرسال البطاقة للمضيف';
+
+  @override
+  String get openPassTabBtn => 'عرض الباركود';
+
+  @override
+  String get personalInvitesSendingComingNext =>
+      'إرسال الدعوات المباشر عبر واتساب قادم في التحديث القادم';
+
+  @override
+  String get invitationDesignerTitle => 'مصمم بطاقة الدعوة';
+
+  @override
+  String get designerTabDesign => 'التصميم والحقول';
+
+  @override
+  String get designerTabMessage => 'رسالة الدعوة';
+
+  @override
+  String get categoryLabel => 'التصنيف';
+
+  @override
+  String get templateGalleryLabel => 'القوالب الجاهزة';
+
+  @override
+  String get paletteLabel => 'لوحة الألوان';
+
+  @override
+  String get fieldsSectionLabel => 'بيانات البطاقة';
+
+  @override
+  String get sampleGuestPreviewLabel => 'معاينة باسم ضيف افتراضي';
+
+  @override
+  String get previewThrottleWarning =>
+      'تم تجاوز حد المعاينة السريعة، يرجى الانتظار بضع ثوانٍ...';
+
+  @override
+  String get messageLanguageLabel => 'لغة الرسالة';
+
+  @override
+  String get insertPlaceholderLabel => 'إدراج متغير';
+
+  @override
+  String get liveMessagePreviewLabel => 'معاينة الرسالة النهائية';
+
+  @override
+  String get saveInvitationDesignBtn => 'حفظ التصميم';
+
+  @override
+  String get cardAlreadySentTitle => 'تم إرسال البطاقة مسبقاً';
+
+  @override
+  String get cardAlreadySentBody =>
+      'تم إرسال بطاقة الدعوة سابقاً. هل تريد تحديث التصميم والاحتفاظ بالتعديلات الجديدة؟';
+
+  @override
+  String get didYouSendCardTitle => 'هل تم إرسال البطاقة؟';
+
+  @override
+  String get didYouSendCardBody =>
+      'هل قمت بإرسال بطاقة الدعوة إلى المضيف لتأكيد الإرسال وتحديث حالة الفعالية؟';
+
+  @override
+  String get markAsSentBtn => 'نعم، تم الإرسال';
+
+  @override
+  String get notSentYetBtn => 'ليس بعد';
+
+  @override
+  String get passMarkedSentSuccess => 'تم تأكيد إرسال بطاقة الدعوة';
+
+  @override
+  String get tabPass => 'الباركود';
+
+  @override
+  String get invitationQuickAction => 'الدعوة';
+
+  @override
+  String get editQuotaTitle => 'تعديل الحد الاستيعابي';
+
+  @override
+  String get editValidityTitle => 'تعديل فترة الصلاحية';
+
+  @override
+  String get rotatePassTitle => 'تجديد رمز الباركود؟';
+
+  @override
+  String get rotatePassBody =>
+      'سيتم إيقاف رمز الباركود القديم فوراً وإصدار رمز جديد. سيظهر تنبيه إذا مسح أحد الرمز القديم.';
+
+  @override
+  String get rotatePassBtn => 'تجديد الباركود';
+
+  @override
+  String get revokePassTitle => 'إلغاء الباركود نهائياً؟';
+
+  @override
+  String get revokePassBody =>
+      'لن يتمكن أي ضيف من الدخول باستخدام هذا الباركود بعد الإلغاء.';
+
+  @override
+  String get revokePassBtn => 'إلغاء الباركود';
+
+  @override
+  String get entryStatsTitle => 'إحصائيات الدخول المباشرة';
+
+  @override
+  String get last15MinRateLabel => 'آخر 15 دقيقة';
+
+  @override
+  String get hourlyTimelineLabel => 'توزيع الدخول بالساعة';
+
+  @override
+  String get passActiveLabel => 'نشط';
+
+  @override
+  String get passRevokedBadge => 'ملغى';
+
+  @override
+  String get passSentBadge => 'تم الإرسال';
+
+  @override
+  String get perPassBreakdownTitle => 'تفصيل الدخول حسب الباركود';
+
+  @override
+  String get setupChecklistTitle => 'خطوات جاهزية الفعالية';
+
+  @override
+  String get checklistCreateEvent => 'إنشاء الفعالية';
+
+  @override
+  String get checklistAddHost => 'إضافة مضيف';
+
+  @override
+  String get checklistDesignInvitation => 'تصميم بطاقة الدعوة';
+
+  @override
+  String get checklistSendCard => 'إرسال البطاقة';
+
+  @override
+  String get placeholderEventTitle => 'اسم الفعالية';
+
+  @override
+  String get placeholderGuestName => 'اسم الضيف';
+
+  @override
+  String get placeholderDate => 'التاريخ';
+
+  @override
+  String get placeholderTime => 'الوقت';
+
+  @override
+  String get placeholderVenueName => 'القاعة';
+
+  @override
+  String get placeholderAddress => 'العنوان';
+
+  @override
+  String get placeholderLocationLink => 'رابط الخريطة';
+
+  @override
+  String get placeholderHostNames => 'أسماء المضيفين';
+
+  @override
+  String get passRotatedSuccess => 'تم تجديد الباركود وإيقاف الرمز السابق';
+
+  @override
+  String get passRevokedSuccess => 'تم إلغاء الباركود نهائياً';
+
+  @override
+  String get fieldRequiredError => 'هذا الحقل مطلوب';
+
+  @override
+  String get offlineModeTitle => 'أنت غير متصل بالإنترنت';
+
+  @override
+  String get offlineModeSubtitle =>
+      'يرجى الاتصال بالإنترنت لمعاينة وحفظ تصميم بطاقة الدعوة.';
+
+  @override
+  String get venueLocationMissingError =>
+      'لم يتم تحديد موقع القاعة على الخريطة بعد — لن يتم تضمين رابط الخريطة.';
+
+  @override
+  String get yesLabel => 'نعم';
+
+  @override
+  String get sendInvitationsBtn => 'إرسال الدعوات';
+
+  @override
+  String get sendInvitationsTitle => 'إرسال دعوات واتساب';
+
+  @override
+  String get sendInvitationsSubtitle =>
+      'جدولة قوالب الدعوات المخصصة للضيوف عبر قائمة الانتظار.';
+
+  @override
+  String get sendFilterUnsent => 'غير المرسلة';
+
+  @override
+  String get sendFilterFailed => 'الفاشلة';
+
+  @override
+  String get sendFilterAll => 'الكل';
+
+  @override
+  String sendInvitationsQueuedSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت جدولة $count دعوة',
+      many: 'تمت جدولة $count دعوة',
+      few: 'تمت جدولة $count دعوات',
+      two: 'تمت جدولة دعوتين',
+      one: 'تمت جدولة دعوة واحدة',
+      zero: 'لم يتم جدولة أي دعوة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get whatsappSandboxNotice =>
+      'وضع التجربة (Placeholder) مفعل — تتم محاكاة الإرسال بأمان حتى ربط WAAPI أو WhatsApp Cloud API.';
+
+  @override
+  String get waStatusNotSent => 'لم تُرسل';
+
+  @override
+  String get waStatusQueued => 'قيد الإرسال';
+
+  @override
+  String get waStatusSent => 'تم الإرسال';
+
+  @override
+  String get waStatusDelivered => 'تم التوصيل';
+
+  @override
+  String get waStatusFailed => 'فشل الإرسال';
+
+  @override
+  String get resendInvitationBtn => 'إعادة إرسال الدعوة';
+
+  @override
+  String get sandboxTestingTitle => 'محاكاة رد واتساب (للتجربة)';
+
+  @override
+  String get simulateAcceptBtn => 'محاكاة القبول';
+
+  @override
+  String get simulateDeclineBtn => 'محاكاة الاعتذار';
+
+  @override
+  String get simulateDeliveredBtn => 'محاكاة التوصيل';
+
+  @override
+  String get whatsappDeliveryStatsTitle => 'حالة إرسال الدعوات';
+
+  @override
+  String get personalInvitesDispatchReady =>
+      'صمم بطاقة الدعوة وجدول الإرسال عبر واتساب (جاهز للربط مع WAAPI)';
+
+  @override
+  String get tabInvitations => 'الدعوات';
+
+  @override
+  String get waStatusRead => 'مقروءة';
+
+  @override
+  String get rsvpAcceptedLabel => 'موافق';
+
+  @override
+  String get rsvpDeclinedLabel => 'معتذر';
+
+  @override
+  String get rsvpNoReplyLabel => 'بانتظار الرد';
+
+  @override
+  String get sendFilterNoReply => 'بانتظار الرد';
+
+  @override
+  String sendFilterSelected(int count) {
+    return 'المحددون ($count)';
+  }
+
+  @override
+  String get readinessChecklistTitle => 'جاهزية الإرسال';
+
+  @override
+  String estimatedCompletionLabel(String duration) {
+    return 'الوقت المتوقع: ~$duration';
+  }
+
+  @override
+  String get sampleGuestCardPreviewTitle => 'معاينة بطاقة الدعوة (عينة)';
+
+  @override
+  String get sendConsentLabel =>
+      'أؤكد أن الضيوف وافقوا على استلام دعوات واتساب لهذه الفعالية.';
+
+  @override
+  String get sendConsentRequiredError =>
+      'يرجى تأكيد موافقة الضيوف قبل الإرسال أو الجدولة.';
+
+  @override
+  String get sendNowBtn => 'إرسال الآن';
+
+  @override
+  String get scheduleSendBtn => 'جدولة';
+
+  @override
+  String get saveDraftCampaignBtn => 'حفظ لوقت لاحق';
+
+  @override
+  String get campaignScheduledSuccess => 'تمت جدولة الحملة بنجاح';
+
+  @override
+  String get campaignDraftSavedSuccess => 'تم حفظ الحملة كمسودة';
+
+  @override
+  String get openSendInvitationsBtn => 'فتح مركز الدعوات';
+
+  @override
+  String get activeCampaignLabel => 'الحملة';
+
+  @override
+  String get campaignStatusSending => 'جارٍ الإرسال';
+
+  @override
+  String get campaignStatusPaused => 'متوقفة مؤقتاً';
+
+  @override
+  String get campaignStatusScheduled => 'مجدولة';
+
+  @override
+  String get campaignStatusDraft => 'مسودة';
+
+  @override
+  String get campaignStatusCompleted => 'مكتملة';
+
+  @override
+  String get campaignStatusCancelled => 'ملغاة';
+
+  @override
+  String get campaignStatusFailed => 'فشلت';
+
+  @override
+  String get pauseCampaignBtn => 'إيقاف مؤقت';
+
+  @override
+  String get resumeCampaignBtn => 'استئناف';
+
+  @override
+  String get cancelCampaignBtn => 'إلغاء';
+
+  @override
+  String get cancelCampaignConfirmBody =>
+      'سيتم إلغاء الدعوات المعلقة في قائمة الانتظار وإعادتها إلى لم تُرسل.';
+
+  @override
+  String retryFailedBulkBtn(int count) {
+    return 'إعادة الفاشلة ($count)';
+  }
+
+  @override
+  String resendNoReplyBulkBtn(int count) {
+    return 'تذكير من لم يرد ($count)';
+  }
+
+  @override
+  String get shareManuallyBtn => 'مشاركة يدوية';
+
+  @override
+  String get viewGuestCardBtn => 'عرض البطاقة';
+
+  @override
+  String guestCardTitle(String name) {
+    return 'بطاقة $name';
+  }
+
+  @override
+  String get invitationsCenterEmpty => 'لا يوجد ضيوف مطابقون لهذا التصنيف.';
+
+  @override
+  String get launchCampaignBtn => 'تجهيز وإرسال';
+
+  @override
+  String get declinedGuestAlertTitle => 'الضيف اعتذر عن الحضور';
+
+  @override
+  String declinedGuestAlertBody(String name) {
+    return 'سبق أن اعتذر $name عن هذه الدعوة. هل تؤكد دخوله؟';
+  }
+
+  @override
+  String get confirmDeclinedEntryBtn => 'تأكيد الدخول';
+
+  @override
+  String tableBadgeLabel(String table) {
+    return 'طاولة $table';
+  }
+
+  @override
+  String get statSent => 'مُرسلة';
+
+  @override
+  String get checklistAddGuests => 'إضافة الضيوف';
+
+  @override
+  String get checklistAssignSeating => 'توزيع الطاولات';
+
+  @override
+  String get checklistSendInvites => 'إرسال الدعوات';
+
+  @override
+  String get deliveryTimelineTitle => 'سجل توصيل واتساب';
+
+  @override
+  String get deliveredAtLabel => 'تم التوصيل';
+
+  @override
+  String get readAtLabel => 'تمت القراءة';
+
+  @override
+  String get failedAtLabel => 'فشل الإرسال';
+
+  @override
+  String get rsvpSourceLabel => 'مصدر الرد';
+
+  @override
+  String get rsvpSourceWhatsapp => 'واتساب';
+
+  @override
+  String get rsvpSourceManual => 'يدوي';
+
+  @override
+  String get rsvpSourcePublicLink => 'رابط الدعوة';
+
+  @override
+  String get doNotMessageLabel => 'إيقاف رسائل واتساب';
+
+  @override
+  String get doNotMessageSubtitle =>
+      'استبعاد هذا الضيف من جميع الدعوات والتذكيرات عبر واتساب';
+
+  @override
+  String get optedOutBadge => 'متوقف';
+
+  @override
+  String get campaignKindInitial => 'دعوة أولى';
+
+  @override
+  String get campaignKindNoReply => 'تذكير عدم الرد';
+
+  @override
+  String get campaignKindDayBefore => 'تذكير قبل الموعد';
+
+  @override
+  String quietHoursNotice(String window) {
+    return 'خارج وقت الإرسال ($window). سيتم جدولة الإرسال لصباح اليوم التالي تلقائياً.';
+  }
+
+  @override
+  String dailyCapNotice(int remaining, int cap) {
+    return 'الحصة اليومية: متبقي $remaining من $cap اليوم. يتم تأجيل الزيادة تلقائياً للغد.';
+  }
+
+  @override
+  String optedOutExcludedNote(int count) {
+    return 'تم استبعاد $count ضيف متوقف عن الاستلام تلقائياً.';
+  }
+
+  @override
+  String estimatedCostLabel(String cost) {
+    return 'التكلفة التقديرية للإرسال: $cost';
+  }
 }

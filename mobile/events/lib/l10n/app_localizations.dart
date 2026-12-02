@@ -5327,6 +5327,1158 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد مهام مسندة لهذه الفعالية'**
   String get noAssignedTasks;
+
+  /// No description provided for @accessModePassName.
+  ///
+  /// In ar, this message translates to:
+  /// **'باركود الفعالية'**
+  String get accessModePassName;
+
+  /// No description provided for @accessModeInvitesName.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات'**
+  String get accessModeInvitesName;
+
+  /// No description provided for @passEntrySheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دخول عبر باركود الفعالية'**
+  String get passEntrySheetTitle;
+
+  /// No description provided for @passEnteredProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{entered} / {quota} دخلوا'**
+  String passEnteredProgress(int entered, int quota);
+
+  /// No description provided for @passEnteredCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{0 دخول} =1{شخص واحد دخل} =2{شخصان دخلا} few{{count} أشخاص دخلوا} many{{count} شخصاً دخلوا} other{{count} شخص دخل}}'**
+  String passEnteredCount(int count);
+
+  /// No description provided for @passQuotaAlertTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: تم بلوغ الحد الاستيعابي'**
+  String get passQuotaAlertTitle;
+
+  /// No description provided for @passQuotaAlertBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد الحالي {entered} وصل أو تجاوز الحد ({quota}). يمكنك المتابعة بعد التأكيد.'**
+  String passQuotaAlertBody(int entered, int quota);
+
+  /// No description provided for @passRevokedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء هذا الباركود'**
+  String get passRevokedTitle;
+
+  /// No description provided for @passRevokedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن استخدام هذا الباركود للدخول بعد الآن.'**
+  String get passRevokedBody;
+
+  /// No description provided for @passReplacedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استبدال هذا الباركود'**
+  String get passReplacedTitle;
+
+  /// No description provided for @passReplacedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى استخدام أحدث نسخة من باركود الفعالية.'**
+  String get passReplacedBody;
+
+  /// No description provided for @passOutsideWindowWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: الوقت الحالي خارج نافذة الصلاحية المعتادة للفعالية.'**
+  String get passOutsideWindowWarning;
+
+  /// No description provided for @partySizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأشخاص'**
+  String get partySizeLabel;
+
+  /// No description provided for @walkInsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول يدوي'**
+  String get walkInsBtn;
+
+  /// No description provided for @selectPassTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر باركود الفعالية'**
+  String get selectPassTitle;
+
+  /// No description provided for @noActivePassesAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بطاقات دخول فعالة لهذه الفعالية'**
+  String get noActivePassesAvailable;
+
+  /// No description provided for @confirmEntryBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدخول'**
+  String get confirmEntryBtn;
+
+  /// No description provided for @confirmOverQuotaBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدخول رغم تجاوز الحد'**
+  String get confirmOverQuotaBtn;
+
+  /// No description provided for @passEntrySuccessMsg.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تم تسجيل دخول شخص واحد} =2{تم تسجيل دخول شخصين} few{تم تسجيل دخول {count} أشخاص} many{تم تسجيل دخول {count} شخصاً} other{تم تسجيل دخول {count} شخص}}'**
+  String passEntrySuccessMsg(int count);
+
+  /// No description provided for @passWrongEventError.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الباركود لا يتبع هذه الفعالية'**
+  String get passWrongEventError;
+
+  /// No description provided for @passNotFoundError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على باركود الفعالية'**
+  String get passNotFoundError;
+
+  /// No description provided for @passDefaultLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباركود العام'**
+  String get passDefaultLabel;
+
+  /// No description provided for @actionDesignInvitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصميم بطاقة الدعوة'**
+  String get actionDesignInvitation;
+
+  /// No description provided for @accessModeSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الدخول للمدعوين'**
+  String get accessModeSectionTitle;
+
+  /// No description provided for @accessModePassSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باركود واحد للفعالية (أو لكل مضيف) بدون تخزين بيانات الضيوف'**
+  String get accessModePassSubtitle;
+
+  /// No description provided for @accessModeInvitesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باركود وبطاقة مخصصة لكل ضيف عبر واتساب'**
+  String get accessModeInvitesSubtitle;
+
+  /// No description provided for @switchModeWithGuestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير نوع الدخول؟'**
+  String get switchModeWithGuestsTitle;
+
+  /// No description provided for @switchModeWithGuestsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إخفاء قائمة الضيوف والطاولات المضافة دون حذفها، ويمكنك استعادتها بالعودة للوضع السابق.'**
+  String get switchModeWithGuestsBody;
+
+  /// No description provided for @switchModeConfirmBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الوضع'**
+  String get switchModeConfirmBtn;
+
+  /// No description provided for @wizardStepHostPassTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المضيف والباركود'**
+  String get wizardStepHostPassTitle;
+
+  /// No description provided for @wizardStepHostPassSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف جهات اتصال المضيفين واضبط الحد الاستيعابي وتصميم البطاقة.'**
+  String get wizardStepHostPassSubtitle;
+
+  /// No description provided for @hostsSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المضيفون (أصحاب الدعوة)'**
+  String get hostsSectionTitle;
+
+  /// No description provided for @addHostBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مضيف'**
+  String get addHostBtn;
+
+  /// No description provided for @pickHostFromContactsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من جهات الاتصال'**
+  String get pickHostFromContactsBtn;
+
+  /// No description provided for @hostNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المضيف'**
+  String get hostNameLabel;
+
+  /// No description provided for @hostNotesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات (اختياري)'**
+  String get hostNotesLabel;
+
+  /// No description provided for @passQuotaLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الاستيعابي للباركود'**
+  String get passQuotaLabel;
+
+  /// No description provided for @passQuotaUnlimitedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغاً بدون حد أقصى'**
+  String get passQuotaUnlimitedHint;
+
+  /// No description provided for @passQuotaAboveCapacityWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: الحد الاستيعابي ({quota}) يتجاوز سعة القاعة ({capacity})'**
+  String passQuotaAboveCapacityWarning(int quota, int capacity);
+
+  /// No description provided for @advancedPassSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات متقدمة للباركود'**
+  String get advancedPassSettingsTitle;
+
+  /// No description provided for @validityWindowLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة صلاحية المسح'**
+  String get validityWindowLabel;
+
+  /// No description provided for @validFromLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من'**
+  String get validFromLabel;
+
+  /// No description provided for @validUntilLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي في'**
+  String get validUntilLabel;
+
+  /// No description provided for @separatePassPerHostLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار باركود مستقل لكل مضيف'**
+  String get separatePassPerHostLabel;
+
+  /// No description provided for @separatePassPerHostDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتتبع عدد الداخلين من جهة كل مضيف على حدة'**
+  String get separatePassPerHostDesc;
+
+  /// No description provided for @designInvitationCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصميم بطاقة الدعوة'**
+  String get designInvitationCardTitle;
+
+  /// No description provided for @designInvitationCardConfigured.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار القالب: {template}'**
+  String designInvitationCardConfigured(String template);
+
+  /// No description provided for @designInvitationCardUnconfigured.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر القالب والألوان ونص الرسالة الآن أو لاحقاً'**
+  String get designInvitationCardUnconfigured;
+
+  /// No description provided for @noHostAddedWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بإضافة أي مضيف لإرسال بطاقة الدعوة إليه لاحقاً.'**
+  String get noHostAddedWarning;
+
+  /// No description provided for @sendCardToHostBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال البطاقة للمضيف'**
+  String get sendCardToHostBtn;
+
+  /// No description provided for @openPassTabBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الباركود'**
+  String get openPassTabBtn;
+
+  /// No description provided for @personalInvitesSendingComingNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات المباشر عبر واتساب قادم في التحديث القادم'**
+  String get personalInvitesSendingComingNext;
+
+  /// No description provided for @invitationDesignerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصمم بطاقة الدعوة'**
+  String get invitationDesignerTitle;
+
+  /// No description provided for @designerTabDesign.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصميم والحقول'**
+  String get designerTabDesign;
+
+  /// No description provided for @designerTabMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة الدعوة'**
+  String get designerTabMessage;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get categoryLabel;
+
+  /// No description provided for @templateGalleryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القوالب الجاهزة'**
+  String get templateGalleryLabel;
+
+  /// No description provided for @paletteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة الألوان'**
+  String get paletteLabel;
+
+  /// No description provided for @fieldsSectionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات البطاقة'**
+  String get fieldsSectionLabel;
+
+  /// No description provided for @sampleGuestPreviewLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة باسم ضيف افتراضي'**
+  String get sampleGuestPreviewLabel;
+
+  /// No description provided for @previewThrottleWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجاوز حد المعاينة السريعة، يرجى الانتظار بضع ثوانٍ...'**
+  String get previewThrottleWarning;
+
+  /// No description provided for @messageLanguageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة الرسالة'**
+  String get messageLanguageLabel;
+
+  /// No description provided for @insertPlaceholderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدراج متغير'**
+  String get insertPlaceholderLabel;
+
+  /// No description provided for @liveMessagePreviewLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة الرسالة النهائية'**
+  String get liveMessagePreviewLabel;
+
+  /// No description provided for @saveInvitationDesignBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التصميم'**
+  String get saveInvitationDesignBtn;
+
+  /// No description provided for @cardAlreadySentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال البطاقة مسبقاً'**
+  String get cardAlreadySentTitle;
+
+  /// No description provided for @cardAlreadySentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال بطاقة الدعوة سابقاً. هل تريد تحديث التصميم والاحتفاظ بالتعديلات الجديدة؟'**
+  String get cardAlreadySentBody;
+
+  /// No description provided for @didYouSendCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تم إرسال البطاقة؟'**
+  String get didYouSendCardTitle;
+
+  /// No description provided for @didYouSendCardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل قمت بإرسال بطاقة الدعوة إلى المضيف لتأكيد الإرسال وتحديث حالة الفعالية؟'**
+  String get didYouSendCardBody;
+
+  /// No description provided for @markAsSentBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، تم الإرسال'**
+  String get markAsSentBtn;
+
+  /// No description provided for @notSentYetBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس بعد'**
+  String get notSentYetBtn;
+
+  /// No description provided for @passMarkedSentSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد إرسال بطاقة الدعوة'**
+  String get passMarkedSentSuccess;
+
+  /// No description provided for @tabPass.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباركود'**
+  String get tabPass;
+
+  /// No description provided for @invitationQuickAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوة'**
+  String get invitationQuickAction;
+
+  /// No description provided for @editQuotaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحد الاستيعابي'**
+  String get editQuotaTitle;
+
+  /// No description provided for @editValidityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل فترة الصلاحية'**
+  String get editValidityTitle;
+
+  /// No description provided for @rotatePassTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد رمز الباركود؟'**
+  String get rotatePassTitle;
+
+  /// No description provided for @rotatePassBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إيقاف رمز الباركود القديم فوراً وإصدار رمز جديد. سيظهر تنبيه إذا مسح أحد الرمز القديم.'**
+  String get rotatePassBody;
+
+  /// No description provided for @rotatePassBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد الباركود'**
+  String get rotatePassBtn;
+
+  /// No description provided for @revokePassTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الباركود نهائياً؟'**
+  String get revokePassTitle;
+
+  /// No description provided for @revokePassBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يتمكن أي ضيف من الدخول باستخدام هذا الباركود بعد الإلغاء.'**
+  String get revokePassBody;
+
+  /// No description provided for @revokePassBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الباركود'**
+  String get revokePassBtn;
+
+  /// No description provided for @entryStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصائيات الدخول المباشرة'**
+  String get entryStatsTitle;
+
+  /// No description provided for @last15MinRateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 15 دقيقة'**
+  String get last15MinRateLabel;
+
+  /// No description provided for @hourlyTimelineLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع الدخول بالساعة'**
+  String get hourlyTimelineLabel;
+
+  /// No description provided for @passActiveLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get passActiveLabel;
+
+  /// No description provided for @passRevokedBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get passRevokedBadge;
+
+  /// No description provided for @passSentBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإرسال'**
+  String get passSentBadge;
+
+  /// No description provided for @perPassBreakdownTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفصيل الدخول حسب الباركود'**
+  String get perPassBreakdownTitle;
+
+  /// No description provided for @setupChecklistTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات جاهزية الفعالية'**
+  String get setupChecklistTitle;
+
+  /// No description provided for @checklistCreateEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الفعالية'**
+  String get checklistCreateEvent;
+
+  /// No description provided for @checklistAddHost.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مضيف'**
+  String get checklistAddHost;
+
+  /// No description provided for @checklistDesignInvitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصميم بطاقة الدعوة'**
+  String get checklistDesignInvitation;
+
+  /// No description provided for @checklistSendCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال البطاقة'**
+  String get checklistSendCard;
+
+  /// No description provided for @placeholderEventTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الفعالية'**
+  String get placeholderEventTitle;
+
+  /// No description provided for @placeholderGuestName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الضيف'**
+  String get placeholderGuestName;
+
+  /// No description provided for @placeholderDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get placeholderDate;
+
+  /// No description provided for @placeholderTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get placeholderTime;
+
+  /// No description provided for @placeholderVenueName.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاعة'**
+  String get placeholderVenueName;
+
+  /// No description provided for @placeholderAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get placeholderAddress;
+
+  /// No description provided for @placeholderLocationLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط الخريطة'**
+  String get placeholderLocationLink;
+
+  /// No description provided for @placeholderHostNames.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسماء المضيفين'**
+  String get placeholderHostNames;
+
+  /// No description provided for @passRotatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجديد الباركود وإيقاف الرمز السابق'**
+  String get passRotatedSuccess;
+
+  /// No description provided for @passRevokedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الباركود نهائياً'**
+  String get passRevokedSuccess;
+
+  /// No description provided for @fieldRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب'**
+  String get fieldRequiredError;
+
+  /// No description provided for @offlineModeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت غير متصل بالإنترنت'**
+  String get offlineModeTitle;
+
+  /// No description provided for @offlineModeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى الاتصال بالإنترنت لمعاينة وحفظ تصميم بطاقة الدعوة.'**
+  String get offlineModeSubtitle;
+
+  /// No description provided for @venueLocationMissingError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تحديد موقع القاعة على الخريطة بعد — لن يتم تضمين رابط الخريطة.'**
+  String get venueLocationMissingError;
+
+  /// No description provided for @yesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم'**
+  String get yesLabel;
+
+  /// No description provided for @sendInvitationsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات'**
+  String get sendInvitationsBtn;
+
+  /// No description provided for @sendInvitationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال دعوات واتساب'**
+  String get sendInvitationsTitle;
+
+  /// No description provided for @sendInvitationsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدولة قوالب الدعوات المخصصة للضيوف عبر قائمة الانتظار.'**
+  String get sendInvitationsSubtitle;
+
+  /// No description provided for @sendFilterUnsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير المرسلة'**
+  String get sendFilterUnsent;
+
+  /// No description provided for @sendFilterFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاشلة'**
+  String get sendFilterFailed;
+
+  /// No description provided for @sendFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get sendFilterAll;
+
+  /// No description provided for @sendInvitationsQueuedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لم يتم جدولة أي دعوة} =1{تمت جدولة دعوة واحدة} =2{تمت جدولة دعوتين} few{تمت جدولة {count} دعوات} many{تمت جدولة {count} دعوة} other{تمت جدولة {count} دعوة}}'**
+  String sendInvitationsQueuedSuccess(int count);
+
+  /// No description provided for @whatsappSandboxNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التجربة (Placeholder) مفعل — تتم محاكاة الإرسال بأمان حتى ربط WAAPI أو WhatsApp Cloud API.'**
+  String get whatsappSandboxNotice;
+
+  /// No description provided for @waStatusNotSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُرسل'**
+  String get waStatusNotSent;
+
+  /// No description provided for @waStatusQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الإرسال'**
+  String get waStatusQueued;
+
+  /// No description provided for @waStatusSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإرسال'**
+  String get waStatusSent;
+
+  /// No description provided for @waStatusDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التوصيل'**
+  String get waStatusDelivered;
+
+  /// No description provided for @waStatusFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل الإرسال'**
+  String get waStatusFailed;
+
+  /// No description provided for @resendInvitationBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الدعوة'**
+  String get resendInvitationBtn;
+
+  /// No description provided for @sandboxTestingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاكاة رد واتساب (للتجربة)'**
+  String get sandboxTestingTitle;
+
+  /// No description provided for @simulateAcceptBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاكاة القبول'**
+  String get simulateAcceptBtn;
+
+  /// No description provided for @simulateDeclineBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاكاة الاعتذار'**
+  String get simulateDeclineBtn;
+
+  /// No description provided for @simulateDeliveredBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاكاة التوصيل'**
+  String get simulateDeliveredBtn;
+
+  /// No description provided for @whatsappDeliveryStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة إرسال الدعوات'**
+  String get whatsappDeliveryStatsTitle;
+
+  /// No description provided for @personalInvitesDispatchReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'صمم بطاقة الدعوة وجدول الإرسال عبر واتساب (جاهز للربط مع WAAPI)'**
+  String get personalInvitesDispatchReady;
+
+  /// No description provided for @tabInvitations.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوات'**
+  String get tabInvitations;
+
+  /// No description provided for @waStatusRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقروءة'**
+  String get waStatusRead;
+
+  /// No description provided for @rsvpAcceptedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get rsvpAcceptedLabel;
+
+  /// No description provided for @rsvpDeclinedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتذر'**
+  String get rsvpDeclinedLabel;
+
+  /// No description provided for @rsvpNoReplyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الرد'**
+  String get rsvpNoReplyLabel;
+
+  /// No description provided for @sendFilterNoReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الرد'**
+  String get sendFilterNoReply;
+
+  /// No description provided for @sendFilterSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحددون ({count})'**
+  String sendFilterSelected(int count);
+
+  /// No description provided for @readinessChecklistTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزية الإرسال'**
+  String get readinessChecklistTitle;
+
+  /// No description provided for @estimatedCompletionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت المتوقع: ~{duration}'**
+  String estimatedCompletionLabel(String duration);
+
+  /// No description provided for @sampleGuestCardPreviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة بطاقة الدعوة (عينة)'**
+  String get sampleGuestCardPreviewTitle;
+
+  /// No description provided for @sendConsentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أؤكد أن الضيوف وافقوا على استلام دعوات واتساب لهذه الفعالية.'**
+  String get sendConsentLabel;
+
+  /// No description provided for @sendConsentRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تأكيد موافقة الضيوف قبل الإرسال أو الجدولة.'**
+  String get sendConsentRequiredError;
+
+  /// No description provided for @sendNowBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الآن'**
+  String get sendNowBtn;
+
+  /// No description provided for @scheduleSendBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدولة'**
+  String get scheduleSendBtn;
+
+  /// No description provided for @saveDraftCampaignBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ لوقت لاحق'**
+  String get saveDraftCampaignBtn;
+
+  /// No description provided for @campaignScheduledSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت جدولة الحملة بنجاح'**
+  String get campaignScheduledSuccess;
+
+  /// No description provided for @campaignDraftSavedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الحملة كمسودة'**
+  String get campaignDraftSavedSuccess;
+
+  /// No description provided for @openSendInvitationsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح مركز الدعوات'**
+  String get openSendInvitationsBtn;
+
+  /// No description provided for @activeCampaignLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحملة'**
+  String get activeCampaignLabel;
+
+  /// No description provided for @campaignStatusSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال'**
+  String get campaignStatusSending;
+
+  /// No description provided for @campaignStatusPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقفة مؤقتاً'**
+  String get campaignStatusPaused;
+
+  /// No description provided for @campaignStatusScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدولة'**
+  String get campaignStatusScheduled;
+
+  /// No description provided for @campaignStatusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get campaignStatusDraft;
+
+  /// No description provided for @campaignStatusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get campaignStatusCompleted;
+
+  /// No description provided for @campaignStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get campaignStatusCancelled;
+
+  /// No description provided for @campaignStatusFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشلت'**
+  String get campaignStatusFailed;
+
+  /// No description provided for @pauseCampaignBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get pauseCampaignBtn;
+
+  /// No description provided for @resumeCampaignBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get resumeCampaignBtn;
+
+  /// No description provided for @cancelCampaignBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancelCampaignBtn;
+
+  /// No description provided for @cancelCampaignConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إلغاء الدعوات المعلقة في قائمة الانتظار وإعادتها إلى لم تُرسل.'**
+  String get cancelCampaignConfirmBody;
+
+  /// No description provided for @retryFailedBulkBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الفاشلة ({count})'**
+  String retryFailedBulkBtn(int count);
+
+  /// No description provided for @resendNoReplyBulkBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير من لم يرد ({count})'**
+  String resendNoReplyBulkBtn(int count);
+
+  /// No description provided for @shareManuallyBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة يدوية'**
+  String get shareManuallyBtn;
+
+  /// No description provided for @viewGuestCardBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض البطاقة'**
+  String get viewGuestCardBtn;
+
+  /// No description provided for @guestCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة {name}'**
+  String guestCardTitle(String name);
+
+  /// No description provided for @invitationsCenterEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد ضيوف مطابقون لهذا التصنيف.'**
+  String get invitationsCenterEmpty;
+
+  /// No description provided for @launchCampaignBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز وإرسال'**
+  String get launchCampaignBtn;
+
+  /// No description provided for @declinedGuestAlertTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيف اعتذر عن الحضور'**
+  String get declinedGuestAlertTitle;
+
+  /// No description provided for @declinedGuestAlertBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبق أن اعتذر {name} عن هذه الدعوة. هل تؤكد دخوله؟'**
+  String declinedGuestAlertBody(String name);
+
+  /// No description provided for @confirmDeclinedEntryBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدخول'**
+  String get confirmDeclinedEntryBtn;
+
+  /// No description provided for @tableBadgeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طاولة {table}'**
+  String tableBadgeLabel(String table);
+
+  /// No description provided for @statSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُرسلة'**
+  String get statSent;
+
+  /// No description provided for @checklistAddGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الضيوف'**
+  String get checklistAddGuests;
+
+  /// No description provided for @checklistAssignSeating.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع الطاولات'**
+  String get checklistAssignSeating;
+
+  /// No description provided for @checklistSendInvites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوات'**
+  String get checklistSendInvites;
+
+  /// No description provided for @deliveryTimelineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل توصيل واتساب'**
+  String get deliveryTimelineTitle;
+
+  /// No description provided for @deliveredAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التوصيل'**
+  String get deliveredAtLabel;
+
+  /// No description provided for @readAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت القراءة'**
+  String get readAtLabel;
+
+  /// No description provided for @failedAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل الإرسال'**
+  String get failedAtLabel;
+
+  /// No description provided for @rsvpSourceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر الرد'**
+  String get rsvpSourceLabel;
+
+  /// No description provided for @rsvpSourceWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get rsvpSourceWhatsapp;
+
+  /// No description provided for @rsvpSourceManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدوي'**
+  String get rsvpSourceManual;
+
+  /// No description provided for @rsvpSourcePublicLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط الدعوة'**
+  String get rsvpSourcePublicLink;
+
+  /// No description provided for @doNotMessageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف رسائل واتساب'**
+  String get doNotMessageLabel;
+
+  /// No description provided for @doNotMessageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبعاد هذا الضيف من جميع الدعوات والتذكيرات عبر واتساب'**
+  String get doNotMessageSubtitle;
+
+  /// No description provided for @optedOutBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف'**
+  String get optedOutBadge;
+
+  /// No description provided for @campaignKindInitial.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة أولى'**
+  String get campaignKindInitial;
+
+  /// No description provided for @campaignKindNoReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير عدم الرد'**
+  String get campaignKindNoReply;
+
+  /// No description provided for @campaignKindDayBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير قبل الموعد'**
+  String get campaignKindDayBefore;
+
+  /// No description provided for @quietHoursNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'خارج وقت الإرسال ({window}). سيتم جدولة الإرسال لصباح اليوم التالي تلقائياً.'**
+  String quietHoursNotice(String window);
+
+  /// No description provided for @dailyCapNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصة اليومية: متبقي {remaining} من {cap} اليوم. يتم تأجيل الزيادة تلقائياً للغد.'**
+  String dailyCapNotice(int remaining, int cap);
+
+  /// No description provided for @optedOutExcludedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استبعاد {count} ضيف متوقف عن الاستلام تلقائياً.'**
+  String optedOutExcludedNote(int count);
+
+  /// No description provided for @estimatedCostLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكلفة التقديرية للإرسال: {cost}'**
+  String estimatedCostLabel(String cost);
 }
 
 class _AppLocalizationsDelegate

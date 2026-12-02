@@ -9,6 +9,10 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/layout/shell_insets.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
+import '../../../../core/network/connectivity/connectivity_monitor.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/countdown_formatter.dart';
 import '../../../../routing/app_router.dart';
 import '../../../../core/widgets/always_right_fab_location.dart';
@@ -23,6 +27,8 @@ import '../../data/models/dashboard_model.dart';
 import '../../data/models/event_summary_model.dart';
 import '../../data/services/check_in_sync_service.dart';
 import '../../../events/presentation/screens/event_details_screen.dart';
+import '../../../invitations/presentation/screens/invitation_designer_screen.dart';
+import '../../../invitations/presentation/widgets/send_invitations_sheet.dart';
 import '../dialogs/create_venue_dialog.dart';
 import '../dialogs/event_selector_dialog.dart';
 import '../dialogs/event_summary_dialog.dart';
@@ -47,21 +53,18 @@ class DashboardView extends StatefulWidget {
 class _DashboardViewState extends State<DashboardView>
     with WidgetsBindingObserver {
   static const int _realItemCount = 2;
-  static const int _virtualItemCount = 10000;
-  static const int _initialPage =
-      (_virtualItemCount ~/ 2) - ((_virtualItemCount ~/ 2) % _realItemCount);
 
   late final PageController _statusPageController;
   late final ValueNotifier<int> _statusPageIndexNotifier;
   Timer? _statusAutoScrollTimer;
-  int _currentVirtualPage = _initialPage;
+  int _currentStatusPage = 0;
   bool _isUserInteractingWithStatus = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _statusPageController = PageController(initialPage: _initialPage);
+    _statusPageController = PageController(initialPage: 0);
     _statusPageIndexNotifier = ValueNotifier<int>(0);
     _startStatusAutoScrollTimer();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -95,7 +98,7 @@ class _DashboardViewState extends State<DashboardView>
           !_statusPageController.hasClients) {
         return;
       }
-      final nextPage = _currentVirtualPage + 1;
+      final nextPage = (_currentStatusPage + 1) % _realItemCount;
       _statusPageController.animateToPage(
         nextPage,
         duration: const Duration(milliseconds: 600),
@@ -419,6 +422,25 @@ class _DashboardViewState extends State<DashboardView>
                       textSecondary,
                       isDark,
                     ),
+                    if (selectedEvent != null &&
+                        selectedEvent.isEventPassMode &&
+                        dashProvider.selectedEventPasses.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _buildPerPassBreakdownCard(
+                        context,
+                        selectedEvent,
+                        dashProvider.selectedEventPasses,
+                        dashProvider.selectedEventHosts,
+                      ),
+                    ] else if (selectedEvent != null &&
+                        !selectedEvent.isEventPassMode &&
+                        authProvider.isOwner) ...[
+                      const SizedBox(height: 12),
+                      _buildOptionalPersonalInvitesDesignCard(
+                        context,
+                        selectedEvent,
+                      ),
+                    ],
                     const SizedBox(height: 20),
 
                     // 3. Quick Actions
@@ -817,20 +839,31 @@ class _DashboardViewState extends State<DashboardView>
                 ),
                 const SizedBox(width: 8),
 
-                // Guests Count
+                // Guests / Pass Headcount Count
                 Icon(
-                  Icons.people_outline_rounded,
+                  event.isEventPassMode
+                      ? Icons.qr_code_2_rounded
+                      : Icons.people_outline_rounded,
                   size: 14,
                   color: textSecondary,
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  '${event.confirmedPeople}/${event.totalInvitedPeople}',
-                  style: TextStyle(
-                    color: textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Builder(
+                  builder: (context) {
+                    final dashProv = context.read<DashboardProvider>();
+                    final stats = dashProv.selectedEventPassStats;
+                    final text = event.isEventPassMode
+                        ? '${stats.totalEntered}/${stats.totalQuota ?? '∞'}'
+                        : '${event.confirmedPeople}/${event.totalInvitedPeople}';
+                    return Text(
+                      text,
+                      style: TextStyle(
+                        color: textSecondary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -881,14 +914,13 @@ class _DashboardViewState extends State<DashboardView>
               height: 250,
               child: PageView.builder(
                 controller: _statusPageController,
-                itemCount: _virtualItemCount,
-                onPageChanged: (virtualIdx) {
-                  _currentVirtualPage = virtualIdx;
-                  _statusPageIndexNotifier.value = virtualIdx % _realItemCount;
+                itemCount: _realItemCount,
+                onPageChanged: (index) {
+                  _currentStatusPage = index;
+                  _statusPageIndexNotifier.value = index;
                 },
                 itemBuilder: (context, index) {
-                  final realIdx = index % _realItemCount;
-                  if (realIdx == 0) {
+                  if (index == 0) {
                     return _buildTwoColumnGrid(
                       context,
                       selectedEvent,
@@ -921,18 +953,30 @@ class _DashboardViewState extends State<DashboardView>
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(_realItemCount, (index) {
                 final isActive = activeIndex == index;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  height: 6,
-                  width: isActive ? 18 : 6,
-                  decoration: BoxDecoration(
-                    color: isActive
-                        ? const Color(0xFF8B6BF7)
-                        : (isDark
-                              ? const Color(0xFF3E4042)
-                              : const Color(0xFFCED0D4)),
-                    borderRadius: BorderRadius.circular(3),
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (_statusPageController.hasClients) {
+                      _statusPageController.animateToPage(
+                        index,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeInOutCubic,
+                      );
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    height: 6,
+                    width: isActive ? 18 : 6,
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? const Color(0xFF8B6BF7)
+                          : (isDark
+                                ? const Color(0xFF3E4042)
+                                : const Color(0xFFCED0D4)),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
                   ),
                 );
               }),
@@ -1058,73 +1102,105 @@ class _DashboardViewState extends State<DashboardView>
               ),
             ),
 
-            // Tile 2: Attendance & RSVP Progress
+            // Tile 2: Attendance & RSVP Progress (or Live Pass Headcount)
             SizedBox(
               width: itemWidth,
-              child: InkWell(
-                onTap: () {
-                  if (event != null) {
-                    EventSummaryDialog.show(
-                      context,
-                      event: event,
-                      counts: counts,
-                      percentages: percentages,
-                    );
-                  } else {
-                    AppToast.info(context, l10n.noEventsTitle);
-                  }
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: ElevatedFieldCard(
-                  backgroundColor: cardBg,
-                  borderRadius: 16,
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Builder(
+                builder: (context) {
+                  final passStats = context.read<DashboardProvider>().selectedEventPassStats;
+                  final isPassMode = event != null && event.isEventPassMode;
+                  final passPct = isPassMode &&
+                          passStats.totalQuota != null &&
+                          passStats.totalQuota! > 0
+                      ? ((passStats.totalEntered / passStats.totalQuota!) * 100)
+                          .clamp(0.0, 100.0)
+                      : 0.0;
+                  final displayPct =
+                      isPassMode ? passPct : percentages.checkedInPct;
+                  final displayCount = isPassMode
+                      ? '${passStats.totalEntered} / ${passStats.totalQuota ?? '∞'}'
+                      : '${counts.checkedIn} / ${counts.totalInvited}';
+                  final gs = event?.guestSummary;
+                  final subtitleText = isPassMode
+                      ? '${l10n.last15MinRateLabel}: ${passStats.last15MinEntered}'
+                      : (event != null
+                            ? '${l10n.statSent}: ${gs?.sent ?? 0} · ${l10n.rsvpAcceptedLabel}: ${gs?.confirmed ?? counts.confirmed} · ${l10n.rsvpDeclinedLabel}: ${gs?.declined ?? counts.declined} · ${l10n.rsvpNoReplyLabel}: ${gs?.pending ?? counts.awaiting}'
+                            : l10n.arrivedBreakdown);
+
+                  return InkWell(
+                    onTap: () {
+                      if (event != null && event.isEventPassMode) {
+                        EventDetailsScreen.push(
+                          context,
+                          eventId: event.id,
+                          initialEvent: event,
+                          initialTabIndex: 1,
+                        );
+                      } else if (event != null) {
+                        EventSummaryDialog.show(
+                          context,
+                          event: event,
+                          counts: counts,
+                          percentages: percentages,
+                        );
+                      } else {
+                        AppToast.info(context, l10n.noEventsTitle);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: ElevatedFieldCard(
+                      backgroundColor: cardBg,
+                      borderRadius: 16,
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.people_alt_rounded,
-                            color: const Color(0xFF00B894),
-                            size: 20,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Icon(
+                                isPassMode
+                                    ? Icons.qr_code_2_rounded
+                                    : Icons.people_alt_rounded,
+                                color: const Color(0xFF00B894),
+                                size: 20,
+                              ),
+                              Text(
+                                '${displayPct.toInt()}%',
+                                style: const TextStyle(
+                                  color: Color(0xFF00B894),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: 10),
                           Text(
-                            '${percentages.checkedInPct.toInt()}%',
-                            style: const TextStyle(
-                              color: Color(0xFF00B894),
-                              fontSize: 12,
+                            displayCount,
+                            style: TextStyle(
+                              color: textPrimary,
+                              fontSize: 15,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          AppProgressBar(
+                            totalSteps: 10,
+                            currentStep: ((displayPct / 10).clamp(0, 10)).toInt(),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            subtitleText,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: textSecondary, fontSize: 11),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        '${counts.checkedIn} / ${counts.totalInvited}',
-                        style: TextStyle(
-                          color: textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      AppProgressBar(
-                        totalSteps: 10,
-                        currentStep: ((percentages.checkedInPct / 10).clamp(
-                          0,
-                          10,
-                        )).toInt(),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.arrivedBreakdown,
-                        style: TextStyle(color: textSecondary, fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
             ),
 
@@ -1456,6 +1532,19 @@ class _DashboardViewState extends State<DashboardView>
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: _buildActionChip(
                       context: context,
+                      icon: Icons.palette_outlined,
+                      label: l10n.invitationQuickAction,
+                      isDark: isDark,
+                      onTap: () => _openInvitationDesigner(context, event),
+                    ),
+                  ),
+                ),
+                RoleGate(
+                  requireOwner: true,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: _buildActionChip(
+                      context: context,
                       icon: Icons.info_outline_rounded,
                       label: l10n.venueInfo,
                       isDark: isDark,
@@ -1577,6 +1666,7 @@ class _DashboardViewState extends State<DashboardView>
 
     if (!isOwner) return null;
 
+    final int totalStepsCount;
     final int currentStep;
     final String stepTitle;
     final String stepDesc;
@@ -1585,6 +1675,7 @@ class _DashboardViewState extends State<DashboardView>
     final VoidCallback stepAction;
 
     if (event == null) {
+      totalStepsCount = 4;
       currentStep = 2;
       stepTitle = l10n.step2CreateFirstEvent;
       stepDesc = l10n.step2CreateFirstEventDesc;
@@ -1592,8 +1683,9 @@ class _DashboardViewState extends State<DashboardView>
       stepIcon = Icons.add_rounded;
       stepAction = () => context.pushNewEvent();
     } else if (event.isDraft) {
-      currentStep = event.wizardStep;
-      stepTitle = 'Draft Event · Step ${event.wizardStep} of 5';
+      totalStepsCount = event.isEventPassMode ? 4 : 5;
+      currentStep = event.wizardStep.clamp(1, totalStepsCount);
+      stepTitle = 'Draft Event · Step $currentStep of $totalStepsCount';
       stepDesc = 'Continue setting up "${event.title}".';
       stepActionLabel = 'Continue Setup';
       stepIcon = Icons.edit_calendar_rounded;
@@ -1604,27 +1696,89 @@ class _DashboardViewState extends State<DashboardView>
           context.pushEventSetup(event.id);
         }
       };
-    } else if (totalGuests == 0) {
-      currentStep = 3;
-      stepTitle = l10n.setupAddGuestsTitle;
-      stepDesc = l10n.setupAddGuestsDesc;
-      stepActionLabel = l10n.addGuestsBtn;
-      stepIcon = Icons.group_add_rounded;
-      stepAction = () => context.read<NavigationProvider>().setIndex(2);
-    } else if (confirmedGuests == 0) {
-      currentStep = 4;
-      stepTitle = l10n.setupReadyToInviteTitle;
-      stepDesc = l10n.setupReadyToInviteDesc(totalGuests);
-      stepActionLabel = l10n.sendInvitesBtn;
-      stepIcon = Icons.send_rounded;
-      stepAction = () => EventDetailsScreen.push(
-        context,
-        eventId: event.id,
-        initialEvent: event,
-      );
+    } else if (event.isEventPassMode) {
+      totalStepsCount = 4;
+      final dashProv = context.read<DashboardProvider>();
+      final hasHost = dashProv.selectedEventHosts.isNotEmpty;
+      final hasDesign = event.invitationConfig.isNotEmpty;
+      final hasSent =
+          dashProv.selectedEventPasses.any((p) => p.pass.cardSentAt != null);
+
+      if (!hasHost) {
+        currentStep = 2;
+        stepTitle = l10n.checklistAddHost;
+        stepDesc = l10n.hostsSectionTitle;
+        stepActionLabel = l10n.addHostBtn;
+        stepIcon = Icons.person_add_outlined;
+        stepAction = () => EventDetailsScreen.push(
+              context,
+              eventId: event.id,
+              initialEvent: event,
+              initialTabIndex: 1,
+            );
+      } else if (!hasDesign) {
+        currentStep = 3;
+        stepTitle = l10n.checklistDesignInvitation;
+        stepDesc = l10n.designInvitationCardUnconfigured;
+        stepActionLabel = l10n.invitationQuickAction;
+        stepIcon = Icons.palette_outlined;
+        stepAction = () => _openInvitationDesigner(context, event);
+      } else if (!hasSent) {
+        currentStep = 4;
+        stepTitle = l10n.checklistSendCard;
+        stepDesc = l10n.designInvitationCardTitle;
+        stepActionLabel = l10n.sendCardToHostBtn;
+        stepIcon = Icons.share_rounded;
+        stepAction = () => EventDetailsScreen.push(
+              context,
+              eventId: event.id,
+              initialEvent: event,
+              initialTabIndex: 1,
+            );
+      } else {
+        return null;
+      }
     } else {
-      // Step 5: Setup complete!
-      return null;
+      final hasDesign = event.invitationConfig.isNotEmpty;
+      final hasSent = event.guestSummary.sent > 0 || confirmedGuests > 0;
+      totalStepsCount = 5;
+      if (totalGuests == 0) {
+        currentStep = 2;
+        stepTitle = l10n.checklistAddGuests;
+        stepDesc =
+            '${l10n.checklistAddGuests} → ${l10n.checklistAssignSeating} → ${l10n.checklistDesignInvitation} → ${l10n.checklistSendInvites}';
+        stepActionLabel = l10n.addGuestsBtn;
+        stepIcon = Icons.group_add_rounded;
+        stepAction = () => EventDetailsScreen.push(
+          context,
+          eventId: event.id,
+          initialEvent: event,
+          initialTabIndex: 2,
+        );
+      } else if (!hasDesign) {
+        currentStep = 4;
+        stepTitle = l10n.checklistDesignInvitation;
+        stepDesc =
+            '${l10n.checklistAddGuests} ✓ · ${l10n.checklistAssignSeating} → ${l10n.checklistDesignInvitation} → ${l10n.checklistSendInvites}';
+        stepActionLabel = l10n.invitationQuickAction;
+        stepIcon = Icons.palette_outlined;
+        stepAction = () => _openInvitationDesigner(context, event);
+      } else if (!hasSent) {
+        currentStep = 5;
+        stepTitle = l10n.checklistSendInvites;
+        stepDesc = l10n.setupReadyToInviteDesc(totalGuests);
+        stepActionLabel = l10n.sendInvitesBtn;
+        stepIcon = Icons.send_rounded;
+        stepAction = () => EventDetailsScreen.push(
+          context,
+          eventId: event.id,
+          initialEvent: event,
+          initialTabIndex: 4,
+        );
+      } else {
+        // Setup complete!
+        return null;
+      }
     }
 
     final cardBg = isDark ? const Color(0xFF242526) : Colors.white;
@@ -1657,7 +1811,7 @@ class _DashboardViewState extends State<DashboardView>
       ),
       child: Row(
         children: [
-          // Circular Progress Indicator e.g. "2/5"
+          // Circular Progress Indicator e.g. "2/4"
           Stack(
             alignment: Alignment.center,
             children: [
@@ -1665,7 +1819,7 @@ class _DashboardViewState extends State<DashboardView>
                 width: 36,
                 height: 36,
                 child: CircularProgressIndicator(
-                  value: currentStep / 5,
+                  value: currentStep / totalStepsCount,
                   strokeWidth: 3.2,
                   backgroundColor: const Color(
                     0xFF8B6BF7,
@@ -1674,7 +1828,7 @@ class _DashboardViewState extends State<DashboardView>
                 ),
               ),
               Text(
-                '$currentStep/5',
+                '$currentStep/$totalStepsCount',
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
@@ -1717,6 +1871,221 @@ class _DashboardViewState extends State<DashboardView>
             height: 34,
             borderRadius: 10,
             onPressed: stepAction,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openInvitationDesigner(
+    BuildContext context,
+    EventSummaryModel event,
+  ) async {
+    final monitor = context.read<ConnectivityMonitor?>();
+    if (monitor != null) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.designInvitation,
+        monitorOverride: monitor,
+      );
+      if (!allowed || !context.mounted) return;
+    }
+    if (!context.mounted) return;
+    context.push(
+      '/events/${event.id}/invitation',
+      extra: InvitationDesignerArgs(
+        eventId: event.id,
+        initialConfig: event.invitationConfig,
+        eventTitle: event.title,
+        eventDate: event.date,
+        venueName: event.effectiveVenueName,
+        venueAddress: event.effectiveVenueAddress,
+      ),
+    );
+  }
+
+  Widget _buildPerPassBreakdownCard(
+    BuildContext context,
+    EventSummaryModel event,
+    List<EventPassWithLiveCount> passes,
+    List<LocalEventHost> hosts,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final hostById = <int, LocalEventHost>{for (final h in hosts) h.id: h};
+
+    return ElevatedFieldCard(
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.qr_code_2_rounded, color: colors.accent, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.perPassBreakdownTitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => EventDetailsScreen.push(
+                  context,
+                  eventId: event.id,
+                  initialEvent: event,
+                  initialTabIndex: 1,
+                ),
+                child: Text(l10n.openPassTabBtn),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...passes.map((item) {
+            final pass = item.pass;
+            final host = pass.hostId != null ? hostById[pass.hostId!] : null;
+            final label = pass.label.isNotEmpty
+                ? pass.label
+                : (host?.name ?? l10n.tabPass);
+            final quota = pass.quota;
+            final entered = item.liveEnteredCount;
+            final overQuota = quota != null && entered > quota;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        quota != null ? '$entered / $quota' : '$entered / ∞',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: overQuota ? colors.danger : colors.accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (quota != null && quota > 0) ...[
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: (entered / quota).clamp(0.0, 1.0),
+                        minHeight: 5,
+                        backgroundColor: colors.border.withValues(alpha: 0.4),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          overQuota ? colors.danger : colors.success,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptionalPersonalInvitesDesignCard(
+    BuildContext context,
+    EventSummaryModel event,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+
+    return ElevatedFieldCard(
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: colors.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.palette_outlined,
+                  color: colors.accent,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.designInvitationCardTitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.personalInvitesDispatchReady,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              AppButton(
+                label: l10n.invitationQuickAction,
+                isFullWidth: false,
+                height: 36,
+                borderRadius: 10,
+                onPressed: () => _openInvitationDesigner(context, event),
+              ),
+              AppButton(
+                label: l10n.sendInvitationsBtn,
+                icon: Icons.send_rounded,
+                isFullWidth: false,
+                height: 36,
+                borderRadius: 10,
+                onPressed: () =>
+                    SendInvitationsSheet.show(context, eventId: event.id),
+              ),
+            ],
           ),
         ],
       ),

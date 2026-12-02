@@ -53,6 +53,10 @@ class EventsTable extends Table {
   TextColumn get venueAddress => text().withDefault(const Constant(''))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   TextColumn get status => text().withDefault(const Constant('upcoming'))();
+  TextColumn get accessMode =>
+      text().withDefault(const Constant('personal_invites'))();
+  TextColumn get invitationConfigJson =>
+      text().withDefault(const Constant('{}'))();
 
   // Denormalized guest summary counts for zero-request instant UI rendering
   IntColumn get totalGuests => integer().withDefault(const Constant(0))();
@@ -98,6 +102,7 @@ class DirectoryGuestsTable extends Table {
   TextColumn get phone => text().withDefault(const Constant(''))();
   IntColumn get defaultCompanions => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().withDefault(const Constant(''))();
+  BoolColumn get doNotMessage => boolean().withDefault(const Constant(false))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   TextColumn get groupIds => text().withDefault(
     const Constant('[]'),
@@ -163,6 +168,13 @@ class EventGuestsTable extends Table {
   DateTimeColumn get rsvpRespondedAt => dateTime().nullable()();
   TextColumn get whatsappStatus =>
       text().withDefault(const Constant('not_sent'))();
+  TextColumn get whatsappError => text().withDefault(const Constant(''))();
+  DateTimeColumn get whatsappSentAt => dateTime().nullable()();
+  DateTimeColumn get whatsappDeliveredAt => dateTime().nullable()();
+  DateTimeColumn get whatsappReadAt => dateTime().nullable()();
+  DateTimeColumn get whatsappFailedAt => dateTime().nullable()();
+  TextColumn get rsvpSource => text().withDefault(const Constant('manual'))();
+  BoolColumn get doNotMessage => boolean().withDefault(const Constant(false))();
   IntColumn get tableId => integer().nullable()();
   TextColumn get tableNumber => text().nullable()();
   BoolColumn get isCheckedIn => boolean().withDefault(const Constant(false))();
@@ -289,8 +301,11 @@ class CheckInLogsTable extends Table {
   String? get tableName => 'checkin_logs';
 
   IntColumn get id => integer()();
-  IntColumn get guestId => integer()();
+  IntColumn get guestId => integer().nullable()();
   TextColumn get guestName => text().withDefault(const Constant(''))();
+  IntColumn get passId => integer().nullable()();
+  IntColumn get partySize => integer().withDefault(const Constant(1))();
+  TextColumn get source => text().withDefault(const Constant('scan'))();
   IntColumn get staffId => integer().nullable()();
   TextColumn get staffName => text().withDefault(const Constant(''))();
   IntColumn get companionsCount => integer().withDefault(const Constant(0))();
@@ -298,6 +313,47 @@ class CheckInLogsTable extends Table {
   DateTimeColumn get scannedAt => dateTime().nullable()();
   TextColumn get gateName => text().withDefault(const Constant(''))();
   DateTimeColumn get timestamp => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalEventHost')
+class EventHostsTable extends Table {
+  @override
+  String? get tableName => 'event_hosts';
+
+  IntColumn get id => integer()();
+  IntColumn get eventId => integer()();
+  TextColumn get name => text()();
+  TextColumn get phone => text().withDefault(const Constant(''))();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LocalEventPass')
+class EventPassesTable extends Table {
+  @override
+  String? get tableName => 'event_passes';
+
+  IntColumn get id => integer()();
+  IntColumn get eventId => integer()();
+  IntColumn get hostId => integer().nullable()();
+  TextColumn get token => text()();
+  TextColumn get previousToken => text().nullable()();
+  TextColumn get label => text().withDefault(const Constant(''))();
+  IntColumn get quota => integer().nullable()();
+  DateTimeColumn get validFrom => dateTime().nullable()();
+  DateTimeColumn get validUntil => dateTime().nullable()();
+  DateTimeColumn get revokedAt => dateTime().nullable()();
+  IntColumn get enteredCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get cardSentAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -312,6 +368,21 @@ class PendingScans extends Table {
   TextColumn get syncStatus => text().withDefault(
     const Constant('pending'),
   )(); // pending, synced, duplicate, failed
+  TextColumn get errorMessage => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {idempotencyKey};
+}
+
+class PendingPassEntries extends Table {
+  TextColumn get idempotencyKey => text()();
+  IntColumn get eventId => integer()();
+  TextColumn get passToken => text()();
+  IntColumn get partySize => integer().withDefault(const Constant(1))();
+  TextColumn get source => text().withDefault(const Constant('scan'))();
+  DateTimeColumn get scannedAt => dateTime()();
+  TextColumn get gateName => text().withDefault(const Constant(''))();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
   TextColumn get errorMessage => text().nullable()();
 
   @override
@@ -458,8 +529,11 @@ class EventStaffWithDetails {
     StaffShiftsTable,
     StaffTable,
     MyEventAssignmentsTable,
+    EventHostsTable,
+    EventPassesTable,
     CheckInLogsTable,
     PendingScans,
+    PendingPassEntries,
     SyncMetadataTable,
     OutboxMutationsTable,
     LoadedRangesTable,
@@ -471,7 +545,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 13;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'guestflow_events_db');
@@ -489,6 +563,15 @@ class AppDatabase extends _$AppDatabase {
       );
       await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_checkin_logs_guest ON checkin_logs (guest_id);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_checkin_logs_pass ON checkin_logs (pass_id);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_event_passes_token ON event_passes (token);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_event_passes_event ON event_passes (event_id);',
       );
     },
     onUpgrade: (m, from, to) async {
@@ -543,6 +626,88 @@ class AppDatabase extends _$AppDatabase {
         if (from < 9) {
           await customStatement(
             'ALTER TABLE my_event_assignments ADD COLUMN accepted_at INTEGER;',
+          );
+        }
+        if (from < 10) {
+          await customStatement(
+            "ALTER TABLE events ADD COLUMN access_mode TEXT NOT NULL DEFAULT 'personal_invites';",
+          );
+          await customStatement('''
+            CREATE TABLE IF NOT EXISTS checkin_logs_v10 (
+              id INTEGER NOT NULL PRIMARY KEY,
+              guest_id INTEGER NULL,
+              guest_name TEXT NOT NULL DEFAULT '',
+              pass_id INTEGER NULL,
+              party_size INTEGER NOT NULL DEFAULT 1,
+              source TEXT NOT NULL DEFAULT 'scan',
+              staff_id INTEGER NULL,
+              staff_name TEXT NOT NULL DEFAULT '',
+              companions_count INTEGER NOT NULL DEFAULT 0,
+              idempotency_key TEXT NOT NULL DEFAULT '',
+              scanned_at INTEGER NULL,
+              gate_name TEXT NOT NULL DEFAULT '',
+              timestamp INTEGER NOT NULL
+            );
+          ''');
+          await customStatement('''
+            INSERT INTO checkin_logs_v10 (
+              id, guest_id, guest_name, staff_id, staff_name,
+              companions_count, idempotency_key, scanned_at, gate_name, timestamp
+            )
+            SELECT
+              id, guest_id, guest_name, staff_id, staff_name,
+              companions_count, idempotency_key, scanned_at, gate_name, timestamp
+            FROM checkin_logs;
+          ''');
+          await customStatement('DROP TABLE checkin_logs;');
+          await customStatement('ALTER TABLE checkin_logs_v10 RENAME TO checkin_logs;');
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_checkin_logs_guest ON checkin_logs (guest_id);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_checkin_logs_pass ON checkin_logs (pass_id);',
+          );
+          await m.createTable(eventHostsTable);
+          await m.createTable(eventPassesTable);
+          await m.createTable(pendingPassEntries);
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_event_passes_token ON event_passes (token);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_event_passes_event ON event_passes (event_id);',
+          );
+        }
+        if (from < 11) {
+          await customStatement(
+            "ALTER TABLE events ADD COLUMN invitation_config_json TEXT NOT NULL DEFAULT '{}';",
+          );
+        }
+        if (from < 12) {
+          await customStatement(
+            "ALTER TABLE event_guests ADD COLUMN whatsapp_error TEXT NOT NULL DEFAULT '';",
+          );
+          await customStatement(
+            'ALTER TABLE event_guests ADD COLUMN whatsapp_sent_at INTEGER;',
+          );
+          await customStatement(
+            'ALTER TABLE event_guests ADD COLUMN whatsapp_delivered_at INTEGER;',
+          );
+          await customStatement(
+            'ALTER TABLE event_guests ADD COLUMN whatsapp_read_at INTEGER;',
+          );
+          await customStatement(
+            'ALTER TABLE event_guests ADD COLUMN whatsapp_failed_at INTEGER;',
+          );
+          await customStatement(
+            "ALTER TABLE event_guests ADD COLUMN rsvp_source TEXT NOT NULL DEFAULT 'manual';",
+          );
+        }
+        if (from < 13) {
+          await customStatement(
+            'ALTER TABLE directory_guests ADD COLUMN do_not_message INTEGER NOT NULL DEFAULT 0;',
+          );
+          await customStatement(
+            'ALTER TABLE event_guests ADD COLUMN do_not_message INTEGER NOT NULL DEFAULT 0;',
           );
         }
       }
@@ -611,6 +776,12 @@ class AppDatabase extends _$AppDatabase {
           case 'event_staff':
             await (delete(myEventAssignmentsTable)..where((t) => t.id.isIn(ids))).go();
             break;
+          case 'event_hosts':
+            await (delete(eventHostsTable)..where((t) => t.id.isIn(ids))).go();
+            break;
+          case 'event_passes':
+            await (delete(eventPassesTable)..where((t) => t.id.isIn(ids))).go();
+            break;
           case 'checkin_logs':
             await (delete(checkInLogsTable)..where((t) => t.id.isIn(ids))).go();
             break;
@@ -677,6 +848,17 @@ class AppDatabase extends _$AppDatabase {
                 venueAddress: Value(m['venue_address']?.toString() ?? ''),
                 isActive: Value(_parseBool(m['is_active'], true)),
                 status: Value(m['status']?.toString() ?? 'upcoming'),
+                accessMode: Value(
+                  m['access_mode']?.toString() ?? 'personal_invites',
+                ),
+                invitationConfigJson: Value(
+                  m['invitation_config'] is Map
+                      ? jsonEncode(m['invitation_config'])
+                      : (m['invitation_config'] is String &&
+                                (m['invitation_config'] as String).isNotEmpty
+                            ? m['invitation_config'] as String
+                            : '{}'),
+                ),
                 totalGuests: Value(
                   _parseInt(
                     summary?['total_guests'] ??
@@ -771,6 +953,7 @@ class AppDatabase extends _$AppDatabase {
                 phone: Value(m['phone']?.toString() ?? ''),
                 defaultCompanions: Value(_parseInt(m['default_companions'], 0)),
                 notes: Value(m['notes']?.toString() ?? ''),
+                doNotMessage: Value(_parseBool(m['do_not_message'], false)),
                 isActive: Value(_parseBool(m['is_active'], true)),
                 groupIds: Value(groupIdsJson),
                 version: Value(_parseInt(m['version'], 1)),
@@ -859,6 +1042,25 @@ class AppDatabase extends _$AppDatabase {
                 whatsappStatus: Value(
                   m['whatsapp_status']?.toString() ?? 'not_sent',
                 ),
+                whatsappError: Value(
+                  m['whatsapp_error']?.toString() ?? '',
+                ),
+                whatsappSentAt: Value(
+                  _parseDateTime(m['whatsapp_sent_at']),
+                ),
+                whatsappDeliveredAt: Value(
+                  _parseDateTime(m['whatsapp_delivered_at']),
+                ),
+                whatsappReadAt: Value(
+                  _parseDateTime(m['whatsapp_read_at']),
+                ),
+                whatsappFailedAt: Value(
+                  _parseDateTime(m['whatsapp_failed_at']),
+                ),
+                rsvpSource: Value(
+                  m['rsvp_source']?.toString() ?? 'manual',
+                ),
+                doNotMessage: Value(_parseBool(m['do_not_message'], false)),
                 tableId: Value(parsedTableId),
                 tableNumber: Value(tableNum),
                 isCheckedIn: Value(_parseBool(m['is_checked_in'], false)),
@@ -1038,9 +1240,28 @@ class AppDatabase extends _$AppDatabase {
               final timestamp = _parseDateTime(m['timestamp']) ?? DateTime.now();
               return CheckInLogsTableCompanion(
                 id: Value(_parseInt(m['id'])),
-                guestId: Value(_parseInt(m['guest_id'] ?? (m['guest'] is Map ? m['guest']['id'] : m['guest']))),
+                guestId: Value(
+                  _parseNullableInt(
+                    m['guest_id'] ??
+                        (m['guest'] is Map ? m['guest']['id'] : m['guest']),
+                  ),
+                ),
                 guestName: Value(m['guest_name']?.toString() ?? ''),
-                staffId: Value(_parseNullableInt(m['staff_id'] ?? (m['staff'] is Map ? m['staff']['id'] : m['staff']))),
+                passId: Value(
+                  _parseNullableInt(
+                    m['pass_id'] ??
+                        (m['pass'] is Map ? m['pass']['id'] : m['pass']) ??
+                        m['event_pass'],
+                  ),
+                ),
+                partySize: Value(_parseInt(m['party_size'], 1)),
+                source: Value(m['source']?.toString() ?? 'scan'),
+                staffId: Value(
+                  _parseNullableInt(
+                    m['staff_id'] ??
+                        (m['staff'] is Map ? m['staff']['id'] : m['staff']),
+                  ),
+                ),
                 staffName: Value(m['staff_name']?.toString() ?? ''),
                 companionsCount: Value(_parseInt(m['companions_count'], 0)),
                 idempotencyKey: Value(m['idempotency_key']?.toString() ?? ''),
@@ -1051,6 +1272,49 @@ class AppDatabase extends _$AppDatabase {
             }).toList();
             await batch(
               (b) => b.insertAllOnConflictUpdate(checkInLogsTable, companions),
+            );
+            break;
+
+          case 'event_hosts':
+            final companions = rawList.map((item) {
+              final m = item as Map<String, dynamic>;
+              return EventHostsTableCompanion(
+                id: Value(_parseInt(m['id'])),
+                eventId: Value(_parseInt(m['event_id'] ?? m['event'])),
+                name: Value(m['name']?.toString() ?? ''),
+                phone: Value(m['phone']?.toString() ?? ''),
+                notes: Value(m['notes']?.toString() ?? ''),
+                version: Value(_parseInt(m['version'], 1)),
+                updatedAt: Value(_parseDateTime(m['updated_at'])),
+              );
+            }).toList();
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(eventHostsTable, companions),
+            );
+            break;
+
+          case 'event_passes':
+            final companions = rawList.map((item) {
+              final m = item as Map<String, dynamic>;
+              return EventPassesTableCompanion(
+                id: Value(_parseInt(m['id'])),
+                eventId: Value(_parseInt(m['event_id'] ?? m['event'])),
+                hostId: Value(_parseNullableInt(m['host_id'] ?? m['host'])),
+                token: Value(m['token']?.toString() ?? ''),
+                previousToken: Value(m['previous_token']?.toString()),
+                label: Value(m['label']?.toString() ?? ''),
+                quota: Value(_parseNullableInt(m['quota'])),
+                validFrom: Value(_parseDateTime(m['valid_from'])),
+                validUntil: Value(_parseDateTime(m['valid_until'])),
+                revokedAt: Value(_parseDateTime(m['revoked_at'])),
+                enteredCount: Value(_parseInt(m['entered_count'], 0)),
+                cardSentAt: Value(_parseDateTime(m['card_sent_at'])),
+                version: Value(_parseInt(m['version'], 1)),
+                updatedAt: Value(_parseDateTime(m['updated_at'])),
+              );
+            }).toList();
+            await batch(
+              (b) => b.insertAllOnConflictUpdate(eventPassesTable, companions),
             );
             break;
         }
@@ -1644,14 +1908,240 @@ class AppDatabase extends _$AppDatabase {
     )..where((t) => t.syncStatus.equals('pending'))).get();
   }
 
-  /// Watch count of pending scans for the FAB badge
+  /// Watch combined count of pending guest scans and pending pass entries for the FAB badge
   Stream<int> watchPendingScansCount() {
-    final countExpr = pendingScans.idempotencyKey.count();
-    final query = selectOnly(pendingScans)
-      ..addColumns([countExpr])
-      ..where(pendingScans.syncStatus.equals('pending'));
+    return customSelect(
+      "SELECT "
+      "(SELECT COUNT(*) FROM pending_scans WHERE sync_status = 'pending') + "
+      "(SELECT COUNT(*) FROM pending_pass_entries WHERE sync_status = 'pending') AS total",
+      readsFrom: {pendingScans, pendingPassEntries},
+    ).map((row) => row.read<int>('total')).watchSingle();
+  }
 
-    return query.map((row) => row.read(countExpr) ?? 0).watchSingle();
+  /// Insert or replace pending pass entry
+  Future<int> insertPendingPassEntry(PendingPassEntriesCompanion entry) {
+    return into(pendingPassEntries).insertOnConflictUpdate(entry);
+  }
+
+  /// Get pending pass entries awaiting sync
+  Future<List<PendingPassEntry>> getPendingPassEntries() {
+    return (select(pendingPassEntries)
+          ..where((t) => t.syncStatus.equals('pending'))
+          ..orderBy([(t) => OrderingTerm.asc(t.scannedAt)]))
+        .get();
+  }
+
+  /// Update pass entry sync result
+  Future<int> updatePassEntryStatus(
+    String idempotencyKey,
+    String status, {
+    String? error,
+  }) {
+    return (update(
+      pendingPassEntries,
+    )..where((t) => t.idempotencyKey.equals(idempotencyKey))).write(
+      PendingPassEntriesCompanion(
+        syncStatus: Value(status),
+        errorMessage: Value(error),
+      ),
+    );
+  }
+
+  // ---------- EVENT PASSES & HOSTS ----------
+
+  Future<LocalEventPass?> getPassByTokenOrPrevious(String token) async {
+    final direct = await (select(eventPassesTable)
+          ..where((t) => t.token.equals(token))
+          ..limit(1))
+        .getSingleOrNull();
+    if (direct != null) return direct;
+    return (select(eventPassesTable)
+          ..where((t) => t.previousToken.equals(token))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  Future<List<LocalEventPass>> getPassesForEvent(int eventId) {
+    return (select(eventPassesTable)
+          ..where((t) => t.eventId.equals(eventId))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
+  }
+
+  Future<int> getPendingCountForPass(LocalEventPass pass) async {
+    final rows = await (select(pendingPassEntries)
+          ..where((t) {
+            var pred = t.syncStatus.equals('pending');
+            if (pass.previousToken != null && pass.previousToken!.isNotEmpty) {
+              pred =
+                  pred &
+                  (t.passToken.equals(pass.token) |
+                      t.passToken.equals(pass.previousToken!));
+            } else {
+              pred = pred & t.passToken.equals(pass.token);
+            }
+            return pred;
+          }))
+        .get();
+    var sum = 0;
+    for (final r in rows) {
+      sum += r.partySize;
+    }
+    return sum;
+  }
+
+  Future<List<EventPassWithLiveCount>> getPassesWithLiveCountsForEvent(
+    int eventId,
+  ) async {
+    final passes = await getPassesForEvent(eventId);
+    if (passes.isEmpty) return const [];
+    final pendingRows = await (select(pendingPassEntries)
+          ..where(
+            (t) =>
+                t.eventId.equals(eventId) & t.syncStatus.equals('pending'),
+          ))
+        .get();
+    return passes.map((p) {
+      var pending = 0;
+      for (final r in pendingRows) {
+        if (r.passToken == p.token ||
+            (p.previousToken != null && r.passToken == p.previousToken)) {
+          pending += r.partySize;
+        }
+      }
+      return EventPassWithLiveCount(pass: p, pendingCount: pending);
+    }).toList();
+  }
+
+  Stream<List<EventPassWithLiveCount>> watchPassesWithLiveCountsForEvent(
+    int eventId,
+  ) {
+    return customSelect(
+      'SELECT 1',
+      readsFrom: {eventPassesTable, pendingPassEntries},
+    ).watch().asyncMap((_) => getPassesWithLiveCountsForEvent(eventId));
+  }
+
+  Stream<List<LocalEventHost>> watchEventHostsForEvent(int eventId) {
+    return (select(eventHostsTable)
+          ..where((t) => t.eventId.equals(eventId))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .watch();
+  }
+
+  Future<PassEntryStats> getPassEntryStats(int eventId) async {
+    final passes = await getPassesWithLiveCountsForEvent(eventId);
+    final totalEntered = passes.fold<int>(
+      0,
+      (sum, item) => sum + item.liveEnteredCount,
+    );
+    final quotaValues =
+        passes.map((p) => p.pass.quota).whereType<int>().toList();
+    final totalQuota = quotaValues.length == passes.length && passes.isNotEmpty
+        ? quotaValues.fold<int>(0, (a, b) => a + b)
+        : null;
+
+    final passIds = passes.map((p) => p.pass.id).toSet();
+    final logs = passIds.isEmpty
+        ? <LocalCheckInLog>[]
+        : await (select(checkInLogsTable)
+              ..where((t) => t.passId.isIn(passIds)))
+            .get();
+
+    final cutoff15m = DateTime.now().subtract(const Duration(minutes: 15));
+    var last15Min = 0;
+    final hourly = <int, int>{};
+
+    for (final log in logs) {
+      final ts = (log.scannedAt ?? log.timestamp).toLocal();
+      if (ts.isAfter(cutoff15m)) {
+        last15Min += log.partySize;
+      }
+      hourly[ts.hour] = (hourly[ts.hour] ?? 0) + log.partySize;
+    }
+
+    final pendingRows = await (select(pendingPassEntries)
+          ..where(
+            (t) => t.eventId.equals(eventId) & t.syncStatus.equals('pending'),
+          ))
+        .get();
+    for (final p in pendingRows) {
+      final ts = p.scannedAt.toLocal();
+      if (ts.isAfter(cutoff15m)) {
+        last15Min += p.partySize;
+      }
+      hourly[ts.hour] = (hourly[ts.hour] ?? 0) + p.partySize;
+    }
+
+    return PassEntryStats(
+      totalEntered: totalEntered,
+      totalQuota: totalQuota,
+      last15MinEntered: last15Min,
+      hourlyBuckets: hourly,
+    );
+  }
+
+  Stream<PassEntryStats> watchPassEntryStats(int eventId) {
+    return customSelect(
+      'SELECT 1',
+      readsFrom: {eventPassesTable, pendingPassEntries, checkInLogsTable},
+    ).watch().asyncMap((_) => getPassEntryStats(eventId));
+  }
+
+  /// Watches aggregated pass headcount/quota totals grouped by event ID.
+  Stream<Map<int, ({int passCount, int enteredTotal, int? quotaTotal, bool hasSent})>>
+      watchPassTotalsByEvent() {
+    return customSelect(
+      'SELECT 1',
+      readsFrom: {eventPassesTable, pendingPassEntries},
+    ).watch().asyncMap((_) async {
+      final passes = await select(eventPassesTable).get();
+      final pendingRows = await (select(pendingPassEntries)
+            ..where((t) => t.syncStatus.equals('pending')))
+          .get();
+
+      final pendingByPassToken = <String, int>{};
+      for (final r in pendingRows) {
+        pendingByPassToken[r.passToken] =
+            (pendingByPassToken[r.passToken] ?? 0) + r.partySize;
+      }
+
+      final byEvent = <int, List<LocalEventPass>>{};
+      for (final p in passes) {
+        (byEvent[p.eventId] ??= <LocalEventPass>[]).add(p);
+      }
+
+      final result =
+          <int, ({int passCount, int enteredTotal, int? quotaTotal, bool hasSent})>{};
+      for (final entry in byEvent.entries) {
+        var entered = 0;
+        var hasSent = false;
+        var allHaveQuota = true;
+        var quotaSum = 0;
+
+        for (final p in entry.value) {
+          var pending = pendingByPassToken[p.token] ?? 0;
+          if (p.previousToken != null && p.previousToken!.isNotEmpty) {
+            pending += pendingByPassToken[p.previousToken!] ?? 0;
+          }
+          entered += p.enteredCount + pending;
+          if (p.cardSentAt != null) hasSent = true;
+          if (p.quota == null) {
+            allHaveQuota = false;
+          } else {
+            quotaSum += p.quota!;
+          }
+        }
+
+        result[entry.key] = (
+          passCount: entry.value.length,
+          enteredTotal: entered,
+          quotaTotal: allHaveQuota && entry.value.isNotEmpty ? quotaSum : null,
+          hasSent: hasSent,
+        );
+      }
+      return result;
+    });
   }
 
   /// Update scan sync result
@@ -1923,12 +2413,19 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<LocalCheckInLog>> watchCheckInLogsForEvent(int eventId) {
     debugPrint('[LOCAL_READ] Table: checkin_logs for event: $eventId');
     final query = select(checkInLogsTable).join([
-      innerJoin(
+      leftOuterJoin(
         eventGuestsTable,
         eventGuestsTable.id.equalsExp(checkInLogsTable.guestId),
       ),
+      leftOuterJoin(
+        eventPassesTable,
+        eventPassesTable.id.equalsExp(checkInLogsTable.passId),
+      ),
     ])
-      ..where(eventGuestsTable.eventId.equals(eventId))
+      ..where(
+        eventGuestsTable.eventId.equals(eventId) |
+            eventPassesTable.eventId.equals(eventId),
+      )
       ..orderBy([OrderingTerm.desc(checkInLogsTable.timestamp)]);
     return query.map((row) => row.readTable(checkInLogsTable)).watch();
   }
@@ -1951,22 +2448,232 @@ class AppDatabase extends _$AppDatabase {
     )..where((t) => t.guestId.equals(guestId))).go();
   }
 
+  Future<void> deleteOptimisticCheckInLogByKey(String idempotencyKey) {
+    return (delete(checkInLogsTable)
+          ..where(
+            (t) => t.idempotencyKey.equals(idempotencyKey) & t.id.isSmallerThanValue(0),
+          ))
+        .go();
+  }
+
   Future<Map<String, int>> getGateCheckInCounts(int eventId) async {
     final query = select(checkInLogsTable).join([
-      innerJoin(
+      leftOuterJoin(
         eventGuestsTable,
         eventGuestsTable.id.equalsExp(checkInLogsTable.guestId),
       ),
-    ])..where(eventGuestsTable.eventId.equals(eventId));
+      leftOuterJoin(
+        eventPassesTable,
+        eventPassesTable.id.equalsExp(checkInLogsTable.passId),
+      ),
+    ])..where(
+        eventGuestsTable.eventId.equals(eventId) |
+            eventPassesTable.eventId.equals(eventId),
+      );
     final rows = await query.get();
     final counts = <String, int>{};
     for (final row in rows) {
       final log = row.readTable(checkInLogsTable);
       final gate = log.gateName.isEmpty ? 'Main Gate' : log.gateName;
-      counts[gate] = (counts[gate] ?? 0) + 1 + log.companionsCount;
+      final increment = log.passId != null ? log.partySize : (1 + log.companionsCount);
+      counts[gate] = (counts[gate] ?? 0) + increment;
     }
     return counts;
   }
+
+  /// Derives MARASAM delivery and RSVP counters locally from Drift for an event.
+  Stream<InvitationStatusCounters> watchInvitationCounters(int eventId) {
+    return watchEventGuests(eventId).map((rows) {
+      var queued = 0;
+      var sent = 0;
+      var delivered = 0;
+      var read = 0;
+      var failed = 0;
+      var notSent = 0;
+      var accepted = 0;
+      var declined = 0;
+      var noReply = 0;
+      for (final g in rows) {
+        switch (g.whatsappStatus.toLowerCase()) {
+          case 'queued':
+            queued++;
+            break;
+          case 'sent':
+            sent++;
+            break;
+          case 'delivered':
+            delivered++;
+            break;
+          case 'read':
+            read++;
+            break;
+          case 'failed':
+            failed++;
+            break;
+          default:
+            notSent++;
+            break;
+        }
+        switch (g.rsvpStatus.toLowerCase()) {
+          case 'confirmed':
+            accepted++;
+            break;
+          case 'declined':
+            declined++;
+            break;
+          default:
+            noReply++;
+            break;
+        }
+      }
+      return InvitationStatusCounters(
+        total: rows.length,
+        notSent: notSent,
+        queued: queued,
+        sent: sent,
+        delivered: delivered,
+        read: read,
+        failed: failed,
+        accepted: accepted,
+        declined: declined,
+        noReply: noReply,
+      );
+    });
+  }
+
+  /// Derives per-event guest + sent invitation summary counters locally from Drift.
+  Stream<Map<int, LocalEventGuestSummary>> watchEventGuestSummariesByEvent() {
+    return select(eventGuestsTable).watch().map((rows) {
+      final result = <int, _MutableGuestSummary>{};
+      for (final g in rows) {
+        final acc = result.putIfAbsent(g.eventId, () => _MutableGuestSummary());
+        acc.total++;
+        acc.totalPeople += 1 + g.allowedCompanions;
+        final wa = g.whatsappStatus.toLowerCase();
+        if (wa == 'sent' || wa == 'delivered' || wa == 'read') {
+          acc.sent++;
+        }
+        switch (g.rsvpStatus.toLowerCase()) {
+          case 'confirmed':
+            acc.confirmed++;
+            acc.confirmedTotal += 1 + g.confirmedCompanions;
+            break;
+          case 'declined':
+            acc.declined++;
+            break;
+          default:
+            acc.pending++;
+            break;
+        }
+        if (g.isCheckedIn) {
+          acc.checkedIn++;
+        }
+      }
+      return {
+        for (final entry in result.entries) entry.key: entry.value.toSummary(),
+      };
+    });
+  }
+}
+
+class _MutableGuestSummary {
+  int total = 0;
+  int totalPeople = 0;
+  int sent = 0;
+  int confirmed = 0;
+  int confirmedTotal = 0;
+  int declined = 0;
+  int pending = 0;
+  int checkedIn = 0;
+
+  LocalEventGuestSummary toSummary() => LocalEventGuestSummary(
+        total: total,
+        totalPeople: totalPeople,
+        sent: sent,
+        confirmed: confirmed,
+        confirmedTotal: confirmedTotal,
+        declined: declined,
+        pending: pending,
+        checkedIn: checkedIn,
+      );
+}
+
+class LocalEventGuestSummary {
+  final int total;
+  final int totalPeople;
+  final int sent;
+  final int confirmed;
+  final int confirmedTotal;
+  final int declined;
+  final int pending;
+  final int checkedIn;
+
+  const LocalEventGuestSummary({
+    this.total = 0,
+    this.totalPeople = 0,
+    this.sent = 0,
+    this.confirmed = 0,
+    this.confirmedTotal = 0,
+    this.declined = 0,
+    this.pending = 0,
+    this.checkedIn = 0,
+  });
+}
+
+class InvitationStatusCounters {
+  final int total;
+  final int notSent;
+  final int queued;
+  final int sent;
+  final int delivered;
+  final int read;
+  final int failed;
+  final int accepted;
+  final int declined;
+  final int noReply;
+
+  const InvitationStatusCounters({
+    this.total = 0,
+    this.notSent = 0,
+    this.queued = 0,
+    this.sent = 0,
+    this.delivered = 0,
+    this.read = 0,
+    this.failed = 0,
+    this.accepted = 0,
+    this.declined = 0,
+    this.noReply = 0,
+  });
+
+  int get totalSentOut => sent + delivered + read;
+}
+
+class EventPassWithLiveCount {
+  final LocalEventPass pass;
+  final int pendingCount;
+
+  const EventPassWithLiveCount({
+    required this.pass,
+    required this.pendingCount,
+  });
+
+  int get liveEnteredCount => pass.enteredCount + pendingCount;
+  bool get hasQuota => pass.quota != null;
+  bool get isOverOrAtQuota => pass.quota != null && liveEnteredCount >= pass.quota!;
+}
+
+class PassEntryStats {
+  final int totalEntered;
+  final int? totalQuota;
+  final int last15MinEntered;
+  final Map<int, int> hourlyBuckets;
+
+  const PassEntryStats({
+    this.totalEntered = 0,
+    this.totalQuota,
+    this.last15MinEntered = 0,
+    this.hourlyBuckets = const {},
+  });
 }
 
 // ==========================================

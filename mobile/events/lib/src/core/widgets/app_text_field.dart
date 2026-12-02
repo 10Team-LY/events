@@ -26,6 +26,7 @@ class AppTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final TextEditingController? controller;
   final int maxLines;
+  final int? maxLength;
   final String? helperText;
 
   const AppTextField({
@@ -47,6 +48,7 @@ class AppTextField extends StatelessWidget {
     this.focusNode,
     this.controller,
     this.maxLines = 1,
+    this.maxLength,
   });
 
   @override
@@ -79,6 +81,7 @@ class AppTextField extends StatelessWidget {
         focusNode: focusNode,
         obscureText: obscureText,
         maxLines: maxLines,
+        maxLength: maxLength,
         keyboardType: keyboardType,
         validator: validator,
         onChanged: onChanged,

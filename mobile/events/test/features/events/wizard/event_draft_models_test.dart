@@ -81,6 +81,7 @@ void main() {
       final ends = DateTime.utc(2026, 12, 1, 22, 0);
 
       final payload = EventDraftPayload(
+        accessMode: 'personal_invites',
         title: 'Gala Night',
         date: now,
         endsAt: ends,

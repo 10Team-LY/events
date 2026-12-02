@@ -1,9 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/network/api_error_parser.dart';
+import '../../../../core/network/connectivity/action_policy.dart';
+import '../../../../core/network/connectivity/connectivity_gate.dart';
+import '../../../../core/network/connectivity/connectivity_monitor.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/external_launcher.dart';
 import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../invitations/data/invitations_repository.dart';
 import 'package:events/l10n/app_localizations.dart';
 import '../../data/models/guest_model.dart';
 import '../providers/guests_provider.dart';
@@ -44,6 +52,144 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
   late GuestItemModel _guest;
   late int _draftCompanions;
   bool _isSavingCompanions = false;
+  bool _isDispatchingInvite = false;
+
+  InvitationsRepository? _resolveInvRepo() {
+    final repo = Provider.of<InvitationsRepository?>(context, listen: false);
+    if (repo != null) return repo;
+    final dio = Provider.of<DioClient?>(context, listen: false);
+    final db = Provider.of<AppDatabase?>(context, listen: false);
+    if (dio != null) return InvitationsRepository(dio, database: db);
+    return null;
+  }
+
+  String _localizedWaStatus(AppLocalizations l10n, String raw) {
+    switch (raw.toLowerCase()) {
+      case 'queued':
+        return l10n.waStatusQueued;
+      case 'sent':
+        return l10n.waStatusSent;
+      case 'delivered':
+        return l10n.waStatusDelivered;
+      case 'read':
+        return l10n.waStatusRead;
+      case 'failed':
+        return l10n.waStatusFailed;
+      default:
+        return l10n.waStatusNotSent;
+    }
+  }
+
+  String _localizedRsvpSource(AppLocalizations l10n, String source) {
+    switch (source.toLowerCase()) {
+      case 'whatsapp':
+        return l10n.rsvpSourceWhatsapp;
+      case 'public_link':
+        return l10n.rsvpSourcePublicLink;
+      default:
+        return l10n.rsvpSourceManual;
+    }
+  }
+
+  Future<void> _resendInvitation() async {
+    final l10n = AppLocalizations.of(context)!;
+    final monitor = Provider.of<ConnectivityMonitor?>(context, listen: false);
+    if (monitor != null) {
+      final allowed = await ConnectivityGate.ensureActionAllowed(
+        context,
+        action: AppAction.sendInvitations,
+        monitorOverride: monitor,
+      );
+      if (!allowed || !mounted) return;
+    }
+    final repo = _resolveInvRepo();
+    if (repo == null) return;
+    final db = Provider.of<AppDatabase?>(context, listen: false);
+    setState(() => _isDispatchingInvite = true);
+    try {
+      final res = await repo.resendGuestInvitation(
+        eventId: _guest.eventId,
+        eventGuestId: _guest.id,
+        database: db,
+      );
+      if (!mounted) return;
+      setState(() {
+        _guest = GuestItemModel(
+          id: _guest.id,
+          eventId: _guest.eventId,
+          tableId: _guest.tableId,
+          tableNumber: _guest.tableNumber,
+          name: _guest.name,
+          phone: _guest.phone,
+          allowedCompanions: _guest.allowedCompanions,
+          confirmedCompanions: _guest.confirmedCompanions,
+          rsvpStatus: _guest.rsvpStatus,
+          whatsappStatus: 'queued',
+          rsvpSentAt: _guest.rsvpSentAt,
+          rsvpRespondedAt: _guest.rsvpRespondedAt,
+          qrToken: _guest.qrToken,
+          isConfirmed: _guest.isConfirmed,
+          isCheckedIn: _guest.isCheckedIn,
+          seatLocked: _guest.seatLocked,
+          confirmedAt: _guest.confirmedAt,
+          createdAt: _guest.createdAt,
+        );
+        _isDispatchingInvite = false;
+      });
+      AppToast.success(context, l10n.sendInvitationsQueuedSuccess(res.queuedCount));
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, ApiErrorParser.parse(e));
+        setState(() => _isDispatchingInvite = false);
+      }
+    }
+  }
+
+  Future<void> _simulateWebhookAction(String action) async {
+    final repo = _resolveInvRepo();
+    if (repo == null) return;
+    final db = Provider.of<AppDatabase?>(context, listen: false);
+    setState(() => _isDispatchingInvite = true);
+    try {
+      final res = await repo.simulateWebhook(
+        eventId: _guest.eventId,
+        eventGuestId: _guest.id,
+        action: action,
+        database: db,
+      );
+      if (!mounted) return;
+      setState(() {
+        _guest = GuestItemModel(
+          id: _guest.id,
+          eventId: _guest.eventId,
+          tableId: _guest.tableId,
+          tableNumber: _guest.tableNumber,
+          name: _guest.name,
+          phone: _guest.phone,
+          allowedCompanions: _guest.allowedCompanions,
+          confirmedCompanions: _guest.confirmedCompanions,
+          rsvpStatus: res['rsvp_status']?.toString() ?? _guest.rsvpStatus,
+          whatsappStatus:
+              res['whatsapp_status']?.toString() ?? _guest.whatsappStatus,
+          rsvpSentAt: _guest.rsvpSentAt,
+          rsvpRespondedAt: DateTime.now(),
+          qrToken: _guest.qrToken,
+          isConfirmed:
+              (res['rsvp_status']?.toString() ?? _guest.rsvpStatus) == 'confirmed',
+          isCheckedIn: _guest.isCheckedIn,
+          seatLocked: _guest.seatLocked,
+          confirmedAt: _guest.confirmedAt,
+          createdAt: _guest.createdAt,
+        );
+        _isDispatchingInvite = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, ApiErrorParser.parse(e));
+        setState(() => _isDispatchingInvite = false);
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -467,6 +613,84 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                         onPressed: _setRsvp,
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    if (_resolveInvRepo() != null)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: context.colors.surfaceRaised,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: context.colors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  '${l10n.whatsappDeliveryStatsTitle}: ${_localizedWaStatus(l10n, _guest.whatsappStatus)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.colors.textPrimary,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: context.colors.surface,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: context.colors.border,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${l10n.rsvpSourceLabel}: ${_localizedRsvpSource(l10n, _guest.rsvpSource)}',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: context.colors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: _isDispatchingInvite
+                                      ? null
+                                      : _resendInvitation,
+                                  icon: const Icon(Icons.send_rounded, size: 16),
+                                  label: Text(l10n.resendInvitationBtn),
+                                ),
+                                OutlinedButton(
+                                  onPressed: _isDispatchingInvite
+                                      ? null
+                                      : () => _simulateWebhookAction('confirm'),
+                                  child: Text(l10n.simulateAcceptBtn),
+                                ),
+                                OutlinedButton(
+                                  onPressed: _isDispatchingInvite
+                                      ? null
+                                      : () => _simulateWebhookAction('decline'),
+                                  child: Text(l10n.simulateDeclineBtn),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                   const SizedBox(height: 20),
 
@@ -701,13 +925,51 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                     textPrimary: textPrimary,
                     textSecondary: textSecondary,
                   ),
-                  if (_guest.whatsappStatus != 'not_sent') ...[
+                  if (_guest.whatsappStatus != 'not_sent' ||
+                      _guest.whatsappSentAt != null) ...[
                     _buildTimelineDivider(border),
                     _buildTimelineItem(
                       icon: Icons.send_rounded,
                       title: l10n.invitedAtLabel,
-                      time: _guest.whatsappStatus,
+                      time: _guest.whatsappSentAt != null
+                          ? dateFormat.format(_guest.whatsappSentAt!)
+                          : _localizedWaStatus(l10n, _guest.whatsappStatus),
                       textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ],
+                  if (_guest.whatsappDeliveredAt != null) ...[
+                    _buildTimelineDivider(border),
+                    _buildTimelineItem(
+                      icon: Icons.done_all_rounded,
+                      title: l10n.deliveredAtLabel,
+                      time: dateFormat.format(_guest.whatsappDeliveredAt!),
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ],
+                  if (_guest.whatsappReadAt != null) ...[
+                    _buildTimelineDivider(border),
+                    _buildTimelineItem(
+                      icon: Icons.visibility_rounded,
+                      title: l10n.readAtLabel,
+                      time: dateFormat.format(_guest.whatsappReadAt!),
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ],
+                  if (_guest.whatsappStatus == 'failed' ||
+                      _guest.whatsappFailedAt != null) ...[
+                    _buildTimelineDivider(border),
+                    _buildTimelineItem(
+                      icon: Icons.error_outline_rounded,
+                      title: _guest.whatsappError.isNotEmpty
+                          ? '${l10n.failedAtLabel} (${_guest.whatsappError})'
+                          : l10n.failedAtLabel,
+                      time: _guest.whatsappFailedAt != null
+                          ? dateFormat.format(_guest.whatsappFailedAt!)
+                          : l10n.waStatusFailed,
+                      textPrimary: const Color(0xFFEF4444),
                       textSecondary: textSecondary,
                     ),
                   ],
@@ -715,7 +977,8 @@ class _GuestDetailsSheetState extends State<GuestDetailsSheet> {
                     _buildTimelineDivider(border),
                     _buildTimelineItem(
                       icon: Icons.how_to_reg_rounded,
-                      title: l10n.repliedAtLabel,
+                      title:
+                          '${l10n.repliedAtLabel} (${_localizedRsvpSource(l10n, _guest.rsvpSource)})',
                       time: dateFormat.format(_guest.rsvpRespondedAt!),
                       textPrimary: textPrimary,
                       textSecondary: textSecondary,

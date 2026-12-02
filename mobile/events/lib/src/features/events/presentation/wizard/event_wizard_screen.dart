@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/widgets/wizard_step_scaffold.dart';
@@ -10,6 +11,7 @@ import 'package:events/src/features/events/presentation/wizard/providers/event_w
 import 'package:events/src/features/events/presentation/wizard/steps/step_1_details.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_2_team.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_3_guests.dart';
+import 'package:events/src/features/events/presentation/wizard/steps/step_3_host_pass.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_4_seating.dart';
 import 'package:events/src/features/events/presentation/wizard/steps/step_5_review.dart';
 import 'package:events/src/features/events/wizard/domain/event_draft_models.dart';
@@ -195,21 +197,37 @@ class _EventWizardContentState extends State<_EventWizardContent> {
     }
   }
 
-  Widget _buildStepContent(int currentStep) {
-    switch (currentStep) {
-      case 0:
+  Widget _buildStepContent(WizardStepKey stepKey, bool isEventPass) {
+    switch (stepKey) {
+      case WizardStepKey.details:
         return Step1DetailsView(onSaveDraftAndExit: _safeExitToEvents);
-      case 1:
+      case WizardStepKey.team:
         return Step2TeamView(onSaveDraftAndExit: _safeExitToEvents);
-      case 2:
-        return Step3GuestsView(onSaveDraftAndExit: _safeExitToEvents);
-      case 3:
+      case WizardStepKey.hostPassOrGuests:
+        return isEventPass
+            ? Step3HostPassView(onSaveDraftAndExit: _safeExitToEvents)
+            : Step3GuestsView(onSaveDraftAndExit: _safeExitToEvents);
+      case WizardStepKey.seating:
         return Step4SeatingView(onSaveDraftAndExit: _safeExitToEvents);
-      case 4:
+      case WizardStepKey.review:
         return Step5ReviewView(onPublished: _safeExitToEvents);
-      default:
-        return const SizedBox.shrink();
     }
+  }
+
+  Map<String, String> _stepMetaForKey(
+    WizardStepKey key,
+    bool isEventPass,
+    bool isRtl,
+    AppLocalizations l10n,
+  ) {
+    if (key == WizardStepKey.hostPassOrGuests && isEventPass) {
+      return {
+        'title': l10n.wizardStepHostPassTitle,
+        'subtitle': l10n.wizardStepHostPassSubtitle,
+      };
+    }
+    final list = isRtl ? _stepsMetadataAr : _stepsMetadataEn;
+    return list[(key.logicalValue - 1).clamp(0, list.length - 1)];
   }
 
   @override
@@ -219,9 +237,10 @@ class _EventWizardContentState extends State<_EventWizardContent> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final l10n = AppLocalizations.of(context)!;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final metaList = isRtl ? _stepsMetadataAr : _stepsMetadataEn;
-    final meta = metaList[prov.currentStep];
+    final stepKey = prov.activeStepKey;
+    final meta = _stepMetaForKey(stepKey, prov.isEventPassMode, isRtl, l10n);
 
     return PopScope(
       canPop: false,
@@ -236,10 +255,10 @@ class _EventWizardContentState extends State<_EventWizardContent> {
       },
       child: WizardStepScaffold(
         currentStep: prov.currentStep,
-        totalSteps: 5,
+        totalSteps: prov.totalSteps,
         title: meta['title']!,
         subtitle: meta['subtitle']!,
-        content: _buildStepContent(prov.currentStep),
+        content: _buildStepContent(stepKey, prov.isEventPassMode),
         primaryButtonLabel: '',
         onBackPressed: () {
           if (prov.currentStep > 0) {

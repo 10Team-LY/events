@@ -51,6 +51,12 @@ class EventWizardProvider extends ChangeNotifier {
   EventDraft get draft => _draft;
   EventDraftPayload get payload => _draft.payload;
   int get currentStep => _draft.currentStep;
+  List<WizardStepKey> get steps =>
+      WizardStepMapper.stepsForMode(_draft.payload.accessMode);
+  int get totalSteps => steps.length;
+  WizardStepKey get activeStepKey =>
+      steps[_draft.currentStep.clamp(0, steps.length - 1)];
+  bool get isEventPassMode => _draft.payload.accessMode == 'event_pass';
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
   bool get isSubmitting => _isSubmitting;
@@ -67,9 +73,19 @@ class EventWizardProvider extends ChangeNotifier {
         final deserializedPayload = EventDraft.deserializePayload(
           savedDraft.payloadJson,
         );
+        final logicalKey = deserializedPayload.wizardStep >= 1 &&
+                deserializedPayload.wizardStep <= 5
+            ? deserializedPayload.wizardStep
+            : (savedDraft.currentStep >= 1 && savedDraft.currentStep <= 5
+                ? savedDraft.currentStep
+                : 1);
+        final displayIdx = WizardStepMapper.displayIndexForLogical(
+          deserializedPayload.accessMode,
+          logicalKey,
+        );
         _draft = _draft.copyWith(
-          payload: deserializedPayload,
-          currentStep: savedDraft.currentStep,
+          payload: deserializedPayload.copyWith(wizardStep: logicalKey),
+          currentStep: displayIdx,
           createdAt: savedDraft.createdAt,
           updatedAt: savedDraft.updatedAt,
           tenantSlug: savedDraft.tenantSlug,
@@ -86,16 +102,25 @@ class EventWizardProvider extends ChangeNotifier {
   // ---------- STEP NAVIGATION ----------
 
   void setStep(int step) {
-    final clamped = step.clamp(0, 4);
-    if (_draft.currentStep != clamped) {
-      _draft = _draft.copyWith(currentStep: clamped, updatedAt: DateTime.now());
+    final maxIdx = (totalSteps - 1).clamp(0, 10);
+    final clamped = step.clamp(0, maxIdx);
+    final logical = WizardStepMapper.logicalForDisplayIndex(
+      _draft.payload.accessMode,
+      clamped,
+    );
+    if (_draft.currentStep != clamped || _draft.payload.wizardStep != logical) {
+      _draft = _draft.copyWith(
+        currentStep: clamped,
+        payload: _draft.payload.copyWith(wizardStep: logical),
+        updatedAt: DateTime.now(),
+      );
       saveDraftNow();
       notifyListeners();
     }
   }
 
   void nextStep() {
-    if (_draft.currentStep < 4) {
+    if (_draft.currentStep < totalSteps - 1) {
       setStep(_draft.currentStep + 1);
     }
   }
@@ -110,13 +135,12 @@ class EventWizardProvider extends ChangeNotifier {
     setStep(step);
   }
 
-  // ---------- PERSISTENCE (DRIFT) ----------
-
-  void _scheduleDebouncedSave() {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 400), () {
-      saveDraftNow();
-    });
+  void jumpToLogicalStep(WizardStepKey key) {
+    final idx = WizardStepMapper.displayIndexForLogical(
+      _draft.payload.accessMode,
+      key.logicalValue,
+    );
+    setStep(idx);
   }
 
   Future<void> saveDraftNow() async {
@@ -129,7 +153,8 @@ class EventWizardProvider extends ChangeNotifier {
         EventDraftsTableCompanion(
           draftId: drift.Value(_draft.draftId),
           payloadJson: drift.Value(_draft.serializePayload()),
-          currentStep: drift.Value(_draft.currentStep),
+          // Persist logical key (1..5) so resume maps accurately across modes
+          currentStep: drift.Value(_draft.payload.wizardStep),
           createdAt: drift.Value(_draft.createdAt),
           updatedAt: drift.Value(_draft.updatedAt),
           tenantSlug: drift.Value(_draft.tenantSlug),
@@ -142,6 +167,83 @@ class EventWizardProvider extends ChangeNotifier {
       _isSaving = false;
       notifyListeners();
     }
+  }
+
+  // ---------- ACCESS MODE, HOSTS & PASS CONFIG ----------
+
+  void _scheduleDebouncedSave() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 400), () {
+      saveDraftNow();
+    });
+  }
+
+  void setAccessMode(String mode) {
+    if (_draft.payload.accessMode == mode) return;
+    final nextDisplay = WizardStepMapper.displayIndexForLogical(
+      mode,
+      _draft.payload.wizardStep,
+    );
+    _draft = _draft.copyWith(
+      payload: _draft.payload.copyWith(accessMode: mode),
+      currentStep: nextDisplay,
+      updatedAt: DateTime.now(),
+    );
+    saveDraftNow();
+    notifyListeners();
+  }
+
+  void addHost(DraftHost host) {
+    _draft = _draft.copyWith(
+      payload: _draft.payload.copyWith(
+        hosts: [..._draft.payload.hosts, host],
+      ),
+      updatedAt: DateTime.now(),
+    );
+    saveDraftNow();
+    notifyListeners();
+  }
+
+  void updateHost(DraftHost updated) {
+    final next = _draft.payload.hosts
+        .map((h) => h.clientKey == updated.clientKey ? updated : h)
+        .toList();
+    _draft = _draft.copyWith(
+      payload: _draft.payload.copyWith(hosts: next),
+      updatedAt: DateTime.now(),
+    );
+    _scheduleDebouncedSave();
+    notifyListeners();
+  }
+
+  void removeHost(String clientKey) {
+    final filtered = _draft.payload.hosts
+        .where((h) => h.clientKey != clientKey)
+        .toList();
+    _draft = _draft.copyWith(
+      payload: _draft.payload.copyWith(hosts: filtered),
+      updatedAt: DateTime.now(),
+    );
+    saveDraftNow();
+    notifyListeners();
+  }
+
+  void updatePassConfig(DraftPassConfig passConfig) {
+    _draft = _draft.copyWith(
+      payload: _draft.payload.copyWith(passConfig: passConfig),
+      updatedAt: DateTime.now(),
+    );
+    _scheduleDebouncedSave();
+    notifyListeners();
+  }
+
+  void updateInvitationConfig(Map<String, dynamic> config) {
+    _draft = _draft.copyWith(
+      payload: _draft.payload.copyWith(invitationConfig: config),
+      updatedAt: DateTime.now(),
+    );
+    saveDraftNow();
+    notifyListeners();
   }
 
   // ---------- STEP 1: DETAILS & SCHEDULE ----------

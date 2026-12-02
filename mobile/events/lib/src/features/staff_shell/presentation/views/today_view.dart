@@ -1696,7 +1696,11 @@ class _TodayViewState extends State<TodayView> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${isRtl ? "ضيف" : "Guest"} #${log.guestId}',
+                                    log.guestName.isNotEmpty
+                                        ? log.guestName
+                                        : (log.guestId != null
+                                            ? '${isRtl ? "ضيف" : "Guest"} #${log.guestId}'
+                                            : '${isRtl ? "دخول جماعي" : "Pass Entry"} (${log.partySize})'),
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,

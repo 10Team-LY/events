@@ -2,10 +2,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/database/app_database.dart';
 import 'package:events/src/core/theme/app_colors.dart';
 import 'package:events/src/core/theme/app_typography.dart';
 import 'package:events/src/core/widgets/app_button.dart';
+import 'package:events/src/core/widgets/app_confirmation_dialog.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 import 'package:events/src/features/events/presentation/wizard/providers/event_wizard_provider.dart';
 import 'package:events/src/features/events/presentation/wizard/widgets/duration_picker_chips.dart';
@@ -336,6 +338,124 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
     widget.onSaveDraftAndExit();
   }
 
+  Future<void> _selectAccessMode(String targetMode) async {
+    final prov = context.read<EventWizardProvider>();
+    if (prov.payload.accessMode == targetMode) return;
+    if (targetMode == 'event_pass' && prov.payload.guests.isNotEmpty) {
+      final l10n = AppLocalizations.of(context)!;
+      final confirmed = await AppConfirmationDialog.show(
+        context,
+        title: l10n.switchModeWithGuestsTitle,
+        message: l10n.switchModeWithGuestsBody,
+        confirmLabel: l10n.switchModeConfirmBtn,
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    prov.setAccessMode(targetMode);
+  }
+
+  Widget _buildAccessModeSelector(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final currentMode = context.watch<EventWizardProvider>().payload.accessMode;
+
+    Widget modeCard({
+      required String modeKey,
+      required IconData icon,
+      required String title,
+      required String subtitle,
+    }) {
+      final selected = currentMode == modeKey;
+      return InkWell(
+        onTap: () => _selectAccessMode(modeKey),
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: selected ? colors.accentContainer : colors.surfaceRaised,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? colors.accent : colors.border,
+              width: selected ? 1.8 : 1.0,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: selected ? colors.accent : colors.surfaceSunken,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  color: selected ? colors.textOnAccent : colors.textSecondary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.bodyMd.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                color: selected ? colors.accent : colors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.accessModeSectionTitle,
+          style: AppTypography.labelMd.copyWith(
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        modeCard(
+          modeKey: 'event_pass',
+          icon: Icons.qr_code_2_rounded,
+          title: l10n.accessModePassName,
+          subtitle: l10n.accessModePassSubtitle,
+        ),
+        const SizedBox(height: 8),
+        modeCard(
+          modeKey: 'personal_invites',
+          icon: Icons.mark_chat_read_outlined,
+          title: l10n.accessModeInvitesName,
+          subtitle: l10n.accessModeInvitesSubtitle,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -404,113 +524,137 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
             onChanged: (text) => _syncToProvider(),
           ),
           const SizedBox(height: 18),
+          _buildAccessModeSelector(context),
+          const SizedBox(height: 18),
 
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isRtl ? 'تاريخ البدء *' : 'Start Date *',
-                      style: AppTypography.labelMd.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w600,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stackFields =
+                  constraints.maxWidth < 340 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 22;
+
+              Widget buildStartDateField() => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isRtl ? 'تاريخ البدء *' : 'Start Date *',
+                        style: AppTypography.labelMd.copyWith(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: _pickStartDate,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceRaised,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              size: 18,
-                              color: colors.textSecondary,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                startFormatted,
-                                style: TextStyle(
-                                  color: _startDate != null
-                                      ? colors.textPrimary
-                                      : colors.textSecondary,
-                                  fontSize: 14,
+                      const SizedBox(height: 6),
+                      InkWell(
+                        onTap: _pickStartDate,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceRaised,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_outlined,
+                                size: 18,
+                                color: colors.textSecondary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  startFormatted,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: _startDate != null
+                                        ? colors.textPrimary
+                                        : colors.textSecondary,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isRtl ? 'وقت البدء *' : 'Start Time *',
-                      style: AppTypography.labelMd.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w600,
+                    ],
+                  );
+
+              Widget buildStartTimeField() => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isRtl ? 'وقت البدء *' : 'Start Time *',
+                        style: AppTypography.labelMd.copyWith(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: _pickStartTime,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceRaised,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.access_time_rounded,
-                              size: 18,
-                              color: colors.textSecondary,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                timeFormatted,
-                                style: TextStyle(
-                                  color: _startTime != null
-                                      ? colors.textPrimary
-                                      : colors.textSecondary,
-                                  fontSize: 14,
+                      const SizedBox(height: 6),
+                      InkWell(
+                        onTap: _pickStartTime,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceRaised,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.access_time_rounded,
+                                size: 18,
+                                color: colors.textSecondary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  timeFormatted,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: _startTime != null
+                                        ? colors.textPrimary
+                                        : colors.textSecondary,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
+                  );
+
+              if (stackFields) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    buildStartDateField(),
+                    const SizedBox(height: 12),
+                    buildStartTimeField(),
                   ],
-                ),
-              ),
-            ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: buildStartDateField()),
+                  const SizedBox(width: 12),
+                  Expanded(child: buildStartTimeField()),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 18),
 
@@ -530,16 +674,22 @@ class _Step1DetailsViewState extends State<Step1DetailsView> {
           ),
           const SizedBox(height: 18),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    isRtl ? 'القاعة / المكان' : 'Venue / Hall',
-                    style: AppTypography.labelMd.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      isRtl ? 'القاعة / المكان' : 'Venue / Hall',
+                      style: AppTypography.labelMd.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   if (_isCheckingConflict) ...[

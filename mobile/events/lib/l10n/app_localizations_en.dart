@@ -2898,4 +2898,661 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAssignedTasks => 'No tasks assigned for this event';
+
+  @override
+  String get accessModePassName => 'Event Pass';
+
+  @override
+  String get accessModeInvitesName => 'Send Invitations';
+
+  @override
+  String get passEntrySheetTitle => 'Event Pass Check-In';
+
+  @override
+  String passEnteredProgress(int entered, int quota) {
+    return '$entered / $quota entered';
+  }
+
+  @override
+  String passEnteredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people entered',
+      one: '1 person entered',
+      zero: '0 entered',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passQuotaAlertTitle => 'Alert: Quota Reached';
+
+  @override
+  String passQuotaAlertBody(int entered, int quota) {
+    return 'Entered headcount ($entered) has reached or exceeded quota ($quota). Confirm to admit anyway.';
+  }
+
+  @override
+  String get passRevokedTitle => 'Pass Revoked';
+
+  @override
+  String get passRevokedBody => 'This pass is no longer valid for entry.';
+
+  @override
+  String get passReplacedTitle => 'Pass Replaced';
+
+  @override
+  String get passReplacedBody => 'Please use the latest rotated pass QR code.';
+
+  @override
+  String get passOutsideWindowWarning =>
+      'Warning: Current time is outside the pass validity window.';
+
+  @override
+  String get partySizeLabel => 'Party Size';
+
+  @override
+  String get walkInsBtn => 'Walk-ins';
+
+  @override
+  String get selectPassTitle => 'Select Event Pass';
+
+  @override
+  String get noActivePassesAvailable =>
+      'No active passes available for this event';
+
+  @override
+  String get confirmEntryBtn => 'Confirm Entry';
+
+  @override
+  String get confirmOverQuotaBtn => 'Admit Despite Quota';
+
+  @override
+  String passEntrySuccessMsg(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Checked in $count people',
+      one: 'Checked in 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passWrongEventError => 'This pass belongs to a different event';
+
+  @override
+  String get passNotFoundError => 'Event pass not found';
+
+  @override
+  String get passDefaultLabel => 'General Pass';
+
+  @override
+  String get actionDesignInvitation => 'Design Invitation';
+
+  @override
+  String get accessModeSectionTitle => 'Guest Access Mode';
+
+  @override
+  String get accessModePassSubtitle =>
+      'Single shareable QR pass (or per host) with zero guest PII stored';
+
+  @override
+  String get accessModeInvitesSubtitle =>
+      'Personalized QR and card sent individually to each guest via WhatsApp';
+
+  @override
+  String get switchModeWithGuestsTitle => 'Switch Access Mode?';
+
+  @override
+  String get switchModeWithGuestsBody =>
+      'Your added guests and seating will be hidden (not deleted). Switch back anytime to restore them.';
+
+  @override
+  String get switchModeConfirmBtn => 'Switch Mode';
+
+  @override
+  String get wizardStepHostPassTitle => 'Host & Pass';
+
+  @override
+  String get wizardStepHostPassSubtitle =>
+      'Add host contacts, configure pass quota, and design the invitation.';
+
+  @override
+  String get hostsSectionTitle => 'Event Hosts';
+
+  @override
+  String get addHostBtn => 'Add Host';
+
+  @override
+  String get pickHostFromContactsBtn => 'Pick from Contacts';
+
+  @override
+  String get hostNameLabel => 'Host Name';
+
+  @override
+  String get hostNotesLabel => 'Notes (optional)';
+
+  @override
+  String get passQuotaLabel => 'Soft Entry Quota';
+
+  @override
+  String get passQuotaUnlimitedHint => 'Leave blank for unlimited';
+
+  @override
+  String passQuotaAboveCapacityWarning(int quota, int capacity) {
+    return 'Warning: Quota ($quota) exceeds venue capacity ($capacity)';
+  }
+
+  @override
+  String get advancedPassSettingsTitle => 'Advanced Pass Settings';
+
+  @override
+  String get validityWindowLabel => 'Scanning Validity Window';
+
+  @override
+  String get validFromLabel => 'Valid From';
+
+  @override
+  String get validUntilLabel => 'Valid Until';
+
+  @override
+  String get separatePassPerHostLabel => 'Separate pass per host';
+
+  @override
+  String get separatePassPerHostDesc =>
+      'Tracks entry headcounts separately per host';
+
+  @override
+  String get designInvitationCardTitle => 'Design the Invitation';
+
+  @override
+  String designInvitationCardConfigured(String template) {
+    return 'Selected template: $template';
+  }
+
+  @override
+  String get designInvitationCardUnconfigured =>
+      'Choose template, palette colors, and invitation message';
+
+  @override
+  String get noHostAddedWarning =>
+      'No host contact added yet to send the invitation card to.';
+
+  @override
+  String get sendCardToHostBtn => 'Send Card to Host';
+
+  @override
+  String get openPassTabBtn => 'Open Pass';
+
+  @override
+  String get personalInvitesSendingComingNext =>
+      'Direct WhatsApp invitation sending coming next';
+
+  @override
+  String get invitationDesignerTitle => 'Invitation Designer';
+
+  @override
+  String get designerTabDesign => 'Design & Fields';
+
+  @override
+  String get designerTabMessage => 'Invitation Message';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get templateGalleryLabel => 'Templates';
+
+  @override
+  String get paletteLabel => 'Color Palette';
+
+  @override
+  String get fieldsSectionLabel => 'Card Details';
+
+  @override
+  String get sampleGuestPreviewLabel => 'Preview guest name';
+
+  @override
+  String get previewThrottleWarning =>
+      'Too many preview requests — cooling down briefly...';
+
+  @override
+  String get messageLanguageLabel => 'Message Language';
+
+  @override
+  String get insertPlaceholderLabel => 'Insert Placeholder';
+
+  @override
+  String get liveMessagePreviewLabel => 'Live Message Preview';
+
+  @override
+  String get saveInvitationDesignBtn => 'Save Design';
+
+  @override
+  String get cardAlreadySentTitle => 'Invitation Already Sent';
+
+  @override
+  String get cardAlreadySentBody =>
+      'An invitation card has already been sent. Save the updated design anyway?';
+
+  @override
+  String get didYouSendCardTitle => 'Did you send it?';
+
+  @override
+  String get didYouSendCardBody =>
+      'Confirm if you completed sending the card to mark this pass as sent.';
+
+  @override
+  String get markAsSentBtn => 'Yes, Mark Sent';
+
+  @override
+  String get notSentYetBtn => 'Not Yet';
+
+  @override
+  String get passMarkedSentSuccess => 'Pass marked as sent';
+
+  @override
+  String get tabPass => 'Pass';
+
+  @override
+  String get invitationQuickAction => 'Invitation';
+
+  @override
+  String get editQuotaTitle => 'Edit Pass Quota';
+
+  @override
+  String get editValidityTitle => 'Edit Validity Window';
+
+  @override
+  String get rotatePassTitle => 'Rotate Pass QR?';
+
+  @override
+  String get rotatePassBody =>
+      'The previous QR code will stop working immediately and a new QR will be issued.';
+
+  @override
+  String get rotatePassBtn => 'Rotate Pass';
+
+  @override
+  String get revokePassTitle => 'Revoke This Pass?';
+
+  @override
+  String get revokePassBody =>
+      'No entries will be accepted on this pass once revoked.';
+
+  @override
+  String get revokePassBtn => 'Revoke Pass';
+
+  @override
+  String get entryStatsTitle => 'Live Entry Stats';
+
+  @override
+  String get last15MinRateLabel => 'Last 15 min';
+
+  @override
+  String get hourlyTimelineLabel => 'Hourly Entry Timeline';
+
+  @override
+  String get passActiveLabel => 'Active';
+
+  @override
+  String get passRevokedBadge => 'Revoked';
+
+  @override
+  String get passSentBadge => 'Sent';
+
+  @override
+  String get perPassBreakdownTitle => 'Entries by Pass';
+
+  @override
+  String get setupChecklistTitle => 'Event Setup Checklist';
+
+  @override
+  String get checklistCreateEvent => 'Create event';
+
+  @override
+  String get checklistAddHost => 'Add host';
+
+  @override
+  String get checklistDesignInvitation => 'Design invitation';
+
+  @override
+  String get checklistSendCard => 'Send card';
+
+  @override
+  String get placeholderEventTitle => 'Event title';
+
+  @override
+  String get placeholderGuestName => 'Guest name';
+
+  @override
+  String get placeholderDate => 'Date';
+
+  @override
+  String get placeholderTime => 'Time';
+
+  @override
+  String get placeholderVenueName => 'Venue';
+
+  @override
+  String get placeholderAddress => 'Address';
+
+  @override
+  String get placeholderLocationLink => 'Map link';
+
+  @override
+  String get placeholderHostNames => 'Host names';
+
+  @override
+  String get passRotatedSuccess =>
+      'Pass QR rotated — previous code deactivated';
+
+  @override
+  String get passRevokedSuccess => 'Pass revoked permanently';
+
+  @override
+  String get fieldRequiredError => 'This field is required';
+
+  @override
+  String get offlineModeTitle => 'You are offline';
+
+  @override
+  String get offlineModeSubtitle =>
+      'Connect to the internet to preview and save invitation card designs.';
+
+  @override
+  String get venueLocationMissingError =>
+      'Venue map coordinates are not set yet — location link will be omitted.';
+
+  @override
+  String get yesLabel => 'Yes';
+
+  @override
+  String get sendInvitationsBtn => 'Send Invitations';
+
+  @override
+  String get sendInvitationsTitle => 'Send WhatsApp Invitations';
+
+  @override
+  String get sendInvitationsSubtitle =>
+      'Queue personalized invitation templates for selected recipients.';
+
+  @override
+  String get sendFilterUnsent => 'Unsent';
+
+  @override
+  String get sendFilterFailed => 'Failed';
+
+  @override
+  String get sendFilterAll => 'All Pending';
+
+  @override
+  String sendInvitationsQueuedSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invitations queued',
+      one: '1 invitation queued',
+      zero: 'No invitations queued',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get whatsappSandboxNotice =>
+      'Placeholder Sandbox active — messages are simulated until WAAPI or WhatsApp Cloud API credentials are assigned.';
+
+  @override
+  String get waStatusNotSent => 'Not Sent';
+
+  @override
+  String get waStatusQueued => 'Queued';
+
+  @override
+  String get waStatusSent => 'Sent';
+
+  @override
+  String get waStatusDelivered => 'Delivered';
+
+  @override
+  String get waStatusFailed => 'Failed';
+
+  @override
+  String get resendInvitationBtn => 'Resend Invitation';
+
+  @override
+  String get sandboxTestingTitle => 'Sandbox Webhook Test';
+
+  @override
+  String get simulateAcceptBtn => 'Simulate Accept';
+
+  @override
+  String get simulateDeclineBtn => 'Simulate Decline';
+
+  @override
+  String get simulateDeliveredBtn => 'Simulate Delivered';
+
+  @override
+  String get whatsappDeliveryStatsTitle => 'Invitation Delivery Status';
+
+  @override
+  String get personalInvitesDispatchReady =>
+      'Design your card and queue WhatsApp invitations (Sandbox mode ready for WAAPI)';
+
+  @override
+  String get tabInvitations => 'Invitations';
+
+  @override
+  String get waStatusRead => 'Read';
+
+  @override
+  String get rsvpAcceptedLabel => 'Accepted';
+
+  @override
+  String get rsvpDeclinedLabel => 'Declined';
+
+  @override
+  String get rsvpNoReplyLabel => 'No Reply';
+
+  @override
+  String get sendFilterNoReply => 'No Reply';
+
+  @override
+  String sendFilterSelected(int count) {
+    return 'Selected ($count)';
+  }
+
+  @override
+  String get readinessChecklistTitle => 'Messaging Readiness';
+
+  @override
+  String estimatedCompletionLabel(String duration) {
+    return 'Estimated time: ~$duration';
+  }
+
+  @override
+  String get sampleGuestCardPreviewTitle => 'Sample Invitation Preview';
+
+  @override
+  String get sendConsentLabel =>
+      'I confirm recipients consented to receive WhatsApp invitations for this event.';
+
+  @override
+  String get sendConsentRequiredError =>
+      'Please confirm recipient consent before sending or scheduling.';
+
+  @override
+  String get sendNowBtn => 'Send Now';
+
+  @override
+  String get scheduleSendBtn => 'Schedule';
+
+  @override
+  String get saveDraftCampaignBtn => 'Save for Later';
+
+  @override
+  String get campaignScheduledSuccess => 'Campaign scheduled successfully';
+
+  @override
+  String get campaignDraftSavedSuccess => 'Campaign saved as draft';
+
+  @override
+  String get openSendInvitationsBtn => 'Open Invitations Center';
+
+  @override
+  String get activeCampaignLabel => 'Campaign';
+
+  @override
+  String get campaignStatusSending => 'Sending';
+
+  @override
+  String get campaignStatusPaused => 'Paused';
+
+  @override
+  String get campaignStatusScheduled => 'Scheduled';
+
+  @override
+  String get campaignStatusDraft => 'Draft';
+
+  @override
+  String get campaignStatusCompleted => 'Completed';
+
+  @override
+  String get campaignStatusCancelled => 'Cancelled';
+
+  @override
+  String get campaignStatusFailed => 'Failed';
+
+  @override
+  String get pauseCampaignBtn => 'Pause';
+
+  @override
+  String get resumeCampaignBtn => 'Resume';
+
+  @override
+  String get cancelCampaignBtn => 'Cancel';
+
+  @override
+  String get cancelCampaignConfirmBody =>
+      'Pending queued invitations will be cancelled and reverted to Not Sent.';
+
+  @override
+  String retryFailedBulkBtn(int count) {
+    return 'Retry Failed ($count)';
+  }
+
+  @override
+  String resendNoReplyBulkBtn(int count) {
+    return 'Resend No Reply ($count)';
+  }
+
+  @override
+  String get shareManuallyBtn => 'Share Manually';
+
+  @override
+  String get viewGuestCardBtn => 'View Card';
+
+  @override
+  String guestCardTitle(String name) {
+    return '$name\'s Card';
+  }
+
+  @override
+  String get invitationsCenterEmpty => 'No guests match this filter.';
+
+  @override
+  String get launchCampaignBtn => 'Prepare & Send';
+
+  @override
+  String get declinedGuestAlertTitle => 'Guest Declined';
+
+  @override
+  String declinedGuestAlertBody(String name) {
+    return '$name previously declined this invitation. Confirm entry anyway?';
+  }
+
+  @override
+  String get confirmDeclinedEntryBtn => 'Confirm Entry';
+
+  @override
+  String tableBadgeLabel(String table) {
+    return 'Table $table';
+  }
+
+  @override
+  String get statSent => 'Sent';
+
+  @override
+  String get checklistAddGuests => 'Add guests';
+
+  @override
+  String get checklistAssignSeating => 'Assign seating';
+
+  @override
+  String get checklistSendInvites => 'Send invitations';
+
+  @override
+  String get deliveryTimelineTitle => 'WhatsApp Delivery Timeline';
+
+  @override
+  String get deliveredAtLabel => 'Delivered at';
+
+  @override
+  String get readAtLabel => 'Read at';
+
+  @override
+  String get failedAtLabel => 'Failed at';
+
+  @override
+  String get rsvpSourceLabel => 'RSVP Source';
+
+  @override
+  String get rsvpSourceWhatsapp => 'WhatsApp';
+
+  @override
+  String get rsvpSourceManual => 'Manual';
+
+  @override
+  String get rsvpSourcePublicLink => 'Invitation Link';
+
+  @override
+  String get doNotMessageLabel => 'Do not message via WhatsApp';
+
+  @override
+  String get doNotMessageSubtitle =>
+      'Exclude this guest from WhatsApp invitations and reminders';
+
+  @override
+  String get optedOutBadge => 'Opted Out';
+
+  @override
+  String get campaignKindInitial => 'Initial Invite';
+
+  @override
+  String get campaignKindNoReply => 'No-Reply Reminder';
+
+  @override
+  String get campaignKindDayBefore => 'Day-Before Reminder';
+
+  @override
+  String quietHoursNotice(String window) {
+    return 'Outside send window ($window). Messages will be scheduled for morning.';
+  }
+
+  @override
+  String dailyCapNotice(int remaining, int cap) {
+    return 'Daily quota: $remaining of $cap remaining today. Overflow auto-schedules tomorrow.';
+  }
+
+  @override
+  String optedOutExcludedNote(int count) {
+    return '$count opted-out guests excluded automatically.';
+  }
+
+  @override
+  String estimatedCostLabel(String cost) {
+    return 'Est. messaging cost: $cost';
+  }
 }

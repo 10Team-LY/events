@@ -20,6 +20,7 @@ import 'src/core/network/dio_client.dart';
 import 'src/core/sync/outbox_service.dart';
 import 'src/core/sync/sync_service.dart';
 import 'src/core/utils/secure_storage_service.dart';
+import 'src/core/utils/share_service.dart';
 import 'src/core/widgets/global_connectivity_banner.dart';
 import 'src/core/widgets/legacy_material_bridge.dart';
 import 'src/features/home/data/repositories/dashboard_repository.dart';
@@ -29,6 +30,7 @@ import 'src/features/home/presentation/providers/navigation_provider.dart';
 import 'src/features/events/data/repositories/events_repository.dart';
 import 'src/features/events/presentation/providers/events_provider.dart';
 import 'src/features/events/calendar/presentation/providers/events_calendar_provider.dart';
+import 'src/features/invitations/data/invitations_repository.dart';
 import 'src/features/guests/data/repositories/guest_repository.dart';
 import 'src/features/guests/data/repositories/directory_guest_repository.dart';
 import 'src/features/guests/presentation/providers/guests_provider.dart';
@@ -78,6 +80,8 @@ class _AppState extends State<App> {
   late final NotificationsProvider _notificationsProvider;
   late final NavigationProvider _navigationProvider;
   late final StaffCapabilitiesProvider _staffCapabilitiesProvider;
+  late final InvitationsRepository _invitationsRepository;
+  late final ShareService _shareService;
 
   @override
   void initState() {
@@ -162,6 +166,16 @@ class _AppState extends State<App> {
       db: _database,
       authProvider: _authProvider,
     );
+    _invitationsRepository = InvitationsRepository(
+      _dioClient,
+      database: _database,
+    );
+    _shareService = ShareService(
+      dioClient: _dioClient,
+      eventsRepository: _eventsRepository,
+      invitationsRepository: _invitationsRepository,
+      outboxService: _outboxService,
+    );
 
     // Initialize notification and live update services and wire dependencies
     final notifService = NotificationService.instance;
@@ -237,6 +251,8 @@ class _AppState extends State<App> {
           value: _dashboardProvider,
         ),
         Provider<EventsRepository>.value(value: _eventsRepository),
+        Provider<InvitationsRepository>.value(value: _invitationsRepository),
+        Provider<ShareService>.value(value: _shareService),
         ChangeNotifierProvider<EventsProvider>.value(value: _eventsProvider),
         ChangeNotifierProvider<EventsCalendarProvider>.value(
           value: _eventsCalendarProvider,

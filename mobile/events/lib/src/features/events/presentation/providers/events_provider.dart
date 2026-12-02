@@ -18,9 +18,14 @@ class EventsProvider extends ChangeNotifier {
   StreamSubscription? _eventsSub;
   StreamSubscription? _draftsSub;
   StreamSubscription? _venuesSub;
+  StreamSubscription? _passesSub;
+  StreamSubscription? _guestSummariesSub;
   List<LocalEvent> _rawLocalEvents = [];
   List<LocalEventDraft> _rawLocalDrafts = [];
   List<LocalVenue> _rawLocalVenues = [];
+  Map<int, ({int passCount, int enteredTotal, int? quotaTotal, bool hasSent})>
+      _passTotalsByEvent = const {};
+  Map<int, LocalEventGuestSummary> _guestSummariesByEvent = const {};
 
   EventsLoadingState _state = EventsLoadingState.initial;
   EventsLoadingState get state => _state;
@@ -73,15 +78,38 @@ class EventsProvider extends ChangeNotifier {
       _rawLocalVenues = localVenues;
       _applyLocalFilter();
     });
+    _passesSub = _db.watchPassTotalsByEvent().listen((totals) {
+      _passTotalsByEvent = totals;
+      _applyLocalFilter();
+    });
+    _guestSummariesSub = _db.watchEventGuestSummariesByEvent().listen((
+      summaries,
+    ) {
+      _guestSummariesByEvent = summaries;
+      _applyLocalFilter();
+    });
   }
 
   void _applyLocalFilter() {
     final venueById = <int, VenueModel>{
       for (final v in _rawLocalVenues) v.id: VenueModel.fromLocal(v),
     };
-    final allEvents = _rawLocalEvents
-        .map((e) => EventSummaryModel.fromLocal(e, e.venueId != null ? venueById[e.venueId!] : null))
-        .toList();
+    final allEvents = _rawLocalEvents.map((e) {
+      final pt = _passTotalsByEvent[e.id];
+      final passSummary = pt == null
+          ? null
+          : PassSummaryModel(
+              passCount: pt.passCount,
+              enteredCount: pt.enteredTotal,
+              totalQuota: pt.quotaTotal,
+            );
+      return EventSummaryModel.fromLocal(
+        e,
+        e.venueId != null ? venueById[e.venueId!] : null,
+        passSummary,
+        _guestSummariesByEvent[e.id],
+      );
+    }).toList();
     final allDrafts = _rawLocalDrafts.map((d) => EventSummaryModel.fromLocalDraft(d)).toList();
 
     var filtered = allEvents;
@@ -323,6 +351,8 @@ class EventsProvider extends ChangeNotifier {
     _eventsSub?.cancel();
     _draftsSub?.cancel();
     _venuesSub?.cancel();
+    _passesSub?.cancel();
+    _guestSummariesSub?.cancel();
     _searchDebounce?.cancel();
     super.dispose();
   }

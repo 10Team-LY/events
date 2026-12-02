@@ -120,6 +120,7 @@ class DirectoryGuestRepository {
     String? phone,
     int? defaultCompanions,
     String? notes,
+    bool? doNotMessage,
     bool? isActive,
     List<int>? groupIds,
   }) async {
@@ -128,6 +129,7 @@ class DirectoryGuestRepository {
     if (phone != null) payload['phone'] = phone.trim();
     if (defaultCompanions != null) payload['default_companions'] = defaultCompanions;
     if (notes != null) payload['notes'] = notes.trim();
+    if (doNotMessage != null) payload['do_not_message'] = doNotMessage;
     if (isActive != null) payload['is_active'] = isActive;
     if (groupIds != null) payload['group_ids'] = groupIds;
 

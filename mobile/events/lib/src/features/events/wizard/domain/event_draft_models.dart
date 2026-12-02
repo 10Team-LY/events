@@ -290,10 +290,177 @@ class DraftTable {
       };
 }
 
+enum WizardStepKey {
+  details(1),
+  team(2),
+  hostPassOrGuests(3),
+  seating(4),
+  review(5);
+
+  final int logicalValue;
+  const WizardStepKey(this.logicalValue);
+
+  static WizardStepKey fromLogical(int value) {
+    return WizardStepKey.values.firstWhere(
+      (e) => e.logicalValue == value,
+      orElse: () => WizardStepKey.details,
+    );
+  }
+}
+
+class WizardStepMapper {
+  static List<WizardStepKey> stepsForMode(String accessMode) {
+    if (accessMode == 'event_pass') {
+      return const [
+        WizardStepKey.details,
+        WizardStepKey.team,
+        WizardStepKey.hostPassOrGuests,
+        WizardStepKey.review,
+      ];
+    }
+    return const [
+      WizardStepKey.details,
+      WizardStepKey.team,
+      WizardStepKey.hostPassOrGuests,
+      WizardStepKey.seating,
+      WizardStepKey.review,
+    ];
+  }
+
+  static int displayIndexForLogical(String accessMode, int logicalStep) {
+    final steps = stepsForMode(accessMode);
+    final idx = steps.indexWhere((s) => s.logicalValue == logicalStep);
+    return idx >= 0 ? idx : 0;
+  }
+
+  static int logicalForDisplayIndex(String accessMode, int displayIndex) {
+    final steps = stepsForMode(accessMode);
+    if (steps.isEmpty) return 1;
+    final clamped = displayIndex.clamp(0, steps.length - 1);
+    return steps[clamped].logicalValue;
+  }
+}
+
+class DraftHost {
+  final String clientKey;
+  final String name;
+  final String phone;
+  final String notes;
+
+  const DraftHost({
+    required this.clientKey,
+    required this.name,
+    required this.phone,
+    this.notes = '',
+  });
+
+  DraftHost copyWith({
+    String? name,
+    String? phone,
+    String? notes,
+  }) {
+    return DraftHost(
+      clientKey: clientKey,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      notes: notes ?? this.notes,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'client_key': clientKey,
+        'name': name,
+        'phone': phone,
+        'notes': notes,
+      };
+
+  factory DraftHost.fromJson(Map<String, dynamic> json) {
+    return DraftHost(
+      clientKey: json['client_key']?.toString() ?? const Uuid().v4(),
+      name: json['name'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      notes: json['notes'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toRequestPayload() => {
+        'name': name.trim(),
+        'phone': phone.trim(),
+        if (notes.trim().isNotEmpty) 'notes': notes.trim(),
+      };
+}
+
+class DraftPassConfig {
+  final int? quota;
+  final DateTime? validFrom;
+  final DateTime? validUntil;
+  final bool separatePerHost;
+  final String label;
+
+  const DraftPassConfig({
+    this.quota,
+    this.validFrom,
+    this.validUntil,
+    this.separatePerHost = false,
+    this.label = '',
+  });
+
+  DraftPassConfig copyWith({
+    int? quota,
+    bool clearQuota = false,
+    DateTime? validFrom,
+    bool clearValidFrom = false,
+    DateTime? validUntil,
+    bool clearValidUntil = false,
+    bool? separatePerHost,
+    String? label,
+  }) {
+    return DraftPassConfig(
+      quota: clearQuota ? null : (quota ?? this.quota),
+      validFrom: clearValidFrom ? null : (validFrom ?? this.validFrom),
+      validUntil: clearValidUntil ? null : (validUntil ?? this.validUntil),
+      separatePerHost: separatePerHost ?? this.separatePerHost,
+      label: label ?? this.label,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        if (quota != null) 'quota': quota,
+        if (validFrom != null) 'valid_from': validFrom!.toIso8601String(),
+        if (validUntil != null) 'valid_until': validUntil!.toIso8601String(),
+        'separate_per_host': separatePerHost,
+        if (label.isNotEmpty) 'label': label,
+      };
+
+  factory DraftPassConfig.fromJson(Map<String, dynamic> json) {
+    return DraftPassConfig(
+      quota: json['quota'] as int?,
+      validFrom: json['valid_from'] != null
+          ? DateTime.tryParse(json['valid_from'].toString())
+          : null,
+      validUntil: json['valid_until'] != null
+          ? DateTime.tryParse(json['valid_until'].toString())
+          : null,
+      separatePerHost: json['separate_per_host'] == true,
+      label: json['label'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toRequestPayload() => {
+        if (quota != null) 'quota': quota,
+        if (validFrom != null) 'valid_from': validFrom!.toUtc().toIso8601String(),
+        if (validUntil != null) 'valid_until': validUntil!.toUtc().toIso8601String(),
+        'separate_per_host': separatePerHost,
+        if (label.isNotEmpty) 'label': label,
+      };
+}
+
 /// The entire in-memory state of the event creation wizard.
 class EventDraftPayload {
   final String title;
   final String description;
+  final String accessMode;
+  final int wizardStep; // logical key: 1,2,3,4,5
   final int? venueId;
   final String venueName;
   final String venueAddress;
@@ -304,10 +471,15 @@ class EventDraftPayload {
   final List<DraftStaffAssignment> staff;
   final List<DraftGuest> guests;
   final List<DraftTable> tables;
+  final List<DraftHost> hosts;
+  final DraftPassConfig passConfig;
+  final Map<String, dynamic> invitationConfig;
 
   const EventDraftPayload({
     this.title = '',
     this.description = '',
+    this.accessMode = 'event_pass',
+    this.wizardStep = 1,
     this.venueId,
     this.venueName = '',
     this.venueAddress = '',
@@ -318,11 +490,16 @@ class EventDraftPayload {
     this.staff = const [],
     this.guests = const [],
     this.tables = const [],
+    this.hosts = const [],
+    this.passConfig = const DraftPassConfig(),
+    this.invitationConfig = const {},
   });
 
   EventDraftPayload copyWith({
     String? title,
     String? description,
+    String? accessMode,
+    int? wizardStep,
     int? venueId,
     bool clearVenueId = false,
     String? venueName,
@@ -334,10 +511,15 @@ class EventDraftPayload {
     List<DraftStaffAssignment>? staff,
     List<DraftGuest>? guests,
     List<DraftTable>? tables,
+    List<DraftHost>? hosts,
+    DraftPassConfig? passConfig,
+    Map<String, dynamic>? invitationConfig,
   }) {
     return EventDraftPayload(
       title: title ?? this.title,
       description: description ?? this.description,
+      accessMode: accessMode ?? this.accessMode,
+      wizardStep: wizardStep ?? this.wizardStep,
       venueId: clearVenueId ? null : (venueId ?? this.venueId),
       venueName: venueName ?? this.venueName,
       venueAddress: venueAddress ?? this.venueAddress,
@@ -348,12 +530,17 @@ class EventDraftPayload {
       staff: staff ?? this.staff,
       guests: guests ?? this.guests,
       tables: tables ?? this.tables,
+      hosts: hosts ?? this.hosts,
+      passConfig: passConfig ?? this.passConfig,
+      invitationConfig: invitationConfig ?? this.invitationConfig,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'title': title,
         'description': description,
+        'access_mode': accessMode,
+        'wizard_step': wizardStep,
         'venue_id': venueId,
         'venue_name': venueName,
         'venue_address': venueAddress,
@@ -364,12 +551,17 @@ class EventDraftPayload {
         'staff': staff.map((s) => s.toJson()).toList(),
         'guests': guests.map((g) => g.toJson()).toList(),
         'tables': tables.map((t) => t.toJson()).toList(),
+        'hosts': hosts.map((h) => h.toJson()).toList(),
+        'pass_config': passConfig.toJson(),
+        'invitation_config': invitationConfig,
       };
 
   factory EventDraftPayload.fromJson(Map<String, dynamic> json) {
     return EventDraftPayload(
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      accessMode: json['access_mode'] as String? ?? 'event_pass',
+      wizardStep: json['wizard_step'] as int? ?? 1,
       venueId: json['venue_id'] as int?,
       venueName: json['venue_name'] as String? ?? '',
       venueAddress: json['venue_address'] as String? ?? '',
@@ -389,6 +581,16 @@ class EventDraftPayload {
               ?.map((e) => DraftTable.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      hosts: (json['hosts'] as List<dynamic>?)
+              ?.map((e) => DraftHost.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      passConfig: json['pass_config'] is Map<String, dynamic>
+          ? DraftPassConfig.fromJson(json['pass_config'] as Map<String, dynamic>)
+          : const DraftPassConfig(),
+      invitationConfig: json['invitation_config'] is Map<String, dynamic>
+          ? Map<String, dynamic>.from(json['invitation_config'] as Map)
+          : const {},
     );
   }
 
@@ -398,14 +600,24 @@ class EventDraftPayload {
         'event': {
           'title': title,
           'description': description,
+          'access_mode': accessMode,
           'venue_id': venueId,
           'date': date?.toUtc().toIso8601String(),
           'ends_at': endsAt?.toUtc().toIso8601String(),
           'expected_guests': expectedGuests,
+          if (invitationConfig.isNotEmpty) 'invitation_config': invitationConfig,
         },
         'staff': staff.where((s) => s.included).map((s) => s.toRequestPayload()).toList(),
-        'guests': guests.map((g) => g.toRequestPayload()).toList(),
-        'tables': tables.map((t) => t.toRequestPayload()).toList(),
+        'guests': accessMode == 'personal_invites'
+            ? guests.map((g) => g.toRequestPayload()).toList()
+            : const [],
+        'tables': accessMode == 'personal_invites'
+            ? tables.map((t) => t.toRequestPayload()).toList()
+            : const [],
+        if (accessMode == 'event_pass' && hosts.isNotEmpty)
+          'hosts': hosts.map((h) => h.toRequestPayload()).toList(),
+        if (accessMode == 'event_pass')
+          'pass_config': passConfig.toRequestPayload(),
       };
 }
 

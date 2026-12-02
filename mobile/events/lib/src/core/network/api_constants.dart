@@ -85,6 +85,45 @@ class ApiConstants {
   static String eventCopyTables(int id) => 'events/events/$id/copy-tables/';
   static String eventAutoSeat(int id) => 'events/events/$id/auto-seat/';
   static String eventClearSeating(int id) => 'events/events/$id/clear-seating/';
+  static const String eventHosts = 'events/hosts/';
+  static const String eventPasses = 'events/passes/';
+  static String eventPassDetail(int id) => 'events/passes/$id/';
+  static String eventPassRotate(int id) => 'events/passes/$id/rotate/';
+  static String eventPassRevoke(int id) => 'events/passes/$id/revoke/';
+  static String eventPassMarkSent(int id) => 'events/passes/$id/mark-sent/';
+  static String eventHostDetail(int id) => 'events/hosts/$id/';
+  static const String invitationsTemplates = 'invitations/templates/';
+  static String invitationsTemplateThumb(String id) =>
+      'invitations/templates/$id/thumb/';
+  static const String invitationsPreview = 'invitations/preview/';
+  static const String invitationsMessagePreview =
+      'invitations/message-preview/';
+  static String invitationPassCard(int eventId, {int? passId}) => passId != null
+      ? 'invitations/events/$eventId/pass-card/?pass_id=$passId'
+      : 'invitations/events/$eventId/pass-card/';
+  static String invitationGuestCard(int eventId, int eventGuestId) =>
+      'invitations/events/$eventId/guest-cards/$eventGuestId/';
+  static const String invitationsMessagingReadiness =
+      'invitations/messaging/readiness/';
+  static String invitationsCampaigns(int eventId) =>
+      'invitations/events/$eventId/campaigns/';
+  static String invitationsCampaignDetail(int eventId, String campaignId) =>
+      'invitations/events/$eventId/campaigns/$campaignId/';
+  static String invitationsCampaignAction(
+    int eventId,
+    String campaignId,
+    String action,
+  ) => 'invitations/events/$eventId/campaigns/$campaignId/$action/';
+  static String invitationsSend(int eventId) =>
+      'invitations/events/$eventId/send/';
+  static String invitationsResendGuest(int eventId, int eventGuestId) =>
+      'invitations/events/$eventId/guests/$eventGuestId/resend/';
+  static String invitationsDeliveryStats(int eventId) =>
+      'invitations/events/$eventId/delivery-stats/';
+  static String invitationsSimulateWebhook(int eventId) =>
+      'invitations/events/$eventId/simulate-webhook/';
+  static const String invitationsMessagingConfig =
+      'invitations/messaging-config/';
   static const String guestsMove = 'events/guests/move/';
   static String guestToggleLock(int id) => 'events/guests/$id/toggle-lock/';
 
