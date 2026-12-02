@@ -1142,10 +1142,14 @@ Provides Local-First, mutation envelope-compliant endpoints for the staff assign
 
 ---
 
-### 2.5 Gate Check-in (`/api/events/check-in/`)
+### 2.5 Gate Check-in (`/api/events/check-in/` & `/api/events/check-in/sync/`)
 - **Endpoint:** `POST /api/events/check-in/`
 - **Auth:** Authenticated (Gate Staff or Organizer)
-- **Description:** Scans QR code and checks in guest with anti-double-scan database locking (`select_for_update`).
+- **Description:** Unified QR check-in entrypoint routing by payload prefix:
+  - Per-guest UUID QR (`qr_token`) checks in a `Guest` with anti-double-scan `select_for_update()` locking.
+  - Event Pass QR (`GFP1:<uuid>` in `qr_token`, or raw UUID in `pass_token`) atomically increments `EventPass.entered_count` via `F('entered_count') + party_size` (`1 <= party_size <= 50`, `source`: `'scan'` | `'manual'`), honoring `Idempotency-Key`. Online mode rejects revoked (`403`, `flags: ['revoked']`) or rotated (`409`, `flags: ['rotated']`) tokens, and allows soft-quota/outside-window entries with `flags` (`'over_quota'`, `'outside_window'`).
+- **Offline Batch Endpoint:** `POST /api/events/check-in/sync/`
+  - Accepts mixed `scans` items: guest QR items and `{ "type": "pass_entry", "pass_token": "<uuid>", "party_size": 1..50, "source": "scan|manual", "gate_name": "...", "scanned_at": "...", "idempotency_key": "<uuid>" }`. Offline pass entries are never rejected (flags report anomalies); returns `results` plus `changes` envelope (`event_passes`, `checkin_logs`, `events`).
 - **Request Body:**
   ```json
   {
@@ -3185,6 +3189,113 @@ All FCM multicast pushes dispatched by GuestFlow carry a structured `data` paylo
       "id": "4b5d2598-a3f1-4c12-88f5-932d0fbc7610"
     }
     ```
+
+---
+
+## 10. Event Access Modes — Hosts & Event Passes (`/api/events/hosts/`, `/api/events/passes/`)
+
+> **Note:** Phase 1 Core, Phase 2 Invitation Card Engine, Phase 3 Mobile Surfaces, and **Phase 4 MARASAM Invitations & Provider-Agnostic WhatsApp Outbox/Webhooks** are implemented & tested (`PlaceholderWhatsAppAdapter` active until WAAPI / WABA credentials are assigned).
+
+### 10.1 Event Hosts (`/api/events/hosts/`)
+- **Endpoints:** `GET / POST /api/events/hosts/` (supports `?event={id}` filter), `GET / PATCH / DELETE /api/events/hosts/{id}/`
+- **Permissions:** `IsOrganizerOrOwner` (strictly blocked with `403 Forbidden` for Gate Staff / Supervisors).
+- **Description:** Manages host contacts (never guests) for `event_pass` events. Normalizes `phone` to E.164 (default `+218`). All mutations return `MutationEnvelopeMixin` (`changes.event_hosts`, `deleted.event_hosts`) and write `ChangeLog` atomically.
+- **Fields:** `id`, `event`, `name`, `phone`, `notes`, `version`, `updated_at`.
+
+### 10.2 Event Passes (`/api/events/passes/`)
+- **Endpoints:**
+  - `GET / POST /api/events/passes/` (supports `?event={id}` filter), `GET / PATCH / DELETE /api/events/passes/{id}/`
+  - `POST /api/events/passes/{id}/rotate/` — Issues new `token`, moves old token to `previous_token`, increments `version`, writes `ChangeLog`, returns mutation envelope (`event_passes`, `events`).
+  - `POST /api/events/passes/{id}/revoke/` — Sets `revoked_at`, writes `ChangeLog`, returns mutation envelope.
+  - `POST /api/events/passes/{id}/mark-sent/` — Sets `card_sent_at`, writes `ChangeLog`, returns mutation envelope.
+- **Permissions & Privacy:** Organizers/Owners can CRUD and execute actions; Gate Staff can read passes only for assigned/supervised events and receive `host: null` and `card_sent_at: null`.
+- **Fields:** `id`, `event`, `host`, `token` (UUID), `previous_token`, `qr_payload` (`GFP1:<uuid>`), `label`, `quota`, `valid_from`, `valid_until`, `revoked_at`, `entered_count`, `card_sent_at`, `version`, `updated_at`.
+
+### 10.3 Event Access Mode Extensions (`EventViewSet` & `Sync`)
+- **`Event`:** `access_mode` (`"event_pass"` | `"personal_invites"`, default `"personal_invites"`), `invitation_config` (`{template_id, palette_id, fields, message_text, message_lang}`, `<= 16 KB`, omitted/`{}` for Gate Staff), and `pass_summary` (`pass_count`, `active_count`, `entered_count`, `total_quota`).
+- **`POST /api/events/events/wizard-submit/`:** Accepts `access_mode`, `invitation_config`, `hosts[]` (`name`, E.164 `phone`, `notes`), and `pass_config` (`quota?`, `valid_from?`, `valid_until?`, `separate_per_host`, `label?`). For `event_pass` mode, atomically creates `EventHost` rows and either one shared `EventPass` or one `EventPass` per host (splitting `quota` evenly across hosts when set) inside `transaction.atomic()`, returning `event_hosts` and `event_passes` in the `changes` envelope.
+- **`POST /api/events/events/{id}/publish/`:** When `access_mode == "event_pass"` and the event has no passes yet, atomically creates a default general `EventPass` (`quota = expected_guests or venue.capacity`, `valid_from = date - 3h`, `valid_until = ends_at + 3h`), adds `venue_no_location` / `over_capacity` warnings when applicable, and returns `event_passes` in `changes`.
+- **Delta & Bootstrap Sync (`/api/sync/bootstrap/`, `/api/sync/changes/`):** Registered `'event_hosts'` and `'event_passes'` in `SyncRegistry`; staff receive scoped passes without host PII and zero `event_hosts`.
+
+---
+
+## 11. Invitation Card Engine & Message Preview (`/api/invitations/`)
+
+> **Auth & Permissions:** All endpoints require `IsAuthenticated` and `IsOrganizerOrOwner` (`403 Forbidden` for Gate Staff / Supervisors).
+
+### 11.1 Static Template Catalog (`GET /api/invitations/templates/`)
+- Returns `{ "schema": 1, "categories": [...], "templates": [...] }` across `wedding`, `graduation`, `general`, and `exhibition`, including `palettes[]`, `fields[]`, and `thumb_url`.
+- Supports strong `ETag` (`If-None-Match` -> `304 Not Modified`, `0` DB queries).
+
+### 11.2 Template Thumbnail (`GET /api/invitations/templates/{template_id}/thumb/`)
+- Serves representative `360×540` `image/png` thumbnail with `ETag` (`304`) and `Cache-Control: private, max-age=86400`.
+
+### 11.3 Live Card Preview (`POST /api/invitations/preview/`)
+- **Throttle:** `30/min` per user (`PreviewRateThrottle` -> `429 Too Many Requests` when exceeded).
+- **Request:** `{ "template_id", "palette_id?", "fields?", "event_id?", "sample_guest_name?", "message_lang?" }` (`400 Bad Request` on invalid template/palette/fields).
+- **Response:** Rendered `image/png` at `540×810` cached by SHA-256 hash for `10 min`.
+
+### 11.4 Cached Production Event Pass Card (`GET /api/invitations/events/{id}/pass-card/?pass_id=`)
+- Renders or serves cached `1080×1620` PNG containing `GFP1:<pass_token>` QR and generic honorific line (zero guest PII). Supports `ETag` / `304 Not Modified`.
+
+### 11.5 Cached Production Guest Card (`GET /api/invitations/events/{id}/guest-cards/{event_guest_id}/`)
+- Renders or serves cached `1080×1620` PNG containing personalized `guest_name` and the guest's `qr_token` (`ECC Q`). Supports `ETag` / `304 Not Modified`.
+
+### 11.6 Message Composer Preview (`POST /api/invitations/message-preview/`)
+- **Request:** `{ "event_id?", "event_guest_id?", "template_id?", "fields?", "message_text?", "message_lang?", "sample_guest_name?" }`.
+- Validates placeholders strictly against `{event_title} {guest_name} {date} {time} {venue_name} {address} {location_link} {host_names}` (`400` on unknown placeholders) and returns `{ "text": "...", "warnings": [...] }` (`venue_no_location` if venue coordinates are missing).
+
+---
+
+## 12. MARASAM WhatsApp Invitations Dispatch, Config & Webhooks
+
+> **Provider Status:** Defaults to `PlaceholderWhatsAppAdapter` (`is_placeholder: true`, configurable via `WHATSAPP_PROVIDER=placeholder` or automatic fallback when Cloud credentials are blank) until WAAPI or Meta WABA credentials are assigned.
+
+### 12.1 Bulk Send Invitations (`POST /api/invitations/events/{event_id}/send/`)
+- **Auth & Mode:** `[IsAuthenticated, IsOrganizerOrOwner]`; rejects `event_pass` events (`400 Bad Request`). Supports `Idempotency-Key`.
+- **Request:** `{ "guest_ids?": [int], "filter?": "unsent" | "failed" | "no_reply" | "all", "message_lang?": "ar" | "en" }` (max 500 per batch).
+- **Behavior & Response (`200 OK`):** Creates `InvitationOutbox` rows, sets `EventGuest.whatsapp_status = "queued"`, dispatches `send_whatsapp_invitation_task` on `whatsapp` queue after commit, and returns `{ "queued_count", "skipped_count", "skipped", "provider", "is_placeholder", "outbox_ids", "changes": { "events": [...], "event_guests": [...] }, "deleted": {} }`.
+
+### 12.2 Single Guest Resend (`POST /api/invitations/events/{event_id}/guests/{event_guest_id}/resend/`)
+- **Auth & Idempotency:** `[IsAuthenticated, IsOrganizerOrOwner]` + `Idempotency-Key`.
+- **Behavior:** Dispatches `qr_session_card` (`1080×1620` QR PNG + table + directions) when guest is confirmed within an active 24h session window, or `rsvp_template` otherwise; returns `message_kind` + `changes.event_guests`.
+
+### 12.3 Delivery Statistics (`GET /api/invitations/events/{event_id}/delivery-stats/`)
+- **Auth:** `[IsAuthenticated, IsOrganizerOrOwner]`.
+- **Response:** `{ "event_id", "access_mode", "provider", "is_placeholder", "summary": { "total_guests", "not_sent", "queued", "sent", "delivered", "read", "failed", "confirmed", "declined", "pending" }, "deliveries": [...] }`.
+
+### 12.4 Tenant Messaging Config (`GET / POST /api/invitations/messaging-config/`)
+- **Auth:** `[IsAuthenticated, IsOrganizerOrOwner]`. Non-secret provider metadata only (`configured_provider`, `active_provider`, `is_placeholder`, `has_cloud_credentials`, `phone_number_id`, `waba_id`, `template_name`, `template_lang`). `POST` accepts `{ "provider": "placeholder" | "whatsapp_cloud" | "waapi", "template_name?", "template_lang?", "phone_number_id?", "waba_id?" }`.
+
+### 12.5 Sandbox Webhook Simulator (`POST /api/invitations/events/{event_id}/simulate-webhook/`)
+- **Auth & Guard:** `[IsAuthenticated, IsOrganizerOrOwner]`; returns `403 Forbidden` when live credentials are active (`is_placeholder=false` and `DEBUG=False`).
+- **Request:** `{ "event_guest_id": int, "action": "confirm" | "decline" | "delivered" | "read" | "failed" }`.
+- **Behavior:** Runs standard webhook pipeline (`confirm` updates `rsvp_status="confirmed"`, `rsvp_source="whatsapp"`, opens 24h session window, and queues `qr_session_card` dispatch; `delivered`/`read`/`failed` update `whatsapp_delivered_at`/`whatsapp_read_at`/`whatsapp_failed_at`) and returns `changes.event_guests`.
+
+### 12.6 Public Provider Webhook (`GET / POST /api/public/webhooks/whatsapp/`)
+- **Host:** Public domain URLConf (`core/urls_public.py`, `AllowAny`).
+- **`GET` (Verification):** Validates `hub.mode=subscribe` & `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`), returning raw plain-text `hub.challenge` (`200 OK`) or `403 Forbidden`.
+- **`POST` (Ingestion):** Parses Meta Graph / provider payloads, resolves tenant schema via `TenantMessagingEndpoint` (`phone_number_id`) or `MessagingDeliveryIndex` (`provider_message_id` / `context.id`), verifies HMAC `X-Hub-Signature-256` when configured (`403` on mismatch), and enqueues idempotent `process_whatsapp_webhook_task` (`202 Accepted`).
+
+### 12.7 Messaging Readiness & Pacing (`GET /api/invitations/messaging/readiness/?event_id=`)
+- **Auth:** `[IsAuthenticated, IsOrganizerOrOwner]`.
+- **Response (`200 OK`):** `{ "ready": bool, "provider", "is_placeholder", "template_name", "reminder_template_name", "template_approved", "pacing_seconds_per_message": float, "estimated_seconds": int, "unit_cost_usd": float, "estimated_cost_usd": float, "estimated_live_cost_usd": float, "daily_cap": int, "used_today": int, "remaining_today": int, "messaging_tier": str, "quality_rating": "GREEN" | "YELLOW" | "RED", "in_quiet_hours": bool, "next_send_window_at": ISO8601 | null, "send_window": { "start": "HH:MM", "end": "HH:MM", "timezone": "Africa/Tripoli" }, "counts": { "total_guests", "valid_phones", "unsent", "no_reply", "failed", "opted_out" }, "checks": [{ "key", "ok", "label_ar", "label_en", "required" }] }`.
+
+### 12.8 Invitation Campaigns (`GET / POST /api/invitations/events/{event_id}/campaigns/` & Detail / Controls)
+- **Auth:** `[IsAuthenticated, IsOrganizerOrOwner]`; supports `Idempotency-Key` on `POST`.
+- **`GET /campaigns/`:** Lists latest 20 `InvitationCampaign` records (`id`, `event_id`, `name`, `campaign_kind`, `reminder_after_days`, `target_filter`, `message_lang`, `status`, `scheduled_at`, `deferred_until`, `consent_accepted`, `pacing_seconds`, `estimated_remaining_seconds`, `total_targets`, `queued_count`, `sent_count`, `delivered_count`, `read_count`, `failed_count`, `started_at`, `completed_at`).
+- **`POST /campaigns/`:** Accepts `{ "action_mode": "send_now" | "schedule" | "draft", "campaign_kind?": "initial" | "reminder_no_reply" | "reminder_day_before", "reminder_after_days?": int, "defer_over_cap?": bool, "filter?": "unsent" | "failed" | "no_reply" | "all", "guest_ids?": [int], "scheduled_at?": ISO8601, "consent_accepted": bool, "message_lang?", "name?" }`. Requires `consent_accepted: true` for `send_now` / `schedule` (`400 Bad Request`); returns `429 Too Many Requests` (`code: "daily_recipient_cap_reached"`) if `defer_over_cap: false` exceeds the daily unique-recipient cap, or `200 OK` / `201 Created` (`deferred_count`, `deferred_until`, `deferred_campaign_id`, `quiet_hours_delayed`, `quiet_hours_delay_seconds`).
+- **Detail & Actions:** `GET /api/invitations/events/{event_id}/campaigns/{campaign_id}/`, `POST .../pause/`, `POST .../resume/`, `POST .../cancel/` (cancels queued/retrying outbox items and reverts queued `EventGuest.whatsapp_status` back to `"not_sent"` inside `changes.event_guests`). Triggers FCM notifications `invitation_campaign_completed` / `invitation_campaign_failed` upon terminal outbox completion.
+
+### 12.9 EventGuest & Sync Summary Extensions
+- **`EventSerializer` & `SyncEventSerializer`:** Exposed `send_window_start` (`09:00`), `send_window_end` (`22:00`), `send_timezone` (`Africa/Tripoli`). Added `"sent"` count (`whatsapp_status IN ('sent', 'delivered', 'read')`) to `guest_summary`.
+- **`GuestSerializer`, `DirectoryGuestSerializer`, `SyncGuestSerializer`, `SyncEventGuestSerializer`:** Exposed `do_not_message` (`bool`), `opted_out_at`, `"whatsapp_delivered_at"`, `"whatsapp_read_at"`, `"whatsapp_failed_at"`, and `"rsvp_source"` (`manual` | `whatsapp` | `public_link`). Toggling `do_not_message` on directory guests propagates atomically to matching active/upcoming `EventGuest` rows inside the mutation envelope.
+
+### 12.10 Phase 6 Platform Admin Monitoring & Security Controls
+- **`GET /api/public/admin/communication/whatsapp/`:** Cross-tenant telemetry returning `summary` (including `opted_out`, `read`), `provider`, `tier_limits` (`quality_rating`, `messaging_tier`, `used_today`, `daily_cap`), `per_tenant` array, and `recent_alerts` (`whatsapp_error_spike` audit log events).
+- **`PATCH /api/public/admin/communication/whatsapp/tenants/<schema_name>/`:** Updates `daily_recipient_cap`, `messaging_tier`, or `quality_rating` for a tenant and records `PlatformAuditLog` (`whatsapp.limits_updated`).
+- **Security Hardening:** `WhatsAppPublicWebhookView` validates `WHATSAPP_WEBHOOK_REPLAY_WINDOW_SECONDS` (default `300s`, returns `403` on stale/future payloads); `EventPassCardView` & `EventGuestCardView` enforce `GuestCardRateThrottle` (`60/min`); `SensitiveDataFilter` redacts Bearer/Meta tokens, app secrets, and raw recipient phones across logs.
+
 
 
 

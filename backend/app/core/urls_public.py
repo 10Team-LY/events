@@ -8,6 +8,7 @@ from django.contrib import admin
 from django.urls import path, re_path, include
 from accounts.views import UnifiedLoginView, CurrentUserProfileView
 from accounts.google_views import GoogleLoginView
+from invitations.views import WhatsAppPublicWebhookView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -17,6 +18,7 @@ urlpatterns = [
     re_path(r'^api/accounts/me/?$', CurrentUserProfileView.as_view(), name='public_accounts_me'),
     re_path(r'^api/public/tenants/?', include('tenants.urls')),
     re_path(r'^api/public/admin/?', include('tenants.admin_urls')),
+    re_path(r'^api/public/webhooks/whatsapp/?$', WhatsAppPublicWebhookView.as_view(), name='whatsapp-public-webhook'),
 ]
 
 

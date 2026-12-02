@@ -7,7 +7,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from events.models import (
-    Event, EventStatus, Venue, Table, EventGuest, Task, StaffShift, EventStaff, CheckInLog
+    Event, EventStatus, Venue, Table, EventGuest, Task, StaffShift,
+    EventStaff, CheckInLog, EventHost, EventPass,
 )
 from guests.models import Guest, GuestGroup, GuestGroupMembership
 from accounts.models import User
@@ -92,9 +93,10 @@ class BootstrapSyncView(APIView):
             shifts_qs = StaffShift.objects.filter(
                 Q(staff=user) | Q(event__in=events_qs)
             ).distinct()
+            event_passes_qs = EventPass.objects.filter(event__in=events_qs).select_related('event')
             checkin_logs_qs = CheckInLog.objects.filter(
-                guest__event__in=events_qs
-            ).select_related('guest', 'staff')[:500]
+                Q(guest__event__in=events_qs) | Q(event_pass__event__in=events_qs)
+            ).select_related('guest', 'event_pass', 'staff')[:500]
             notifications_qs = Notification.objects.filter(recipient=user).order_by('-created_at')[:20]
 
             payload = {
@@ -115,6 +117,8 @@ class BootstrapSyncView(APIView):
                     'tasks': SyncRegistry.serialize_instances('tasks', tasks_qs, user=user),
                     'staff_shifts': SyncRegistry.serialize_instances('staff_shifts', shifts_qs, user=user),
                     'event_staff': SyncRegistry.serialize_instances('event_staff', event_staff_qs, user=user),
+                    'event_hosts': [],
+                    'event_passes': SyncRegistry.serialize_instances('event_passes', event_passes_qs, user=user),
                     'checkin_logs': SyncRegistry.serialize_instances('checkin_logs', checkin_logs_qs, user=user),
                     'staff': [],
                     'notifications': SyncRegistry.serialize_instances('notifications', notifications_qs, user=user),
@@ -136,7 +140,9 @@ class BootstrapSyncView(APIView):
         tasks_qs = Task.objects.all()
         shifts_qs = StaffShift.objects.all()
         event_staff_qs = EventStaff.objects.all().select_related('staff')
-        checkin_logs_qs = CheckInLog.objects.all().select_related('guest', 'staff')[:500]
+        event_hosts_qs = EventHost.objects.all()
+        event_passes_qs = EventPass.objects.all().select_related('event', 'host')
+        checkin_logs_qs = CheckInLog.objects.all().select_related('guest', 'event_pass', 'staff')[:500]
 
         # Tier 2: Directory guests
         total_directory_guests = Guest.objects.filter(is_active=True).count()
@@ -175,6 +181,8 @@ class BootstrapSyncView(APIView):
                 'tasks': SyncRegistry.serialize_instances('tasks', tasks_qs, user=user),
                 'staff_shifts': SyncRegistry.serialize_instances('staff_shifts', shifts_qs, user=user),
                 'event_staff': SyncRegistry.serialize_instances('event_staff', event_staff_qs, user=user),
+                'event_hosts': SyncRegistry.serialize_instances('event_hosts', event_hosts_qs, user=user),
+                'event_passes': SyncRegistry.serialize_instances('event_passes', event_passes_qs, user=user),
                 'checkin_logs': SyncRegistry.serialize_instances('checkin_logs', checkin_logs_qs, user=user),
                 'staff': SyncRegistry.serialize_instances('staff', User.objects.filter(role=User.Role.STAFF), user=user),
                 'notifications': SyncRegistry.serialize_instances('notifications', Notification.objects.filter(recipient=user).order_by('-created_at')[:20], user=user),
@@ -242,8 +250,8 @@ class ChangesSyncView(APIView):
 
         for log in logs:
             entity = log.entity
-            if is_staff and entity in ('guest_groups', 'guest_group_memberships', 'staff'):
-                # Staff have no access to groups or staff management
+            if is_staff and entity in ('guest_groups', 'guest_group_memberships', 'staff', 'event_hosts'):
+                # Staff never sync groups, staff management, or EventHost contacts/phones
                 continue
             if is_staff and not is_supervisor and entity == 'guests':
                 # Regular staff have no access to directory contacts
@@ -284,8 +292,13 @@ class ChangesSyncView(APIView):
                         qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(staff=user) | Q(event__assigned_staff=user)).distinct()
                     elif entity == 'event_staff':
                         qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(staff=user) | Q(event__assigned_staff=user)).distinct()
+                    elif entity == 'event_passes':
+                        qs = qs.filter(Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user) | Q(event__staff_shifts__staff=user)).distinct()
                     elif entity == 'checkin_logs':
-                        qs = qs.filter(Q(guest__event__created_by=user) | Q(guest__event__supervisors=user) | Q(guest__event__assigned_staff=user) | Q(guest__event__staff_shifts__staff=user)).distinct()
+                        qs = qs.filter(
+                            Q(guest__event__created_by=user) | Q(guest__event__supervisors=user) | Q(guest__event__assigned_staff=user) | Q(guest__event__staff_shifts__staff=user) |
+                            Q(event_pass__event__created_by=user) | Q(event_pass__event__supervisors=user) | Q(event_pass__event__assigned_staff=user) | Q(event_pass__event__staff_shifts__staff=user)
+                        ).distinct()
                 else:
                     accepted_event_q = Q(event_staff_assignments__staff=user, event_staff_assignments__response_status='accepted') | Q(staff_shifts__staff=user)
                     if entity == 'events':
@@ -302,8 +315,15 @@ class ChangesSyncView(APIView):
                         qs = qs.filter(Q(staff=user) | Q(event__event_staff_assignments__staff=user, event__event_staff_assignments__response_status='accepted')).distinct()
                     elif entity == 'event_staff':
                         qs = qs.filter(Q(staff=user) | Q(event__event_staff_assignments__staff=user, event__event_staff_assignments__response_status='accepted')).distinct()
+                    elif entity == 'event_passes':
+                        qs = qs.filter(Q(event__event_staff_assignments__staff=user, event__event_staff_assignments__response_status='accepted') | Q(event__staff_shifts__staff=user)).exclude(event__status=EventStatus.DRAFT).distinct()
                     elif entity == 'checkin_logs':
-                        qs = qs.filter(Q(guest__event__event_staff_assignments__staff=user, guest__event__event_staff_assignments__response_status='accepted') | Q(guest__event__staff_shifts__staff=user)).distinct()
+                        qs = qs.filter(
+                            Q(guest__event__event_staff_assignments__staff=user, guest__event__event_staff_assignments__response_status='accepted') |
+                            Q(guest__event__staff_shifts__staff=user) |
+                            Q(event_pass__event__event_staff_assignments__staff=user, event_pass__event__event_staff_assignments__response_status='accepted') |
+                            Q(event_pass__event__staff_shifts__staff=user)
+                        ).distinct()
 
             if entity == 'notifications':
                 qs = qs.filter(recipient=user)

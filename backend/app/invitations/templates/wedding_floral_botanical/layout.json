@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "id": "wedding_floral_botanical",
+  "category": "wedding",
+  "name_ar": "إطار نباتي ناعم",
+  "name_en": "Botanical Wreath",
+  "canvas": {
+    "width": 1080,
+    "height": 1620
+  },
+  "palettes": [
+    {
+      "id": "blush_rose",
+      "label_ar": "وردي ناعم",
+      "label_en": "Blush Rose",
+      "background": "background_blush_rose.png",
+      "swatch_hex": "#9E5463",
+      "colors": {
+        "primary": "#2B1B1E",
+        "accent": "#9E5463",
+        "muted": "#6A4E54"
+      }
+    },
+    {
+      "id": "sage_cream",
+      "label_ar": "أخضر مريمي",
+      "label_en": "Sage & Cream",
+      "background": "background_sage_cream.png",
+      "swatch_hex": "#4F6D4B",
+      "colors": {
+        "primary": "#1B241A",
+        "accent": "#4F6D4B",
+        "muted": "#526350"
+      }
+    },
+    {
+      "id": "burgundy_ivory",
+      "label_ar": "عنابي وعاجي",
+      "label_en": "Burgundy & Ivory",
+      "background": "background_burgundy_ivory.png",
+      "swatch_hex": "#F2D6A2",
+      "colors": {
+        "primary": "#FDF7EE",
+        "accent": "#F2D6A2",
+        "muted": "#E3C8CC"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "groomName",
+      "label_ar": "اسم العريس",
+      "label_en": "Groom Name",
+      "required": true,
+      "max_length": 60,
+      "default": ""
+    },
+    {
+      "key": "brideName",
+      "label_ar": "اسم العروس",
+      "label_en": "Bride Name",
+      "required": true,
+      "max_length": 60,
+      "default": ""
+    },
+    {
+      "key": "familyLine",
+      "label_ar": "اسم العائلة",
+      "label_en": "Family Name / Line",
+      "required": false,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "headline",
+      "label_ar": "العبارة الافتتاحية",
+      "label_en": "Opening Blessing",
+      "required": false,
+      "max_length": 100,
+      "default": "بارك الله لكما وبارك عليكما وجمع بينكما في خير"
+    },
+    {
+      "key": "extraNote",
+      "label_ar": "ملاحظة إضافية",
+      "label_en": "Extra Note",
+      "required": false,
+      "max_length": 120,
+      "default": ""
+    }
+  ],
+  "elements": [
+    {
+      "id": "headline",
+      "type": "text",
+      "source": "headline",
+      "box": {
+        "x": 96,
+        "y": 110,
+        "w": 888,
+        "h": 84
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 34,
+      "min_size": 20,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.3
+    },
+    {
+      "id": "couple_names",
+      "type": "text",
+      "source": "couple_names",
+      "box": {
+        "x": 96,
+        "y": 210,
+        "w": 888,
+        "h": 185
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 62,
+      "min_size": 26,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 3,
+      "line_height": 1.25
+    },
+    {
+      "id": "family_line",
+      "type": "text",
+      "source": "familyLine",
+      "box": {
+        "x": 96,
+        "y": 405,
+        "w": 888,
+        "h": 88
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 32,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "extra_note",
+      "type": "text",
+      "source": "extraNote",
+      "box": {
+        "x": 96,
+        "y": 505,
+        "w": 888,
+        "h": 96
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 26,
+      "min_size": 16,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "venue_name",
+      "type": "text",
+      "source": "venue_name",
+      "box": {
+        "x": 96,
+        "y": 635,
+        "w": 888,
+        "h": 82
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 36,
+      "min_size": 20,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "source": "date",
+      "box": {
+        "x": 96,
+        "y": 726,
+        "w": 888,
+        "h": 64
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "time",
+      "type": "text",
+      "source": "time",
+      "box": {
+        "x": 96,
+        "y": 796,
+        "w": 888,
+        "h": 60
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 28,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "location_line",
+      "type": "text",
+      "source": "location_line",
+      "box": {
+        "x": 96,
+        "y": 866,
+        "w": 888,
+        "h": 84
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 25,
+      "min_size": 16,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "guest_name",
+      "type": "text",
+      "source": "guest_name",
+      "box": {
+        "x": 96,
+        "y": 972,
+        "w": 888,
+        "h": 102
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 40,
+      "min_size": 22,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    }
+  ],
+  "qr": {
+    "x": 360,
+    "y": 1135,
+    "size": 360,
+    "quiet_zone": 4,
+    "fg": "#000000",
+    "bg": "#FFFFFF",
+    "ecc": "Q"
+  }
+}

@@ -49,10 +49,29 @@ export default function AdminWhatsAppMonitoringPage() {
     queued: 0,
     sent: 0,
     delivered: 0,
+    read: 0,
     failed: 0,
+    opted_out: 0,
     total_attempted: 0,
     success_rate: 100,
   };
+  const tierLimits = data?.tier_limits || {
+    quality_rating: 'GREEN',
+    messaging_tier: 'TIER_250',
+    used_today: 0,
+    daily_cap: 250,
+  };
+  const perTenant = data?.per_tenant || [];
+  const recentAlerts = data?.recent_alerts || [];
+  const capPct = tierLimits.daily_cap > 0
+    ? Math.min(100, Math.round((tierLimits.used_today / tierLimits.daily_cap) * 100))
+    : 0;
+  const qualityBadgeClass =
+    tierLimits.quality_rating === 'RED'
+      ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200/50'
+      : tierLimits.quality_rating === 'YELLOW'
+        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200/50'
+        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/50';
 
   return (
     <div className="space-y-6">
@@ -219,7 +238,124 @@ export default function AdminWhatsAppMonitoringPage() {
             <div className="w-3 h-3 rounded-full bg-rose-500" />
             <span className="text-gray-700 dark:text-charcoal-200">Failed ({summary.failed})</span>
           </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-charcoal-500" />
+            <span className="text-gray-700 dark:text-charcoal-200">Opted Out ({summary.opted_out ?? 0})</span>
+          </div>
         </div>
+      </div>
+
+      {/* Tier, Daily Cap & Quality Health */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-white dark:bg-charcoal-850 border border-gray-200 dark:border-charcoal-700 rounded-2xl p-6 shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-charcoal-100">
+                Daily Unique Recipient Cap & Tier
+              </h3>
+              <p className="text-xs text-gray-500 dark:text-charcoal-300 mt-0.5 font-mono">
+                Tier: {tierLimits.messaging_tier} (Africa/Tripoli reset)
+              </p>
+            </div>
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${qualityBadgeClass}`}>
+              <Radio className="w-3 h-3" />
+              <span>Quality: {tierLimits.quality_rating}</span>
+            </span>
+          </div>
+          <div className="h-3 w-full bg-gray-100 dark:bg-charcoal-800 rounded-full overflow-hidden">
+            <div
+              style={{ width: `${capPct}%` }}
+              className={`h-full transition-all ${capPct >= 90 ? 'bg-rose-500' : capPct >= 70 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs font-mono text-gray-500 dark:text-charcoal-300">
+            <span>{tierLimits.used_today} unique recipients used today</span>
+            <span>Cap: {tierLimits.daily_cap} ({capPct}%)</span>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-charcoal-850 border border-gray-200 dark:border-charcoal-700 rounded-2xl p-6 shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-gray-900 dark:text-charcoal-100">
+              Error Spike Alerts (&ge; 15% Failure Rate)
+            </h3>
+            <span className="text-xs font-mono text-gray-400">
+              {recentAlerts.length} recent
+            </span>
+          </div>
+          {recentAlerts.length === 0 ? (
+            <p className="text-xs text-gray-500 dark:text-charcoal-300">
+              No recent error-rate spike alerts recorded across active tenants.
+            </p>
+          ) : (
+            <div className="space-y-2 max-h-36 overflow-y-auto">
+              {recentAlerts.map((alert) => (
+                <div
+                  key={alert.id}
+                  className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span className="font-semibold">{alert.tenant_schema}</span>
+                    <span className="font-mono">
+                      {alert.details?.error_rate_pct ?? '?'}% failed ({alert.details?.failed_count ?? 0}/{alert.details?.sample_size ?? 0})
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono text-gray-500 dark:text-charcoal-300 shrink-0">
+                    {new Date(alert.created_at).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Per-Tenant Breakdown Table */}
+      <div className="bg-white dark:bg-charcoal-850 border border-gray-200 dark:border-charcoal-700 rounded-2xl p-6 shadow-sm overflow-x-auto">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-charcoal-100">
+            Per-Tenant Messaging Health
+          </h3>
+          <span className="text-xs font-mono text-gray-400">
+            {perTenant.length} tenants
+          </span>
+        </div>
+        {perTenant.length === 0 ? (
+          <p className="text-xs text-gray-500 dark:text-charcoal-300">
+            No active provisioned tenants reporting telemetry yet.
+          </p>
+        ) : (
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-charcoal-700 text-gray-400 uppercase font-mono">
+                <th className="py-2 pr-4">Tenant</th>
+                <th className="py-2 pr-4">Tier</th>
+                <th className="py-2 pr-4">Quality</th>
+                <th className="py-2 pr-4">Today / Cap</th>
+                <th className="py-2 pr-4">Delivered</th>
+                <th className="py-2 pr-4">Failed</th>
+                <th className="py-2">Opted Out</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-charcoal-800">
+              {perTenant.map((t) => (
+                <tr key={t.schema_name} className="text-gray-700 dark:text-charcoal-200">
+                  <td className="py-2.5 pr-4 font-medium">
+                    <div>{t.name}</div>
+                    <div className="text-[11px] text-gray-400 font-mono">{t.schema_name} • {t.provider}</div>
+                  </td>
+                  <td className="py-2.5 pr-4 font-mono">{t.messaging_tier}</td>
+                  <td className="py-2.5 pr-4 font-mono">{t.quality_rating}</td>
+                  <td className="py-2.5 pr-4 font-mono">{t.used_today} / {t.daily_cap}</td>
+                  <td className="py-2.5 pr-4 font-mono text-emerald-600 dark:text-emerald-400">{t.delivered + t.read}</td>
+                  <td className="py-2.5 pr-4 font-mono text-rose-600 dark:text-rose-400">{t.failed}</td>
+                  <td className="py-2.5 font-mono">{t.opted_out}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );

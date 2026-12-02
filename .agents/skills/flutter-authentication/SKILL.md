@@ -1,3 +1,8 @@
+---
+name: flutter-authentication
+description: "Secure JWT sessions, secure storage, splash restore flow, role routing, logout, expired-session handling. Use for any login/session/routing work."
+---
+
 # Skill: Flutter Authentication
 
 ## Purpose

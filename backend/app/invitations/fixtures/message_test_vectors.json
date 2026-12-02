@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "vectors": [
+    {
+      "name": "wedding_ar_with_location",
+      "category": "wedding",
+      "template_id": "wedding_royal_arch",
+      "lang": "ar",
+      "event": {
+        "id": 1,
+        "title": "حفل زفاف أحمد وسارة",
+        "date": "2026-12-18T19:30:00Z",
+        "venue_name": "قاعة المهاري",
+        "venue_address": "طريق الشط",
+        "city": "طرابلس",
+        "latitude": 32.8872,
+        "longitude": 13.1913
+      },
+      "fields": {
+        "groomName": "أحمد محمد",
+        "brideName": "سارة علي"
+      },
+      "guest_name": "الشيخ سالم المنصور",
+      "expected_contains": [
+        "الشيخ سالم المنصور",
+        "حفل زفاف أحمد وسارة",
+        "قاعة المهاري",
+        "https://www.google.com/maps/dir/?api=1&destination=32.8872,13.1913"
+      ],
+      "expected_warnings": []
+    },
+    {
+      "name": "graduation_en_missing_location",
+      "category": "graduation",
+      "template_id": "grad_gold_laurel",
+      "lang": "en",
+      "event": {
+        "id": 2,
+        "title": "Omar Graduation Dinner",
+        "date": "2026-11-30T18:00:00Z",
+        "venue_name": "Grand Meridian",
+        "venue_address": "City Center",
+        "city": "Benghazi",
+        "latitude": null,
+        "longitude": null
+      },
+      "fields": {
+        "graduateName": "Omar Khaled"
+      },
+      "guest_name": "Dr. Nadia",
+      "expected_contains": [
+        "Dear Dr. Nadia",
+        "Omar Graduation Dinner",
+        "Grand Meridian"
+      ],
+      "expected_not_contains": [
+        "Directions:",
+        "maps/dir"
+      ],
+      "expected_warnings": ["venue_no_location"]
+    },
+    {
+      "name": "exhibition_custom_template_ar",
+      "category": "exhibition",
+      "template_id": "expo_geometric_grid",
+      "lang": "ar",
+      "event": {
+        "id": 3,
+        "title": "معرض ليبيا للتقنية",
+        "date": "2026-12-05T10:00:00Z",
+        "venue_name": "أرض المعارض",
+        "venue_address": "طريق المطار",
+        "city": "طرابلس",
+        "latitude": 32.84,
+        "longitude": 13.18
+      },
+      "fields": {
+        "exhibitionTitle": "معرض ليبيا للتقنية",
+        "organizerName": "شركة الأفق الرقمي"
+      },
+      "message_text": "أهلاً {guest_name} في {event_title} بتنظيم {host_names} بتاريخ {date}",
+      "guest_name": "خالد",
+      "expected_contains": [
+        "أهلاً خالد في معرض ليبيا للتقنية بتنظيم شركة الأفق الرقمي"
+      ],
+      "expected_warnings": []
+    }
+  ]
+}

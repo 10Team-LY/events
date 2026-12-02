@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "categories": [
+    {
+      "id": "wedding",
+      "label_ar": "فرح",
+      "label_en": "Wedding"
+    },
+    {
+      "id": "graduation",
+      "label_ar": "تخرج",
+      "label_en": "Graduation"
+    },
+    {
+      "id": "general",
+      "label_ar": "دعوة عامة",
+      "label_en": "General"
+    },
+    {
+      "id": "exhibition",
+      "label_ar": "معرض",
+      "label_en": "Exhibition"
+    }
+  ],
+  "templates": [
+    {
+      "id": "wedding_royal_arch",
+      "category": "wedding",
+      "name_ar": "القوس الملكي",
+      "name_en": "Royal Arch",
+      "palettes": [
+        {
+          "id": "ivory_gold",
+          "label_ar": "عاجي وذهبي",
+          "label_en": "Ivory & Gold",
+          "swatch_hex": "#A67C2E"
+        },
+        {
+          "id": "emerald_gold",
+          "label_ar": "زمردي وذهبي",
+          "label_en": "Emerald & Gold",
+          "swatch_hex": "#E5C158"
+        },
+        {
+          "id": "midnight_gold",
+          "label_ar": "كحلي ليلي وذهبي",
+          "label_en": "Midnight & Gold",
+          "swatch_hex": "#E6C260"
+        }
+      ],
+      "fields": [
+        {
+          "key": "groomName",
+          "label_ar": "اسم العريس",
+          "label_en": "Groom Name",
+          "required": true,
+          "max_length": 60,
+          "default": ""
+        },
+        {
+          "key": "brideName",
+          "label_ar": "اسم العروس",
+          "label_en": "Bride Name",
+          "required": true,
+          "max_length": 60,
+          "default": ""
+        },
+        {
+          "key": "familyLine",
+          "label_ar": "اسم العائلة",
+          "label_en": "Family Name / Line",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "headline",
+          "label_ar": "العبارة الافتتاحية",
+          "label_en": "Opening Blessing",
+          "required": false,
+          "max_length": 100,
+          "default": "بارك الله لكما وبارك عليكما وجمع بينكما في خير"
+        },
+        {
+          "key": "extraNote",
+          "label_ar": "ملاحظة إضافية",
+          "label_en": "Extra Note",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "wedding_floral_botanical",
+      "category": "wedding",
+      "name_ar": "إطار نباتي ناعم",
+      "name_en": "Botanical Wreath",
+      "palettes": [
+        {
+          "id": "blush_rose",
+          "label_ar": "وردي ناعم",
+          "label_en": "Blush Rose",
+          "swatch_hex": "#9E5463"
+        },
+        {
+          "id": "sage_cream",
+          "label_ar": "أخضر مريمي",
+          "label_en": "Sage & Cream",
+          "swatch_hex": "#4F6D4B"
+        },
+        {
+          "id": "burgundy_ivory",
+          "label_ar": "عنابي وعاجي",
+          "label_en": "Burgundy & Ivory",
+          "swatch_hex": "#F2D6A2"
+        }
+      ],
+      "fields": [
+        {
+          "key": "groomName",
+          "label_ar": "اسم العريس",
+          "label_en": "Groom Name",
+          "required": true,
+          "max_length": 60,
+          "default": ""
+        },
+        {
+          "key": "brideName",
+          "label_ar": "اسم العروس",
+          "label_en": "Bride Name",
+          "required": true,
+          "max_length": 60,
+          "default": ""
+        },
+        {
+          "key": "familyLine",
+          "label_ar": "اسم العائلة",
+          "label_en": "Family Name / Line",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "headline",
+          "label_ar": "العبارة الافتتاحية",
+          "label_en": "Opening Blessing",
+          "required": false,
+          "max_length": 100,
+          "default": "بارك الله لكما وبارك عليكما وجمع بينكما في خير"
+        },
+        {
+          "key": "extraNote",
+          "label_ar": "ملاحظة إضافية",
+          "label_en": "Extra Note",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "grad_gold_laurel",
+      "category": "graduation",
+      "name_ar": "أكاليل التفوق الذهبية",
+      "name_en": "Gold Laurel",
+      "palettes": [
+        {
+          "id": "navy_gold",
+          "label_ar": "أزرق ملكي وذهبي",
+          "label_en": "Navy & Gold",
+          "swatch_hex": "#E5BD52"
+        },
+        {
+          "id": "charcoal_silver",
+          "label_ar": "فحمي وفضي",
+          "label_en": "Charcoal & Silver",
+          "swatch_hex": "#D6DEE8"
+        },
+        {
+          "id": "cream_gold",
+          "label_ar": "كريمي وذهبي",
+          "label_en": "Cream & Gold",
+          "swatch_hex": "#A07424"
+        }
+      ],
+      "fields": [
+        {
+          "key": "graduateName",
+          "label_ar": "اسم الخريج / الخريجة",
+          "label_en": "Graduate Name",
+          "required": true,
+          "max_length": 60,
+          "default": ""
+        },
+        {
+          "key": "degreeOrMajor",
+          "label_ar": "التخصص أو الدرجة العلمية",
+          "label_en": "Degree or Major",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "institution",
+          "label_ar": "الجامعة أو المؤسسة",
+          "label_en": "University / Institution",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "extraNote",
+          "label_ar": "ملاحظة إضافية",
+          "label_en": "Extra Note",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "grad_modern_crest",
+      "category": "graduation",
+      "name_ar": "الشعار الأكاديمي الحديث",
+      "name_en": "Modern Crest",
+      "palettes": [
+        {
+          "id": "teal_cream",
+          "label_ar": "أخضر بترولي",
+          "label_en": "Teal & Cream",
+          "swatch_hex": "#E6CFA3"
+        },
+        {
+          "id": "royal_violet",
+          "label_ar": "بنفسجي ملكي",
+          "label_en": "Royal Violet",
+          "swatch_hex": "#E8C96D"
+        },
+        {
+          "id": "forest_gold",
+          "label_ar": "أخضر غابات وذهبي",
+          "label_en": "Forest & Gold",
+          "swatch_hex": "#DBB65C"
+        }
+      ],
+      "fields": [
+        {
+          "key": "graduateName",
+          "label_ar": "اسم الخريج / الخريجة",
+          "label_en": "Graduate Name",
+          "required": true,
+          "max_length": 60,
+          "default": ""
+        },
+        {
+          "key": "degreeOrMajor",
+          "label_ar": "التخصص أو الدرجة العلمية",
+          "label_en": "Degree or Major",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "institution",
+          "label_ar": "الجامعة أو المؤسسة",
+          "label_en": "University / Institution",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "extraNote",
+          "label_ar": "ملاحظة إضافية",
+          "label_en": "Extra Note",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "general_classic_arabesque",
+      "category": "general",
+      "name_ar": "الأرابيسك الكلاسيكي",
+      "name_en": "Classic Arabesque",
+      "palettes": [
+        {
+          "id": "sand_bronze",
+          "label_ar": "رملي وبرونزي",
+          "label_en": "Sand & Bronze",
+          "swatch_hex": "#8C6034"
+        },
+        {
+          "id": "obsidian_gold",
+          "label_ar": "أسود مطفي وذهبي",
+          "label_en": "Obsidian & Gold",
+          "swatch_hex": "#E0B85C"
+        },
+        {
+          "id": "pearl_slate",
+          "label_ar": "لؤلؤي وأردوازي",
+          "label_en": "Pearl & Slate",
+          "swatch_hex": "#385473"
+        }
+      ],
+      "fields": [
+        {
+          "key": "eventTitle",
+          "label_ar": "عنوان الفعالية",
+          "label_en": "Event Title",
+          "required": true,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "hostName",
+          "label_ar": "اسم الداعي / المضيف",
+          "label_en": "Host Name",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "subtitle",
+          "label_ar": "وصف مختصر",
+          "label_en": "Subtitle",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "general_minimal_sleek",
+      "category": "general",
+      "name_ar": "التصميم البسيط الأنيق",
+      "name_en": "Minimal Sleek",
+      "palettes": [
+        {
+          "id": "offwhite_charcoal",
+          "label_ar": "أبيض هادئ وفحمي",
+          "label_en": "Off-white & Charcoal",
+          "swatch_hex": "#2563EB"
+        },
+        {
+          "id": "cobalt_ice",
+          "label_ar": "أزرق كوبالت",
+          "label_en": "Cobalt & Ice",
+          "swatch_hex": "#93C5FD"
+        },
+        {
+          "id": "plum_rose",
+          "label_ar": "برقوقي ووردي",
+          "label_en": "Plum & Rose",
+          "swatch_hex": "#F0B6C1"
+        }
+      ],
+      "fields": [
+        {
+          "key": "eventTitle",
+          "label_ar": "عنوان الفعالية",
+          "label_en": "Event Title",
+          "required": true,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "hostName",
+          "label_ar": "اسم الداعي / المضيف",
+          "label_en": "Host Name",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "subtitle",
+          "label_ar": "وصف مختصر",
+          "label_en": "Subtitle",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "expo_geometric_grid",
+      "category": "exhibition",
+      "name_ar": "الشبكة الهندسية",
+      "name_en": "Geometric Grid",
+      "palettes": [
+        {
+          "id": "slate_cyan",
+          "label_ar": "أردوازي وسماوي",
+          "label_en": "Slate & Cyan",
+          "swatch_hex": "#22D3EE"
+        },
+        {
+          "id": "ivory_indigo",
+          "label_ar": "عاجي ونيلي",
+          "label_en": "Ivory & Indigo",
+          "swatch_hex": "#4338CA"
+        },
+        {
+          "id": "graphite_amber",
+          "label_ar": "جرافيت وكهرماني",
+          "label_en": "Graphite & Amber",
+          "swatch_hex": "#FBBF24"
+        }
+      ],
+      "fields": [
+        {
+          "key": "exhibitionTitle",
+          "label_ar": "عنوان المعرض",
+          "label_en": "Exhibition Title",
+          "required": true,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "organizerName",
+          "label_ar": "الجهة المنظمة",
+          "label_en": "Organizer Name",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "tagline",
+          "label_ar": "الشعار اللفظي",
+          "label_en": "Tagline",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "expo_executive_dark",
+      "category": "exhibition",
+      "name_ar": "الإطار التنفيذي الفاخر",
+      "name_en": "Executive Frame",
+      "palettes": [
+        {
+          "id": "onyx_gold",
+          "label_ar": "أونيكس وذهبي",
+          "label_en": "Onyx & Gold",
+          "swatch_hex": "#D9B45A"
+        },
+        {
+          "id": "navy_copper",
+          "label_ar": "كحلي ونحاسي",
+          "label_en": "Navy & Copper",
+          "swatch_hex": "#E08B5E"
+        },
+        {
+          "id": "warm_stone",
+          "label_ar": "حجري دافئ",
+          "label_en": "Warm Stone",
+          "swatch_hex": "#8A5A2B"
+        }
+      ],
+      "fields": [
+        {
+          "key": "exhibitionTitle",
+          "label_ar": "عنوان المعرض",
+          "label_en": "Exhibition Title",
+          "required": true,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "organizerName",
+          "label_ar": "الجهة المنظمة",
+          "label_en": "Organizer Name",
+          "required": false,
+          "max_length": 80,
+          "default": ""
+        },
+        {
+          "key": "tagline",
+          "label_ar": "الشعار اللفظي",
+          "label_en": "Tagline",
+          "required": false,
+          "max_length": 120,
+          "default": ""
+        }
+      ]
+    }
+  ]
+}

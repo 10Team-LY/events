@@ -1,3 +1,8 @@
+---
+name: flutter-performance
+description: "Performance engineering: scanner latency, large lists, SQLite indexing, rebuild avoidance, memory disposal, release-mode verification. Use when optimizing or profiling."
+---
+
 # Skill: Flutter Performance
 
 ## Priority

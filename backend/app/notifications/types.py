@@ -109,7 +109,7 @@ class NotificationTypeSpec:
             if event_scope:
                 scopes.append(event_scope)
             return scopes
-        elif self.name == 'rsvp_digest':
+        elif self.name in ('rsvp_digest', 'invitation_campaign_completed', 'invitation_campaign_failed'):
             scopes = ['notifications', 'dashboard']
             if event_scope:
                 scopes.append(event_scope)
@@ -254,6 +254,42 @@ NOTIFICATION_TYPES: Dict[str, NotificationTypeSpec] = {
         title_en='System Platform Alert',
         body_template_ar='{message}',
         body_template_en='{message}',
+    ),
+    'invitation_campaign_completed': NotificationTypeSpec(
+        name='invitation_campaign_completed',
+        category=NotificationCategory.GUESTS,
+        priority=NotificationPriority.NORMAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"inv_camp_done_{p.get('campaign_id', '')}",
+        title_ar='اكتمل إرسال الدعوات',
+        title_en='Invitation Dispatch Completed',
+        body_template_ar='تم إرسال {sent_count} دعوة لفعالية {event_title}.',
+        body_template_en='Dispatched {sent_count} invitations for {event_title}.',
+    ),
+    'invitation_campaign_failed': NotificationTypeSpec(
+        name='invitation_campaign_failed',
+        category=NotificationCategory.GUESTS,
+        priority=NotificationPriority.CRITICAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"inv_camp_fail_{p.get('campaign_id', '')}",
+        title_ar='تعثر إرسال بعض الدعوات',
+        title_en='Invitation Dispatch Had Failures',
+        body_template_ar='فشل إرسال {failed_count} دعوة من أصل {total_targets} في {event_title}.',
+        body_template_en='{failed_count} of {total_targets} invitations failed for {event_title}.',
+    ),
+    'whatsapp_error_spike': NotificationTypeSpec(
+        name='whatsapp_error_spike',
+        category=NotificationCategory.SYSTEM,
+        priority=NotificationPriority.CRITICAL,
+        is_mutable=False,
+        is_data_only=False,
+        collapse_key_rule=lambda p: f"wa_error_spike_{p.get('schema_name', 'tenant')}",
+        title_ar='تنبيه: ارتفاع أخطاء إرسال واتساب',
+        title_en='Alert: WhatsApp Delivery Error Spike',
+        body_template_ar='ارتفعت نسبة أخطاء واتساب إلى {error_rate_pct}% ({failed_count}/{sample_size}).',
+        body_template_en='WhatsApp error rate reached {error_rate_pct}% ({failed_count}/{sample_size} recent sends).',
     ),
 }
 

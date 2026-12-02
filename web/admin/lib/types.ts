@@ -259,20 +259,55 @@ export interface PaymentItem {
   reviewed_at: string | null;
 }
 
+export interface WhatsAppTenantSummary {
+  schema_name: string;
+  name: string;
+  provider: string;
+  messaging_tier: string;
+  daily_cap: number;
+  used_today: number;
+  quality_rating: 'GREEN' | 'YELLOW' | 'RED' | string;
+  queued: number;
+  sent: number;
+  delivered: number;
+  read: number;
+  failed: number;
+  opted_out: number;
+  last_spike_alert_at: string | null;
+}
+
+export interface WhatsAppAlertItem {
+  id: number;
+  tenant_schema: string;
+  details: Record<string, any>;
+  created_at: string;
+}
+
 export interface WhatsAppMonitoringData {
   summary: {
     queued: number;
     sent: number;
     delivered: number;
+    read?: number;
     failed: number;
+    opted_out?: number;
     total_attempted: number;
     success_rate: number;
   };
   provider: {
     name: string;
+    is_placeholder?: boolean;
     status: string;
     avg_latency_ms: number;
   };
+  tier_limits?: {
+    quality_rating: 'GREEN' | 'YELLOW' | 'RED' | string;
+    messaging_tier: string;
+    used_today: number;
+    daily_cap: number;
+  };
+  per_tenant?: WhatsAppTenantSummary[];
+  recent_alerts?: WhatsAppAlertItem[];
 }
 
 export interface AuditLogItem {

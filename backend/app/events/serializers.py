@@ -4,7 +4,10 @@ from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Venue, Event, Table, Guest, Task, StaffShift, CheckInLog, EventStatus, EventStaff
+from .models import (
+    Venue, Event, Table, Guest, Task, StaffShift, CheckInLog,
+    EventStatus, EventStaff, AccessMode, EventHost, EventPass,
+)
 
 
 class VenueSerializer(serializers.ModelSerializer):
@@ -195,10 +198,13 @@ class GuestSerializer(serializers.ModelSerializer):
         model = Guest
         fields = [
             'id', 'event', 'guest', 'table', 'table_number', 'table_name', 'name', 'phone', 'allowed_companions',
-            'confirmed_companions', 'rsvp_status', 'whatsapp_status', 'rsvp_responded_at', 'seat_locked',
-            'qr_token', 'rsvp_token', 'source', 'is_confirmed', 'is_checked_in', 'confirmed_at', 'created_at',
+            'confirmed_companions', 'rsvp_status', 'rsvp_source', 'whatsapp_status', 'whatsapp_error',
+            'whatsapp_sent_at', 'whatsapp_delivered_at', 'whatsapp_read_at', 'whatsapp_failed_at',
+            'do_not_message', 'opted_out_at',
+            'rsvp_responded_at', 'seat_locked', 'qr_token', 'rsvp_token', 'source', 'is_confirmed',
+            'is_checked_in', 'confirmed_at', 'created_at',
         ]
-        read_only_fields = ['id', 'qr_token', 'rsvp_token', 'is_checked_in', 'confirmed_at', 'created_at']
+        read_only_fields = ['id', 'qr_token', 'rsvp_token', 'opted_out_at', 'is_checked_in', 'confirmed_at', 'created_at']
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -296,6 +302,65 @@ class EventStaffSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
 
+class EventHostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EventHost
+        fields = [
+            'id', 'event', 'name', 'phone', 'notes',
+            'created_at', 'updated_at', 'version',
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at', 'version']
+
+    def validate_phone(self, value):
+        if not value:
+            return ''
+        from .text_utils import normalize_phone_number
+        norm = normalize_phone_number(value, default_country_code='218')
+        if not norm or len(norm) < 7:
+            raise serializers.ValidationError('Invalid host phone number.')
+        return norm
+
+
+class EventPassSerializer(serializers.ModelSerializer):
+    qr_payload = serializers.CharField(read_only=True)
+    host_name = serializers.CharField(source='host.name', read_only=True, default=None)
+    host_phone = serializers.CharField(source='host.phone', read_only=True, default=None)
+
+    class Meta:
+        model = EventPass
+        fields = [
+            'id', 'event', 'host', 'host_name', 'host_phone',
+            'token', 'previous_token', 'qr_payload', 'label', 'quota',
+            'valid_from', 'valid_until', 'revoked_at', 'entered_count',
+            'card_sent_at', 'created_at', 'updated_at', 'version',
+        ]
+        read_only_fields = [
+            'id', 'token', 'previous_token', 'qr_payload', 'entered_count',
+            'revoked_at', 'card_sent_at', 'created_at', 'updated_at', 'version',
+        ]
+
+    def validate(self, attrs):
+        event = attrs.get('event') or getattr(self.instance, 'event', None)
+        host = attrs.get('host') if 'host' in attrs else getattr(self.instance, 'host', None)
+        if host and event and host.event_id != event.id:
+            raise serializers.ValidationError({'host': 'Host does not belong to this event.'})
+        vf = attrs.get('valid_from', getattr(self.instance, 'valid_from', None))
+        vu = attrs.get('valid_until', getattr(self.instance, 'valid_until', None))
+        if vf and vu and vu <= vf:
+            raise serializers.ValidationError({'valid_until': 'valid_until must be after valid_from.'})
+        return attrs
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None) if request else self.context.get('user')
+        if user and getattr(user, 'is_staff_role', False):
+            data['host'] = None
+            data['host_name'] = None
+            data['host_phone'] = None
+        return data
+
+
 class EventSerializer(serializers.ModelSerializer):
     venue = serializers.PrimaryKeyRelatedField(
         queryset=Venue.objects.all(), required=False, allow_null=True
@@ -308,23 +373,32 @@ class EventSerializer(serializers.ModelSerializer):
     confirmed_count = serializers.SerializerMethodField()
     checked_in_count = serializers.SerializerMethodField()
     guest_summary = serializers.SerializerMethodField()
+    pass_summary = serializers.SerializerMethodField()
     task_summary = serializers.SerializerMethodField()
 
     class Meta:
         model = Event
         fields = [
             'id', 'organizer', 'title', 'description', 'date', 'starts_at', 'ends_at',
-            'duration_minutes', 'wizard_step', 'published_at',
+            'duration_minutes', 'wizard_step', 'published_at', 'access_mode', 'invitation_config',
+            'send_window_start', 'send_window_end', 'send_timezone',
             'venue', 'venue_name', 'venue_address', 'status', 'is_active',
             'expected_guests', 'details_changed_after_invite', 'cancelled_at', 'cancel_reason',
             'created_at', 'assigned_staff_members', 'guest_count', 'confirmed_count', 'checked_in_count', 'guest_summary',
-            'task_summary',
+            'pass_summary', 'task_summary',
         ]
         read_only_fields = [
             'id', 'organizer', 'created_at', 'cancelled_at', 'details_changed_after_invite',
             'duration_minutes', 'assigned_staff_members', 'guest_count', 'confirmed_count', 'checked_in_count', 'guest_summary',
-            'task_summary',
+            'pass_summary', 'task_summary',
         ]
+
+    def validate_invitation_config(self, value):
+        from invitations.validators import validate_invitation_config
+        try:
+            return validate_invitation_config(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
 
     def validate(self, attrs):
         # Support starts_at payload input as alias for date
@@ -362,6 +436,10 @@ class EventSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None) if request else self.context.get('user')
+        if user and getattr(user, 'is_staff_role', False):
+            ret['invitation_config'] = {}
         if instance.venue:
             ret['venue'] = VenueNestedSerializer(instance.venue, context={'event': instance}).data
         else:
@@ -392,6 +470,7 @@ class EventSerializer(serializers.ModelSerializer):
             declined = obj.guests.filter(rsvp_status='declined').count()
             pending = obj.guests.filter(rsvp_status='pending').count()
             checked_in = obj.guests.filter(is_checked_in=True).count()
+            sent_invites = obj.guests.filter(whatsapp_status__in=['sent', 'delivered', 'read']).count()
             allowed_comp = obj.guests.aggregate(Sum('allowed_companions'))['allowed_companions__sum'] or 0
             confirmed_comp = obj.guests.filter(rsvp_status='confirmed').aggregate(Sum('confirmed_companions'))['confirmed_companions__sum'] or 0
         else:
@@ -399,17 +478,41 @@ class EventSerializer(serializers.ModelSerializer):
             declined = getattr(obj, 'annotated_declined_count', 0) or 0
             pending = getattr(obj, 'annotated_pending_count', 0) or 0
             checked_in = getattr(obj, 'annotated_checked_in_count', 0) or 0
+            sent_invites = obj.guests.filter(whatsapp_status__in=['sent', 'delivered', 'read']).count()
             allowed_comp = getattr(obj, 'annotated_allowed_companions', 0) or 0
             confirmed_comp = getattr(obj, 'annotated_confirmed_companions', 0) or 0
 
         return {
             'total_people': invited + allowed_comp,
             'invited_count': invited,
+            'sent': sent_invites,
             'confirmed': confirmed,
             'confirmed_total': confirmed + confirmed_comp,
             'declined': declined,
             'pending': pending,
             'checked_in': checked_in,
+        }
+
+    def get_pass_summary(self, obj):
+        passes = getattr(obj, 'prefetched_passes', None)
+        if passes is None:
+            passes = list(obj.passes.order_by('id'))
+        pass_items = [
+            {
+                'id': p.id,
+                'label': p.label,
+                'quota': p.quota,
+                'entered': p.entered_count,
+            }
+            for p in passes
+        ]
+        entered_total = sum((p.entered_count or 0) for p in passes)
+        quotas = [p.quota for p in passes if p.quota is not None]
+        quota_total = sum(quotas) if quotas else None
+        return {
+            'passes': pass_items,
+            'entered_total': entered_total,
+            'quota_total': quota_total,
         }
 
     def get_task_summary(self, obj):
@@ -440,13 +543,22 @@ class EventSerializer(serializers.ModelSerializer):
 
 
 class CheckInLogSerializer(serializers.ModelSerializer):
-    guest_name = serializers.CharField(source='guest.name', read_only=True)
-    staff_username = serializers.CharField(source='staff.username', read_only=True)
+    guest_name = serializers.CharField(source='guest.name', read_only=True, default='')
+    staff_username = serializers.CharField(source='staff.username', read_only=True, default='')
 
     class Meta:
         model = CheckInLog
-        fields = ['id', 'guest', 'guest_name', 'staff', 'staff_username', 'companions_count', 'timestamp']
+        fields = [
+            'id', 'guest', 'guest_name', 'event_pass',
+            'staff', 'staff_username', 'companions_count',
+            'party_size', 'source', 'timestamp',
+        ]
         read_only_fields = fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['pass'] = data.pop('event_pass', None)
+        return data
 
 
 class QRScanSerializer(serializers.Serializer):

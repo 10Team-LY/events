@@ -6,12 +6,15 @@ from .views import (
     GuestRSVPView, GuestConfirmView, CheckInView, GeoSearchView,
     BulkActionGuestsView, ExportEventGuestsView,
     CheckInSyncView, CheckInUndoView, TaskViewSet, StaffShiftViewSet,
+    EventHostViewSet, EventPassViewSet,
 )
 from .dashboard_view import DashboardView
 
 router = DefaultRouter()
 router.register('venues', VenueViewSet, basename='venue')
 router.register('events', EventViewSet, basename='event')
+router.register('hosts', EventHostViewSet, basename='eventhost')
+router.register('passes', EventPassViewSet, basename='eventpass')
 router.register('tables', TableViewSet, basename='table')
 router.register('guests', GuestViewSet, basename='guest')
 router.register('event-guests', GuestViewSet, basename='eventguest')

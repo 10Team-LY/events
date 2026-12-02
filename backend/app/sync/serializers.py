@@ -2,7 +2,8 @@ from rest_framework import serializers
 from django.utils import timezone
 from django.db.models import Count, Q, Sum
 from events.models import (
-    Venue, Event, Table, EventGuest, Task, StaffShift, RSVPStatus, EventStaff, CheckInLog
+    Venue, Event, Table, EventGuest, Task, StaffShift,
+    RSVPStatus, WhatsAppStatus, EventStaff, CheckInLog, EventHost, EventPass,
 )
 from guests.models import Guest, GuestGroup, GuestGroupMembership
 from accounts.models import User
@@ -29,6 +30,7 @@ class SyncVenueSerializer(serializers.ModelSerializer):
 
 class SyncEventSerializer(serializers.ModelSerializer):
     guest_summary = serializers.SerializerMethodField()
+    pass_summary = serializers.SerializerMethodField()
     task_summary = serializers.SerializerMethodField()
 
     class Meta:
@@ -37,9 +39,37 @@ class SyncEventSerializer(serializers.ModelSerializer):
             'id', 'organizer', 'title', 'description', 'date',
             'ends_at', 'expected_guests', 'details_changed_after_invite',
             'cancelled_at', 'cancel_reason', 'venue', 'venue_name',
-            'venue_address', 'is_active', 'status', 'wizard_step', 'published_at',
-            'guest_summary', 'task_summary', 'version', 'updated_at',
+            'venue_address', 'is_active', 'status', 'access_mode', 'invitation_config',
+            'send_window_start', 'send_window_end', 'send_timezone',
+            'wizard_step', 'published_at', 'guest_summary', 'pass_summary',
+            'task_summary', 'version', 'updated_at',
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = self.context.get('user')
+        if user and getattr(user, 'is_staff_role', False):
+            data['invitation_config'] = {}
+        return data
+
+    def get_pass_summary(self, obj):
+        passes = getattr(obj, 'prefetched_passes', None)
+        if passes is None:
+            passes = list(obj.passes.order_by('id'))
+        quotas = [p.quota for p in passes if p.quota is not None]
+        return {
+            'passes': [
+                {
+                    'id': p.id,
+                    'label': p.label,
+                    'quota': p.quota,
+                    'entered': p.entered_count,
+                }
+                for p in passes
+            ],
+            'entered_total': sum((p.entered_count or 0) for p in passes),
+            'quota_total': sum(quotas) if quotas else None,
+        }
 
     def get_task_summary(self, obj):
         now = timezone.now()
@@ -71,6 +101,7 @@ class SyncEventSerializer(serializers.ModelSerializer):
         # Efficient aggregation
         aggregates = obj.guests.aggregate(
             total_guests=Count('id'),
+            total_sent=Count('id', filter=Q(whatsapp_status__in=[WhatsAppStatus.SENT, WhatsAppStatus.DELIVERED, WhatsAppStatus.READ])),
             total_accepted=Count('id', filter=Q(rsvp_status=RSVPStatus.CONFIRMED)),
             total_declined=Count('id', filter=Q(rsvp_status=RSVPStatus.DECLINED)),
             total_pending=Count('id', filter=Q(rsvp_status=RSVPStatus.PENDING)),
@@ -86,6 +117,7 @@ class SyncEventSerializer(serializers.ModelSerializer):
             'total_guests': total_guests,
             'total_people': total_people,
             'invited_count': total_guests,
+            'sent': aggregates['total_sent'] or 0,
             'confirmed': confirmed,
             'confirmed_total': confirmed_people,
             'declined': aggregates['total_declined'] or 0,
@@ -118,6 +150,7 @@ class SyncGuestSerializer(serializers.ModelSerializer):
         model = Guest
         fields = [
             'id', 'name', 'phone', 'default_companions', 'notes',
+            'do_not_message', 'opted_out_at',
             'is_active', 'group_ids', 'version', 'updated_at',
         ]
 
@@ -162,8 +195,10 @@ class SyncEventGuestSerializer(serializers.ModelSerializer):
             'id', 'event', 'guest', 'name', 'phone',
             'snapshot_name', 'snapshot_phone',
             'allowed_companions', 'confirmed_companions',
-            'qr_token', 'rsvp_token', 'rsvp_status',
-            'rsvp_sent_at', 'rsvp_responded_at', 'whatsapp_status',
+            'qr_token', 'rsvp_token', 'rsvp_status', 'rsvp_source',
+            'rsvp_sent_at', 'rsvp_responded_at', 'whatsapp_status', 'whatsapp_error',
+            'whatsapp_sent_at', 'whatsapp_delivered_at', 'whatsapp_read_at', 'whatsapp_failed_at',
+            'do_not_message', 'opted_out_at',
             'table', 'table_number', 'seat_locked', 'is_checked_in', 'source',
             'version', 'updated_at',
         ]
@@ -287,6 +322,32 @@ class SyncEventStaffSerializer(serializers.ModelSerializer):
         return data
 
 
+class SyncEventHostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EventHost
+        fields = ['id', 'event', 'name', 'phone', 'notes', 'version', 'updated_at']
+
+
+class SyncEventPassSerializer(serializers.ModelSerializer):
+    qr_payload = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = EventPass
+        fields = [
+            'id', 'event', 'host', 'token', 'previous_token', 'qr_payload',
+            'label', 'quota', 'valid_from', 'valid_until', 'revoked_at',
+            'entered_count', 'card_sent_at', 'version', 'updated_at',
+        ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = self.context.get('user')
+        if user and user.is_authenticated and getattr(user, 'is_staff_role', False):
+            data['host'] = None
+            data['card_sent_at'] = None
+        return data
+
+
 class SyncCheckInLogSerializer(serializers.ModelSerializer):
     staff_name = serializers.SerializerMethodField()
     guest_name = serializers.SerializerMethodField()
@@ -294,10 +355,15 @@ class SyncCheckInLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = CheckInLog
         fields = [
-            'id', 'guest', 'guest_name', 'staff', 'staff_name',
-            'companions_count', 'idempotency_key', 'scanned_at',
-            'gate_name', 'device_info', 'timestamp',
+            'id', 'guest', 'guest_name', 'event_pass', 'staff', 'staff_name',
+            'companions_count', 'party_size', 'source',
+            'idempotency_key', 'scanned_at', 'gate_name', 'device_info', 'timestamp',
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['pass'] = data.pop('event_pass', None)
+        return data
 
     def get_staff_name(self, obj):
         if not obj.staff:
@@ -357,6 +423,14 @@ class SyncRegistry:
             'model': EventStaff,
             'serializer': SyncEventStaffSerializer,
         },
+        'event_hosts': {
+            'model': EventHost,
+            'serializer': SyncEventHostSerializer,
+        },
+        'event_passes': {
+            'model': EventPass,
+            'serializer': SyncEventPassSerializer,
+        },
         'checkin_logs': {
             'model': CheckInLog,
             'serializer': SyncCheckInLogSerializer,
@@ -379,6 +453,8 @@ class SyncRegistry:
         Task: 'tasks',
         StaffShift: 'staff_shifts',
         EventStaff: 'event_staff',
+        EventHost: 'event_hosts',
+        EventPass: 'event_passes',
         CheckInLog: 'checkin_logs',
         Notification: 'notifications',
     }
@@ -401,7 +477,12 @@ class SyncRegistry:
         serializer_cls = cls.get_serializer(entity_name)
         if not serializer_cls:
             return []
-        ctx = context or {}
+        if entity_name == 'events' and hasattr(instances, 'prefetch_related'):
+            from django.db.models import Prefetch
+            instances = instances.prefetch_related(
+                Prefetch('passes', queryset=EventPass.objects.order_by('id'), to_attr='prefetched_passes')
+            )
+        ctx = dict(context or {})
         if user:
             ctx['user'] = user
         return serializer_cls(instances, many=True, context=ctx).data

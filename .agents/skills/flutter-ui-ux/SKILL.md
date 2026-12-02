@@ -1,3 +1,8 @@
+---
+name: flutter-ui-ux
+description: "Premium event-management UI/UX for Organizer and Gate Staff: design system usage, AdaptiveTheme tokens, screen states, responsive layout, RTL. Use when building or reviewing screens and widgets."
+---
+
 # Skill: Flutter UI/UX
 
 ## Purpose

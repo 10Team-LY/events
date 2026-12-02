@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F0F2F5;
+  --foreground: #1C1E21;
+  --card: #FFFFFF;
+  --card-foreground: #1C1E21;
+  --border: #E4E6EB;
+  --input: #E4E6EB;
+}
+
+.dark {
+  --background: #18191A;
+  --foreground: #E4E6EB;
+  --card: #242526;
+  --card-foreground: #E4E6EB;
+  --border: #3E4042;
+  --input: #3A3B3C;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 140, 140, 0.25);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 140, 140, 0.45);
+}
+

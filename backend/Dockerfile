@@ -6,12 +6,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies (including postgresql-client for pg_isready in migration scripts)
+# Install system dependencies (including postgresql-client, libraqm/harfbuzz/fribidi for Arabic shaping, libzbar0 for QR tests)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
     postgresql-client \
+    libraqm0 \
+    libfribidi0 \
+    libharfbuzz0b \
+    libzbar0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies

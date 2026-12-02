@@ -1,3 +1,8 @@
+---
+name: project-blueprint-sync
+description: "Context optimization and documentation synchronization: always read blueprint.md / doc/project-blueprint.md before tasks and update them immediately after code or architecture changes."
+---
+
 # Skill: Project Blueprint & Context Synchronization
 
 ## Purpose

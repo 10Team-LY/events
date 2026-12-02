@@ -11,7 +11,7 @@ from rest_framework.views import APIView
 
 logger = logging.getLogger(__name__)
 
-from django.db.models import Q, Count, Min, Sum
+from django.db.models import Q, Count, Min, Sum, Prefetch
 from rest_framework.pagination import PageNumberPagination
 
 from sync.mixins import MutationEnvelopeMixin
@@ -20,18 +20,24 @@ from sync.idempotency import check_idempotency, record_idempotency
 from sync.bulk import validate_bulk_ids
 from sync.models import IdempotencyRecord, ChangeLog
 
-from .models import Venue, Event, Table, Guest, EventGuest, CheckInLog, EventStatus, RSVPStatus, Task, StaffShift, EventStaff
+from .models import (
+    Venue, Event, Table, Guest, EventGuest, CheckInLog,
+    EventStatus, RSVPStatus, RSVPSource, Task, StaffShift, EventStaff,
+    AccessMode, EventHost, EventPass,
+)
 from .availability_service import check_venue_conflicts, find_next_available_slots, get_venues_availability
 from .permissions import (
     IsOrganizerOrStaffReadOnly,
     IsSupervisorOrOrganizer,
     IsOrganizerOrStaffVenuePermission,
+    IsOrganizerOrOwner,
     _owning_organizer_id,
 )
 from .serializers import (
     VenueSerializer, EventSerializer, TableSerializer, GuestSerializer,
     GuestRSVPSerializer, CheckInLogSerializer, QRScanSerializer,
     TaskSerializer, StaffShiftSerializer,
+    EventHostSerializer, EventPassSerializer,
 )
 
 
@@ -546,7 +552,9 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         else:
             return Event.objects.none()
 
-        qs = qs.select_related('venue')
+        qs = qs.select_related('venue').prefetch_related(
+            Prefetch('passes', queryset=EventPass.objects.order_by('id'), to_attr='prefetched_passes')
+        )
 
         venue_id = self.request.query_params.get('venue')
         if venue_id:
@@ -795,6 +803,8 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 date=start_time,
                 ends_at=end_time,
                 expected_guests=event_data.get('expected_guests', 0),
+                access_mode=event_data.get('access_mode', AccessMode.PERSONAL_INVITES),
+                invitation_config=event_data.get('invitation_config') or {},
                 status=EventStatus.UPCOMING,
                 published_at=now if publish else None,
                 wizard_step=5,
@@ -902,6 +912,8 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                     snapshot_name=name,
                     snapshot_phone=phone,
                     allowed_companions=allowed_comp,
+                    do_not_message=bool(getattr(dir_guest, 'do_not_message', False)),
+                    opted_out_at=getattr(dir_guest, 'opted_out_at', None),
                     table=assigned_table,
                     seat_locked=seat_locked,
                     qr_token=uuid.uuid4(),
@@ -912,6 +924,58 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 )
                 event_guest_instances.append(eg)
                 upserted_instances.append(eg)
+
+            # 6b. Event Hosts & Passes (for event_pass mode)
+            if event.access_mode == AccessMode.EVENT_PASS:
+                hosts_data = validated_data.get('hosts') or []
+                pass_cfg = validated_data.get('pass_config') or {}
+                created_hosts = []
+                for h_item in hosts_data:
+                    h_obj = EventHost.objects.create(
+                        event=event,
+                        name=h_item['name'],
+                        phone=h_item['phone'],
+                        notes=h_item.get('notes', ''),
+                        version=1,
+                    )
+                    created_hosts.append(h_obj)
+                    upserted_instances.append(h_obj)
+
+                quota_val = pass_cfg.get('quota')
+                if quota_val is None:
+                    quota_val = event.expected_guests or (venue.capacity if venue else None)
+                valid_from = pass_cfg.get('valid_from')
+                valid_until = pass_cfg.get('valid_until')
+                separate = bool(pass_cfg.get('separate_per_host')) and len(created_hosts) > 0
+
+                if separate:
+                    per_host_quota = (
+                        max(1, quota_val // len(created_hosts))
+                        if quota_val
+                        else None
+                    )
+                    for h_obj in created_hosts:
+                        p_obj = EventPass.objects.create(
+                            event=event,
+                            host=h_obj,
+                            label=h_obj.name,
+                            quota=per_host_quota,
+                            valid_from=valid_from,
+                            valid_until=valid_until,
+                            version=1,
+                        )
+                        upserted_instances.append(p_obj)
+                else:
+                    p_obj = EventPass.objects.create(
+                        event=event,
+                        host=created_hosts[0] if len(created_hosts) == 1 else None,
+                        label=pass_cfg.get('label') or event.title,
+                        quota=quota_val,
+                        valid_from=valid_from,
+                        valid_until=valid_until,
+                        version=1,
+                    )
+                    upserted_instances.append(p_obj)
 
             # 7. Record changelog entries bulk
             changelog_entries = []
@@ -1089,15 +1153,34 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             event.version = (event.version or 1) + 1
             event.save(update_fields=['status', 'published_at', 'ends_at', 'version', 'updated_at'])
 
+        # Create default EventPass for event_pass events on publish if none exists
+        created_passes = []
+        if event.access_mode == AccessMode.EVENT_PASS:
+            with transaction.atomic():
+                if not event.passes.exists():
+                    default_quota = event.expected_guests or (
+                        event.venue.capacity if event.venue and event.venue.capacity else None
+                    )
+                    default_pass = EventPass.objects.create(
+                        event=event,
+                        label=event.title,
+                        quota=default_quota,
+                        valid_from=event.date - timedelta(hours=3),
+                        valid_until=(event.ends_at or (event.date + timedelta(hours=4))) + timedelta(hours=3),
+                        version=1,
+                    )
+                    created_passes.append(default_pass)
+
         # Compute non-blocking warnings
         warnings = []
-        unseated_count = event.guests.filter(table__isnull=True).exclude(rsvp_status='declined').count()
-        if unseated_count > 0:
-            warnings.append({
-                "code": "unseated_guests",
-                "count": unseated_count,
-                "message": f"{unseated_count} guests are not yet seated.",
-            })
+        if event.access_mode != AccessMode.EVENT_PASS:
+            unseated_count = event.guests.filter(table__isnull=True).exclude(rsvp_status='declined').count()
+            if unseated_count > 0:
+                warnings.append({
+                    "code": "unseated_guests",
+                    "count": unseated_count,
+                    "message": f"{unseated_count} guests are not yet seated.",
+                })
 
         staff_count = event.assigned_staff.count()
         if staff_count == 0:
@@ -1106,17 +1189,45 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 "message": "No staff members are assigned to this event.",
             })
 
-        if event.venue and event.venue.capacity:
-            total_people = (event.guests.count() or 0) + (
-                event.guests.aggregate(c=Sum('allowed_companions'))['c'] or 0
+        # Venue without map coordinates or location link
+        has_venue_location = False
+        if event.venue:
+            lat = event.venue.latitude
+            lng = event.venue.longitude
+            has_coords = (
+                lat is not None
+                and lng is not None
+                and not (float(lat) == 0.0 and float(lng) == 0.0)
             )
-            if total_people > event.venue.capacity:
-                warnings.append({
-                    "code": "over_capacity",
-                    "venue_capacity": event.venue.capacity,
-                    "total_people": total_people,
-                    "message": f"Total expected guests ({total_people}) exceeds venue capacity ({event.venue.capacity}).",
-                })
+            has_url = bool((event.venue.maps_url or '').strip())
+            has_venue_location = has_coords or has_url
+        if not has_venue_location:
+            warnings.append({
+                "code": "venue_no_location",
+                "message": "Selected venue has no map coordinates or location link.",
+            })
+
+        if event.venue and event.venue.capacity:
+            if event.access_mode == AccessMode.EVENT_PASS:
+                total_quota = event.passes.aggregate(q=Sum('quota'))['q'] or event.expected_guests or 0
+                if total_quota > event.venue.capacity:
+                    warnings.append({
+                        "code": "over_capacity",
+                        "venue_capacity": event.venue.capacity,
+                        "quota_total": total_quota,
+                        "message": f"Pass quota ({total_quota}) exceeds venue capacity ({event.venue.capacity}).",
+                    })
+            else:
+                total_people = (event.guests.count() or 0) + (
+                    event.guests.aggregate(c=Sum('allowed_companions'))['c'] or 0
+                )
+                if total_people > event.venue.capacity:
+                    warnings.append({
+                        "code": "over_capacity",
+                        "venue_capacity": event.venue.capacity,
+                        "total_people": total_people,
+                        "message": f"Total expected guests ({total_people}) exceeds venue capacity ({event.venue.capacity}).",
+                    })
 
         # Notify assigned staff on publish
         updated_assignments = []
@@ -1149,7 +1260,7 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
 
         envelope = create_mutation_envelope_for_instances(
             data=EventSerializer(event).data,
-            upserted_instances=[event] + updated_assignments,
+            upserted_instances=[event] + created_passes + updated_assignments,
             user=request.user,
         )
         envelope['warnings'] = warnings
@@ -1166,11 +1277,15 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
         reason = (request.data.get('reason') or '').strip()
-        event.status = EventStatus.CANCELLED
-        event.cancelled_at = timezone.now()
-        event.cancel_reason = reason
-        event.version = (event.version or 1) + 1
-        event.save(update_fields=['status', 'cancelled_at', 'cancel_reason', 'version', 'updated_at'])
+        with transaction.atomic():
+            event.status = EventStatus.CANCELLED
+            event.cancelled_at = timezone.now()
+            event.cancel_reason = reason
+            event.version = (event.version or 1) + 1
+            event.save(update_fields=['status', 'cancelled_at', 'cancel_reason', 'version', 'updated_at'])
+
+            from invitations.messaging_service import cancel_active_campaigns_for_event
+            cancelled_guests = cancel_active_campaigns_for_event(event, user=request.user)
 
         try:
             from notifications.services import notify
@@ -1182,7 +1297,7 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
 
         envelope = create_mutation_envelope_for_instances(
             data=EventSerializer(event).data,
-            upserted_instances=[event],
+            upserted_instances=[event] + cancelled_guests,
             user=request.user,
         )
         return Response(envelope, status=status.HTTP_200_OK)
@@ -1961,6 +2076,8 @@ class EventViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                     snapshot_name=g.name,
                     snapshot_phone=g.phone,
                     allowed_companions=allowed_comp,
+                    do_not_message=bool(getattr(g, 'do_not_message', False)),
+                    opted_out_at=getattr(g, 'opted_out_at', None),
                     confirmed_companions=0,
                     rsvp_status=RSVPStatus.PENDING,
                     source=src,
@@ -2342,7 +2459,7 @@ class GuestViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         if 'rsvp_status' in serializer.validated_data:
-            serializer.save(rsvp_responded_at=timezone.now())
+            serializer.save(rsvp_responded_at=timezone.now(), rsvp_source=RSVPSource.MANUAL)
         else:
             serializer.save()
 
@@ -2479,6 +2596,7 @@ class BulkActionGuestsView(APIView):
                     return Response({"payload": [f"Invalid rsvp_status '{new_status}'."]}, status=status.HTTP_400_BAD_REQUEST)
                 done = guests_qs.update(
                     rsvp_status=new_status,
+                    rsvp_source=RSVPSource.MANUAL,
                     rsvp_responded_at=timezone.now(),
                 )
                 upserted_instances = list(EventGuest.objects.filter(id__in=valid_ids))
@@ -2636,8 +2754,9 @@ class GuestConfirmView(APIView):
             guest = get_object_or_404(Guest.objects.select_for_update(), qr_token=qr_token)
             if not guest.is_confirmed:
                 guest.is_confirmed = True
+                guest.rsvp_source = RSVPSource.PUBLIC_LINK
                 guest.version = (guest.version or 1) + 1
-                guest.save(update_fields=['rsvp_status', 'rsvp_responded_at', 'version', 'updated_at'])
+                guest.save(update_fields=['rsvp_status', 'rsvp_source', 'rsvp_responded_at', 'version', 'updated_at'])
                 try:
                     from sync.service import record_change
                     from sync.models import ChangeLog
@@ -2656,8 +2775,9 @@ class GuestConfirmView(APIView):
 class CheckInView(APIView):
     """
     POST /api/events/check-in/
-    Body: {"qr_token": "...", "companions_count": 2}
-    Used by the Flutter gate-scanner app. Staff-only.
+    Body:
+      - Personal guest QR: {"qr_token": "...", "companions_count": 2}
+      - Event Pass QR (`GFP1:<uuid>`): {"qr_token": "GFP1:<uuid>", "party_size": 2, "source": "scan"|"manual"}
     """
     permission_classes = [permissions.IsAuthenticated]
 
@@ -2672,6 +2792,54 @@ class CheckInView(APIView):
                 {"detail": "Only gate staff or the organizer can perform check-ins."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+
+        from .pass_service import is_pass_qr_payload, record_pass_entry
+        raw_pass_token = request.data.get('pass_token') or request.data.get('qr_token') or ''
+        if request.data.get('pass_token') or is_pass_qr_payload(raw_pass_token):
+            with transaction.atomic():
+                outcome = record_pass_entry(
+                    raw_token=str(raw_pass_token),
+                    user=request.user,
+                    owning_organizer_id=owning_id,
+                    party_size=request.data.get('party_size', 1),
+                    scanned_at=request.data.get('scanned_at'),
+                    idempotency_key=request.headers.get('Idempotency-Key') or request.headers.get('X-Idempotency-Key'),
+                    gate_name=request.data.get('gate_name', ''),
+                    device_info=request.data.get('device_info', ''),
+                    source=request.data.get('source') or ('manual' if request.data.get('is_manual') else 'scan'),
+                    offline_batch=False,
+                    confirm_override=bool(request.data.get('confirm_override', True)),
+                    endpoint_path=request.path,
+                )
+            if not outcome.ok:
+                return Response(
+                    {
+                        "detail": outcome.message,
+                        "code": outcome.code,
+                        "flags": outcome.flags,
+                        "entered_count": outcome.entered_count,
+                        "quota": outcome.quota,
+                    },
+                    status=outcome.http_status,
+                )
+            res_data = {
+                "detail": outcome.message,
+                "code": outcome.code,
+                "flags": outcome.flags,
+                "entered_count": outcome.entered_count,
+                "quota": outcome.quota,
+                "pass": EventPassSerializer(outcome.pass_obj, context={'request': request}).data,
+                "checkin_log": CheckInLogSerializer(outcome.log).data if outcome.log else None,
+            }
+            upserted = [outcome.pass_obj] + ([outcome.log] if outcome.log else [])
+            envelope = create_mutation_envelope_for_instances(
+                data=res_data,
+                upserted_instances=upserted,
+                user=request.user,
+                parent_event_id=outcome.pass_obj.event_id,
+            )
+            record_idempotency(request, status.HTTP_200_OK, envelope)
+            return Response(envelope, status=status.HTTP_200_OK)
 
         serializer = QRScanSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -2767,20 +2935,62 @@ class CheckInSyncView(APIView):
         if not isinstance(scans, list):
             return Response({"scans": ["Expected a list of scan items."]}, status=status.HTTP_400_BAD_REQUEST)
 
+        from .pass_service import is_pass_qr_payload, record_pass_entry
+
         results = []
         checked_in_guests = []
         checked_in_logs = []
+        updated_passes_map = {}
         parent_event_ids = set()
 
         with transaction.atomic():
             for item in scans:
                 key = item.get('idempotency_key') or ''
                 qr_token = item.get('qr_token') or ''
+                pass_token = item.get('pass_token') or ''
+                item_type = item.get('type') or ''
                 guest_id = item.get('guest_id')
                 comp_count = item.get('companions_count', 0)
                 gate_name = item.get('gate_name', '')
+                device_info = item.get('device_info', '')
                 scanned_at_raw = item.get('scanned_at')
                 is_manual = bool(item.get('is_manual', False))
+
+                if item_type == 'pass_entry' or pass_token or is_pass_qr_payload(qr_token):
+                    pass_raw = pass_token or qr_token
+                    source = item.get('source') or ('manual' if is_manual else 'scan')
+                    outcome = record_pass_entry(
+                        raw_token=pass_raw,
+                        user=request.user,
+                        owning_organizer_id=owning_id,
+                        party_size=item.get('party_size', 1),
+                        scanned_at=scanned_at_raw,
+                        idempotency_key=key or None,
+                        gate_name=gate_name,
+                        device_info=device_info,
+                        source=source,
+                        offline_batch=True,
+                        confirm_override=True,
+                        endpoint_path=request.path,
+                    )
+                    res_item = {
+                        'idempotency_key': key,
+                        'type': 'pass_entry',
+                        'status': outcome.status,
+                        'code': outcome.code,
+                        'pass_id': outcome.pass_obj.id if outcome.pass_obj else None,
+                        'entered_count': outcome.entered_count,
+                        'quota': outcome.quota,
+                        'flags': outcome.flags,
+                        'message': outcome.message,
+                    }
+                    if outcome.pass_obj:
+                        updated_passes_map[outcome.pass_obj.id] = outcome.pass_obj
+                        parent_event_ids.add(outcome.pass_obj.event_id)
+                    if outcome.log:
+                        checked_in_logs.append(outcome.log)
+                    results.append(res_item)
+                    continue
 
                 if key:
                     existing_record = IdempotencyRecord.objects.filter(key=key).first()
@@ -2955,9 +3165,14 @@ class CheckInSyncView(APIView):
                     )
                 results.append(res_item)
 
+        touched_events = (
+            list(Event.objects.filter(id__in=parent_event_ids))
+            if len(parent_event_ids) > 1
+            else []
+        )
         envelope = create_mutation_envelope_for_instances(
             data={'results': results},
-            upserted_instances=checked_in_guests + checked_in_logs,
+            upserted_instances=checked_in_guests + checked_in_logs + list(updated_passes_map.values()) + touched_events,
             user=request.user,
             parent_event_id=list(parent_event_ids)[0] if len(parent_event_ids) == 1 else None,
         )
@@ -3602,3 +3817,150 @@ class GeoSearchView(APIView):
         provider = GeoSearchProvider()
         result = provider.search(query=query, lat=lat, lng=lng, limit=limit)
         return Response(result, status=status.HTTP_200_OK)
+
+
+class EventHostViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
+    """
+    CRUD for EventHost contacts (`event_pass` events).
+    Strictly restricted to Organizer / Owner / Admin roles; gate staff never access host contacts.
+    """
+    serializer_class = EventHostSerializer
+    permission_classes = [permissions.IsAuthenticated, IsOrganizerOrOwner]
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        user = self.request.user
+        owning_id = _owning_organizer_id(user)
+        if owning_id is None and not (user.is_owner_role or user.is_admin_role):
+            return EventHost.objects.none()
+        qs = EventHost.objects.select_related('event')
+        if owning_id is not None:
+            qs = qs.filter(event__organizer_id=owning_id)
+        event_id = self.request.query_params.get('event')
+        if event_id:
+            qs = qs.filter(event_id=event_id)
+        return qs
+
+    def perform_create(self, serializer):
+        event = serializer.validated_data['event']
+        owning_id = _owning_organizer_id(self.request.user)
+        if owning_id is not None and event.organizer_id != owning_id:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Event belongs to another organizer.')
+        serializer.save(version=1)
+
+
+class EventPassViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
+    """
+    CRUD + rotate/revoke/mark-sent actions for EventPass.
+    """
+    serializer_class = EventPassSerializer
+    permission_classes = [permissions.IsAuthenticated, IsSupervisorOrOrganizer]
+    pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff_role:
+            if getattr(user, 'default_role', '') == 'supervisor':
+                qs = EventPass.objects.filter(
+                    Q(event__created_by=user) | Q(event__supervisors=user) | Q(event__assigned_staff=user)
+                ).distinct()
+            else:
+                qs = EventPass.objects.filter(
+                    event__event_staff_assignments__staff=user,
+                    event__event_staff_assignments__response_status='accepted',
+                ).exclude(event__status=EventStatus.DRAFT).distinct()
+        elif user.is_organizer_role or user.is_owner_role or user.is_admin_role:
+            owning_id = _owning_organizer_id(user)
+            qs = EventPass.objects.all()
+            if owning_id is not None:
+                qs = qs.filter(event__organizer_id=owning_id)
+        else:
+            return EventPass.objects.none()
+
+        qs = qs.select_related('event', 'host')
+        event_id = self.request.query_params.get('event')
+        if event_id:
+            qs = qs.filter(event_id=event_id)
+        return qs
+
+    def perform_create(self, serializer):
+        event = serializer.validated_data['event']
+        owning_id = _owning_organizer_id(self.request.user)
+        if owning_id is not None and event.organizer_id != owning_id:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Event belongs to another organizer.')
+        serializer.save(version=1)
+
+    @action(detail=True, methods=['post'], url_path='rotate')
+    def rotate(self, request, pk=None):
+        """Issues a new UUID token, moves current token -> previous_token, keeps entered_count."""
+        import uuid as uuid_lib
+        cached_resp = check_idempotency(request)
+        if cached_resp:
+            return cached_resp
+
+        event_pass = self.get_object()
+        with transaction.atomic():
+            locked = EventPass.objects.select_for_update().select_related('event').get(pk=event_pass.pk)
+            locked.previous_token = locked.token
+            locked.token = uuid_lib.uuid4()
+            locked.version = (locked.version or 1) + 1
+            locked.save(update_fields=['previous_token', 'token', 'version', 'updated_at'])
+
+        envelope = create_mutation_envelope_for_instances(
+            data=EventPassSerializer(locked, context={'request': request}).data,
+            upserted_instances=[locked],
+            user=request.user,
+            parent_event_id=locked.event_id,
+        )
+        record_idempotency(request, status.HTTP_200_OK, envelope)
+        return Response(envelope, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='revoke')
+    def revoke(self, request, pk=None):
+        """Revokes a pass (idempotent if already revoked)."""
+        cached_resp = check_idempotency(request)
+        if cached_resp:
+            return cached_resp
+
+        event_pass = self.get_object()
+        with transaction.atomic():
+            locked = EventPass.objects.select_for_update().select_related('event').get(pk=event_pass.pk)
+            if locked.revoked_at is None:
+                locked.revoked_at = timezone.now()
+                locked.version = (locked.version or 1) + 1
+                locked.save(update_fields=['revoked_at', 'version', 'updated_at'])
+
+        envelope = create_mutation_envelope_for_instances(
+            data=EventPassSerializer(locked, context={'request': request}).data,
+            upserted_instances=[locked],
+            user=request.user,
+            parent_event_id=locked.event_id,
+        )
+        record_idempotency(request, status.HTTP_200_OK, envelope)
+        return Response(envelope, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], url_path='mark-sent')
+    def mark_sent(self, request, pk=None):
+        """Stamps card_sent_at idempotently."""
+        cached_resp = check_idempotency(request)
+        if cached_resp:
+            return cached_resp
+
+        event_pass = self.get_object()
+        with transaction.atomic():
+            locked = EventPass.objects.select_for_update().select_related('event').get(pk=event_pass.pk)
+            if locked.card_sent_at is None:
+                locked.card_sent_at = timezone.now()
+                locked.version = (locked.version or 1) + 1
+                locked.save(update_fields=['card_sent_at', 'version', 'updated_at'])
+
+        envelope = create_mutation_envelope_for_instances(
+            data=EventPassSerializer(locked, context={'request': request}).data,
+            upserted_instances=[locked],
+            user=request.user,
+            parent_event_id=locked.event_id,
+        )
+        record_idempotency(request, status.HTTP_200_OK, envelope)
+        return Response(envelope, status=status.HTTP_200_OK)

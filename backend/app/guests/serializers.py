@@ -1,4 +1,5 @@
 import re
+from django.utils import timezone
 from rest_framework import serializers
 from .models import Guest, GuestGroup, GuestGroupMembership
 from events.text_utils import normalize_arabic_text, normalize_phone_number
@@ -27,10 +28,11 @@ class DirectoryGuestSerializer(serializers.ModelSerializer):
         model = Guest
         fields = [
             'id', 'name', 'phone', 'email', 'default_companions', 'notes',
+            'do_not_message', 'opted_out_at',
             'is_active', 'groups', 'group_ids', 'events_count',
             'created_at', 'updated_at',
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at', 'events_count']
+        read_only_fields = ['id', 'opted_out_at', 'created_at', 'updated_at', 'events_count']
 
     def validate_phone(self, value):
         normalized = normalize_phone_number(value)
@@ -57,6 +59,8 @@ class DirectoryGuestSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         group_ids = validated_data.pop('group_ids', [])
+        if validated_data.get('do_not_message') and not validated_data.get('opted_out_at'):
+            validated_data['opted_out_at'] = timezone.now()
         user = self.context.get('request').user if self.context.get('request') else None
         if user and not user.is_anonymous:
             validated_data['created_by'] = user
@@ -68,6 +72,11 @@ class DirectoryGuestSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         group_ids = validated_data.pop('group_ids', None)
+        if 'do_not_message' in validated_data:
+            if validated_data['do_not_message'] and not instance.do_not_message:
+                validated_data['opted_out_at'] = timezone.now()
+            elif not validated_data['do_not_message']:
+                validated_data['opted_out_at'] = None
         guest = super().update(instance, validated_data)
         if group_ids is not None:
             guest.group_memberships.all().delete()

@@ -49,6 +49,8 @@ class Guest(models.Model):
     email = models.EmailField(blank=True, default='', db_index=True)
     default_companions = models.PositiveIntegerField(default=0)
     notes = models.TextField(blank=True)
+    do_not_message = models.BooleanField(default=False, db_index=True)
+    opted_out_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True, db_index=True)

@@ -1,3 +1,8 @@
+---
+name: flutter-localization
+description: "English/Arabic localization, RTL layout, localized formatting and pluralization. Use when adding user-facing strings or locale-dependent behavior."
+---
+
 # Skill: Flutter Localization
 
 ## Supported Languages

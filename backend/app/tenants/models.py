@@ -204,3 +204,51 @@ class PlatformSettings(models.Model):
 
     class Meta:
         db_table = 'tenants_platformsettings'
+
+
+class TenantMessagingEndpoint(models.Model):
+    """
+    Public-schema routing entry mapping a provider phone_number_id / channel ID
+    to a specific tenant schema. Secret credentials stay in environment variables
+    or secret manager references, never hardcoded in source control.
+    """
+    tenant = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='messaging_endpoints')
+    provider = models.CharField(max_length=40, default='placeholder')
+    phone_number_id = models.CharField(max_length=128, unique=True, db_index=True)
+    waba_id = models.CharField(max_length=128, blank=True)
+    template_name = models.CharField(max_length=128, blank=True, default='marasam_invitation_rsvp')
+    template_lang = models.CharField(max_length=16, blank=True, default='ar')
+    access_token_env_key = models.CharField(max_length=128, blank=True)
+    webhook_secret_env_key = models.CharField(max_length=128, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'tenants_messaging_endpoint'
+
+    def __str__(self):
+        return f"{self.tenant.schema_name} [{self.provider}:{self.phone_number_id}]"
+
+
+class MessagingDeliveryIndex(models.Model):
+    """
+    Public-schema O(1) lookup mapping an outbound provider_message_id (wamid)
+    back to the originating tenant schema so public webhooks can route status and
+    quick-reply updates even before dedicated per-tenant numbers are bound.
+    """
+    provider_message_id = models.CharField(max_length=255, unique=True, db_index=True)
+    schema_name = models.CharField(max_length=64, db_index=True)
+    outbox_id = models.UUIDField(db_index=True)
+    event_guest_id = models.IntegerField(null=True, blank=True)
+    provider = models.CharField(max_length=40, default='placeholder_whatsapp')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'tenants_messaging_delivery_index'
+        indexes = [
+            models.Index(fields=['schema_name', 'outbox_id'], name='idx_msg_deliv_schema_outbox'),
+        ]
+
+    def __str__(self):
+        return f"{self.provider_message_id} -> {self.schema_name}"

@@ -1,3 +1,8 @@
+---
+name: bulk-operations
+description: "Authoritative architecture, single-request batch payload validation, Drift updates, and testing standards for bulk multi-select operations across Django REST and Flutter."
+---
+
 # Skill: Project-Wide Bulk Operations Architecture
 
 This skill defines the authoritative architecture, implementation patterns, and testing standards for bulk operations across the GuestFlow platform (Django REST Framework backend and Flutter / Drift mobile application).

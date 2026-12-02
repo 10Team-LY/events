@@ -1,3 +1,8 @@
+---
+name: qr-checkin
+description: "High-performance QR gate check-in: scanner setup, validation flow, result states, anti-double-scan, feedback. Use for scanner/check-in features."
+---
+
 # Skill: QR Check-in
 
 ## Purpose

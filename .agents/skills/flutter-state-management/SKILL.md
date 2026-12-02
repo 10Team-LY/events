@@ -1,3 +1,8 @@
+---
+name: flutter-state-management
+description: "State management patterns: providers, controllers, async state, session/scanner/sync state. Use when wiring screens to data or managing application state."
+---
+
 # Skill: Flutter State Management
 
 ## Technology

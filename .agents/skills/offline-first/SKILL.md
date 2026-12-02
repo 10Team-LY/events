@@ -1,3 +1,8 @@
+---
+name: offline-first
+description: "Offline-first architecture with Drift + SQLite: local snapshot caching, transactional offline check-in, local authority model. Use for local persistence or offline capability work."
+---
+
 # Skill: Offline-First
 
 ## Purpose

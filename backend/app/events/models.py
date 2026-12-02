@@ -1,5 +1,5 @@
 import uuid
-from datetime import timedelta
+from datetime import time, timedelta
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -42,11 +42,18 @@ class RSVPStatus(models.TextChoices):
     DECLINED = 'declined', 'Declined'
 
 
+class RSVPSource(models.TextChoices):
+    MANUAL = 'manual', 'Manual'
+    WHATSAPP = 'whatsapp', 'WhatsApp'
+    PUBLIC_LINK = 'public_link', 'Public Link'
+
+
 class WhatsAppStatus(models.TextChoices):
     NOT_SENT = 'not_sent', 'Not Sent'
     QUEUED = 'queued', 'Queued'
     SENT = 'sent', 'Sent'
     DELIVERED = 'delivered', 'Delivered'
+    READ = 'read', 'Read'
     FAILED = 'failed', 'Failed'
 
 
@@ -55,6 +62,16 @@ class GuestSource(models.TextChoices):
     IMPORT = 'import', 'Import'
     GROUP = 'group', 'Group'
     PREVIOUS_EVENT = 'previous_event', 'Previous Event'
+
+
+class AccessMode(models.TextChoices):
+    EVENT_PASS = 'event_pass', 'Event Pass'
+    PERSONAL_INVITES = 'personal_invites', 'Personal Invites'
+
+
+class CheckInSource(models.TextChoices):
+    SCAN = 'scan', 'Scan'
+    MANUAL = 'manual', 'Manual'
 
 
 class Venue(models.Model):
@@ -181,6 +198,16 @@ class Event(models.Model):
         default=EventStatus.UPCOMING,
         db_index=True,
     )
+    access_mode = models.CharField(
+        max_length=30,
+        choices=AccessMode.choices,
+        default=AccessMode.PERSONAL_INVITES,
+        db_index=True,
+    )
+    invitation_config = models.JSONField(default=dict, blank=True)
+    send_window_start = models.TimeField(default=time(9, 0))
+    send_window_end = models.TimeField(default=time(22, 0))
+    send_timezone = models.CharField(max_length=64, default='Africa/Tripoli')
     wizard_step = models.PositiveSmallIntegerField(default=1)
     published_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -365,6 +392,11 @@ class EventGuest(models.Model):
         default=RSVPStatus.PENDING,
         db_index=True,
     )
+    rsvp_source = models.CharField(
+        max_length=20,
+        choices=RSVPSource.choices,
+        default=RSVPSource.MANUAL,
+    )
     rsvp_sent_at = models.DateTimeField(null=True, blank=True)
     rsvp_responded_at = models.DateTimeField(null=True, blank=True)
 
@@ -376,6 +408,11 @@ class EventGuest(models.Model):
     )
     whatsapp_error = models.TextField(blank=True)
     whatsapp_sent_at = models.DateTimeField(null=True, blank=True)
+    whatsapp_delivered_at = models.DateTimeField(null=True, blank=True)
+    whatsapp_read_at = models.DateTimeField(null=True, blank=True)
+    whatsapp_failed_at = models.DateTimeField(null=True, blank=True)
+    do_not_message = models.BooleanField(default=False, db_index=True)
+    opted_out_at = models.DateTimeField(null=True, blank=True)
 
     source = models.CharField(
         max_length=20,
@@ -676,15 +713,112 @@ class EventStaff(models.Model):
         return cap in (self.capabilities or [])
 
 
+class EventHost(models.Model):
+    """
+    Host contact for Event Pass events (e.g., Bride side / Groom side).
+    Contains host details only — never guest PII. Organizer/Owner only.
+    """
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='hosts')
+    name = models.CharField(max_length=150)
+    phone = models.CharField(max_length=20, blank=True, default='')
+    notes = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True, db_index=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        db_table = 'events_eventhost'
+        ordering = ['id']
+
+    def save(self, *args, **kwargs):
+        if self.phone:
+            from .text_utils import normalize_phone_number
+            norm = normalize_phone_number(self.phone, default_country_code='218')
+            if norm:
+                self.phone = norm
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} — {self.event.title}"
+
+
+class EventPass(models.Model):
+    """
+    Shareable event-level or host-level QR pass (`GFP1:<token>`) with soft quota,
+    validity window, atomic entered headcount, and revoke/rotate lifecycle.
+    """
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='passes')
+    host = models.ForeignKey(
+        EventHost,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='passes',
+    )
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, db_index=True)
+    previous_token = models.UUIDField(null=True, blank=True, db_index=True)
+    label = models.CharField(max_length=150, blank=True, default='')
+    quota = models.PositiveIntegerField(null=True, blank=True)
+    valid_from = models.DateTimeField(null=True, blank=True)
+    valid_until = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    entered_count = models.PositiveIntegerField(default=0)
+    card_sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True, db_index=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        db_table = 'events_eventpass'
+        ordering = ['id']
+        indexes = [
+            models.Index(fields=['event', 'revoked_at']),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.event_id and self.event:
+            if not self.valid_from and self.event.date:
+                self.valid_from = self.event.date - timedelta(hours=3)
+            if not self.valid_until:
+                base_end = self.event.ends_at or (
+                    (self.event.date + timedelta(hours=4)) if self.event.date else None
+                )
+                if base_end:
+                    self.valid_until = base_end + timedelta(hours=3)
+        super().save(*args, **kwargs)
+
+    @property
+    def qr_payload(self):
+        return f"GFP1:{self.token}"
+
+    @property
+    def is_revoked(self):
+        return self.revoked_at is not None
+
+    def __str__(self):
+        return f"Pass({self.label or self.token}) @ {self.event.title} [{self.entered_count}/{self.quota or '∞'}]"
+
+
 class CheckInLog(models.Model):
     """
-    One row per successful gate scan. Existence of a row for a guest IS
-    the anti-double-checkin guard — see events/views.py CheckInView, which
-    uses select_for_update() + get_or_create-style logic inside a
-    transaction to make double-scanning impossible even under concurrent
-    requests from multiple gate devices.
+    Gate check-in record for either a personal guest QR (`guest` FK) or an
+    Event Pass headcount entry (`event_pass` FK, column `pass_id`).
     """
-    guest = models.ForeignKey(EventGuest, on_delete=models.CASCADE, related_name='checkin_logs')
+    guest = models.ForeignKey(
+        EventGuest,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='checkin_logs',
+    )
+    event_pass = models.ForeignKey(
+        EventPass,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='checkin_logs',
+        db_column='pass_id',
+    )
     staff = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -693,6 +827,12 @@ class CheckInLog(models.Model):
         limit_choices_to={'role': 'staff'},
     )
     companions_count = models.PositiveIntegerField(default=0)
+    party_size = models.PositiveIntegerField(null=True, blank=True)
+    source = models.CharField(
+        max_length=20,
+        choices=CheckInSource.choices,
+        default=CheckInSource.SCAN,
+    )
     idempotency_key = models.UUIDField(
         default=uuid.uuid4, unique=True, editable=False, db_index=True,
     )
@@ -704,6 +844,15 @@ class CheckInLog(models.Model):
     class Meta:
         db_table = 'events_checkinlog'
         ordering = ['-timestamp']
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(guest__isnull=False) | Q(event_pass__isnull=False),
+                name='checkinlog_guest_or_pass',
+            ),
+        ]
 
     def __str__(self):
-        return f"Check-in: {self.guest.name} @ {self.timestamp:%H:%M:%S}"
+        if self.guest_id:
+            return f"Check-in: {self.guest.name} @ {self.timestamp:%H:%M:%S}"
+        label = self.event_pass.label or str(self.event_pass_id) if self.event_pass_id else 'Pass'
+        return f"Pass Check-in: {label} (x{self.party_size or 1}) @ {self.timestamp:%H:%M:%S}"

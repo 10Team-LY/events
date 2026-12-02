@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "id": "grad_modern_crest",
+  "category": "graduation",
+  "name_ar": "الشعار الأكاديمي الحديث",
+  "name_en": "Modern Crest",
+  "canvas": {
+    "width": 1080,
+    "height": 1620
+  },
+  "palettes": [
+    {
+      "id": "teal_cream",
+      "label_ar": "أخضر بترولي",
+      "label_en": "Teal & Cream",
+      "background": "background_teal_cream.png",
+      "swatch_hex": "#E6CFA3",
+      "colors": {
+        "primary": "#F9F6F0",
+        "accent": "#E6CFA3",
+        "muted": "#C7DBDC"
+      }
+    },
+    {
+      "id": "royal_violet",
+      "label_ar": "بنفسجي ملكي",
+      "label_en": "Royal Violet",
+      "background": "background_royal_violet.png",
+      "swatch_hex": "#E8C96D",
+      "colors": {
+        "primary": "#F8F7FC",
+        "accent": "#E8C96D",
+        "muted": "#D2CAE6"
+      }
+    },
+    {
+      "id": "forest_gold",
+      "label_ar": "أخضر غابات وذهبي",
+      "label_en": "Forest & Gold",
+      "background": "background_forest_gold.png",
+      "swatch_hex": "#DBB65C",
+      "colors": {
+        "primary": "#F6FAF7",
+        "accent": "#DBB65C",
+        "muted": "#C4D9CE"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "graduateName",
+      "label_ar": "اسم الخريج / الخريجة",
+      "label_en": "Graduate Name",
+      "required": true,
+      "max_length": 60,
+      "default": ""
+    },
+    {
+      "key": "degreeOrMajor",
+      "label_ar": "التخصص أو الدرجة العلمية",
+      "label_en": "Degree or Major",
+      "required": false,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "institution",
+      "label_ar": "الجامعة أو المؤسسة",
+      "label_en": "University / Institution",
+      "required": false,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "extraNote",
+      "label_ar": "ملاحظة إضافية",
+      "label_en": "Extra Note",
+      "required": false,
+      "max_length": 120,
+      "default": ""
+    }
+  ],
+  "elements": [
+    {
+      "id": "grad_header",
+      "type": "text",
+      "source": "literal:حفل التخرج",
+      "box": {
+        "x": 96,
+        "y": 112,
+        "w": 888,
+        "h": 74
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 34,
+      "min_size": 22,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "graduate_name",
+      "type": "text",
+      "source": "graduateName",
+      "box": {
+        "x": 96,
+        "y": 206,
+        "w": 888,
+        "h": 165
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 64,
+      "min_size": 28,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "degree_major",
+      "type": "text",
+      "source": "degreeOrMajor",
+      "box": {
+        "x": 96,
+        "y": 386,
+        "w": 888,
+        "h": 88
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 32,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "institution",
+      "type": "text",
+      "source": "institution",
+      "box": {
+        "x": 96,
+        "y": 482,
+        "w": 888,
+        "h": 64
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 28,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "extra_note",
+      "type": "text",
+      "source": "extraNote",
+      "box": {
+        "x": 96,
+        "y": 554,
+        "w": 888,
+        "h": 62
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 24,
+      "min_size": 16,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.2
+    },
+    {
+      "id": "venue_name",
+      "type": "text",
+      "source": "venue_name",
+      "box": {
+        "x": 96,
+        "y": 635,
+        "w": 888,
+        "h": 82
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 36,
+      "min_size": 20,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "source": "date",
+      "box": {
+        "x": 96,
+        "y": 726,
+        "w": 888,
+        "h": 64
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "time",
+      "type": "text",
+      "source": "time",
+      "box": {
+        "x": 96,
+        "y": 796,
+        "w": 888,
+        "h": 60
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 28,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "location_line",
+      "type": "text",
+      "source": "location_line",
+      "box": {
+        "x": 96,
+        "y": 866,
+        "w": 888,
+        "h": 84
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 25,
+      "min_size": 16,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "guest_name",
+      "type": "text",
+      "source": "guest_name",
+      "box": {
+        "x": 96,
+        "y": 972,
+        "w": 888,
+        "h": 102
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 40,
+      "min_size": 22,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    }
+  ],
+  "qr": {
+    "x": 360,
+    "y": 1135,
+    "size": 360,
+    "quiet_zone": 4,
+    "fg": "#000000",
+    "bg": "#FFFFFF",
+    "ecc": "Q"
+  }
+}

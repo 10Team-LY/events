@@ -77,6 +77,7 @@ TENANT_APPS = (
     'guests',
     'sync',
     'notifications',
+    'invitations',
 )
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -174,6 +175,10 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_RATES': {
+        'invitations_preview': '30/min',
+        'invitations_guest_card': '60/min',
+    },
 }
 
 SIMPLE_JWT = {
@@ -203,6 +208,8 @@ CELERY_TIMEZONE = 'UTC'
 # Durable Queues with Dead-Letter Exchange (DLX) for unhandled task crashes
 notifications_exchange = Exchange('notifications', type='direct', durable=True)
 dlx_exchange = Exchange('notifications.dlx', type='direct', durable=True)
+whatsapp_exchange = Exchange('whatsapp', type='direct', durable=True)
+whatsapp_dlx_exchange = Exchange('whatsapp.dlx', type='direct', durable=True)
 
 CELERY_QUEUES = (
     Queue('default', Exchange('default', type='direct'), routing_key='default'),
@@ -217,6 +224,17 @@ CELERY_QUEUES = (
         },
     ),
     Queue('notifications.dlq', dlx_exchange, routing_key='notifications.dlq', durable=True),
+    Queue(
+        'whatsapp',
+        whatsapp_exchange,
+        routing_key='whatsapp',
+        durable=True,
+        queue_arguments={
+            'x-dead-letter-exchange': 'whatsapp.dlx',
+            'x-dead-letter-routing-key': 'whatsapp.dlq',
+        },
+    ),
+    Queue('whatsapp.dlq', whatsapp_dlx_exchange, routing_key='whatsapp.dlq', durable=True),
 )
 CELERY_TASK_DEFAULT_QUEUE = 'default'
 CELERY_TASK_DEFAULT_DELIVERY_MODE = 'persistent'
@@ -225,6 +243,14 @@ CELERY_TASK_REJECT_ON_WORKER_LOST = True
 
 CELERY_TASK_ROUTES = {
     'notifications.tasks.*': {'queue': 'notifications'},
+    'invitations.tasks.send_whatsapp_invitation_task': {'queue': 'whatsapp'},
+    'invitations.tasks.process_whatsapp_webhook_task': {'queue': 'whatsapp'},
+    'invitations.tasks.sweep_stuck_invitation_outbox_task': {'queue': 'whatsapp'},
+    'invitations.tasks.dispatch_scheduled_campaigns_task': {'queue': 'whatsapp'},
+    'invitations.tasks.dispatch_day_before_reminders_task': {'queue': 'whatsapp'},
+    'invitations.tasks.cleanup_expired_invitation_assets_task': {'queue': 'whatsapp'},
+    'invitations.tasks.cleanup_old_webhook_logs_task': {'queue': 'whatsapp'},
+    'invitations.tasks.purge_expired_tombstones_task': {'queue': 'whatsapp'},
 }
 
 CELERY_BEAT_SCHEDULE = {
@@ -240,9 +266,33 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'notifications.tasks.sweep_stuck_deliveries_task',
         'schedule': timedelta(minutes=1),
     },
+    'sweep-stuck-invitation-outbox-every-minute': {
+        'task': 'invitations.tasks.sweep_stuck_invitation_outbox_task',
+        'schedule': timedelta(minutes=1),
+    },
+    'dispatch-scheduled-invitation-campaigns-every-minute': {
+        'task': 'invitations.tasks.dispatch_scheduled_campaigns_task',
+        'schedule': timedelta(minutes=1),
+    },
+    'dispatch-day-before-reminders-hourly': {
+        'task': 'invitations.tasks.dispatch_day_before_reminders_task',
+        'schedule': timedelta(hours=1),
+    },
     'send-event-reminders-periodic': {
         'task': 'events.tasks.send_event_reminders_task',
         'schedule': timedelta(minutes=config('EVENT_REMINDERS_INTERVAL_MINUTES', default=15, cast=int)),
+    },
+    'cleanup-expired-invitation-assets-daily': {
+        'task': 'invitations.tasks.cleanup_expired_invitation_assets_task',
+        'schedule': timedelta(days=1),
+    },
+    'cleanup-old-webhook-logs-daily': {
+        'task': 'invitations.tasks.cleanup_old_webhook_logs_task',
+        'schedule': timedelta(days=1),
+    },
+    'purge-expired-tombstones-daily': {
+        'task': 'invitations.tasks.purge_expired_tombstones_task',
+        'schedule': timedelta(days=1),
     },
 }
 
@@ -250,6 +300,32 @@ CELERY_BEAT_SCHEDULE = {
 PUSH_MAX_RETRIES = config('PUSH_MAX_RETRIES', default=5, cast=int)
 PUSH_RETRY_SCHEDULE_SECONDS = [5, 10, 30, 60, 300]
 NOTIFICATION_DELIVERY_RETENTION_DAYS = config('NOTIFICATION_DELIVERY_RETENTION_DAYS', default=30, cast=int)
+
+# WhatsApp / MARASAM Messaging Configuration (Placeholder until WAAPI/WABA assigned)
+WHATSAPP_PROVIDER = config('WHATSAPP_PROVIDER', default='placeholder')
+WHATSAPP_ALLOW_PLACEHOLDER_FALLBACK = config('WHATSAPP_ALLOW_PLACEHOLDER_FALLBACK', default=True, cast=bool)
+WHATSAPP_CLOUD_GRAPH_VERSION = config('WHATSAPP_CLOUD_GRAPH_VERSION', default='v21.0')
+WHATSAPP_PHONE_NUMBER_ID = config('WHATSAPP_PHONE_NUMBER_ID', default='')
+WHATSAPP_WABA_ID = config('WHATSAPP_WABA_ID', default='')
+WHATSAPP_ACCESS_TOKEN = config('WHATSAPP_ACCESS_TOKEN', default='')
+WHATSAPP_VERIFY_TOKEN = config('WHATSAPP_VERIFY_TOKEN', default='guestflow-wa-verify-placeholder')
+WHATSAPP_APP_SECRET = config('WHATSAPP_APP_SECRET', default='')
+WHATSAPP_DEFAULT_TEMPLATE_NAME = config('WHATSAPP_DEFAULT_TEMPLATE_NAME', default='marasam_invitation_rsvp')
+WHATSAPP_DEFAULT_TEMPLATE_LANG = config('WHATSAPP_DEFAULT_TEMPLATE_LANG', default='ar')
+WHATSAPP_MAX_RETRIES = config('WHATSAPP_MAX_RETRIES', default=5, cast=int)
+WHATSAPP_RETRY_SCHEDULE_SECONDS = [10, 30, 120, 300, 900]
+WHATSAPP_PACING_SECONDS = config('WHATSAPP_PACING_SECONDS', default=1.5, cast=float)
+WHATSAPP_ENFORCE_QUIET_HOURS = config('WHATSAPP_ENFORCE_QUIET_HOURS', default=True, cast=bool)
+WHATSAPP_WEBHOOK_REPLAY_WINDOW_SECONDS = config('WHATSAPP_WEBHOOK_REPLAY_WINDOW_SECONDS', default=300, cast=int)
+WHATSAPP_DEFAULT_REMINDER_TEMPLATE_NAME = config(
+    'WHATSAPP_DEFAULT_REMINDER_TEMPLATE_NAME',
+    default='marasam_event_reminder',
+)
+WHATSAPP_TEMPLATE_UNIT_COST_USD = config('WHATSAPP_TEMPLATE_UNIT_COST_USD', default=0.035, cast=float)
+WHATSAPP_ERROR_SPIKE_RATE = config('WHATSAPP_ERROR_SPIKE_RATE', default=0.15, cast=float)
+INVITATION_ASSET_RETENTION_DAYS = config('INVITATION_ASSET_RETENTION_DAYS', default=30, cast=int)
+WEBHOOK_INBOX_RETENTION_DAYS = config('WEBHOOK_INBOX_RETENTION_DAYS', default=30, cast=int)
+TOMBSTONE_RETENTION_DAYS = config('TOMBSTONE_RETENTION_DAYS', default=30, cast=int)
 
 # ------------------------------------------------------------------
 # Internationalization
@@ -264,6 +340,8 @@ USE_TZ = True
 # ------------------------------------------------------------------
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -286,16 +364,23 @@ LOGGING = {
             'format': '[%(asctime)s] %(levelname)s [%(name)s:%(lineno)s] %(message)s',
         },
     },
+    'filters': {
+        'redact_sensitive': {
+            '()': 'integrations.redaction.SensitiveDataFilter',
+        },
+    },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'stream': 'ext://sys.stdout',
             'formatter': 'console',
+            'filters': ['redact_sensitive'],
         },
         'console_stderr': {
             'class': 'logging.StreamHandler',
             'stream': 'ext://sys.stderr',
             'formatter': 'console',
+            'filters': ['redact_sensitive'],
         },
     },
     'root': {
@@ -354,6 +439,16 @@ LOGGING = {
             'propagate': False,
         },
         'events': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'invitations': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'integrations': {
             'handlers': ['console'],
             'level': LOG_LEVEL,
             'propagate': False,

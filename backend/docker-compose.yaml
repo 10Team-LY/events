@@ -82,8 +82,9 @@ services:
       # Development: mount local source code into the container
       - ./app:/app
 
-      # Persist collected static files
+      # Persist collected static files & invitation card media assets
       - static_volume:/app/staticfiles
+      - media_volume:/app/media
 
     env_file:
       - .env
@@ -112,8 +113,9 @@ services:
       PYTHONUNBUFFERED: "1"
 
     volumes:
-      # Use the same source code as the Django container
+      # Use the same source code and media volume as the Django container
       - ./app:/app
+      - media_volume:/app/media
 
     env_file:
       - .env
@@ -156,3 +158,4 @@ volumes:
   postgres_data:
   rabbitmq_data:
   static_volume:
+  media_volume:

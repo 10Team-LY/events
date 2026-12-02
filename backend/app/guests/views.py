@@ -129,6 +129,7 @@ class GuestViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
         instance = self.get_object()
         old_group_ids = set(instance.group_memberships.values_list('group_id', flat=True))
         old_membership_ids = set(instance.group_memberships.values_list('id', flat=True))
+        old_do_not_message = instance.do_not_message
 
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
@@ -140,6 +141,29 @@ class GuestViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
             updated_guest = serializer.instance
             if hasattr(updated_guest, 'version'):
                 updated_guest.save(update_fields=['version'])
+
+            propagated_event_guests = []
+            if updated_guest.do_not_message != old_do_not_message:
+                now_ts = timezone.now()
+                match_q = Q(guest=updated_guest)
+                if updated_guest.phone:
+                    match_q = match_q | Q(snapshot_phone=updated_guest.phone)
+                matching_eg = list(
+                    EventGuest.objects.filter(
+                        match_q,
+                        event__status__in=[
+                            EventStatus.DRAFT,
+                            EventStatus.UPCOMING,
+                            EventStatus.LIVE,
+                        ],
+                    )
+                )
+                for eg in matching_eg:
+                    eg.do_not_message = updated_guest.do_not_message
+                    eg.opted_out_at = (updated_guest.opted_out_at or now_ts) if updated_guest.do_not_message else None
+                    eg.version = (getattr(eg, 'version', 0) or 1) + 1
+                    eg.save(update_fields=['do_not_message', 'opted_out_at', 'version', 'updated_at'])
+                    propagated_event_guests.append(eg)
 
             # Current memberships after update
             current_memberships = list(GuestGroupMembership.objects.filter(guest=updated_guest))
@@ -155,7 +179,7 @@ class GuestViewSet(MutationEnvelopeMixin, viewsets.ModelViewSet):
                 g.version = (g.version or 1) + 1
                 g.save(update_fields=['version', 'updated_at'])
 
-            upserted = [updated_guest] + current_memberships + touched_groups
+            upserted = [updated_guest] + current_memberships + touched_groups + propagated_event_guests
             deleted_entities = {'guest_group_memberships': deleted_membership_ids} if deleted_membership_ids else None
 
             envelope = create_mutation_envelope_for_instances(
@@ -637,6 +661,8 @@ class BulkCreateGuestsView(APIView):
                             'snapshot_name': active_guest.name,
                             'snapshot_phone': active_guest.phone,
                             'allowed_companions': active_guest.default_companions,
+                            'do_not_message': bool(getattr(active_guest, 'do_not_message', False)),
+                            'opted_out_at': getattr(active_guest, 'opted_out_at', None),
                             'source': GuestSource.MANUAL,
                         }
                     )
@@ -796,6 +822,11 @@ class CopyFromEventGuestsView(APIView):
                     snapshot_name=g.name,
                     snapshot_phone=g.phone,
                     allowed_companions=g.allowed_companions,
+                    do_not_message=bool(
+                        getattr(g, 'do_not_message', False)
+                        or getattr(g.guest, 'do_not_message', False)
+                    ),
+                    opted_out_at=getattr(g, 'opted_out_at', None) or getattr(g.guest, 'opted_out_at', None),
                     confirmed_companions=0,
                     rsvp_status=RSVPStatus.PENDING,
                     source=GuestSource.PREVIOUS_EVENT,

@@ -1,3 +1,8 @@
+---
+name: synchronization
+description: "Sync queue design, explicit states, controlled retries, idempotency, connectivity triggers, conflict handling. Use for sync pipeline work."
+---
+
 # Skill: Synchronization
 
 ## Purpose

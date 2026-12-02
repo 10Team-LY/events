@@ -1,3 +1,8 @@
+---
+name: flutter-networking
+description: "Dio-based REST client: base configuration, JWT interceptors, token refresh, HTTP-to-app error mapping, retry strategy. Use when integrating or debugging API communication."
+---
+
 # Skill: Flutter Networking
 
 ## Technology

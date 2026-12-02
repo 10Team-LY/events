@@ -568,47 +568,171 @@ class AdminPaymentsView(APIView):
 class AdminWhatsAppMonitoringView(APIView):
     """
     GET /api/public/admin/communication/whatsapp/
-    Aggregated WhatsApp invitation delivery telemetry cross-tenants.
+    Aggregated WhatsApp invitation delivery telemetry cross-tenants,
+    including quality_rating, tier/daily caps, per-tenant breakdown, and error spike alerts.
     """
     permission_classes = [permissions.IsAuthenticated, IsAdmin]
 
     def get(self, request):
+        from zoneinfo import ZoneInfo
+
         total_queued = 0
         total_sent = 0
         total_delivered = 0
+        total_read = 0
         total_failed = 0
+        total_opted_out = 0
+        total_used_today = 0
+        total_daily_cap = 0
+        worst_quality = 'GREEN'
+        primary_tier = 'TIER_250'
+        per_tenant = []
+        today_tripoli = timezone.now().astimezone(ZoneInfo('Africa/Tripoli')).date()
+        quality_rank = {'GREEN': 0, 'YELLOW': 1, 'RED': 2}
 
         tenants = Client.objects.exclude(schema_name='public').filter(is_active=True, provisioning_status='ready')
         for tenant in tenants:
             try:
                 with schema_context(tenant.schema_name):
-                    from events.models import Guest
-                    g_qs = Guest.objects.all()
-                    total_queued += g_qs.filter(whatsapp_status='queued').count()
-                    total_sent += g_qs.filter(whatsapp_status='sent').count()
-                    total_delivered += g_qs.filter(whatsapp_status='delivered').count()
-                    total_failed += g_qs.filter(whatsapp_status='failed').count()
+                    from events.models import EventGuest
+                    from invitations.models import DailyMessagingUsage, TenantMessagingSettings
+
+                    g_qs = EventGuest.objects.all()
+                    t_queued = g_qs.filter(whatsapp_status='queued').count()
+                    t_sent = g_qs.filter(whatsapp_status='sent').count()
+                    t_delivered = g_qs.filter(whatsapp_status='delivered').count()
+                    t_read = g_qs.filter(whatsapp_status='read').count()
+                    t_failed = g_qs.filter(whatsapp_status='failed').count()
+                    t_opted_out = g_qs.filter(do_not_message=True).count()
+                    t_used_today = DailyMessagingUsage.objects.filter(usage_date=today_tripoli).count()
+                    t_settings = TenantMessagingSettings.objects.order_by('-updated_at').first()
+
+                    t_cap = int(getattr(t_settings, 'daily_recipient_cap', 250) or 250)
+                    t_tier = getattr(t_settings, 'messaging_tier', 'TIER_250') or 'TIER_250'
+                    t_quality = getattr(t_settings, 'quality_rating', 'GREEN') or 'GREEN'
+                    t_provider = getattr(t_settings, 'provider', '') or 'placeholder'
+
+                    total_queued += t_queued
+                    total_sent += t_sent
+                    total_delivered += t_delivered
+                    total_read += t_read
+                    total_failed += t_failed
+                    total_opted_out += t_opted_out
+                    total_used_today += t_used_today
+                    total_daily_cap += t_cap
+                    if quality_rank.get(t_quality, 0) > quality_rank.get(worst_quality, 0):
+                        worst_quality = t_quality
+                    primary_tier = t_tier
+
+                    per_tenant.append({
+                        "schema_name": tenant.schema_name,
+                        "name": tenant.name,
+                        "provider": t_provider,
+                        "messaging_tier": t_tier,
+                        "daily_cap": t_cap,
+                        "used_today": t_used_today,
+                        "quality_rating": t_quality,
+                        "queued": t_queued,
+                        "sent": t_sent,
+                        "delivered": t_delivered,
+                        "read": t_read,
+                        "failed": t_failed,
+                        "opted_out": t_opted_out,
+                        "last_spike_alert_at": (
+                            t_settings.last_spike_alert_at.isoformat()
+                            if t_settings and t_settings.last_spike_alert_at
+                            else None
+                        ),
+                    })
             except Exception:
                 continue
 
-        total_processed = total_sent + total_delivered + total_failed
-        success_rate = round((total_delivered / total_processed * 100), 1) if total_processed > 0 else 100.0
+        total_delivered_or_read = total_delivered + total_read
+        total_processed = total_sent + total_delivered_or_read + total_failed
+        success_rate = round((total_delivered_or_read / total_processed * 100), 1) if total_processed > 0 else 100.0
+
+        from integrations.factory import get_messaging_provider
+        active_provider = get_messaging_provider()
+
+        spike_logs = list(
+            PlatformAuditLog.objects.filter(action='whatsapp_error_spike')
+            .order_by('-created_at')[:10]
+        )
+        recent_alerts = [
+            {
+                "id": log.id,
+                "tenant_schema": log.target_id,
+                "details": log.details,
+                "created_at": log.created_at.isoformat(),
+            }
+            for log in spike_logs
+        ]
 
         return Response({
             "summary": {
                 "queued": total_queued,
                 "sent": total_sent,
-                "delivered": total_delivered,
+                "delivered": total_delivered_or_read,
+                "read": total_read,
                 "failed": total_failed,
+                "opted_out": total_opted_out,
                 "total_attempted": total_processed,
-                "success_rate": success_rate
+                "success_rate": success_rate,
             },
             "provider": {
-                "name": "WhatsApp Cloud API",
-                "status": "healthy",
-                "avg_latency_ms": 145
-            }
+                "name": active_provider.provider_name,
+                "is_placeholder": active_provider.is_placeholder,
+                "status": "placeholder" if active_provider.is_placeholder else "healthy",
+                "avg_latency_ms": 0 if active_provider.is_placeholder else 145,
+            },
+            "tier_limits": {
+                "quality_rating": worst_quality,
+                "messaging_tier": primary_tier,
+                "used_today": total_used_today,
+                "daily_cap": total_daily_cap or 250,
+            },
+            "per_tenant": per_tenant,
+            "recent_alerts": recent_alerts,
         }, status=status.HTTP_200_OK)
+
+
+class AdminWhatsAppTenantSettingsView(APIView):
+    """
+    PATCH /api/public/admin/communication/whatsapp/tenants/<schema_name>/
+    Updates daily_recipient_cap, messaging_tier, or quality_rating for a tenant.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def patch(self, request, schema_name: str):
+        tenant = Client.objects.filter(schema_name=schema_name).exclude(schema_name='public').first()
+        if not tenant:
+            return Response({"detail": "Tenant not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        data = request.data if isinstance(request.data, dict) else {}
+        with schema_context(tenant.schema_name):
+            from invitations.models import TenantMessagingSettings
+
+            obj, _ = TenantMessagingSettings.objects.get_or_create(defaults={"provider": "placeholder"})
+            if 'daily_recipient_cap' in data:
+                try:
+                    obj.daily_recipient_cap = max(1, int(data['daily_recipient_cap']))
+                except (ValueError, TypeError):
+                    return Response({"daily_recipient_cap": ["Invalid integer."]}, status=status.HTTP_400_BAD_REQUEST)
+            if 'messaging_tier' in data and str(data['messaging_tier']).strip():
+                obj.messaging_tier = str(data['messaging_tier']).strip()[:32]
+            if 'quality_rating' in data and str(data['quality_rating']).strip().upper() in ('GREEN', 'YELLOW', 'RED'):
+                obj.quality_rating = str(data['quality_rating']).strip().upper()
+            obj.save()
+
+            payload = {
+                "schema_name": tenant.schema_name,
+                "daily_recipient_cap": obj.daily_recipient_cap,
+                "messaging_tier": obj.messaging_tier,
+                "quality_rating": obj.quality_rating,
+            }
+
+        log_audit_action(request, 'whatsapp.limits_updated', 'tenant', tenant.schema_name, payload)
+        return Response(payload, status=status.HTTP_200_OK)
 
 
 class AdminAuditLogsView(APIView):

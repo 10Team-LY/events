@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "id": "general_classic_arabesque",
+  "category": "general",
+  "name_ar": "الأرابيسك الكلاسيكي",
+  "name_en": "Classic Arabesque",
+  "canvas": {
+    "width": 1080,
+    "height": 1620
+  },
+  "palettes": [
+    {
+      "id": "sand_bronze",
+      "label_ar": "رملي وبرونزي",
+      "label_en": "Sand & Bronze",
+      "background": "background_sand_bronze.png",
+      "swatch_hex": "#8C6034",
+      "colors": {
+        "primary": "#221B14",
+        "accent": "#8C6034",
+        "muted": "#615242"
+      }
+    },
+    {
+      "id": "obsidian_gold",
+      "label_ar": "أسود مطفي وذهبي",
+      "label_en": "Obsidian & Gold",
+      "background": "background_obsidian_gold.png",
+      "swatch_hex": "#E0B85C",
+      "colors": {
+        "primary": "#F8F7F4",
+        "accent": "#E0B85C",
+        "muted": "#C4C2BC"
+      }
+    },
+    {
+      "id": "pearl_slate",
+      "label_ar": "لؤلؤي وأردوازي",
+      "label_en": "Pearl & Slate",
+      "background": "background_pearl_slate.png",
+      "swatch_hex": "#385473",
+      "colors": {
+        "primary": "#17212C",
+        "accent": "#385473",
+        "muted": "#4E6073"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "eventTitle",
+      "label_ar": "عنوان الفعالية",
+      "label_en": "Event Title",
+      "required": true,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "hostName",
+      "label_ar": "اسم الداعي / المضيف",
+      "label_en": "Host Name",
+      "required": false,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "subtitle",
+      "label_ar": "وصف مختصر",
+      "label_en": "Subtitle",
+      "required": false,
+      "max_length": 120,
+      "default": ""
+    }
+  ],
+  "elements": [
+    {
+      "id": "host_name",
+      "type": "text",
+      "source": "hostName",
+      "box": {
+        "x": 96,
+        "y": 116,
+        "w": 888,
+        "h": 78
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 32,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "event_title",
+      "type": "text",
+      "source": "eventTitle",
+      "box": {
+        "x": 96,
+        "y": 210,
+        "w": 888,
+        "h": 175
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 62,
+      "min_size": 28,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "source": "subtitle",
+      "box": {
+        "x": 96,
+        "y": 405,
+        "w": 888,
+        "h": 140
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 3,
+      "line_height": 1.3
+    },
+    {
+      "id": "venue_name",
+      "type": "text",
+      "source": "venue_name",
+      "box": {
+        "x": 96,
+        "y": 635,
+        "w": 888,
+        "h": 82
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 36,
+      "min_size": 20,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "source": "date",
+      "box": {
+        "x": 96,
+        "y": 726,
+        "w": 888,
+        "h": 64
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "time",
+      "type": "text",
+      "source": "time",
+      "box": {
+        "x": 96,
+        "y": 796,
+        "w": 888,
+        "h": 60
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 28,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "location_line",
+      "type": "text",
+      "source": "location_line",
+      "box": {
+        "x": 96,
+        "y": 866,
+        "w": 888,
+        "h": 84
+      },
+      "font": "Amiri-Regular.ttf",
+      "size": 25,
+      "min_size": 16,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "guest_name",
+      "type": "text",
+      "source": "guest_name",
+      "box": {
+        "x": 96,
+        "y": 972,
+        "w": 888,
+        "h": 102
+      },
+      "font": "Amiri-Bold.ttf",
+      "size": 40,
+      "min_size": 22,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    }
+  ],
+  "qr": {
+    "x": 360,
+    "y": 1135,
+    "size": 360,
+    "quiet_zone": 4,
+    "fg": "#000000",
+    "bg": "#FFFFFF",
+    "ecc": "Q"
+  }
+}

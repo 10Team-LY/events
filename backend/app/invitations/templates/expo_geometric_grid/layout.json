@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "id": "expo_geometric_grid",
+  "category": "exhibition",
+  "name_ar": "الشبكة الهندسية",
+  "name_en": "Geometric Grid",
+  "canvas": {
+    "width": 1080,
+    "height": 1620
+  },
+  "palettes": [
+    {
+      "id": "slate_cyan",
+      "label_ar": "أردوازي وسماوي",
+      "label_en": "Slate & Cyan",
+      "background": "background_slate_cyan.png",
+      "swatch_hex": "#22D3EE",
+      "colors": {
+        "primary": "#F8FAFC",
+        "accent": "#22D3EE",
+        "muted": "#CBD5E1"
+      }
+    },
+    {
+      "id": "ivory_indigo",
+      "label_ar": "عاجي ونيلي",
+      "label_en": "Ivory & Indigo",
+      "background": "background_ivory_indigo.png",
+      "swatch_hex": "#4338CA",
+      "colors": {
+        "primary": "#0F172A",
+        "accent": "#4338CA",
+        "muted": "#475569"
+      }
+    },
+    {
+      "id": "graphite_amber",
+      "label_ar": "جرافيت وكهرماني",
+      "label_en": "Graphite & Amber",
+      "background": "background_graphite_amber.png",
+      "swatch_hex": "#FBBF24",
+      "colors": {
+        "primary": "#FAFAFA",
+        "accent": "#FBBF24",
+        "muted": "#D4D4D8"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "exhibitionTitle",
+      "label_ar": "عنوان المعرض",
+      "label_en": "Exhibition Title",
+      "required": true,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "organizerName",
+      "label_ar": "الجهة المنظمة",
+      "label_en": "Organizer Name",
+      "required": false,
+      "max_length": 80,
+      "default": ""
+    },
+    {
+      "key": "tagline",
+      "label_ar": "الشعار اللفظي",
+      "label_en": "Tagline",
+      "required": false,
+      "max_length": 120,
+      "default": ""
+    }
+  ],
+  "elements": [
+    {
+      "id": "organizer_name",
+      "type": "text",
+      "source": "organizerName",
+      "box": {
+        "x": 96,
+        "y": 116,
+        "w": 888,
+        "h": 78
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "exhibition_title",
+      "type": "text",
+      "source": "exhibitionTitle",
+      "box": {
+        "x": 96,
+        "y": 210,
+        "w": 888,
+        "h": 175
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 60,
+      "min_size": 28,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "tagline",
+      "type": "text",
+      "source": "tagline",
+      "box": {
+        "x": 96,
+        "y": 405,
+        "w": 888,
+        "h": 140
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 3,
+      "line_height": 1.3
+    },
+    {
+      "id": "venue_name",
+      "type": "text",
+      "source": "venue_name",
+      "box": {
+        "x": 96,
+        "y": 635,
+        "w": 888,
+        "h": 82
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 36,
+      "min_size": 20,
+      "color": "@primary",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "source": "date",
+      "box": {
+        "x": 96,
+        "y": 726,
+        "w": 888,
+        "h": 64
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 30,
+      "min_size": 18,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "time",
+      "type": "text",
+      "source": "time",
+      "box": {
+        "x": 96,
+        "y": 796,
+        "w": 888,
+        "h": 60
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 28,
+      "min_size": 18,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 1,
+      "line_height": 1.2
+    },
+    {
+      "id": "location_line",
+      "type": "text",
+      "source": "location_line",
+      "box": {
+        "x": 96,
+        "y": 866,
+        "w": 888,
+        "h": 84
+      },
+      "font": "Tajawal-Regular.ttf",
+      "size": 25,
+      "min_size": 16,
+      "color": "@muted",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    },
+    {
+      "id": "guest_name",
+      "type": "text",
+      "source": "guest_name",
+      "box": {
+        "x": 96,
+        "y": 972,
+        "w": 888,
+        "h": 102
+      },
+      "font": "Tajawal-Bold.ttf",
+      "size": 40,
+      "min_size": 22,
+      "color": "@accent",
+      "align": "center",
+      "max_lines": 2,
+      "line_height": 1.25
+    }
+  ],
+  "qr": {
+    "x": 360,
+    "y": 1135,
+    "size": 360,
+    "quiet_zone": 4,
+    "fg": "#000000",
+    "bg": "#FFFFFF",
+    "ecc": "Q"
+  }
+}

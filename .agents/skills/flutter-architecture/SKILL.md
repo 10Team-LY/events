@@ -1,3 +1,8 @@
+---
+name: flutter-architecture
+description: "GuestFlow Mobile feature-first Clean Architecture: layers, feature structure, repository pattern, dependency direction. Use when designing or implementing features, layers, repositories, or refactoring lib/ structure."
+---
+
 # Skill: Flutter Architecture
 
 ## Purpose

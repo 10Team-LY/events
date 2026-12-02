@@ -10,6 +10,26 @@ def _owning_organizer_id(user):
     return None
 
 
+class IsOrganizerOrOwner(permissions.BasePermission):
+    """Strictly restricts access to Organizer, Owner, or Admin roles."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(
+            user
+            and user.is_authenticated
+            and (user.is_organizer_role or user.is_owner_role or user.is_admin_role)
+        )
+
+    def has_object_permission(self, request, view, obj):
+        if not self.has_permission(request, view):
+            return False
+        event = obj if hasattr(obj, 'organizer') else getattr(obj, 'event', None)
+        if not event:
+            return True
+        return _owning_organizer_id(request.user) == event.organizer_id or request.user.is_owner_role or request.user.is_admin_role
+
+
 class IsOrganizerOrStaffReadOnly(permissions.BasePermission):
     """
     - Organizer: full CRUD, but only on events/tables/guests under events

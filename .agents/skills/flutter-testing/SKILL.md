@@ -1,3 +1,8 @@
+---
+name: flutter-testing
+description: "Testing strategy protecting business-critical flows: unit, widget, integration tests, critical check-in scenarios. Use when writing or running tests."
+---
+
 # Skill: Flutter Testing
 
 ## Purpose

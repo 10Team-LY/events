@@ -6,7 +6,16 @@ from django_tenants.test.cases import TenantTestCase
 from rest_framework import status
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from events.models import Event, Venue, EventStatus, EventStaff, Table, EventGuest
+from events.models import (
+    Event,
+    Venue,
+    EventStatus,
+    EventStaff,
+    Table,
+    EventGuest,
+    EventHost,
+    EventPass,
+)
 from events.views import EventViewSet
 from guests.models import Guest as DirectoryGuest
 
@@ -274,3 +283,90 @@ class WizardSubmitTestCase(TenantTestCase):
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('tables', res.data)
         self.assertEqual(Event.objects.filter(title='Overbooked Event').count(), 0)
+
+    def test_wizard_submit_event_pass_single_and_per_host(self):
+        """wizard_submit atomically creates EventHost rows and single or per-host EventPasses."""
+        start = self.now + timedelta(days=12)
+        end = start + timedelta(hours=5)
+
+        # 1. Single shared pass with multiple hosts
+        single_payload = {
+            'draft_id': str(uuid.uuid4()),
+            'publish': True,
+            'event': {
+                'title': 'Single Pass Wedding',
+                'venue_id': self.venue.id,
+                'date': start.isoformat(),
+                'ends_at': end.isoformat(),
+                'expected_guests': 250,
+                'access_mode': 'event_pass',
+                'invitation_config': {'template_id': 'wedding_royal_arch'},
+            },
+            'hosts': [
+                {'name': 'Ahmed Family', 'phone': '+218911111111', 'notes': 'Groom'},
+                {'name': 'Sara Family', 'phone': '+218922222222', 'notes': 'Bride'},
+            ],
+            'pass_config': {
+                'quota': 250,
+                'separate_per_host': False,
+                'label': 'Main Pass',
+            },
+        }
+        req1 = self.factory.post(
+            '/api/events/events/wizard-submit/',
+            data=single_payload,
+            format='json',
+        )
+        force_authenticate(req1, user=self.organizer)
+        view = EventViewSet.as_view({'post': 'wizard_submit'})
+        res1 = view(req1)
+
+        self.assertEqual(res1.status_code, status.HTTP_201_CREATED, res1.data)
+        ev1 = Event.objects.get(title='Single Pass Wedding')
+        self.assertEqual(ev1.access_mode, 'event_pass')
+        self.assertEqual(EventHost.objects.filter(event=ev1).count(), 2)
+        passes1 = EventPass.objects.filter(event=ev1)
+        self.assertEqual(passes1.count(), 1)
+        self.assertEqual(passes1.first().quota, 250)
+        self.assertEqual(passes1.first().label, 'Main Pass')
+        self.assertIn('event_hosts', res1.data['changes'])
+        self.assertIn('event_passes', res1.data['changes'])
+
+        # 2. Separate pass per host
+        start2 = self.now + timedelta(days=15)
+        end2 = start2 + timedelta(hours=5)
+        per_host_payload = {
+            'draft_id': str(uuid.uuid4()),
+            'publish': True,
+            'event': {
+                'title': 'Per Host Pass Wedding',
+                'venue_id': self.venue.id,
+                'date': start2.isoformat(),
+                'ends_at': end2.isoformat(),
+                'expected_guests': 300,
+                'access_mode': 'event_pass',
+            },
+            'hosts': [
+                {'name': 'Groom Host', 'phone': '+218933333333'},
+                {'name': 'Bride Host', 'phone': '+218944444444'},
+            ],
+            'pass_config': {
+                'quota': 300,
+                'separate_per_host': True,
+            },
+        }
+        req2 = self.factory.post(
+            '/api/events/events/wizard-submit/',
+            data=per_host_payload,
+            format='json',
+        )
+        force_authenticate(req2, user=self.organizer)
+        res2 = view(req2)
+
+        self.assertEqual(res2.status_code, status.HTTP_201_CREATED, res2.data)
+        ev2 = Event.objects.get(title='Per Host Pass Wedding')
+        self.assertEqual(EventHost.objects.filter(event=ev2).count(), 2)
+        passes2 = list(EventPass.objects.filter(event=ev2).order_by('id'))
+        self.assertEqual(len(passes2), 2)
+        self.assertEqual([p.label for p in passes2], ['Groom Host', 'Bride Host'])
+        self.assertTrue(all(p.quota == 150 for p in passes2))

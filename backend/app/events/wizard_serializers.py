@@ -12,6 +12,19 @@ class WizardSubmitEventSerializer(serializers.Serializer):
     date = serializers.DateTimeField(required=True)
     ends_at = serializers.DateTimeField(required=True)
     expected_guests = serializers.IntegerField(required=False, default=0, min_value=0)
+    access_mode = serializers.ChoiceField(
+        choices=['event_pass', 'personal_invites'],
+        required=False,
+        default='personal_invites',
+    )
+    invitation_config = serializers.JSONField(required=False, default=dict)
+
+    def validate_invitation_config(self, value):
+        from invitations.validators import validate_invitation_config
+        try:
+            return validate_invitation_config(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
 
     def validate(self, attrs):
         start = attrs.get('date')
@@ -60,6 +73,26 @@ class WizardSubmitTableSerializer(serializers.Serializer):
     pos_y = serializers.FloatField(required=False, allow_null=True)
 
 
+class WizardSubmitHostSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    phone = serializers.CharField(max_length=32)
+    notes = serializers.CharField(max_length=300, required=False, allow_blank=True, default='')
+
+    def validate_phone(self, value):
+        normalized = normalize_phone_number(value, default_country_code='218')
+        if not normalized or len(normalized) < 7:
+            raise serializers.ValidationError('Invalid host phone number.')
+        return normalized
+
+
+class WizardSubmitPassConfigSerializer(serializers.Serializer):
+    quota = serializers.IntegerField(required=False, allow_null=True, min_value=1)
+    valid_from = serializers.DateTimeField(required=False, allow_null=True)
+    valid_until = serializers.DateTimeField(required=False, allow_null=True)
+    separate_per_host = serializers.BooleanField(required=False, default=False)
+    label = serializers.CharField(max_length=120, required=False, allow_blank=True, default='')
+
+
 class WizardSubmitPayloadSerializer(serializers.Serializer):
     draft_id = serializers.CharField(max_length=64, required=True)
     publish = serializers.BooleanField(required=False, default=False)
@@ -73,6 +106,15 @@ class WizardSubmitPayloadSerializer(serializers.Serializer):
     tables = serializers.ListSerializer(
         child=WizardSubmitTableSerializer(), required=False, default=list
     )
+    hosts = serializers.ListSerializer(
+        child=WizardSubmitHostSerializer(), required=False, default=list
+    )
+    pass_config = WizardSubmitPassConfigSerializer(required=False, allow_null=True)
+
+    def validate_hosts(self, value):
+        if len(value) > 25:
+            raise serializers.ValidationError('Maximum 25 hosts allowed per event.')
+        return value
 
     def validate_staff(self, value):
         if len(value) > 50:
