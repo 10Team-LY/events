@@ -1690,5 +1690,28 @@
       }
     }
   },
-  "wizardVenueDefaultPreviousBadge": "من اختيارك السابق"
+  "wizardVenueDefaultPreviousBadge": "من اختيارك السابق",
+  "staffImportBatchLimitError": "يمكنك استيراد ما يصل إلى {maxCount} حساب موظف في الدفعة الواحدة.",
+  "@staffImportBatchLimitError": {
+    "placeholders": {
+      "maxCount": {
+        "type": "int"
+      }
+    }
+  },
+  "sendPassToRecipientWhatsAppBtn": "إرسال عبر واتساب لضيف أو مضيف",
+  "sendViaWhatsAppToHostBtn": "إرسال واتساب إلى {hostName}",
+  "@sendViaWhatsAppToHostBtn": {
+    "placeholders": {
+      "hostName": {
+        "type": "String"
+      }
+    }
+  },
+  "pickWhatsAppRecipientTitle": "إرسال عبر واتساب",
+  "pickWhatsAppRecipientSubtitle": "اختر مضيفاً أو ضيفاً أو أدخل رقماً",
+  "whatsappDirectTextNotice": "يفتح محادثة واتساب بتفاصيل الفعالية. استخدم مشاركة البطاقة أعلاه لإرفاق صورة الباركود.",
+  "customRecipientPhoneLabel": "أو أدخل رقم الهاتف",
+  "sendWhatsAppNowBtn": "فتح واتساب",
+  "directoryGuestsSectionTitle": "الضيوف المسجلون"
 }

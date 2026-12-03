@@ -1,5 +1,9 @@
+import os
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from django.conf import settings
+from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
@@ -23,7 +27,11 @@ from .serializers import (
     ChangePasswordSerializer,
     UnifiedLoginSerializer,
 )
-from .staff_service import generate_temporary_password, assign_staff_to_events
+from .staff_service import (
+    generate_temporary_password,
+    assign_staff_to_events,
+    bulk_assign_staff_to_events,
+)
 from sync.bulk import validate_bulk_ids
 from sync.idempotency import check_idempotency, record_idempotency
 
@@ -209,16 +217,62 @@ class StaffViewSet(viewsets.ModelViewSet):
     def bulk_create(self, request):
         """
         Bulk creates staff members atomically within the active tenant schema.
-        Skips duplicates (matching phone or email in active tenant) without failing the batch.
-        Enforces MAX_STAFF_PER_TENANT.
-        Returns created staff list with temporary passwords and mutation envelope.
+        Enforces batch limits, deduplicates before hashing, hashes passwords in
+        parallel outside transaction locks, and uses bulk ORM writes.
         """
         staff_data_list = request.data.get('staff', [])
-        event_ids = request.data.get('event_ids', [])
+        raw_event_ids = request.data.get('event_ids', [])
         if not isinstance(staff_data_list, list) or not staff_data_list:
-            return Response({"detail": "staff list is required and cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "staff list is required and cannot be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        current_staff_count = User.objects.filter(role=User.Role.STAFF).count()
+        if len(staff_data_list) > MAX_STAFF_PER_TENANT:
+            return Response(
+                {
+                    "code": "batch_limit_exceeded",
+                    "detail": (
+                        f"Cannot create more than {MAX_STAFF_PER_TENANT} staff accounts "
+                        "in a single request."
+                    ),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if raw_event_ids is None:
+            raw_event_ids = []
+        if not isinstance(raw_event_ids, list):
+            return Response(
+                {"event_ids": "event_ids must be a list of integers."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            event_ids = list(dict.fromkeys(int(eid) for eid in raw_event_ids))
+        except (TypeError, ValueError):
+            return Response(
+                {"event_ids": "All event_ids must be integers."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if event_ids:
+            from events.models import Event
+            found_event_ids = set(
+                Event.objects.filter(id__in=event_ids).values_list('id', flat=True)
+            )
+            missing_ids = set(event_ids) - found_event_ids
+            if missing_ids:
+                raise ValidationError({
+                    "event_ids": f"Events not found or not in this workspace: {list(missing_ids)}"
+                })
+
+        existing_rows = list(
+            User.objects.values_list('username', 'phone_number', 'email', 'role')
+        )
+        existing_usernames = {uname for uname, _, _, _ in existing_rows}
+        current_staff_count = sum(
+            1 for _, _, _, r in existing_rows if r == User.Role.STAFF
+        )
         remaining_quota = MAX_STAFF_PER_TENANT - current_staff_count
         if remaining_quota <= 0:
             return Response(
@@ -229,119 +283,203 @@ class StaffViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        existing_phones = set(
-            User.objects.filter(role=User.Role.STAFF, phone_number__gt='').values_list('phone_number', flat=True)
-        )
-        existing_emails = set(
-            User.objects.filter(role=User.Role.STAFF, email__gt='').values_list('email', flat=True)
-        )
+        existing_phones = {
+            phone for _, phone, _, r in existing_rows
+            if r == User.Role.STAFF and phone
+        }
+        existing_emails = {
+            email.lower() for _, _, email, r in existing_rows
+            if r == User.Role.STAFF and email
+        }
 
         from events.text_utils import normalize_phone_number
-        created_users = []
-        created_payloads = []
+        accepted_entries = []
         duplicates = []
         seen_batch_phones = set()
         seen_batch_emails = set()
+
+        for item in staff_data_list:
+            if len(accepted_entries) >= remaining_quota:
+                break
+            if not isinstance(item, dict):
+                continue
+
+            full_name = str(item.get('full_name', '')).strip()[:150]
+            raw_phone = str(item.get('phone_number', '')).strip()
+            phone_number = normalize_phone_number(raw_phone) if raw_phone else ''
+            email = str(item.get('email', '')).strip().lower()
+
+            if not full_name:
+                continue
+            if not phone_number and not email:
+                continue
+
+            is_duplicate = False
+            if phone_number and (
+                phone_number in existing_phones or phone_number in seen_batch_phones
+            ):
+                is_duplicate = True
+            if email and (
+                email in existing_emails or email in seen_batch_emails
+            ):
+                is_duplicate = True
+
+            if is_duplicate:
+                duplicates.append({
+                    "full_name": full_name,
+                    "phone_number": phone_number,
+                    "email": email,
+                    "reason": "Duplicate phone or email",
+                })
+                continue
+
+            if phone_number:
+                seen_batch_phones.add(phone_number)
+            if email:
+                seen_batch_emails.add(email)
+
+            username = phone_number or (email.split('@')[0] if email else 'staff')
+            if username in existing_usernames:
+                username = f"staff_{username}"
+                while username in existing_usernames:
+                    username = f"staff_{uuid.uuid4().hex[:8]}"
+            existing_usernames.add(username)
+
+            name_parts = full_name.split(maxsplit=1)
+            first_name = name_parts[0][:150]
+            last_name = (name_parts[1] if len(name_parts) > 1 else '')[:150]
+
+            accepted_entries.append({
+                "username": username,
+                "phone_number": phone_number,
+                "email": email,
+                "full_name": full_name,
+                "first_name": first_name,
+                "last_name": last_name,
+                "temp_password": generate_temporary_password(10),
+            })
+
+        # Hash temporary passwords outside transaction.atomic(); OpenSSL PBKDF2
+        # releases the Python GIL so a bounded pool cuts wall time safely.
+        hashed_passwords = []
+        if accepted_entries:
+            raw_passwords = [e["temp_password"] for e in accepted_entries]
+            worker_count = min(8, len(raw_passwords), os.cpu_count() or 4)
+            if worker_count > 1:
+                with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                    hashed_passwords = list(pool.map(make_password, raw_passwords))
+            else:
+                hashed_passwords = [make_password(pw) for pw in raw_passwords]
+
         tenant = getattr(request, 'tenant', None)
         now = timezone.now()
         temp_expiry = now + timedelta(days=7)
 
-        with transaction.atomic():
-            for item in staff_data_list:
-                if len(created_users) >= remaining_quota:
-                    break
+        users_to_create = [
+            User(
+                username=entry["username"],
+                phone_number=entry["phone_number"],
+                email=entry["email"],
+                full_name=entry["full_name"],
+                first_name=entry["first_name"],
+                last_name=entry["last_name"],
+                password=hashed_pw,
+                role=User.Role.STAFF,
+                is_active=True,
+                must_change_password=True,
+                temp_password_expires_at=temp_expiry,
+                invited_at=now,
+                created_by=request.user,
+                token_version=1,
+            )
+            for entry, hashed_pw in zip(accepted_entries, hashed_passwords)
+        ]
 
-                full_name = str(item.get('full_name', '')).strip()
-                raw_phone = str(item.get('phone_number', '')).strip()
-                phone_number = normalize_phone_number(raw_phone) if raw_phone else ''
-                email = str(item.get('email', '')).strip().lower()
+        created_users = []
+        affected_events = []
+        created_event_staff = []
+        if users_to_create:
+            with transaction.atomic():
+                created_users = User.objects.bulk_create(users_to_create)
 
-                if not full_name:
-                    continue
-                if not phone_number and not email:
-                    continue
-
-                is_duplicate = False
-                if phone_number and (phone_number in existing_phones or phone_number in seen_batch_phones):
-                    is_duplicate = True
-                if email and (email in existing_emails or email in seen_batch_emails):
-                    is_duplicate = True
-
-                if is_duplicate:
-                    duplicates.append({
-                        "full_name": full_name,
-                        "phone_number": phone_number,
-                        "email": email,
-                        "reason": "Duplicate phone or email",
-                    })
-                    continue
-
-                if phone_number:
-                    seen_batch_phones.add(phone_number)
-                if email:
-                    seen_batch_emails.add(email)
-
-                username = phone_number or (email.split('@')[0] if email else 'staff')
-                if User.objects.filter(username=username).exists():
-                    username = f"staff_{username}"
-                    if User.objects.filter(username=username).exists():
-                        import uuid
-                        username = f"staff_{uuid.uuid4().hex[:8]}"
-
-                temp_password = generate_temporary_password(10)
-                staff_user = User(
-                    username=username,
-                    phone_number=phone_number,
-                    email=email,
-                    full_name=full_name,
-                    role=User.Role.STAFF,
-                    is_active=True,
-                    must_change_password=True,
-                    temp_password_expires_at=temp_expiry,
-                    invited_at=now,
-                    created_by=request.user,
-                    token_version=1,
-                )
-                staff_user.set_password(temp_password)
-                staff_user.save()
-
-                with schema_context('public'):
-                    UserDirectory.objects.create(
-                        username=staff_user.username,
-                        email=staff_user.email or None,
-                        phone_number=staff_user.phone_number or None,
-                        role=staff_user.role,
+                directory_entries = [
+                    UserDirectory(
+                        username=u.username,
+                        email=u.email or None,
+                        phone_number=u.phone_number or None,
+                        role=u.role,
                         tenant=tenant,
                     )
+                    for u in created_users
+                ]
+                with schema_context('public'):
+                    UserDirectory.objects.bulk_create(directory_entries)
 
-                created_users.append(staff_user)
-                created_payloads.append({
-                    **StaffDetailSerializer(staff_user).data,
-                    "temporary_password": temp_password,
-                    "must_change_password": True,
-                    "temp_password_expires_at": temp_expiry.isoformat(),
-                })
+                if event_ids:
+                    affected_events, created_event_staff = bulk_assign_staff_to_events(
+                        created_users,
+                        event_ids,
+                        now=now,
+                    )
 
-            affected_events = []
-            if event_ids and created_users:
-                for u in created_users:
-                    affected_events.extend(assign_staff_to_events(u, event_ids))
-                affected_events = list({e.id: e for e in affected_events}.values())
+        if created_users:
+            try:
+                from sync.service import record_changes_bulk
+                changelog_entries = [
+                    {
+                        'entity': 'staff',
+                        'object_id': u.id,
+                        'op': 'upsert',
+                        'version': getattr(u, 'version', 1),
+                    }
+                    for u in created_users
+                ]
+                changelog_entries.extend([
+                    {
+                        'entity': 'events',
+                        'object_id': ev.id,
+                        'op': 'upsert',
+                        'version': getattr(ev, 'version', 1),
+                    }
+                    for ev in affected_events
+                ])
+                changelog_entries.extend([
+                    {
+                        'entity': 'event_staff',
+                        'object_id': es.id,
+                        'op': 'upsert',
+                        'version': getattr(es, 'version', 1),
+                    }
+                    for es in created_event_staff
+                ])
+                record_changes_bulk(changelog_entries)
+            except Exception:
+                pass
 
-        try:
-            from sync.service import record_change
-            for u in created_users:
-                record_change(
-                    entity='staff',
-                    object_id=u.id,
-                    op='upsert',
-                    version=getattr(u, 'version', 1),
-                )
-        except Exception:
-            pass
+        # Prefetch assigned_events once so StaffDetailSerializer avoids N+1 queries.
+        if created_users:
+            created_ids = [u.id for u in created_users]
+            prefetched_map = {
+                u.id: u
+                for u in User.objects.filter(id__in=created_ids).prefetch_related('assigned_events')
+            }
+            ordered_created = [prefetched_map.get(u.id, u) for u in created_users]
+        else:
+            ordered_created = []
+
+        serialized_details = StaffDetailSerializer(ordered_created, many=True).data
+        created_payloads = [
+            {
+                **detail,
+                "temporary_password": entry["temp_password"],
+                "must_change_password": True,
+                "temp_password_expires_at": temp_expiry.isoformat(),
+            }
+            for detail, entry in zip(serialized_details, accepted_entries)
+        ]
 
         response_body = {
-            "created_count": len(created_users),
+            "created_count": len(ordered_created),
             "duplicates_count": len(duplicates),
             "duplicates": duplicates,
             "staff": created_payloads,
@@ -350,12 +488,16 @@ class StaffViewSet(viewsets.ModelViewSet):
         try:
             from sync.envelope import build_mutation_envelope
             from sync.serializers import SyncRegistry
-            serialized_staff = SyncRegistry.serialize_instances('staff', created_users, user=request.user)
+            serialized_staff = SyncRegistry.serialize_instances(
+                'staff', ordered_created, user=request.user
+            )
             changes = {
-                'staff': serialized_staff or [StaffDetailSerializer(u).data for u in created_users],
+                'staff': serialized_staff or serialized_details,
             }
             if affected_events:
-                changes['events'] = SyncRegistry.serialize_instances('events', affected_events, user=request.user)
+                changes['events'] = SyncRegistry.serialize_instances(
+                    'events', affected_events, user=request.user
+                )
             envelope = build_mutation_envelope(response_body, changes=changes)
             return Response(envelope, status=status.HTTP_201_CREATED)
         except Exception:

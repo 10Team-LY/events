@@ -1657,5 +1657,28 @@
       }
     }
   },
-  "wizardVenueDefaultPreviousBadge": "From previous event"
+  "wizardVenueDefaultPreviousBadge": "From previous event",
+  "staffImportBatchLimitError": "You can import up to {maxCount} staff accounts at a time.",
+  "@staffImportBatchLimitError": {
+    "placeholders": {
+      "maxCount": {
+        "type": "int"
+      }
+    }
+  },
+  "sendPassToRecipientWhatsAppBtn": "WhatsApp Guest / Host",
+  "sendViaWhatsAppToHostBtn": "WhatsApp {hostName}",
+  "@sendViaWhatsAppToHostBtn": {
+    "placeholders": {
+      "hostName": {
+        "type": "String"
+      }
+    }
+  },
+  "pickWhatsAppRecipientTitle": "Send via WhatsApp",
+  "pickWhatsAppRecipientSubtitle": "Choose a host, saved guest, or enter a number",
+  "whatsappDirectTextNotice": "Opens WhatsApp chat with event details. Use Share Card above to attach the QR image.",
+  "customRecipientPhoneLabel": "Or enter phone number",
+  "sendWhatsAppNowBtn": "Open WhatsApp",
+  "directoryGuestsSectionTitle": "Saved Guests"
 }

@@ -146,7 +146,9 @@ class ContactImportProvider extends ChangeNotifier {
         validationError: validationError,
         isDuplicate: isDuplicate,
         duplicateReason: dupReason,
-        isSelected: validationError == null && !isDuplicate,
+        isSelected: _target == ImportTarget.staff
+            ? false
+            : (validationError == null && !isDuplicate),
       );
 
       _contacts.add(contact);
@@ -242,7 +244,7 @@ class ContactImportProvider extends ChangeNotifier {
     } else {
       contact.isDuplicate = false;
       contact.duplicateReason = null;
-      if (contact.validationError == null) {
+      if (contact.validationError == null && _target != ImportTarget.staff) {
         contact.isSelected = true;
       }
     }

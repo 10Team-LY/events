@@ -404,6 +404,59 @@ class StaffManagementTestCase(TenantTestCase):
         self.assertIn('changes', data)
         self.assertIn('staff', data['changes'])
 
+    def test_bulk_create_rejects_oversized_batch_and_hashes_valid_passwords(self):
+        from django.contrib.auth import authenticate
+        from django_tenants.utils import schema_context
+        from tenants.models import UserDirectory
+
+        oversized = [
+            {'full_name': f'Staff {i}', 'phone_number': f'0910000{i:03d}'}
+            for i in range(51)
+        ]
+        oversized_resp = self.client.post(
+            '/api/accounts/staff/bulk-create/',
+            data=json.dumps({'staff': oversized}),
+            content_type='application/json',
+            **self.auth_headers(self.organizer_token),
+        )
+        self.assertEqual(oversized_resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(oversized_resp.json().get('code'), 'batch_limit_exceeded')
+
+        batch = [
+            {
+                'full_name': f'Gate Officer {i}',
+                'phone_number': f'0927000{i:03d}',
+                'email': f'officer{i}@test.com',
+            }
+            for i in range(5)
+        ]
+        resp = self.client.post(
+            '/api/accounts/staff/bulk-create/',
+            data=json.dumps({'staff': batch, 'event_ids': [self.event1.id]}),
+            content_type='application/json',
+            **self.auth_headers(self.organizer_token),
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        payload = resp.json().get('data', resp.json())
+        self.assertEqual(payload['created_count'], 5)
+        self.assertEqual(len(payload['staff']), 5)
+
+        first = payload['staff'][0]
+        self.assertEqual(first['assigned_events_count'], 1)
+        authed = authenticate(
+            username=first['username'],
+            password=first['temporary_password'],
+        )
+        self.assertIsNotNone(authed)
+        with schema_context('public'):
+            self.assertEqual(
+                UserDirectory.objects.filter(
+                    username__in=[s['username'] for s in payload['staff']],
+                    tenant=self.tenant,
+                ).count(),
+                5,
+            )
+
     def test_bulk_delete_staff_protects_history_and_deletes_unconstrained(self):
         # 1. Create 2 unconstrained staff
         s1 = User.objects.create_user(

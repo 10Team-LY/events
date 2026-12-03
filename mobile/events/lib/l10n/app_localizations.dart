@@ -6497,6 +6497,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من اختيارك السابق'**
   String get wizardVenueDefaultPreviousBadge;
+
+  /// No description provided for @staffImportBatchLimitError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك استيراد ما يصل إلى {maxCount} حساب موظف في الدفعة الواحدة.'**
+  String staffImportBatchLimitError(int maxCount);
+
+  /// No description provided for @sendPassToRecipientWhatsAppBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال عبر واتساب لضيف أو مضيف'**
+  String get sendPassToRecipientWhatsAppBtn;
+
+  /// No description provided for @sendViaWhatsAppToHostBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال واتساب إلى {hostName}'**
+  String sendViaWhatsAppToHostBtn(String hostName);
+
+  /// No description provided for @pickWhatsAppRecipientTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال عبر واتساب'**
+  String get pickWhatsAppRecipientTitle;
+
+  /// No description provided for @pickWhatsAppRecipientSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مضيفاً أو ضيفاً أو أدخل رقماً'**
+  String get pickWhatsAppRecipientSubtitle;
+
+  /// No description provided for @whatsappDirectTextNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح محادثة واتساب بتفاصيل الفعالية. استخدم مشاركة البطاقة أعلاه لإرفاق صورة الباركود.'**
+  String get whatsappDirectTextNotice;
+
+  /// No description provided for @customRecipientPhoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو أدخل رقم الهاتف'**
+  String get customRecipientPhoneLabel;
+
+  /// No description provided for @sendWhatsAppNowBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح واتساب'**
+  String get sendWhatsAppNowBtn;
+
+  /// No description provided for @directoryGuestsSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيوف المسجلون'**
+  String get directoryGuestsSectionTitle;
 }
 
 class _AppLocalizationsDelegate

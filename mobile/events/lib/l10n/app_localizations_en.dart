@@ -3565,4 +3565,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardVenueDefaultPreviousBadge => 'From previous event';
+
+  @override
+  String staffImportBatchLimitError(int maxCount) {
+    return 'You can import up to $maxCount staff accounts at a time.';
+  }
+
+  @override
+  String get sendPassToRecipientWhatsAppBtn => 'WhatsApp Guest / Host';
+
+  @override
+  String sendViaWhatsAppToHostBtn(String hostName) {
+    return 'WhatsApp $hostName';
+  }
+
+  @override
+  String get pickWhatsAppRecipientTitle => 'Send via WhatsApp';
+
+  @override
+  String get pickWhatsAppRecipientSubtitle =>
+      'Choose a host, saved guest, or enter a number';
+
+  @override
+  String get whatsappDirectTextNotice =>
+      'Opens WhatsApp chat with event details. Use Share Card above to attach the QR image.';
+
+  @override
+  String get customRecipientPhoneLabel => 'Or enter phone number';
+
+  @override
+  String get sendWhatsAppNowBtn => 'Open WhatsApp';
+
+  @override
+  String get directoryGuestsSectionTitle => 'Saved Guests';
 }

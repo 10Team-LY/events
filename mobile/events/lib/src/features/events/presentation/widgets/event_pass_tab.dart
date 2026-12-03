@@ -24,8 +24,10 @@ import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/elevated_card.dart';
 import '../../../../core/widgets/role_gate.dart';
 import '../../../home/data/models/event_summary_model.dart';
+import '../../../invitations/data/invitations_repository.dart';
 import '../../../invitations/presentation/screens/invitation_designer_screen.dart';
 import '../../data/repositories/events_repository.dart';
+import 'pass_whatsapp_recipient_sheet.dart';
 
 /// Event Pass management & telemetry tab inside [EventDetailsScreen].
 ///
@@ -105,6 +107,130 @@ class _EventPassTabState extends State<EventPassTab> {
       }
     } finally {
       if (mounted) setState(() => _busyPassIds.remove(pass.id));
+    }
+  }
+
+  Future<String> _composeFallbackPassCaption(
+    BuildContext context, {
+    String? recipientName,
+  }) async {
+    final lang = Localizations.localeOf(context).languageCode;
+    final shareService = context.read<ShareService?>();
+    if (shareService != null) {
+      return shareService.resolveShareCaption(
+        eventId: widget.event.id,
+        eventTitle: widget.event.title,
+        eventDate: widget.event.date,
+        venueName: widget.event.effectiveVenueName,
+        venueAddress: widget.event.effectiveVenueAddress,
+        lang: lang,
+        guestName: recipientName,
+        invitationConfig: widget.event.invitationConfig,
+      );
+    }
+    return MessageTemplateComposer.renderLocally(
+      category: 'general',
+      lang: lang,
+      eventTitle: widget.event.title,
+      date: widget.event.date,
+      venueName: widget.event.effectiveVenueName,
+      venueAddress: widget.event.effectiveVenueAddress,
+      guestName: recipientName,
+      fields: widget.event.invitationConfig['fields'] is Map
+          ? Map<String, dynamic>.from(
+              widget.event.invitationConfig['fields'] as Map,
+            )
+          : const {},
+      customMessageText: widget.event.invitationConfig['message_text']?.toString(),
+    ).text;
+  }
+
+  Future<void> _launchWhatsAppForPass(
+    LocalEventPass pass, {
+    required String phone,
+    String? recipientName,
+  }) async {
+    if (_busyPassIds.contains(pass.id)) return;
+    setState(() => _busyPassIds.add(pass.id));
+    try {
+      final shareService = context.read<ShareService?>();
+      if (shareService != null) {
+        await shareService.launchPassToWhatsApp(
+          context,
+          eventId: widget.event.id,
+          passId: pass.id,
+          rawPhone: phone,
+          recipientName: recipientName,
+          eventTitle: widget.event.title,
+          eventDate: widget.event.date,
+          venueName: widget.event.effectiveVenueName,
+          venueAddress: widget.event.effectiveVenueAddress,
+          invitationConfig: widget.event.invitationConfig,
+          promptMarkSent: pass.cardSentAt == null,
+        );
+      } else {
+        final caption = await _composeFallbackPassCaption(
+          context,
+          recipientName: recipientName,
+        );
+        if (!mounted) return;
+        await ExternalLauncher.openWhatsAppChat(
+          phone,
+          caption,
+          context: context,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, ApiErrorParser.parse(e));
+      }
+    } finally {
+      if (mounted) setState(() => _busyPassIds.remove(pass.id));
+    }
+  }
+
+  Future<void> _sendPassViaWhatsApp(
+    LocalEventPass pass,
+    List<LocalEventHost> hosts,
+    LocalEventHost? assignedHost,
+  ) async {
+    if (assignedHost != null && assignedHost.phone.trim().isNotEmpty) {
+      await _launchWhatsAppForPass(
+        pass,
+        phone: assignedHost.phone,
+        recipientName: assignedHost.name,
+      );
+      return;
+    }
+
+    final selection = await PassWhatsAppRecipientSheet.show(
+      context,
+      hosts: hosts,
+    );
+    if (selection == null || !mounted) return;
+    await _launchWhatsAppForPass(
+      pass,
+      phone: selection.phone,
+      recipientName: selection.name.isNotEmpty ? selection.name : null,
+    );
+  }
+
+  Future<void> _launchHostQuickWhatsApp(LocalEventHost host) async {
+    try {
+      final caption = await _composeFallbackPassCaption(
+        context,
+        recipientName: host.name,
+      );
+      if (!mounted) return;
+      await ExternalLauncher.openWhatsAppChat(
+        host.phone,
+        caption,
+        context: context,
+      );
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, ApiErrorParser.parse(e));
+      }
     }
   }
 
@@ -435,23 +561,31 @@ class _EventPassTabState extends State<EventPassTab> {
                       )
                     else
                       ...passes.map(
-                        (item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: _EventPassCard(
-                            item: item,
-                            host: item.pass.hostId != null
-                                ? hostById[item.pass.hostId!]
-                                : null,
-                            isBusy: _busyPassIds.contains(item.pass.id),
-                            onShare: () => _sharePassCard(item.pass),
-                            onEditQuota: () => _editQuota(item.pass),
-                            onEditValidity: () => _editValidity(item.pass),
-                            onRotate: () => _rotatePass(item.pass),
-                            onRevoke: () => _revokePass(item.pass),
-                            onMarkSent: () =>
-                                _markPassSentManually(item.pass),
-                          ),
-                        ),
+                        (item) {
+                          final assignedHost = item.pass.hostId != null
+                              ? hostById[item.pass.hostId!]
+                              : null;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: _EventPassCard(
+                              item: item,
+                              host: assignedHost,
+                              isBusy: _busyPassIds.contains(item.pass.id),
+                              onShare: () => _sharePassCard(item.pass),
+                              onWhatsAppSend: () => _sendPassViaWhatsApp(
+                                item.pass,
+                                hosts,
+                                assignedHost,
+                              ),
+                              onEditQuota: () => _editQuota(item.pass),
+                              onEditValidity: () => _editValidity(item.pass),
+                              onRotate: () => _rotatePass(item.pass),
+                              onRevoke: () => _revokePass(item.pass),
+                              onMarkSent: () =>
+                                  _markPassSentManually(item.pass),
+                            ),
+                          );
+                        },
                       ),
 
                     // Hosts Contact Directory
@@ -469,7 +603,10 @@ class _EventPassTabState extends State<EventPassTab> {
                       ...hosts.map(
                         (h) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _HostContactCard(host: h),
+                          child: _HostContactCard(
+                            host: h,
+                            onWhatsApp: () => _launchHostQuickWhatsApp(h),
+                          ),
                         ),
                       ),
                     ],
@@ -656,6 +793,7 @@ class _EventPassCard extends StatelessWidget {
   final LocalEventHost? host;
   final bool isBusy;
   final VoidCallback onShare;
+  final VoidCallback onWhatsAppSend;
   final VoidCallback onEditQuota;
   final VoidCallback onEditValidity;
   final VoidCallback onRotate;
@@ -667,6 +805,7 @@ class _EventPassCard extends StatelessWidget {
     this.host,
     required this.isBusy,
     required this.onShare,
+    required this.onWhatsAppSend,
     required this.onEditQuota,
     required this.onEditValidity,
     required this.onRotate,
@@ -844,6 +983,43 @@ class _EventPassCard extends StatelessWidget {
                   isLoading: isBusy,
                   onPressed: isRevoked || isBusy ? null : onShare,
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: isRevoked || isBusy ? null : onWhatsAppSend,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.success,
+                    side: BorderSide(
+                      color: isRevoked
+                          ? colors.border
+                          : colors.success.withValues(alpha: 0.55),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.chat_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          host != null && host!.phone.trim().isNotEmpty
+                              ? l10n.sendViaWhatsAppToHostBtn(host!.name)
+                              : l10n.sendPassToRecipientWhatsAppBtn,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -890,8 +1066,9 @@ class _EventPassCard extends StatelessWidget {
 
 class _HostContactCard extends StatelessWidget {
   final LocalEventHost host;
+  final VoidCallback? onWhatsApp;
 
-  const _HostContactCard({required this.host});
+  const _HostContactCard({required this.host, this.onWhatsApp});
 
   @override
   Widget build(BuildContext context) {
@@ -964,11 +1141,12 @@ class _HostContactCard extends StatelessWidget {
                     padding: const EdgeInsets.all(6),
                     constraints: const BoxConstraints(),
                     icon: Icon(Icons.chat_outlined, color: colors.success),
-                    onPressed: () => ExternalLauncher.openWhatsAppChat(
-                      host.phone,
-                      '',
-                      context: context,
-                    ),
+                    onPressed: onWhatsApp ??
+                        () => ExternalLauncher.openWhatsAppChat(
+                              host.phone,
+                              '',
+                              context: context,
+                            ),
                   ),
                 ],
               ),

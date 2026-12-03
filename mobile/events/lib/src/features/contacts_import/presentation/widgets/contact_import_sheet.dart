@@ -28,6 +28,8 @@ class ContactImportSheet extends StatefulWidget {
   final int? eventId;
   final List<String> existingPhones;
   final VoidCallback? onImportCompleted;
+  @visibleForTesting
+  final List<ImportContactModel>? debugInitialContacts;
 
   const ContactImportSheet({
     super.key,
@@ -36,6 +38,7 @@ class ContactImportSheet extends StatefulWidget {
     this.eventId,
     this.existingPhones = const [],
     this.onImportCompleted,
+    this.debugInitialContacts,
   });
 
   /// Displays the contact import sheet starting directly with Phone Contacts.
@@ -103,6 +106,8 @@ class ContactImportSheet extends StatefulWidget {
 }
 
 class _ContactImportSheetState extends State<ContactImportSheet> {
+  static const int _maxStaffBatchSize = 50;
+
   late final ContactImportProvider _provider;
   final PhoneContactsService _phoneContactsService =
       const PhoneContactsService();
@@ -147,6 +152,13 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
 
   Future<void> _initAndLoad() async {
     await _provider.initLocalRecords();
+    if (widget.debugInitialContacts != null) {
+      if (mounted) {
+        setState(() => _activeSource ??= ImportSource.phoneContacts);
+      }
+      _provider.setContacts(widget.debugInitialContacts!);
+      return;
+    }
     if (_activeSource == ImportSource.phoneContacts) {
       await _loadPhoneContacts();
     } else if (_activeSource == ImportSource.vcfFile) {
@@ -213,6 +225,15 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
 
     if (selected.isEmpty) {
       AppToast.warning(context, l10n.noGuestsToAdd);
+      return;
+    }
+
+    if (widget.target == ImportTarget.staff &&
+        selected.length > _maxStaffBatchSize) {
+      AppToast.warning(
+        context,
+        l10n.staffImportBatchLimitError(_maxStaffBatchSize),
+      );
       return;
     }
 
@@ -691,40 +712,58 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${filtered.length} ${l10n.localeName.startsWith('ar') ? 'جهة اتصال' : 'contacts'}',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: colors.textSecondary,
+              Expanded(
+                child: Text(
+                  widget.target == ImportTarget.staff
+                      ? '${filtered.length} ${l10n.localeName.startsWith('ar') ? 'جهة اتصال' : 'contacts'} • ${l10n.selectedCountLabel(_provider.selectedCount)}'
+                      : '${filtered.length} ${l10n.localeName.startsWith('ar') ? 'جهة اتصال' : 'contacts'}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
-              Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: _provider.isAllSelected
-                        ? _provider.deselectAll
-                        : _provider.selectAll,
-                    icon: Icon(
-                      _provider.isAllSelected
-                          ? Icons.deselect_rounded
-                          : Icons.select_all_rounded,
-                      size: 16,
+              if (widget.target == ImportTarget.guests)
+                TextButton.icon(
+                  onPressed: _provider.isAllSelected
+                      ? _provider.deselectAll
+                      : _provider.selectAll,
+                  icon: Icon(
+                    _provider.isAllSelected
+                        ? Icons.deselect_rounded
+                        : Icons.select_all_rounded,
+                    size: 16,
+                    color: colors.accent,
+                  ),
+                  label: Text(
+                    _provider.isAllSelected
+                        ? l10n.deselectAll
+                        : l10n.selectAll,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                       color: colors.accent,
                     ),
-                    label: Text(
-                      _provider.isAllSelected
-                          ? l10n.deselectAll
-                          : l10n.selectAll,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: colors.accent,
-                      ),
+                  ),
+                )
+              else if (_provider.selectedCount > 0)
+                TextButton.icon(
+                  onPressed: _provider.deselectAll,
+                  icon: Icon(
+                    Icons.deselect_rounded,
+                    size: 16,
+                    color: colors.accent,
+                  ),
+                  label: Text(
+                    l10n.deselectAll,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: colors.accent,
                     ),
                   ),
-                ],
-              ),
+                ),
             ],
           ),
         ),
@@ -775,146 +814,152 @@ class _ContactImportSheetState extends State<ContactImportSheet> {
         ? colors.accent
         : colors.border;
 
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colors.surfaceSunken,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: borderColor,
-          width: contact.isSelected ? 1.5 : 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Checkbox(
-            value: contact.isSelected,
-            onChanged: (hasError || isDup)
-                ? null
-                : (_) => _provider.toggleSelection(contact),
-            activeColor: colors.accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-            ),
+    return InkWell(
+      onTap: (hasError || isDup)
+          ? null
+          : () => _provider.toggleSelection(contact),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colors.surfaceSunken,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: borderColor,
+            width: contact.isSelected ? 1.5 : 1,
           ),
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: colors.accent.withValues(alpha: 0.15),
-            child: Text(
-              contact.initials,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: colors.accent,
+        ),
+        child: Row(
+          children: [
+            Checkbox(
+              value: contact.isSelected,
+              onChanged: (hasError || isDup)
+                  ? null
+                  : (_) => _provider.toggleSelection(contact),
+              activeColor: colors.accent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  contact.name,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: colors.textPrimary,
-                  ),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: colors.accent.withValues(alpha: 0.15),
+              child: Text(
+                contact.initials,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: colors.accent,
                 ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      contact.selectedPhone,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.textSecondary,
-                      ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    contact.name,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: colors.textPrimary,
                     ),
-                    if (contact.hasMultiplePhones) ...[
-                      const SizedBox(width: 6),
-                      InkWell(
-                        onTap: () => _showPhoneNumberPicker(contact),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.accent.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '+${contact.phoneNumbers.length} phones',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.accent,
-                                ),
-                              ),
-                              const Icon(
-                                Icons.arrow_drop_down,
-                                size: 14,
-                                color: Color(0xFF8B6BF7),
-                              ),
-                            ],
-                          ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Text(
+                        contact.selectedPhone,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
                         ),
                       ),
+                      if (contact.hasMultiplePhones) ...[
+                        const SizedBox(width: 6),
+                        InkWell(
+                          onTap: () => _showPhoneNumberPicker(contact),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.accent.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '+${contact.phoneNumbers.length} phones',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: colors.accent,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_drop_down,
+                                  size: 14,
+                                  color: colors.accent,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                if (contact.selectedEmail != null &&
-                    contact.selectedEmail!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    contact.selectedEmail!,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: colors.textSecondary.withValues(alpha: 0.8),
-                    ),
                   ),
+                  if (contact.selectedEmail != null &&
+                      contact.selectedEmail!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      contact.selectedEmail!,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.textSecondary.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          if (isDup)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                l10n.duplicateBadge,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFF59E0B),
-                ),
-              ),
-            )
-          else if (hasError)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: colors.danger.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                l10n.missingInfoBadge,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: colors.danger,
-                ),
               ),
             ),
-        ],
+            if (isDup)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.duplicateBadge,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFF59E0B),
+                  ),
+                ),
+              )
+            else if (hasError)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: colors.danger.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.missingInfoBadge,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: colors.danger,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -58,5 +58,53 @@ void main() {
       expect(find.text('استيراد من جهات الاتصال'), findsOneWidget);
       expect(find.text('استيراد من ملف VCF'), findsOneWidget);
     });
+
+    testWidgets(
+      'staff target starts unselected without Select All and allows manual tap collection',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          createTestWidget(
+            child: ContactImportSheet(
+              target: ImportTarget.staff,
+              initialSource: ImportSource.phoneContacts,
+              debugInitialContacts: [
+                ImportContactModel(
+                  id: 's1',
+                  name: 'Nora Staff',
+                  phoneNumbers: ['0911111111'],
+                  selectedPhone: '0911111111',
+                  source: ImportSource.phoneContacts,
+                ),
+                ImportContactModel(
+                  id: 's2',
+                  name: 'Tariq Staff',
+                  phoneNumbers: ['0922222222'],
+                  selectedPhone: '0922222222',
+                  source: ImportSource.phoneContacts,
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Select All'), findsNothing);
+        expect(find.text('Deselect All'), findsNothing);
+        expect(find.text('Import 0 Staff'), findsOneWidget);
+
+        // Tap Nora Staff card to select manually
+        await tester.tap(find.text('Nora Staff'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Deselect All'), findsOneWidget);
+        expect(find.text('Import 1 Staff'), findsOneWidget);
+      },
+    );
   });
 }

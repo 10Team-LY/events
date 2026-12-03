@@ -3565,4 +3565,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wizardVenueDefaultPreviousBadge => 'من اختيارك السابق';
+
+  @override
+  String staffImportBatchLimitError(int maxCount) {
+    return 'يمكنك استيراد ما يصل إلى $maxCount حساب موظف في الدفعة الواحدة.';
+  }
+
+  @override
+  String get sendPassToRecipientWhatsAppBtn => 'إرسال عبر واتساب لضيف أو مضيف';
+
+  @override
+  String sendViaWhatsAppToHostBtn(String hostName) {
+    return 'إرسال واتساب إلى $hostName';
+  }
+
+  @override
+  String get pickWhatsAppRecipientTitle => 'إرسال عبر واتساب';
+
+  @override
+  String get pickWhatsAppRecipientSubtitle =>
+      'اختر مضيفاً أو ضيفاً أو أدخل رقماً';
+
+  @override
+  String get whatsappDirectTextNotice =>
+      'يفتح محادثة واتساب بتفاصيل الفعالية. استخدم مشاركة البطاقة أعلاه لإرفاق صورة الباركود.';
+
+  @override
+  String get customRecipientPhoneLabel => 'أو أدخل رقم الهاتف';
+
+  @override
+  String get sendWhatsAppNowBtn => 'فتح واتساب';
+
+  @override
+  String get directoryGuestsSectionTitle => 'الضيوف المسجلون';
 }

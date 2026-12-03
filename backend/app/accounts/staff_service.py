@@ -2,6 +2,7 @@ import secrets
 import string
 from typing import List, Optional
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -181,4 +182,58 @@ def assign_staff_to_event(
         if return_details:
             return list(all_affected.values()), upserted_es, deleted_es_ids
         return list(all_affected.values())
+
+
+def bulk_assign_staff_to_events(
+    staff_users: List[User],
+    event_ids: List[int],
+    now=None,
+):
+    """
+    Assigns multiple newly created staff accounts to target events using bulk ORM
+    inserts and a single version bump query instead of per-user transactions.
+    """
+    if not event_ids or not staff_users:
+        return [], []
+
+    from events.models import Event, EventStaff
+    from events.capabilities import get_preset_capabilities
+
+    unique_event_ids = list(dict.fromkeys(int(eid) for eid in event_ids))
+    events = list(Event.objects.filter(id__in=unique_event_ids))
+    found_ids = {ev.id for ev in events}
+    missing_ids = set(unique_event_ids) - found_ids
+    if missing_ids:
+        raise ValidationError({
+            "event_ids": f"Events not found or not in this workspace: {list(missing_ids)}"
+        })
+
+    ts = now or timezone.now()
+    to_create = []
+    for staff_user in staff_users:
+        role = getattr(staff_user, 'default_role', 'gate_scanner') or 'gate_scanner'
+        caps = get_preset_capabilities(role)
+        for ev in events:
+            to_create.append(
+                EventStaff(
+                    event=ev,
+                    staff=staff_user,
+                    role=role,
+                    capabilities=caps,
+                    source=EventStaff.Source.MANUAL,
+                    response_status=EventStaff.ResponseStatus.ACCEPTED,
+                    accepted_at=ts,
+                )
+            )
+
+    created_assignments = EventStaff.objects.bulk_create(to_create)
+    Event.objects.filter(id__in=found_ids).update(
+        version=F('version') + 1,
+        updated_at=ts,
+    )
+    for ev in events:
+        ev.version = (ev.version or 1) + 1
+        ev.updated_at = ts
+
+    return events, created_assignments
 

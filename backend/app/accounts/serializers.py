@@ -404,7 +404,7 @@ class StaffDetailSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_assigned_events_count(self, obj):
-        return obj.assigned_events.count()
+        return len(obj.assigned_events.all())
 
 
 class StaffCreateSerializer(serializers.Serializer):

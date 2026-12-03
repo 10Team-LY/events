@@ -181,5 +181,57 @@ void main() {
       provider.setFilter(ContactFilter.duplicates);
       expect(provider.filteredContacts.length, 0);
     });
+
+    test('staff import starts with zero contacts selected and preserves manual selection on phone switch', () {
+      final provider = ContactImportProvider(
+        target: ImportTarget.staff,
+        existingPhones: ['+218911111111'],
+      );
+      provider.initLocalRecords();
+
+      final raw = [
+        ImportContactModel(
+          id: '1',
+          name: 'Gate Candidate A',
+          phoneNumbers: ['0922222222', '0911111111'],
+          selectedPhone: '0922222222',
+          source: ImportSource.phoneContacts,
+        ),
+        ImportContactModel(
+          id: '2',
+          name: 'Gate Candidate B',
+          phoneNumbers: ['0933333333'],
+          selectedPhone: '0933333333',
+          source: ImportSource.vcfFile,
+        ),
+      ];
+
+      provider.setContacts(raw);
+
+      expect(provider.validCount, 2);
+      expect(provider.selectedCount, 0);
+      expect(provider.isAllSelected, isFalse);
+      expect(provider.allContacts.every((c) => !c.isSelected), isTrue);
+
+      // Switching phone number on unselected staff contact keeps it unselected
+      final c1 = provider.allContacts.first;
+      provider.selectPhoneNumber(c1, '0922222222');
+      expect(c1.isSelected, isFalse);
+
+      // Organizer manually collects Candidate B only
+      final c2 = provider.allContacts[1];
+      provider.toggleSelection(c2);
+      expect(provider.selectedCount, 1);
+      expect(provider.getSelectedValidContacts().map((c) => c.name).toList(), [
+        'Gate Candidate B',
+      ]);
+
+      // Selecting duplicate phone forces selection off
+      provider.toggleSelection(c1);
+      expect(c1.isSelected, isTrue);
+      provider.selectPhoneNumber(c1, '0911111111');
+      expect(c1.isDuplicate, isTrue);
+      expect(c1.isSelected, isFalse);
+    });
   });
 }
