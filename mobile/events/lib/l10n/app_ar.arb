@@ -1713,5 +1713,105 @@
   "whatsappDirectTextNotice": "يفتح محادثة واتساب بتفاصيل الفعالية. استخدم مشاركة البطاقة أعلاه لإرفاق صورة الباركود.",
   "customRecipientPhoneLabel": "أو أدخل رقم الهاتف",
   "sendWhatsAppNowBtn": "فتح واتساب",
-  "directoryGuestsSectionTitle": "الضيوف المسجلون"
+  "directoryGuestsSectionTitle": "الضيوف المسجلون",
+  "dangerZoneSectionTitle": "منطقة الخطر",
+  "deleteMyAccountTitle": "حذف حسابي",
+  "deleteMyAccountSubtitle": "حذف مساحة العمل وجميع بياناتها نهائياً",
+  "deleteAccountScreenTitle": "حذف الحساب",
+  "deleteAccountWarningTitle": "سيتم حذف مساحة عملك بالكامل",
+  "deleteAccountWarningBody": "سيتم تسجيل خروج جميع الأجهزة فوراً، وإيقاف مساحة العمل وحذفها نهائياً بعد {graceDays} أيام ما لم تقم بالإلغاء عبر تسجيل الدخول.",
+  "@deleteAccountWarningBody": {
+    "placeholders": {
+      "graceDays": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountImmediateWarningBody": "سيتم تسجيل خروج جميع الأجهزة فوراً وحذف مساحة العمل نهائياً على الفور. لا يمكن التراجع عن هذا الإجراء.",
+  "deleteAccountImpactTitle": "البيانات التي سيتم حذفها نهائياً",
+  "deleteCountEvents": "{count, plural, =0{لا توجد فعاليات} =1{فعالية واحدة} =2{فعاليتان} few{{count} فعاليات} many{{count} فعالية} other{{count} فعالية}}",
+  "@deleteCountEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountGuests": "{count, plural, =0{لا يوجد ضيوف محفوظون} =1{ضيف واحد محفوظ} =2{ضيفان محفوظان} few{{count} ضيوف محفوظين} many{{count} ضيفاً محفوظاً} other{{count} ضيف محفوظ}}",
+  "@deleteCountGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountInvitations": "{count, plural, =0{لا توجد دعوات فعاليات} =1{دعوة واحدة} =2{دعوتان} few{{count} دعوات} many{{count} دعوة} other{{count} دعوة}}",
+  "@deleteCountInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountVenues": "{count, plural, =0{لا توجد قاعات} =1{قاعة واحدة} =2{قاعتان} few{{count} قاعات} many{{count} قاعة} other{{count} قاعة}}",
+  "@deleteCountVenues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountStaff": "{count, plural, =0{لا يوجد موظفون} =1{موظف واحد} =2{موظفان} few{{count} موظفين} many{{count} موظفاً} other{{count} موظف}}",
+  "@deleteCountStaff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountCheckIns": "{count, plural, =0{لا توجد سجلات دخول} =1{سجل دخول واحد} =2{سجلا دخول} few{{count} سجلات دخول} many{{count} سجل دخول} other{{count} سجل دخول}}",
+  "@deleteCountCheckIns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountLiveEventBlocker": "توجد فعالية جارية حالياً. يرجى إنهاء الفعالية المباشرة قبل حذف حسابك.",
+  "exportGuestsCsvFirstBtn": "تصدير قائمة الضيوف CSV أولاً",
+  "exportGuestsCsvDone": "تم تصدير قائمة الضيوف",
+  "deleteAccountVerifyIdentityTitle": "تأكيد الهوية",
+  "deleteAccountPasswordLabel": "كلمة المرور الحالية",
+  "deleteAccountGoogleVerifyBtn": "التحقق عبر Google",
+  "deleteAccountGoogleVerified": "تم التحقق من حساب Google",
+  "deleteAccountConfirmWordPrompt": "اكتب كلمة {word} للتأكيد",
+  "@deleteAccountConfirmWordPrompt": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountConfirmWordValue": "حذف",
+  "deleteAccountUnderstandCheckbox": "أدرك أنه سيتم حذف مساحة العمل وجميع البيانات نهائياً.",
+  "deleteAccountSubmitBtn": "حذف حسابي نهائياً",
+  "deleteAccountConfirmDialogTitle": "تأكيد حذف مساحة العمل",
+  "deleteAccountConfirmDialogBody": "سيتم إنهاء جميع الجلسات النشطة فوراً. هل تريد المتابعة؟",
+  "deleteAccountSuccessSnack": "تمت جدولة حذف الحساب",
+  "pendingDeletionScreenTitle": "حذف الحساب مجدول",
+  "pendingDeletionHeadline": "مساحة عملك مجدولة للحذف النهائي",
+  "pendingDeletionScheduledDate": "موعد الحذف النهائي: {date}",
+  "@pendingDeletionScheduledDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingDeletionDescription": "أعد التحقق من هويتك لإلغاء طلب الحذف واستعادة الوصول إلى مساحة عملك.",
+  "cancelDeletionRestoreBtn": "إلغاء الحذف واستعادة الحساب",
+  "cancelDeletionGoogleBtn": "إلغاء الحذف عبر Google",
+  "backToLoginBtn": "العودة لتسجيل الدخول",
+  "workspaceUnavailableMessage": "مساحة العمل غير متاحة حالياً. يرجى التواصل مع المنظم.",
+  "deletionCancelledSuccess": "تم إلغاء حذف مساحة العمل. أهلاً بعودتك!"
 }

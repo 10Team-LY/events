@@ -13,21 +13,29 @@ class LoginProvider extends ChangeNotifier {
 
   LoginState _state = LoginState.initial;
   String? _errorMessage;
+  String? _errorCode;
+  DateTime? _deletionScheduledFor;
   String? _role;
   String? _defaultRole;
   String? _tenantSlug;
   String? _fullName;
   String? _username;
   String? _organizationName;
+  bool _hasUsablePassword = true;
+  int _deletionGraceDays = 7;
 
   LoginState get state => _state;
   String? get errorMessage => _errorMessage;
+  String? get errorCode => _errorCode;
+  DateTime? get deletionScheduledFor => _deletionScheduledFor;
   String? get role => _role;
   String? get defaultRole => _defaultRole;
   String? get tenantSlug => _tenantSlug;
   String? get fullName => _fullName;
   String? get username => _username;
   String? get organizationName => _organizationName;
+  bool get hasUsablePassword => _hasUsablePassword;
+  int get deletionGraceDays => _deletionGraceDays;
   bool get isLoading => _state == LoginState.loading;
 
   LoginProvider({
@@ -41,6 +49,8 @@ class LoginProvider extends ChangeNotifier {
 
     _state = LoginState.loading;
     _errorMessage = null;
+    _errorCode = null;
+    _deletionScheduledFor = null;
     notifyListeners();
 
     try {
@@ -53,6 +63,8 @@ class LoginProvider extends ChangeNotifier {
     } on AuthException catch (e) {
       _state = LoginState.failure;
       _errorMessage = e.message;
+      _errorCode = e.code;
+      _deletionScheduledFor = e.scheduledFor;
       notifyListeners();
     } catch (e) {
       _state = LoginState.failure;
@@ -66,6 +78,8 @@ class LoginProvider extends ChangeNotifier {
 
     _state = LoginState.loading;
     _errorMessage = null;
+    _errorCode = null;
+    _deletionScheduledFor = null;
     notifyListeners();
 
     try {
@@ -108,6 +122,8 @@ class LoginProvider extends ChangeNotifier {
       debugPrint('[GOOGLE_SIGN_IN_AUTH_EXCEPTION] ${e.message}');
       _state = LoginState.failure;
       _errorMessage = e.message;
+      _errorCode = e.code;
+      _deletionScheduledFor = e.scheduledFor;
       notifyListeners();
     } catch (e, stackTrace) {
       debugPrint('[GOOGLE_SIGN_IN_ERROR] $e\n$stackTrace');
@@ -149,6 +165,8 @@ class LoginProvider extends ChangeNotifier {
     }
     await _secureStorage.writePermissions(response.permissions.toSet());
     await _secureStorage.writeMustChangePassword(response.mustChangePassword);
+    await _secureStorage.writeHasUsablePassword(response.hasUsablePassword);
+    await _secureStorage.writeDeletionGraceDays(response.deletionGraceDays);
 
     _role = response.role;
     _defaultRole = response.defaultRole;
@@ -156,8 +174,101 @@ class LoginProvider extends ChangeNotifier {
     _fullName = response.fullName;
     _username = response.username;
     _organizationName = response.organizationName;
+    _hasUsablePassword = response.hasUsablePassword;
+    _deletionGraceDays = response.deletionGraceDays;
+    _errorCode = null;
+    _deletionScheduledFor = null;
     _state = LoginState.success;
     notifyListeners();
+  }
+
+  /// Acquires a fresh Google ID token for identity verification (re-auth / cancel deletion)
+  /// without mutating current tokens or AuthProvider state.
+  Future<String?> acquireGoogleIdTokenOnly() async {
+    final googleSignIn = GoogleSignIn(
+      serverClientId: ApiConstants.googleWebClientId,
+      clientId: kIsWeb
+          ? null
+          : (defaultTargetPlatform == TargetPlatform.iOS
+              ? ApiConstants.googleIosClientId
+              : null),
+      scopes: const ['email', 'profile', 'openid'],
+    );
+    try {
+      await googleSignIn.signOut();
+    } catch (_) {}
+    final account = await googleSignIn.signIn();
+    if (account == null) return null;
+    final auth = await account.authentication;
+    return auth.idToken;
+  }
+
+  Future<bool> cancelPendingDeletionWithPassword({
+    required String identifier,
+    required String password,
+  }) async {
+    if (_state == LoginState.loading) return false;
+    _state = LoginState.loading;
+    _errorMessage = null;
+    _errorCode = null;
+    notifyListeners();
+
+    try {
+      await _authRepository.cancelDeletion(
+        identifier: identifier.trim(),
+        password: password,
+      );
+      final response = await _authRepository.login(
+        UnifiedLoginRequest(username: identifier.trim(), password: password),
+      );
+      await _processSuccessfulLogin(response);
+      return true;
+    } on AuthException catch (e) {
+      _state = LoginState.failure;
+      _errorMessage = e.message;
+      _errorCode = e.code;
+      _deletionScheduledFor = e.scheduledFor;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _state = LoginState.failure;
+      _errorMessage = 'Failed to cancel deletion. Please try again.';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> cancelPendingDeletionWithGoogle() async {
+    if (_state == LoginState.loading) return false;
+    _state = LoginState.loading;
+    _errorMessage = null;
+    _errorCode = null;
+    notifyListeners();
+
+    try {
+      final idToken = await acquireGoogleIdTokenOnly();
+      if (idToken == null || idToken.isEmpty) {
+        _state = LoginState.initial;
+        notifyListeners();
+        return false;
+      }
+      await _authRepository.cancelDeletion(googleIdToken: idToken);
+      final response = await _authRepository.googleLogin(idToken);
+      await _processSuccessfulLogin(response);
+      return true;
+    } on AuthException catch (e) {
+      _state = LoginState.failure;
+      _errorMessage = e.message;
+      _errorCode = e.code;
+      _deletionScheduledFor = e.scheduledFor;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _state = LoginState.failure;
+      _errorMessage = 'Failed to cancel deletion with Google. Please try again.';
+      notifyListeners();
+      return false;
+    }
   }
 }
 

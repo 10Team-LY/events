@@ -6,6 +6,7 @@ import 'package:events/l10n/app_localizations.dart';
 import 'package:events/src/core/providers/auth_provider.dart';
 import 'package:events/src/core/widgets/app_toast.dart';
 import '../login_provider.dart';
+import '../screens/account_deletion_pending_screen.dart';
 
 class GoogleSignInButton extends StatelessWidget {
   final double height;
@@ -32,10 +33,29 @@ class GoogleSignInButton extends StatelessWidget {
         fullName: loginProvider.fullName,
         username: loginProvider.username,
         organizationName: loginProvider.organizationName,
+        hasUsablePassword: loginProvider.hasUsablePassword,
+        deletionGraceDays: loginProvider.deletionGraceDays,
       );
-    } else if (loginProvider.state == LoginState.failure &&
-        loginProvider.errorMessage != null) {
-      AppToast.error(context, loginProvider.errorMessage!);
+    } else if (loginProvider.state == LoginState.failure) {
+      if (loginProvider.errorCode == 'account_deletion_pending') {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ChangeNotifierProvider<LoginProvider>.value(
+              value: loginProvider,
+              child: AccountDeletionPendingScreen(
+                scheduledFor: loginProvider.deletionScheduledFor,
+              ),
+            ),
+          ),
+        );
+      } else if (loginProvider.errorCode == 'workspace_unavailable') {
+        AppToast.error(
+          context,
+          AppLocalizations.of(context)!.workspaceUnavailableMessage,
+        );
+      } else if (loginProvider.errorMessage != null) {
+        AppToast.error(context, loginProvider.errorMessage!);
+      }
     }
   }
 
@@ -102,15 +122,19 @@ class GoogleSignInButton extends StatelessWidget {
                     height: 22,
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    AppLocalizations.of(context)!.googleSignIn,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                      color: isDark
-                          ? const Color(0xFFE4E6EB)
-                          : const Color(0xFF050505),
+                  Flexible(
+                    child: Text(
+                      AppLocalizations.of(context)!.googleSignIn,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                        color: isDark
+                            ? const Color(0xFFE4E6EB)
+                            : const Color(0xFF050505),
+                      ),
                     ),
                   ),
                 ],

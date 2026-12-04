@@ -4,10 +4,38 @@ import 'api_constants.dart';
 
 class AuthException implements Exception {
   final String message;
-  AuthException(this.message);
+  final String? code;
+  final DateTime? scheduledFor;
+
+  AuthException(
+    this.message, {
+    this.code,
+    this.scheduledFor,
+  });
 
   @override
   String toString() => message;
+}
+
+class DeleteAccountResult {
+  final DateTime? scheduledFor;
+  final int graceDays;
+  final bool completed;
+
+  const DeleteAccountResult({
+    this.scheduledFor,
+    this.graceDays = 7,
+    this.completed = false,
+  });
+
+  factory DeleteAccountResult.fromJson(Map<String, dynamic> json) {
+    final rawScheduled = json['scheduled_for']?.toString();
+    return DeleteAccountResult(
+      scheduledFor: rawScheduled != null ? DateTime.tryParse(rawScheduled) : null,
+      graceDays: (json['grace_days'] as num?)?.toInt() ?? 7,
+      completed: json['completed'] as bool? ?? false,
+    );
+  }
 }
 
 class AuthRepository {
@@ -114,6 +142,53 @@ class AuthRepository {
     }
   }
 
+  Future<DeleteAccountResult> deleteAccount({
+    required Dio dio,
+    required String confirmText,
+    required String idempotencyKey,
+  }) async {
+    try {
+      final response = await dio.post(
+        ApiConstants.deleteAccount,
+        data: {
+          'confirm_text': confirmText,
+        },
+        options: Options(
+          headers: {
+            'Idempotency-Key': idempotencyKey,
+          },
+        ),
+      );
+      final data = response.data is Map<String, dynamic>
+          ? response.data as Map<String, dynamic>
+          : <String, dynamic>{};
+      return DeleteAccountResult.fromJson(data);
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<void> cancelDeletion({
+    String? identifier,
+    String? password,
+    String? googleIdToken,
+  }) async {
+    try {
+      await _dio.post(
+        ApiConstants.publicCancelDeletion,
+        data: {
+          if (identifier != null && identifier.isNotEmpty)
+            'identifier': identifier,
+          if (password != null && password.isNotEmpty) 'password': password,
+          if (googleIdToken != null && googleIdToken.isNotEmpty)
+            'google_id_token': googleIdToken,
+        },
+      );
+    } catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   AuthException _handleError(dynamic error) {
     if (error is DioException) {
       switch (error.type) {
@@ -126,22 +201,52 @@ class AuthRepository {
         case DioExceptionType.badResponse:
           final statusCode = error.response?.statusCode;
           final responseData = error.response?.data;
-          
-          if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
+
+          String? errorCode;
+          DateTime? scheduledFor;
+          if (responseData is Map<String, dynamic>) {
+            errorCode = responseData['code']?.toString();
+            final rawScheduled = responseData['scheduled_for']?.toString();
+            if (rawScheduled != null && rawScheduled.isNotEmpty) {
+              scheduledFor = DateTime.tryParse(rawScheduled);
+            }
+          }
+
+          if (statusCode == 400 || statusCode == 401 || statusCode == 403 || statusCode == 409) {
             // Attempt to extract specific error message from the backend if available
             if (responseData is Map<String, dynamic>) {
-               if (responseData.containsKey('detail')) {
-                 return AuthException(responseData['detail'].toString());
-               } else if (responseData.containsKey('message')) {
-                 return AuthException(responseData['message'].toString());
-               } else if (responseData.containsKey('error')) {
-                 return AuthException(responseData['error'].toString());
-               }
+              if (responseData.containsKey('detail')) {
+                return AuthException(
+                  responseData['detail'].toString(),
+                  code: errorCode,
+                  scheduledFor: scheduledFor,
+                );
+              } else if (responseData.containsKey('message')) {
+                return AuthException(
+                  responseData['message'].toString(),
+                  code: errorCode,
+                  scheduledFor: scheduledFor,
+                );
+              } else if (responseData.containsKey('error')) {
+                return AuthException(
+                  responseData['error'].toString(),
+                  code: errorCode,
+                  scheduledFor: scheduledFor,
+                );
+              }
             }
             if (statusCode == 403) {
-              return AuthException("تسجيل الدخول متاح للمنظمين فقط.");
+              return AuthException(
+                "تسجيل الدخول متاح للمنظمين فقط.",
+                code: errorCode,
+                scheduledFor: scheduledFor,
+              );
             }
-            return AuthException("Invalid request. Please check your inputs.");
+            return AuthException(
+              "Invalid request. Please check your inputs.",
+              code: errorCode,
+              scheduledFor: scheduledFor,
+            );
           } else if (statusCode == 500) {
             return AuthException("Internal server error. Please try again later.");
           } else {

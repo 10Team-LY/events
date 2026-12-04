@@ -62,27 +62,31 @@ class TenantListView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated, IsAdmin]
 
     def get_queryset(self):
-        return Client.objects.exclude(schema_name='public').order_by('-created_on')
+        return (
+            Client.objects.exclude(schema_name='public')
+            .prefetch_related('deletion_requests')
+            .order_by('-created_on')
+        )
 
 
 class TenantDetailManageView(generics.RetrieveUpdateDestroyAPIView):
     """
     GET, PATCH, DELETE /api/tenants/<uuid:slug>/   (Admin only)
     Platform Admin manages or deletes an individual tenant/organizer.
-    DELETE executes schema cascade deletion via client.delete(force_drop=True),
-    dropping the entire PostgreSQL schema and all related tables, events, guests,
-    tickets, and staff records.
+    DELETE executes the shared deletion pipeline (storage cleanup, public index
+    cleanup, payment/audit anonymization, and Postgres schema CASCADE drop).
     """
     serializer_class = ClientSerializer
     permission_classes = [permissions.IsAuthenticated, IsAdmin]
     lookup_field = 'slug'
-    queryset = Client.objects.exclude(schema_name='public')
+    queryset = Client.objects.exclude(schema_name='public').prefetch_related('deletion_requests')
 
     def perform_destroy(self, instance):
         if instance.schema_name == 'public':
             raise serializers.ValidationError({"detail": "Cannot delete platform public tenant."})
-        # force_drop=True drops PostgreSQL schema CASCADE
-        instance.delete(force_drop=True)
+        from .deletion_service import delete_tenant_completely
+        admin_username = getattr(getattr(self.request, 'user', None), 'username', 'admin') or 'admin'
+        delete_tenant_completely(instance, admin_username=admin_username)
 
 
 class SystemMonitoringView(APIView):

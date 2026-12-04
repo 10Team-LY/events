@@ -178,6 +178,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'invitations_preview': '30/min',
         'invitations_guest_card': '60/min',
+        'account_deletion': '3/hour',
     },
 }
 
@@ -294,7 +295,14 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'invitations.tasks.purge_expired_tombstones_task',
         'schedule': timedelta(days=1),
     },
+    'process-account-deletions-hourly': {
+        'task': 'tenants.tasks.process_account_deletions',
+        'schedule': timedelta(hours=1),
+    },
 }
+
+ACCOUNT_DELETION_GRACE_DAYS = config('ACCOUNT_DELETION_GRACE_DAYS', default=7, cast=int)
+ACCOUNT_DELETION_MAX_ATTEMPTS = config('ACCOUNT_DELETION_MAX_ATTEMPTS', default=5, cast=int)
 
 # Push Notification Outbox & Retry Configuration
 PUSH_MAX_RETRIES = config('PUSH_MAX_RETRIES', default=5, cast=int)

@@ -12,6 +12,8 @@ class ClientSerializer(serializers.ModelSerializer):
     """Read-only view of a tenant — used by the Admin's tenant list and the
     public provisioning-status endpoint."""
 
+    latest_deletion_request = serializers.SerializerMethodField()
+
     class Meta:
         model = Client
         fields = [
@@ -19,8 +21,25 @@ class ClientSerializer(serializers.ModelSerializer):
             'contact_email', 'contact_phone',
             'paid_until', 'on_trial', 'is_active', 'created_on',
             'provisioning_status', 'provisioning_error',
+            'deletion_requested_at', 'deletion_scheduled_for',
+            'latest_deletion_request',
         ]
         read_only_fields = ['slug']
+
+    def get_latest_deletion_request(self, obj):
+        reqs = list(obj.deletion_requests.all())
+        if not reqs:
+            return None
+        latest = reqs[0]
+        return {
+            'id': str(latest.id),
+            'status': latest.status,
+            'requested_at': latest.requested_at.isoformat() if latest.requested_at else None,
+            'scheduled_for': latest.scheduled_for.isoformat() if latest.scheduled_for else None,
+            'completed_at': latest.completed_at.isoformat() if latest.completed_at else None,
+            'error': latest.error,
+            'attempts': latest.attempts,
+        }
 
 
 class TenantRegisterSerializer(serializers.Serializer):
@@ -89,4 +108,4 @@ class TenantRegisterSerializer(serializers.Serializer):
             hashed_password=hashed_password,
         )
 
-        return tenant
+        return tenant

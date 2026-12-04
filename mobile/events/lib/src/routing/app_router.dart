@@ -26,6 +26,7 @@ import '../features/events/presentation/wizard/event_wizard_screen.dart';
 import '../features/invitations/presentation/screens/invitation_designer_screen.dart';
 import '../features/home/data/models/event_summary_model.dart';
 import '../features/staff/presentation/screens/staff_list_screen.dart';
+import '../features/profile/presentation/screens/delete_account_screen.dart';
 import '../features/staff/presentation/screens/staff_form_screen.dart';
 import '../features/staff/presentation/screens/staff_details_screen.dart';
 import '../features/staff/presentation/screens/change_password_screen.dart';
@@ -58,6 +59,7 @@ class RouteNames {
   static const String staffDetails = '/staff/:id';
   static const String changePassword = '/change-password';
   static const String profile = '/profile';
+  static const String deleteAccount = '/profile/delete-account';
   static const String help = '/help';
   static const String analytics = '/analytics';
 }
@@ -138,6 +140,20 @@ class AppRouter {
     final router = GoRouter(
       initialLocation: RouteNames.decider,
       refreshListenable: _RouterRefreshListenable(authProvider),
+      redirect: (context, state) {
+        if (authProvider.isCheckingAuth) return null;
+        const publicRoutes = {
+          RouteNames.decider,
+          RouteNames.onboarding,
+          RouteNames.authGate,
+          RouteNames.signup,
+        };
+        if (!authProvider.isAuthenticated &&
+            !publicRoutes.contains(state.matchedLocation)) {
+          return RouteNames.authGate;
+        }
+        return null;
+      },
       routes: [
         GoRoute(
           path: RouteNames.decider,
@@ -365,6 +381,14 @@ class AppRouter {
           pageBuilder: (context, state) => AppPageTransition.fade(
             key: state.pageKey,
             child: const ProfileScreen(),
+          ),
+        ),
+        GoRoute(
+          path: RouteNames.deleteAccount,
+          name: 'deleteAccount',
+          pageBuilder: (context, state) => AppPageTransition.fade(
+            key: state.pageKey,
+            child: const DeleteAccountScreen(),
           ),
         ),
         GoRoute(

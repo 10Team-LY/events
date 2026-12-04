@@ -72,6 +72,19 @@ class GoogleLoginView(APIView):
 
             # Authenticate existing Organizer
             user_dir = organizer_candidate
+            if user_dir.tenant and user_dir.tenant.deletion_requested_at is not None:
+                return Response(
+                    {
+                        'code': 'account_deletion_pending',
+                        'scheduled_for': (
+                            user_dir.tenant.deletion_scheduled_for.isoformat()
+                            if user_dir.tenant.deletion_scheduled_for
+                            else None
+                        ),
+                        'detail': 'Your account is scheduled for deletion.',
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             schema_name = user_dir.tenant.schema_name if user_dir.tenant else 'public'
 
             with schema_context(schema_name):
@@ -179,6 +192,8 @@ class GoogleLoginView(APIView):
             'tenant_name': tenant_display_name,
             'must_change_password': False,
             'is_new_user': is_new_user,
+            'has_usable_password': user.has_usable_password(),
+            'deletion_grace_days': max(0, int(getattr(settings, 'ACCOUNT_DELETION_GRACE_DAYS', 7))),
         }
 
         return Response(payload, status=status.HTTP_200_OK)

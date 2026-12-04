@@ -105,13 +105,13 @@ def dispatch_day_before_reminders_task() -> int:
     from .models import InvitationMessageKind
     from .reminders import compute_send_delay_seconds, select_day_before_reminder_candidates
 
-    TenantModel = get_tenant_model()
+    from tenants.tasks import active_non_deleting_tenants
     now = timezone.now()
     window_start = now + timedelta(hours=20)
     window_end = now + timedelta(hours=28)
     launched = 0
 
-    for tenant in list(TenantModel.objects.exclude(schema_name='public')):
+    for tenant in list(active_non_deleting_tenants()):
         with schema_context(tenant.schema_name):
             events = list(
                 Event.objects.filter(
@@ -161,8 +161,11 @@ def dispatch_day_before_reminders_task() -> int:
 )
 def send_whatsapp_invitation_task(self, outbox_id: str, schema_name: str) -> str:
     """Delivers an InvitationOutbox item asynchronously within its tenant schema."""
+    from tenants.tasks import is_tenant_active_for_background
     from .messaging_service import process_outbox_item
 
+    if not is_tenant_active_for_background(schema_name):
+        return 'skipped_tenant_inactive_or_deleting'
     return process_outbox_item(outbox_id, schema_name)
 
 
@@ -177,9 +180,12 @@ def send_whatsapp_invitation_task(self, outbox_id: str, schema_name: str) -> str
 )
 def process_whatsapp_webhook_task(self, schema_name: str, payload: dict, provider_name: str = 'placeholder_whatsapp') -> dict:
     """Parses and applies normalized webhook events inside the target tenant schema."""
+    from tenants.tasks import is_tenant_active_for_background
     from integrations.factory import get_messaging_provider
     from .messaging_service import apply_webhook_events, resolve_tenant_messaging_config
 
+    if not is_tenant_active_for_background(schema_name):
+        return {'skipped': True, 'reason': 'tenant_inactive_or_deleting'}
     config = resolve_tenant_messaging_config(schema_name)
     provider = get_messaging_provider(config)
     events = provider.parse_webhook(payload)
@@ -192,12 +198,12 @@ def sweep_stuck_invitation_outbox_task() -> int:
     Safety-net sweeper re-enqueuing overdue QUEUED / RETRYING InvitationOutbox rows
     across active tenants so transient worker restarts never drop invitations.
     """
-    TenantModel = get_tenant_model()
+    from tenants.tasks import active_non_deleting_tenants
     now = timezone.now()
     stale_cutoff = now - timedelta(minutes=2)
     requeued = 0
 
-    for tenant in list(TenantModel.objects.exclude(schema_name='public')):
+    for tenant in list(active_non_deleting_tenants()):
         with schema_context(tenant.schema_name):
             due_ids = list(
                 InvitationOutbox.objects.filter(
@@ -218,11 +224,11 @@ def dispatch_scheduled_campaigns_task() -> int:
     """Promotes due SCHEDULED campaigns whose scheduled_at <= now to SENDING."""
     from .messaging_service import resume_campaign
 
-    TenantModel = get_tenant_model()
+    from tenants.tasks import active_non_deleting_tenants
     now = timezone.now()
     launched = 0
 
-    for tenant in list(TenantModel.objects.exclude(schema_name='public')):
+    for tenant in list(active_non_deleting_tenants()):
         with schema_context(tenant.schema_name):
             due_campaigns = list(
                 InvitationCampaign.objects.filter(

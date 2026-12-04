@@ -3296,6 +3296,30 @@ All FCM multicast pushes dispatched by GuestFlow carry a structured `data` paylo
 - **`PATCH /api/public/admin/communication/whatsapp/tenants/<schema_name>/`:** Updates `daily_recipient_cap`, `messaging_tier`, or `quality_rating` for a tenant and records `PlatformAuditLog` (`whatsapp.limits_updated`).
 - **Security Hardening:** `WhatsAppPublicWebhookView` validates `WHATSAPP_WEBHOOK_REPLAY_WINDOW_SECONDS` (default `300s`, returns `403` on stale/future payloads); `EventPassCardView` & `EventGuestCardView` enforce `GuestCardRateThrottle` (`60/min`); `SensitiveDataFilter` redacts Bearer/Meta tokens, app secrets, and raw recipient phones across logs.
 
+---
+
+## 13. Organizer Self-Service Account Deletion & Recovery
+
+- **Model (`tenants.models.AccountDeletionRequest`, `tenants.0011_account_deletion_request`):** Tracks two-stage workspace deletions in the `public` schema (`id` UUID, `tenant` FK `SET_NULL`, `tenant_slug_hash` SHA-256 prefix, `requested_at`, `scheduled_for`, `status`: `pending | cancelled | completed | failed`, `completed_at`, `error`, `attempts`, `last_step`, `previous_is_active`, `summary`). `Client` carries `deletion_requested_at` and `deletion_scheduled_for`. `PaymentVerification.tenant` changed from `CASCADE` to `SET_NULL`.
+- **Stage A — Request Account Deletion (`POST /api/accounts/delete-account/`):**
+  - **Auth / Headers:** `[IsAuthenticated]`, throttle `account_deletion` (`3/hour`), optional `Idempotency-Key` (`sync.idempotency`). Restricted to owner/organizer roles (`403 code: "forbidden"` for staff).
+  - **Request Body:** `{ "confirm_text": "DELETE" | "حذف" }`.
+  - **Guards:** Rejects non-matching confirmation word (`400 invalid_confirmation`) and active live events (`EventStatus.LIVE` -> `409 live_event_in_progress`).
+  - **Side Effects:** Cancels pending `InvitationCampaign` / `InvitationOutbox` items, removes FCM `Device` registrations and marks pending `NotificationDelivery` rows failed, increments `token_version` for all tenant users (`401 token_revoked` on active devices), blacklists tenant refresh tokens, sets `Client.is_active = False` + `deletion_requested_at` / `deletion_scheduled_for` using `ACCOUNT_DELETION_GRACE_DAYS` (`7` default; `0` executes `finalize_account_deletion_request` immediately), and writes an anonymized `PlatformAuditLog` (`tenant.deletion_requested`).
+  - **Response (`200 OK`):** `{ "detail": "...", "scheduled_for": ISO8601, "grace_days": int, "completed": bool }`.
+- **Login Behavior During Grace Period (`POST /api/public/accounts/login/`, `POST /api/public/accounts/google-login/`):**
+  - Owner/organizer credentials against a pending-deletion tenant return `403 Forbidden` with `{ "code": "account_deletion_pending", "scheduled_for": ISO8601, "detail": "..." }`.
+  - Staff credentials against a pending-deletion tenant return `403 Forbidden` with `{ "code": "workspace_unavailable", "detail": "..." }`.
+  - Both `/api/accounts/me/` and login payloads include `"has_usable_password": bool` and `"deletion_grace_days": int`.
+- **Stage B Cancel — Organizer Self-Service (`POST /api/public/accounts/cancel-deletion/`):**
+  - **Auth:** Public (`[]`). Accepts `{ "identifier": string, "password": string }` or `{ "google_id_token": string }`.
+  - **Behavior:** Re-authenticates owner/organizer on a pending-deletion tenant (`403 workspace_unavailable` for staff, `400 no_pending_deletion` if none pending, `401 invalid_credentials` on mismatch), restores `Client.is_active` from `previous_is_active`, clears `deletion_requested_at`/`deletion_scheduled_for`, marks `AccountDeletionRequest.status = 'cancelled'`, and logs `tenant.deletion_cancelled`. Returns `200 OK` `{ "detail": "...", "cancelled": true }`.
+- **Admin Endpoints (`/api/public/tenants/` & `/api/public/admin/`):**
+  - `GET /api/public/tenants/` (`ClientSerializer`) now exposes `deletion_requested_at`, `deletion_scheduled_for`, and `latest_deletion_request`.
+  - `DELETE /api/public/tenants/<uuid:slug>/` routes through shared `tenants.deletion_service.delete_tenant_completely(...)`.
+  - `POST /api/public/admin/tenants/<uuid:slug>/cancel-deletion/` (`IsAdmin`): cancels a `pending` or `failed` deletion request, restores `Client.is_active`, and records `PlatformAuditLog`.
+
+
 
 
 

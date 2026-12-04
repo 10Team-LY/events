@@ -12,6 +12,7 @@ from .views import (
     GlobalUserListView,
 )
 from .staff_views import StaffViewSet, ChangePasswordView
+from .deletion_views import DeleteAccountView
 
 router = DefaultRouter()
 router.register('users', UserViewSet, basename='user')
@@ -20,6 +21,7 @@ router.register('staff', StaffViewSet, basename='staff')
 urlpatterns = [
     path('me/', CurrentUserProfileView.as_view(), name='current_user_profile'),
     path('change-password/', ChangePasswordView.as_view(), name='change_password'),
+    path('delete-account/', DeleteAccountView.as_view(), name='delete_account'),
     path('onboarding-status/', OnboardingStatusView.as_view(), name='onboarding_status'),
     path('login/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('otp/send/', SendOTPView.as_view(), name='send_otp'),

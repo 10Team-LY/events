@@ -35,6 +35,7 @@ class ApiConstants {
 
   // TENANT-SCOPED ENDPOINTS (Must ALWAYS send X-Tenant-ID)
   static const String tenantLogin = 'public/accounts/login/';
+  static const String publicCancelDeletion = 'public/accounts/cancel-deletion/';
   static const String tenantRefresh = 'accounts/login/refresh/';
   static const String usersMe = 'accounts/users/me/';
   static const String onboardingStatus = 'accounts/onboarding-status/';
@@ -177,6 +178,7 @@ class ApiConstants {
   static String staffAssignEvents(int id) =>
       'accounts/staff/$id/assign-events/';
   static const String changePassword = 'accounts/change-password/';
+  static const String deleteAccount = 'accounts/delete-account/';
 
   // Notifications Endpoints
   static const String notifications = 'notifications/';

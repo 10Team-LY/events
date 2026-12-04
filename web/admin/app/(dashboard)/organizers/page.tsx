@@ -18,7 +18,8 @@ import {
   ShieldAlert,
   Database,
   CreditCard,
-  Building
+  Building,
+  RotateCcw
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { ClientTenant } from '@/lib/types';
@@ -39,6 +40,7 @@ export default function AdminOrganizersPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ClientTenant | null>(null);
   const [viewTarget, setViewTarget] = useState<ClientTenant | null>(null);
+  const [cancellingSlug, setCancellingSlug] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'subscription' | 'database'>('overview');
 
   // Suspension confirmation
@@ -85,6 +87,24 @@ export default function AdminOrganizersPage() {
       setError(err.message || 'Failed to toggle organizer status.');
     } finally {
       setIsSuspending(false);
+    }
+  };
+
+  const handleCancelDeletion = async (tenant: ClientTenant) => {
+    try {
+      setCancellingSlug(tenant.slug);
+      await apiFetch(`/public/admin/tenants/${tenant.slug}/cancel-deletion/`, {
+        method: 'POST',
+      });
+      setSuccessMsg(`Cancelled scheduled deletion for ${tenant.name || tenant.schema_name}.`);
+      if (viewTarget?.slug === tenant.slug) {
+        setViewTarget(null);
+      }
+      fetchTenants();
+    } catch (err: any) {
+      setError(err.message || 'Failed to cancel tenant deletion.');
+    } finally {
+      setCancellingSlug(null);
     }
   };
 
@@ -314,6 +334,19 @@ export default function AdminOrganizersPage() {
                           Trial
                         </span>
                       )}
+                      {(t.deletion_requested_at || t.latest_deletion_request?.status === 'pending') && t.latest_deletion_request?.status !== 'failed' && (
+                        <span className="ml-1.5 inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 font-semibold border border-rose-200 dark:border-rose-900">
+                          Deletion pending{t.deletion_scheduled_for ? ` · ${formatDate(t.deletion_scheduled_for)}` : ''}
+                        </span>
+                      )}
+                      {t.latest_deletion_request?.status === 'failed' && (
+                        <span
+                          title={t.latest_deletion_request.error || 'Deletion job failed'}
+                          className="ml-1.5 inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-300 font-semibold border border-red-300 dark:border-red-800"
+                        >
+                          Deletion failed
+                        </span>
+                      )}
                     </td>
 
                     {/* Created */}
@@ -348,10 +381,22 @@ export default function AdminOrganizersPage() {
                           {t.is_active ? <PauseCircle className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
                         </button>
 
-                        {/* Cascade Delete Button */}
+                        {/* Cancel Deletion Button when pending/failed */}
+                        {(t.deletion_requested_at || t.latest_deletion_request?.status === 'pending' || t.latest_deletion_request?.status === 'failed') && (
+                          <button
+                            onClick={() => handleCancelDeletion(t)}
+                            disabled={cancellingSlug === t.slug}
+                            title="Cancel Deletion"
+                            className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40 transition-colors disabled:opacity-50"
+                          >
+                            <RotateCcw className="w-4 h-4" />
+                          </button>
+                        )}
+
+                        {/* Cascade Delete / Delete Now Button */}
                         <button
                           onClick={() => setDeleteTarget(t)}
-                          title="Delete Organizer & Drop PostgreSQL Schema"
+                          title={(t.deletion_requested_at || t.latest_deletion_request?.status === 'pending' || t.latest_deletion_request?.status === 'failed') ? "Delete Now & Drop PostgreSQL Schema" : "Delete Organizer & Drop PostgreSQL Schema"}
                           className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -476,6 +521,29 @@ export default function AdminOrganizersPage() {
                       {viewTarget.paid_until ? formatDate(viewTarget.paid_until) : 'Lifetime / Unlimited'}
                     </p>
                   </div>
+
+                  {(viewTarget.deletion_requested_at || viewTarget.latest_deletion_request?.status === 'pending' || viewTarget.latest_deletion_request?.status === 'failed') && (
+                    <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 space-y-1">
+                      <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-semibold text-xs">
+                        <AlertTriangle className="w-4 h-4" />
+                        <span>
+                          {viewTarget.latest_deletion_request?.status === 'failed'
+                            ? 'Account deletion job failed'
+                            : 'Account deletion pending'}
+                        </span>
+                      </div>
+                      {viewTarget.deletion_scheduled_for && (
+                        <p className="text-xs text-rose-600 dark:text-rose-400 font-mono">
+                          Scheduled for: {formatDate(viewTarget.deletion_scheduled_for)}
+                        </p>
+                      )}
+                      {viewTarget.latest_deletion_request?.error && (
+                        <p className="text-xs text-red-700 dark:text-red-300 font-mono break-all">
+                          Step `{viewTarget.latest_deletion_request.last_step || 'unknown'}` ({viewTarget.latest_deletion_request.attempts} attempts): {viewTarget.latest_deletion_request.error}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -500,6 +568,17 @@ export default function AdminOrganizersPage() {
 
             {/* Bottom Actions */}
             <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-charcoal-700">
+              {(viewTarget.deletion_requested_at || viewTarget.latest_deletion_request?.status === 'pending' || viewTarget.latest_deletion_request?.status === 'failed') && (
+                <button
+                  type="button"
+                  disabled={cancellingSlug === viewTarget.slug}
+                  onClick={() => handleCancelDeletion(viewTarget)}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors disabled:opacity-50"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{cancellingSlug === viewTarget.slug ? 'Cancelling...' : 'Cancel deletion'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -510,7 +589,11 @@ export default function AdminOrganizersPage() {
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Cascade Delete</span>
+                <span>
+                  {(viewTarget.deletion_requested_at || viewTarget.latest_deletion_request?.status === 'pending' || viewTarget.latest_deletion_request?.status === 'failed')
+                    ? 'Delete now'
+                    : 'Cascade Delete'}
+                </span>
               </button>
               <button
                 type="button"

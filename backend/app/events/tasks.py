@@ -45,7 +45,12 @@ def send_event_reminders_task():
     """
     TenantModel = get_tenant_model()
     public_schema = get_public_schema_name()
-    tenants = list(TenantModel.objects.exclude(schema_name=public_schema))
+    tenants = list(
+        TenantModel.objects.exclude(schema_name=public_schema).filter(
+            is_active=True,
+            deletion_requested_at__isnull=True,
+        )
+    )
 
     now = timezone.now()
     window_24h_start = now + timedelta(hours=23)

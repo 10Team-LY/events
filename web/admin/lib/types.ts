@@ -18,6 +18,18 @@ export interface ClientTenant {
   plan_name?: string;
   plan_price?: number;
   plan_cycle?: string;
+  deletion_requested_at?: string | null;
+  deletion_scheduled_for?: string | null;
+  latest_deletion_request?: {
+    id: string;
+    status: 'pending' | 'cancelled' | 'completed' | 'failed';
+    requested_at: string;
+    scheduled_for: string;
+    completed_at: string | null;
+    attempts: number;
+    last_step: string;
+    error: string;
+  } | null;
 }
 
 export interface AdminUser {

@@ -32,7 +32,7 @@ abstract class INotificationService {
   Future<void> initialize();
   Future<String?> getToken();
   Future<void> registerDeviceToken({String? forceToken});
-  Future<void> unregisterDeviceToken();
+  Future<void> unregisterDeviceToken({bool skipRemoteRequest = false});
   void attachSyncService(SyncService syncService);
   void attachConnectivityMonitor(ConnectivityMonitor connectivityMonitor);
   void attachRouter(GoRouter router);
@@ -523,13 +523,13 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
   }
 
   @override
-  Future<void> unregisterDeviceToken() async {
+  Future<void> unregisterDeviceToken({bool skipRemoteRequest = false}) async {
     final token = _lastRegisteredToken ?? await getToken();
     _lastRegisteredToken = null;
     _lastRegisteredTenantSlug = null;
     _lastRegisteredUsername = null;
 
-    if (token != null && token.isNotEmpty) {
+    if (!skipRemoteRequest && token != null && token.isNotEmpty) {
       try {
         final dio = _dioClient?.dio;
         if (dio != null) {
@@ -545,6 +545,10 @@ class NotificationService with WidgetsBindingObserver implements INotificationSe
         debugPrint('[NOTIF_DEVICE_UNREGISTER_WARN] Best-effort unregister failed: $e');
       }
     }
+
+    try {
+      await _localNotifications.cancelAll();
+    } catch (_) {}
 
     try {
       if (_isInitialized) {

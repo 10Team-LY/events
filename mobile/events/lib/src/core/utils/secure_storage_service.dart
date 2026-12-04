@@ -14,6 +14,8 @@ class SecureStorageService {
   static const String _storageKeyPermissions = 'user_permissions';
   static const String _storageKeyMustChangePassword = 'must_change_password';
   static const String _storageKeyLastServerVerifiedAt = 'last_server_verified_at';
+  static const String _storageKeyHasUsablePassword = 'has_usable_password';
+  static const String _storageKeyDeletionGraceDays = 'deletion_grace_days';
 
   final FlutterSecureStorage _storage;
 
@@ -180,6 +182,28 @@ class SecureStorageService {
 
   Future<void> deleteLastServerVerifiedAt() =>
       _storage.delete(key: _storageKeyLastServerVerifiedAt);
+
+  Future<bool?> readHasUsablePassword() async {
+    final val = await _storage.read(key: _storageKeyHasUsablePassword);
+    if (val == null || val.isEmpty) return null;
+    return val == 'true';
+  }
+
+  Future<void> writeHasUsablePassword(bool value) => _storage.write(
+        key: _storageKeyHasUsablePassword,
+        value: value.toString(),
+      );
+
+  Future<int?> readDeletionGraceDays() async {
+    final val = await _storage.read(key: _storageKeyDeletionGraceDays);
+    if (val == null || val.isEmpty) return null;
+    return int.tryParse(val);
+  }
+
+  Future<void> writeDeletionGraceDays(int days) => _storage.write(
+        key: _storageKeyDeletionGraceDays,
+        value: days.toString(),
+      );
 
   Future<void> clearAll() async {
     await _storage.deleteAll();

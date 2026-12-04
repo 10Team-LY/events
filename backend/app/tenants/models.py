@@ -35,6 +35,8 @@ class Client(TenantMixin):
         max_length=20, choices=ProvisioningStatus.choices, default=ProvisioningStatus.PENDING,
     )
     provisioning_error = models.TextField(blank=True)
+    deletion_requested_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    deletion_scheduled_for = models.DateTimeField(null=True, blank=True, db_index=True)
 
     # IMPORTANT: schema creation is now handled explicitly by the Celery
     # task in tenants/tasks.py (provision_tenant_schema), NOT automatically
@@ -155,7 +157,13 @@ class PaymentVerification(models.Model):
         APPROVED = 'approved', 'Approved'
         REJECTED = 'rejected', 'Rejected'
 
-    tenant = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='payments')
+    tenant = models.ForeignKey(
+        Client,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='payments',
+    )
     plan = models.ForeignKey(SubscriptionPlan, on_delete=models.SET_NULL, null=True, blank=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=10, default='USD')
@@ -252,3 +260,51 @@ class MessagingDeliveryIndex(models.Model):
 
     def __str__(self):
         return f"{self.provider_message_id} -> {self.schema_name}"
+
+
+class AccountDeletionRequest(models.Model):
+    """
+    Public-schema audit & scheduler record tracking an organizer's self-service
+    account/workspace deletion request across its grace period and final purge.
+    Retains only hashed tenant identifiers and aggregate object counts once completed.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        CANCELLED = 'cancelled', 'Cancelled'
+        COMPLETED = 'completed', 'Completed'
+        FAILED = 'failed', 'Failed'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey(
+        Client,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='deletion_requests',
+    )
+    tenant_slug_hash = models.CharField(max_length=64, db_index=True)
+    requested_at = models.DateTimeField(auto_now_add=True)
+    scheduled_for = models.DateTimeField(db_index=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+    completed_at = models.DateTimeField(null=True, blank=True)
+    error = models.TextField(blank=True)
+    attempts = models.PositiveIntegerField(default=0)
+    last_step = models.CharField(max_length=64, blank=True)
+    previous_is_active = models.BooleanField(default=True)
+    summary = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        db_table = 'tenants_accountdeletionrequest'
+        ordering = ['-requested_at']
+        indexes = [
+            models.Index(fields=['status', 'scheduled_for'], name='idx_acct_del_status_sched'),
+        ]
+
+    def __str__(self):
+        return f"AccountDeletionRequest({self.tenant_slug_hash[:12]}:{self.status})"

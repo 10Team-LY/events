@@ -40,6 +40,10 @@ def send_push_notification(self, delivery_id: str, schema_name: str):
     7. On permanent failure -> marks FAILED with error code; deactivates Device if UNREGISTERED.
     8. On transient failure -> schedules retry with jittered exponential backoff up to max attempts.
     """
+    from tenants.tasks import is_tenant_active_for_background
+    if not is_tenant_active_for_background(schema_name):
+        return
+
     with schema_context(schema_name):
         with transaction.atomic():
             delivery = (
@@ -226,7 +230,12 @@ def sweep_stuck_deliveries_task():
     from tenants.models import Client
 
     public_schema = get_public_schema_name()
-    tenants = list(Client.objects.exclude(schema_name=public_schema).filter(is_active=True))
+    tenants = list(
+        Client.objects.exclude(schema_name=public_schema).filter(
+            is_active=True,
+            deletion_requested_at__isnull=True,
+        )
+    )
     now = timezone.now()
     stuck_sending_cutoff = now - timedelta(minutes=5)
     retention_days = int(getattr(settings, 'NOTIFICATION_DELIVERY_RETENTION_DAYS', 30))
@@ -275,6 +284,10 @@ def deliver_notifications_task(self, notification_ids: List[int], schema_name: s
     Maintained for backward compatibility.
     """
     if not notification_ids:
+        return
+
+    from tenants.tasks import is_tenant_active_for_background
+    if not is_tenant_active_for_background(schema_name):
         return
 
     with schema_context(schema_name):
@@ -342,7 +355,12 @@ def rsvp_digest_periodic_task():
     from events.models import Event, EventGuest, RSVPStatus
 
     public_schema = get_public_schema_name()
-    tenants = list(Client.objects.exclude(schema_name=public_schema).filter(is_active=True))
+    tenants = list(
+        Client.objects.exclude(schema_name=public_schema).filter(
+            is_active=True,
+            deletion_requested_at__isnull=True,
+        )
+    )
 
     interval_minutes = getattr(settings, 'RSVP_DIGEST_INTERVAL_MINUTES', 15)
     cutoff = timezone.now() - timedelta(minutes=interval_minutes)
@@ -409,7 +427,12 @@ def cleanup_old_notifications_task(retention_days: Optional[int] = None):
 
     cutoff = timezone.now() - timedelta(days=retention_days)
     public_schema = get_public_schema_name()
-    tenants = list(Client.objects.exclude(schema_name=public_schema).filter(is_active=True))
+    tenants = list(
+        Client.objects.exclude(schema_name=public_schema).filter(
+            is_active=True,
+            deletion_requested_at__isnull=True,
+        )
+    )
 
     for tenant in tenants:
         try:

@@ -17,6 +17,7 @@ from .admin_views import (
     AdminFCMDeliveryStatusView,
     AdminFCMDeliveriesListView,
     AdminFCMDeliveryRetryView,
+    AdminCancelTenantDeletionView,
 )
 
 urlpatterns = [
@@ -37,5 +38,6 @@ urlpatterns = [
     re_path(r'^communication/fcm/deliveries/(?P<delivery_id>[0-9a-f-]+)/retry/?$', AdminFCMDeliveryRetryView.as_view(), name='admin-fcm-delivery-retry'),
     re_path(r'^audit-logs/?$', AdminAuditLogsView.as_view(), name='admin-audit-logs'),
     re_path(r'^settings/?$', AdminPlatformSettingsView.as_view(), name='admin-platform-settings'),
+    re_path(r'^tenants/(?P<slug>[0-9a-fA-F-]{36})/cancel-deletion/?$', AdminCancelTenantDeletionView.as_view(), name='admin-tenant-cancel-deletion'),
 ]
 

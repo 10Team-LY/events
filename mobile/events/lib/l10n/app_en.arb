@@ -1680,5 +1680,105 @@
   "whatsappDirectTextNotice": "Opens WhatsApp chat with event details. Use Share Card above to attach the QR image.",
   "customRecipientPhoneLabel": "Or enter phone number",
   "sendWhatsAppNowBtn": "Open WhatsApp",
-  "directoryGuestsSectionTitle": "Saved Guests"
+  "directoryGuestsSectionTitle": "Saved Guests",
+  "dangerZoneSectionTitle": "Danger zone",
+  "deleteMyAccountTitle": "Delete my account",
+  "deleteMyAccountSubtitle": "Permanently delete workspace and all data",
+  "deleteAccountScreenTitle": "Delete account",
+  "deleteAccountWarningTitle": "This will delete your entire workspace",
+  "deleteAccountWarningBody": "All sessions will be signed out immediately. Your workspace will be disabled and permanently deleted after {graceDays} days unless you cancel by logging in.",
+  "@deleteAccountWarningBody": {
+    "placeholders": {
+      "graceDays": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountImmediateWarningBody": "All sessions will be signed out immediately and your workspace will be permanently deleted right away. This cannot be undone.",
+  "deleteAccountImpactTitle": "What will be permanently deleted",
+  "deleteCountEvents": "{count, plural, =0{No events} =1{1 event} other{{count} events}}",
+  "@deleteCountEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountGuests": "{count, plural, =0{No saved guests} =1{1 saved guest} other{{count} saved guests}}",
+  "@deleteCountGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountInvitations": "{count, plural, =0{No event invitations} =1{1 event invitation} other{{count} event invitations}}",
+  "@deleteCountInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountVenues": "{count, plural, =0{No venues} =1{1 venue} other{{count} venues}}",
+  "@deleteCountVenues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountStaff": "{count, plural, =0{No staff accounts} =1{1 staff account} other{{count} staff accounts}}",
+  "@deleteCountStaff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountCheckIns": "{count, plural, =0{No check-in logs} =1{1 check-in log} other{{count} check-in logs}}",
+  "@deleteCountCheckIns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountLiveEventBlocker": "A live event is currently in progress. End the live event before deleting your account.",
+  "exportGuestsCsvFirstBtn": "Export guests CSV first",
+  "exportGuestsCsvDone": "Guests list exported",
+  "deleteAccountVerifyIdentityTitle": "Verify your identity",
+  "deleteAccountPasswordLabel": "Current password",
+  "deleteAccountGoogleVerifyBtn": "Verify with Google",
+  "deleteAccountGoogleVerified": "Google account verified",
+  "deleteAccountConfirmWordPrompt": "Type {word} to confirm",
+  "@deleteAccountConfirmWordPrompt": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountConfirmWordValue": "DELETE",
+  "deleteAccountUnderstandCheckbox": "I understand my workspace and all data will be permanently deleted.",
+  "deleteAccountSubmitBtn": "Delete my account",
+  "deleteAccountConfirmDialogTitle": "Confirm workspace deletion",
+  "deleteAccountConfirmDialogBody": "All active owner and staff sessions will end immediately. Continue?",
+  "deleteAccountSuccessSnack": "Account scheduled for deletion",
+  "pendingDeletionScreenTitle": "Deletion Scheduled",
+  "pendingDeletionHeadline": "Your workspace is scheduled for deletion",
+  "pendingDeletionScheduledDate": "Permanent deletion date: {date}",
+  "@pendingDeletionScheduledDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingDeletionDescription": "Verify your identity to cancel the deletion request and restore access to your workspace.",
+  "cancelDeletionRestoreBtn": "Cancel deletion & restore workspace",
+  "cancelDeletionGoogleBtn": "Cancel deletion with Google",
+  "backToLoginBtn": "Back to sign in",
+  "workspaceUnavailableMessage": "This workspace is currently unavailable. Please contact your organizer.",
+  "deletionCancelledSuccess": "Workspace deletion cancelled. Welcome back!"
 }

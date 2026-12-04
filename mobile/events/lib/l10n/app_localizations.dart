@@ -6551,6 +6551,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الضيوف المسجلون'**
   String get directoryGuestsSectionTitle;
+
+  /// No description provided for @dangerZoneSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منطقة الخطر'**
+  String get dangerZoneSectionTitle;
+
+  /// No description provided for @deleteMyAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابي'**
+  String get deleteMyAccountTitle;
+
+  /// No description provided for @deleteMyAccountSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف مساحة العمل وجميع بياناتها نهائياً'**
+  String get deleteMyAccountSubtitle;
+
+  /// No description provided for @deleteAccountScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get deleteAccountScreenTitle;
+
+  /// No description provided for @deleteAccountWarningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف مساحة عملك بالكامل'**
+  String get deleteAccountWarningTitle;
+
+  /// No description provided for @deleteAccountWarningBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تسجيل خروج جميع الأجهزة فوراً، وإيقاف مساحة العمل وحذفها نهائياً بعد {graceDays} أيام ما لم تقم بالإلغاء عبر تسجيل الدخول.'**
+  String deleteAccountWarningBody(int graceDays);
+
+  /// No description provided for @deleteAccountImmediateWarningBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تسجيل خروج جميع الأجهزة فوراً وحذف مساحة العمل نهائياً على الفور. لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteAccountImmediateWarningBody;
+
+  /// No description provided for @deleteAccountImpactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات التي سيتم حذفها نهائياً'**
+  String get deleteAccountImpactTitle;
+
+  /// No description provided for @deleteCountEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد فعاليات} =1{فعالية واحدة} =2{فعاليتان} few{{count} فعاليات} many{{count} فعالية} other{{count} فعالية}}'**
+  String deleteCountEvents(int count);
+
+  /// No description provided for @deleteCountGuests.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا يوجد ضيوف محفوظون} =1{ضيف واحد محفوظ} =2{ضيفان محفوظان} few{{count} ضيوف محفوظين} many{{count} ضيفاً محفوظاً} other{{count} ضيف محفوظ}}'**
+  String deleteCountGuests(int count);
+
+  /// No description provided for @deleteCountInvitations.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد دعوات فعاليات} =1{دعوة واحدة} =2{دعوتان} few{{count} دعوات} many{{count} دعوة} other{{count} دعوة}}'**
+  String deleteCountInvitations(int count);
+
+  /// No description provided for @deleteCountVenues.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد قاعات} =1{قاعة واحدة} =2{قاعتان} few{{count} قاعات} many{{count} قاعة} other{{count} قاعة}}'**
+  String deleteCountVenues(int count);
+
+  /// No description provided for @deleteCountStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا يوجد موظفون} =1{موظف واحد} =2{موظفان} few{{count} موظفين} many{{count} موظفاً} other{{count} موظف}}'**
+  String deleteCountStaff(int count);
+
+  /// No description provided for @deleteCountCheckIns.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد سجلات دخول} =1{سجل دخول واحد} =2{سجلا دخول} few{{count} سجلات دخول} many{{count} سجل دخول} other{{count} سجل دخول}}'**
+  String deleteCountCheckIns(int count);
+
+  /// No description provided for @deleteAccountLiveEventBlocker.
+  ///
+  /// In ar, this message translates to:
+  /// **'توجد فعالية جارية حالياً. يرجى إنهاء الفعالية المباشرة قبل حذف حسابك.'**
+  String get deleteAccountLiveEventBlocker;
+
+  /// No description provided for @exportGuestsCsvFirstBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير قائمة الضيوف CSV أولاً'**
+  String get exportGuestsCsvFirstBtn;
+
+  /// No description provided for @exportGuestsCsvDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تصدير قائمة الضيوف'**
+  String get exportGuestsCsvDone;
+
+  /// No description provided for @deleteAccountVerifyIdentityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الهوية'**
+  String get deleteAccountVerifyIdentityTitle;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الحالية'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @deleteAccountGoogleVerifyBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحقق عبر Google'**
+  String get deleteAccountGoogleVerifyBtn;
+
+  /// No description provided for @deleteAccountGoogleVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحقق من حساب Google'**
+  String get deleteAccountGoogleVerified;
+
+  /// No description provided for @deleteAccountConfirmWordPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة {word} للتأكيد'**
+  String deleteAccountConfirmWordPrompt(String word);
+
+  /// No description provided for @deleteAccountConfirmWordValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get deleteAccountConfirmWordValue;
+
+  /// No description provided for @deleteAccountUnderstandCheckbox.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدرك أنه سيتم حذف مساحة العمل وجميع البيانات نهائياً.'**
+  String get deleteAccountUnderstandCheckbox;
+
+  /// No description provided for @deleteAccountSubmitBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف حسابي نهائياً'**
+  String get deleteAccountSubmitBtn;
+
+  /// No description provided for @deleteAccountConfirmDialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد حذف مساحة العمل'**
+  String get deleteAccountConfirmDialogTitle;
+
+  /// No description provided for @deleteAccountConfirmDialogBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إنهاء جميع الجلسات النشطة فوراً. هل تريد المتابعة؟'**
+  String get deleteAccountConfirmDialogBody;
+
+  /// No description provided for @deleteAccountSuccessSnack.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت جدولة حذف الحساب'**
+  String get deleteAccountSuccessSnack;
+
+  /// No description provided for @pendingDeletionScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب مجدول'**
+  String get pendingDeletionScreenTitle;
+
+  /// No description provided for @pendingDeletionHeadline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة عملك مجدولة للحذف النهائي'**
+  String get pendingDeletionHeadline;
+
+  /// No description provided for @pendingDeletionScheduledDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الحذف النهائي: {date}'**
+  String pendingDeletionScheduledDate(String date);
+
+  /// No description provided for @pendingDeletionDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد التحقق من هويتك لإلغاء طلب الحذف واستعادة الوصول إلى مساحة عملك.'**
+  String get pendingDeletionDescription;
+
+  /// No description provided for @cancelDeletionRestoreBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحذف واستعادة الحساب'**
+  String get cancelDeletionRestoreBtn;
+
+  /// No description provided for @cancelDeletionGoogleBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحذف عبر Google'**
+  String get cancelDeletionGoogleBtn;
+
+  /// No description provided for @backToLoginBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لتسجيل الدخول'**
+  String get backToLoginBtn;
+
+  /// No description provided for @workspaceUnavailableMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة العمل غير متاحة حالياً. يرجى التواصل مع المنظم.'**
+  String get workspaceUnavailableMessage;
+
+  /// No description provided for @deletionCancelledSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء حذف مساحة العمل. أهلاً بعودتك!'**
+  String get deletionCancelledSuccess;
 }
 
 class _AppLocalizationsDelegate

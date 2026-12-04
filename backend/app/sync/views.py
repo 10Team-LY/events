@@ -42,6 +42,12 @@ class BootstrapSyncView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        tenant = getattr(request, 'tenant', None)
+        if tenant is not None and getattr(tenant, 'deletion_requested_at', None) is not None:
+            return Response(
+                {'detail': 'Workspace is unavailable.', 'code': 'token_revoked'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
         user = request.user
         is_staff = getattr(user, 'is_staff_role', False) or (getattr(user, 'role', '') == 'staff')
         tenant_slug = str(request.tenant.slug) if hasattr(request, 'tenant') and hasattr(request.tenant, 'slug') else ''
@@ -199,6 +205,12 @@ class ChangesSyncView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        tenant = getattr(request, 'tenant', None)
+        if tenant is not None and getattr(tenant, 'deletion_requested_at', None) is not None:
+            return Response(
+                {'detail': 'Workspace is unavailable.', 'code': 'token_revoked'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
         user = request.user
         since_param = request.query_params.get('since')
         if since_param is None:

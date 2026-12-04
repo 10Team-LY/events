@@ -14,12 +14,13 @@ from django_tenants.utils import schema_context, get_public_schema_name
 
 from accounts.permissions import IsAdmin
 from .models import (
-    Client, 
-    UserDirectory, 
-    SubscriptionPlan, 
-    PaymentVerification, 
-    PlatformAuditLog, 
-    PlatformSettings
+    Client,
+    UserDirectory,
+    SubscriptionPlan,
+    PaymentVerification,
+    PlatformAuditLog,
+    PlatformSettings,
+    AccountDeletionRequest,
 )
 
 
@@ -1224,6 +1225,77 @@ class AdminFCMDeliveryRetryView(APIView):
             "status": "queued",
             "id": str(delivery.id),
         }, status=status.HTTP_200_OK)
+
+
+class AdminCancelTenantDeletionView(APIView):
+    """
+    POST /api/public/admin/tenants/<slug>/cancel-deletion/
+    Cancels a pending or failed organizer account deletion request and restores workspace status.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+
+    def post(self, request, slug):
+        with schema_context(get_public_schema_name()):
+            with transaction.atomic():
+                client = Client.objects.select_for_update().filter(slug=slug).first()
+                if not client:
+                    return Response(
+                        {'detail': 'Tenant not found.'},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+
+                reqs = list(
+                    AccountDeletionRequest.objects.select_for_update()
+                    .filter(
+                        tenant=client,
+                        status__in=[
+                            AccountDeletionRequest.Status.PENDING,
+                            AccountDeletionRequest.Status.FAILED,
+                        ],
+                    )
+                    .order_by('requested_at')
+                )
+
+                if not reqs and client.deletion_requested_at is None:
+                    return Response(
+                        {'detail': 'No pending or failed deletion request found for this tenant.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                restore_active = reqs[-1].previous_is_active if reqs else True
+                client.is_active = restore_active
+                client.deletion_requested_at = None
+                client.deletion_scheduled_for = None
+                client.save(
+                    update_fields=[
+                        'is_active',
+                        'deletion_requested_at',
+                        'deletion_scheduled_for',
+                    ]
+                )
+                for req in reqs:
+                    req.status = AccountDeletionRequest.Status.CANCELLED
+                    req.save(update_fields=['status'])
+
+                log_audit_action(
+                    request,
+                    action='tenant.deletion_cancelled',
+                    target_type='tenant',
+                    target_id=str(client.slug),
+                    details={
+                        'schema_name': client.schema_name,
+                        'cancelled_count': len(reqs),
+                    },
+                )
+
+        return Response(
+            {
+                'success': True,
+                'detail': 'Tenant deletion request cancelled.',
+                'is_active': restore_active,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 

@@ -32,8 +32,20 @@ class TenantJWTAuthentication(JWTAuthentication):
             from tenants.models import Client
             tenant = Client.objects.filter(schema_name=token_schema).first()
             if tenant:
+                if getattr(tenant, 'deletion_requested_at', None) is not None:
+                    raise AuthenticationFailed(
+                        'This workspace is unavailable.',
+                        code='token_revoked',
+                    )
                 connection.set_tenant(tenant)
                 current_schema = token_schema
+        elif current_schema and current_schema != 'public':
+            tenant = getattr(connection, 'tenant', None)
+            if tenant and getattr(tenant, 'deletion_requested_at', None) is not None:
+                raise AuthenticationFailed(
+                    'This workspace is unavailable.',
+                    code='token_revoked',
+                )
 
         if token_schema != current_schema:
             raise AuthenticationFailed(

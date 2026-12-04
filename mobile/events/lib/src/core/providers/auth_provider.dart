@@ -32,6 +32,10 @@ class AuthProvider extends ChangeNotifier {
   String? _email;
   Set<String> _permissions = <String>{};
   bool _mustChangePassword = false;
+  bool _hasUsablePassword = true;
+  int _deletionGraceDays = 7;
+  bool _isLoggingOut = false;
+  bool _skipRemoteLogoutCleanup = false;
 
   AuthProvider({
     SecureStorageService? secureStorage,
@@ -62,6 +66,9 @@ class AuthProvider extends ChangeNotifier {
   String? get email => _email;
   Set<String> get permissions => _permissions;
   bool get mustChangePassword => _mustChangePassword;
+  bool get hasUsablePassword => _hasUsablePassword;
+  int get deletionGraceDays => _deletionGraceDays;
+  bool get skipRemoteLogoutCleanup => _skipRemoteLogoutCleanup;
 
   bool get isOwner {
     final r = _role?.toLowerCase();
@@ -263,6 +270,8 @@ class AuthProvider extends ChangeNotifier {
       _organizationName = await _secureStorage.readOrganizationName();
       _permissions = await _secureStorage.readPermissions();
       _mustChangePassword = await _secureStorage.readMustChangePassword();
+      _hasUsablePassword = (await _secureStorage.readHasUsablePassword()) ?? true;
+      _deletionGraceDays = (await _secureStorage.readDeletionGraceDays()) ?? 7;
       _lastServerVerifiedAt = await _secureStorage.readLastServerVerifiedAt();
 
       // Enforce offline grace period
@@ -300,6 +309,8 @@ class AuthProvider extends ChangeNotifier {
     String? organizationName,
     Set<String> permissions = const <String>{},
     bool mustChangePassword = false,
+    bool hasUsablePassword = true,
+    int deletionGraceDays = 7,
   }) {
     _status = AuthStatus.authenticated;
     _isGracePeriodExpired = false;
@@ -326,7 +337,11 @@ class AuthProvider extends ChangeNotifier {
     }
     _permissions = permissions;
     _mustChangePassword = mustChangePassword;
+    _hasUsablePassword = hasUsablePassword;
+    _deletionGraceDays = deletionGraceDays;
     _secureStorage.writeMustChangePassword(mustChangePassword);
+    _secureStorage.writeHasUsablePassword(hasUsablePassword);
+    _secureStorage.writeDeletionGraceDays(deletionGraceDays);
     notifyListeners();
 
     // Trigger device registration with backend
@@ -406,6 +421,24 @@ class AuthProvider extends ChangeNotifier {
           }
         }
 
+        if (data['has_usable_password'] is bool) {
+          final hasPwd = data['has_usable_password'] as bool;
+          if (hasPwd != _hasUsablePassword) {
+            _hasUsablePassword = hasPwd;
+            await _secureStorage.writeHasUsablePassword(hasPwd);
+            changed = true;
+          }
+        }
+
+        if (data['deletion_grace_days'] is num) {
+          final grace = (data['deletion_grace_days'] as num).toInt();
+          if (grace != _deletionGraceDays) {
+            _deletionGraceDays = grace;
+            await _secureStorage.writeDeletionGraceDays(grace);
+            changed = true;
+          }
+        }
+
         if (changed) {
           notifyListeners();
         }
@@ -429,24 +462,35 @@ class AuthProvider extends ChangeNotifier {
     _logoutHooks.add(hook);
   }
 
-  Future<void> logout({Future<void> Function()? onBeforeReset}) async {
-    if (onBeforeReset != null) {
-      try {
-        await onBeforeReset();
-      } catch (e) {
-        debugPrint('AuthProvider.logout onBeforeReset error: $e');
+  Future<void> logout({
+    Future<void> Function()? onBeforeReset,
+    bool skipRemoteCleanup = false,
+  }) async {
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
+    _skipRemoteLogoutCleanup = skipRemoteCleanup;
+    try {
+      if (onBeforeReset != null) {
+        try {
+          await onBeforeReset();
+        } catch (e) {
+          debugPrint('AuthProvider.logout onBeforeReset error: $e');
+        }
       }
-    }
-    for (final hook in _logoutHooks) {
-      try {
-        await hook();
-      } catch (e) {
-        debugPrint('AuthProvider.logout hook error: $e');
+      for (final hook in _logoutHooks) {
+        try {
+          await hook();
+        } catch (e) {
+          debugPrint('AuthProvider.logout hook error: $e');
+        }
       }
+      await _secureStorage.clearAll();
+      _resetState();
+      notifyListeners();
+    } finally {
+      _skipRemoteLogoutCleanup = false;
+      _isLoggingOut = false;
     }
-    await _secureStorage.clearAll();
-    _resetState();
-    notifyListeners();
   }
 
   void _resetState() {
@@ -461,6 +505,8 @@ class AuthProvider extends ChangeNotifier {
     _email = null;
     _permissions = <String>{};
     _mustChangePassword = false;
+    _hasUsablePassword = true;
+    _deletionGraceDays = 7;
     _lastServerVerifiedAt = null;
   }
 }

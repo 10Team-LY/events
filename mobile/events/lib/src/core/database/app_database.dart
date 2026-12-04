@@ -2619,6 +2619,51 @@ class AppDatabase extends _$AppDatabase {
       };
     });
   }
+
+  /// Counts workspace records stored locally in Drift for account-deletion impact summary.
+  Future<WorkspaceDeleteCounts> getWorkspaceDeleteCounts() async {
+    final row = await customSelect(
+      'SELECT '
+      '(SELECT COUNT(*) FROM events) AS events_count, '
+      '(SELECT COUNT(*) FROM directory_guests) AS guests_count, '
+      '(SELECT COUNT(*) FROM event_guests) AS invitations_count, '
+      '(SELECT COUNT(*) FROM venues) AS venues_count, '
+      '(SELECT COUNT(*) FROM staff) AS staff_count, '
+      '(SELECT COUNT(*) FROM checkin_logs) AS checkins_count, '
+      "(SELECT COUNT(*) FROM events WHERE status = 'live') AS live_events_count",
+    ).getSingle();
+    return WorkspaceDeleteCounts(
+      eventsCount: (row.data['events_count'] as int?) ?? 0,
+      guestsCount: (row.data['guests_count'] as int?) ?? 0,
+      invitationsCount: (row.data['invitations_count'] as int?) ?? 0,
+      venuesCount: (row.data['venues_count'] as int?) ?? 0,
+      staffCount: (row.data['staff_count'] as int?) ?? 0,
+      checkInsCount: (row.data['checkins_count'] as int?) ?? 0,
+      liveEventsCount: (row.data['live_events_count'] as int?) ?? 0,
+    );
+  }
+}
+
+class WorkspaceDeleteCounts {
+  final int eventsCount;
+  final int guestsCount;
+  final int invitationsCount;
+  final int venuesCount;
+  final int staffCount;
+  final int checkInsCount;
+  final int liveEventsCount;
+
+  const WorkspaceDeleteCounts({
+    this.eventsCount = 0,
+    this.guestsCount = 0,
+    this.invitationsCount = 0,
+    this.venuesCount = 0,
+    this.staffCount = 0,
+    this.checkInsCount = 0,
+    this.liveEventsCount = 0,
+  });
+
+  bool get hasLiveEvent => liveEventsCount > 0;
 }
 
 class _MutableGuestSummary {

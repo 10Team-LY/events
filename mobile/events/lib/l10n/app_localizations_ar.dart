@@ -3598,4 +3598,201 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get directoryGuestsSectionTitle => 'الضيوف المسجلون';
+
+  @override
+  String get dangerZoneSectionTitle => 'منطقة الخطر';
+
+  @override
+  String get deleteMyAccountTitle => 'حذف حسابي';
+
+  @override
+  String get deleteMyAccountSubtitle =>
+      'حذف مساحة العمل وجميع بياناتها نهائياً';
+
+  @override
+  String get deleteAccountScreenTitle => 'حذف الحساب';
+
+  @override
+  String get deleteAccountWarningTitle => 'سيتم حذف مساحة عملك بالكامل';
+
+  @override
+  String deleteAccountWarningBody(int graceDays) {
+    return 'سيتم تسجيل خروج جميع الأجهزة فوراً، وإيقاف مساحة العمل وحذفها نهائياً بعد $graceDays أيام ما لم تقم بالإلغاء عبر تسجيل الدخول.';
+  }
+
+  @override
+  String get deleteAccountImmediateWarningBody =>
+      'سيتم تسجيل خروج جميع الأجهزة فوراً وحذف مساحة العمل نهائياً على الفور. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteAccountImpactTitle => 'البيانات التي سيتم حذفها نهائياً';
+
+  @override
+  String deleteCountEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فعالية',
+      many: '$count فعالية',
+      few: '$count فعاليات',
+      two: 'فعاليتان',
+      one: 'فعالية واحدة',
+      zero: 'لا توجد فعاليات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ضيف محفوظ',
+      many: '$count ضيفاً محفوظاً',
+      few: '$count ضيوف محفوظين',
+      two: 'ضيفان محفوظان',
+      one: 'ضيف واحد محفوظ',
+      zero: 'لا يوجد ضيوف محفوظون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountInvitations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دعوة',
+      many: '$count دعوة',
+      few: '$count دعوات',
+      two: 'دعوتان',
+      one: 'دعوة واحدة',
+      zero: 'لا توجد دعوات فعاليات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountVenues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قاعة',
+      many: '$count قاعة',
+      few: '$count قاعات',
+      two: 'قاعتان',
+      one: 'قاعة واحدة',
+      zero: 'لا توجد قاعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountStaff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موظف',
+      many: '$count موظفاً',
+      few: '$count موظفين',
+      two: 'موظفان',
+      one: 'موظف واحد',
+      zero: 'لا يوجد موظفون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountCheckIns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل دخول',
+      many: '$count سجل دخول',
+      few: '$count سجلات دخول',
+      two: 'سجلا دخول',
+      one: 'سجل دخول واحد',
+      zero: 'لا توجد سجلات دخول',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountLiveEventBlocker =>
+      'توجد فعالية جارية حالياً. يرجى إنهاء الفعالية المباشرة قبل حذف حسابك.';
+
+  @override
+  String get exportGuestsCsvFirstBtn => 'تصدير قائمة الضيوف CSV أولاً';
+
+  @override
+  String get exportGuestsCsvDone => 'تم تصدير قائمة الضيوف';
+
+  @override
+  String get deleteAccountVerifyIdentityTitle => 'تأكيد الهوية';
+
+  @override
+  String get deleteAccountPasswordLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get deleteAccountGoogleVerifyBtn => 'التحقق عبر Google';
+
+  @override
+  String get deleteAccountGoogleVerified => 'تم التحقق من حساب Google';
+
+  @override
+  String deleteAccountConfirmWordPrompt(String word) {
+    return 'اكتب كلمة $word للتأكيد';
+  }
+
+  @override
+  String get deleteAccountConfirmWordValue => 'حذف';
+
+  @override
+  String get deleteAccountUnderstandCheckbox =>
+      'أدرك أنه سيتم حذف مساحة العمل وجميع البيانات نهائياً.';
+
+  @override
+  String get deleteAccountSubmitBtn => 'حذف حسابي نهائياً';
+
+  @override
+  String get deleteAccountConfirmDialogTitle => 'تأكيد حذف مساحة العمل';
+
+  @override
+  String get deleteAccountConfirmDialogBody =>
+      'سيتم إنهاء جميع الجلسات النشطة فوراً. هل تريد المتابعة؟';
+
+  @override
+  String get deleteAccountSuccessSnack => 'تمت جدولة حذف الحساب';
+
+  @override
+  String get pendingDeletionScreenTitle => 'حذف الحساب مجدول';
+
+  @override
+  String get pendingDeletionHeadline => 'مساحة عملك مجدولة للحذف النهائي';
+
+  @override
+  String pendingDeletionScheduledDate(String date) {
+    return 'موعد الحذف النهائي: $date';
+  }
+
+  @override
+  String get pendingDeletionDescription =>
+      'أعد التحقق من هويتك لإلغاء طلب الحذف واستعادة الوصول إلى مساحة عملك.';
+
+  @override
+  String get cancelDeletionRestoreBtn => 'إلغاء الحذف واستعادة الحساب';
+
+  @override
+  String get cancelDeletionGoogleBtn => 'إلغاء الحذف عبر Google';
+
+  @override
+  String get backToLoginBtn => 'العودة لتسجيل الدخول';
+
+  @override
+  String get workspaceUnavailableMessage =>
+      'مساحة العمل غير متاحة حالياً. يرجى التواصل مع المنظم.';
+
+  @override
+  String get deletionCancelledSuccess =>
+      'تم إلغاء حذف مساحة العمل. أهلاً بعودتك!';
 }

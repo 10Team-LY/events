@@ -3598,4 +3598,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directoryGuestsSectionTitle => 'Saved Guests';
+
+  @override
+  String get dangerZoneSectionTitle => 'Danger zone';
+
+  @override
+  String get deleteMyAccountTitle => 'Delete my account';
+
+  @override
+  String get deleteMyAccountSubtitle =>
+      'Permanently delete workspace and all data';
+
+  @override
+  String get deleteAccountScreenTitle => 'Delete account';
+
+  @override
+  String get deleteAccountWarningTitle =>
+      'This will delete your entire workspace';
+
+  @override
+  String deleteAccountWarningBody(int graceDays) {
+    return 'All sessions will be signed out immediately. Your workspace will be disabled and permanently deleted after $graceDays days unless you cancel by logging in.';
+  }
+
+  @override
+  String get deleteAccountImmediateWarningBody =>
+      'All sessions will be signed out immediately and your workspace will be permanently deleted right away. This cannot be undone.';
+
+  @override
+  String get deleteAccountImpactTitle => 'What will be permanently deleted';
+
+  @override
+  String deleteCountEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+      zero: 'No events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved guests',
+      one: '1 saved guest',
+      zero: 'No saved guests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountInvitations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count event invitations',
+      one: '1 event invitation',
+      zero: 'No event invitations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountVenues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count venues',
+      one: '1 venue',
+      zero: 'No venues',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountStaff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count staff accounts',
+      one: '1 staff account',
+      zero: 'No staff accounts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteCountCheckIns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count check-in logs',
+      one: '1 check-in log',
+      zero: 'No check-in logs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountLiveEventBlocker =>
+      'A live event is currently in progress. End the live event before deleting your account.';
+
+  @override
+  String get exportGuestsCsvFirstBtn => 'Export guests CSV first';
+
+  @override
+  String get exportGuestsCsvDone => 'Guests list exported';
+
+  @override
+  String get deleteAccountVerifyIdentityTitle => 'Verify your identity';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Current password';
+
+  @override
+  String get deleteAccountGoogleVerifyBtn => 'Verify with Google';
+
+  @override
+  String get deleteAccountGoogleVerified => 'Google account verified';
+
+  @override
+  String deleteAccountConfirmWordPrompt(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get deleteAccountConfirmWordValue => 'DELETE';
+
+  @override
+  String get deleteAccountUnderstandCheckbox =>
+      'I understand my workspace and all data will be permanently deleted.';
+
+  @override
+  String get deleteAccountSubmitBtn => 'Delete my account';
+
+  @override
+  String get deleteAccountConfirmDialogTitle => 'Confirm workspace deletion';
+
+  @override
+  String get deleteAccountConfirmDialogBody =>
+      'All active owner and staff sessions will end immediately. Continue?';
+
+  @override
+  String get deleteAccountSuccessSnack => 'Account scheduled for deletion';
+
+  @override
+  String get pendingDeletionScreenTitle => 'Deletion Scheduled';
+
+  @override
+  String get pendingDeletionHeadline =>
+      'Your workspace is scheduled for deletion';
+
+  @override
+  String pendingDeletionScheduledDate(String date) {
+    return 'Permanent deletion date: $date';
+  }
+
+  @override
+  String get pendingDeletionDescription =>
+      'Verify your identity to cancel the deletion request and restore access to your workspace.';
+
+  @override
+  String get cancelDeletionRestoreBtn => 'Cancel deletion & restore workspace';
+
+  @override
+  String get cancelDeletionGoogleBtn => 'Cancel deletion with Google';
+
+  @override
+  String get backToLoginBtn => 'Back to sign in';
+
+  @override
+  String get workspaceUnavailableMessage =>
+      'This workspace is currently unavailable. Please contact your organizer.';
+
+  @override
+  String get deletionCancelledSuccess =>
+      'Workspace deletion cancelled. Welcome back!';
 }

@@ -190,6 +190,8 @@ class UnifiedLoginResponse {
   final String? fullName;
   final String? username;
   final String? organizationName;
+  final bool hasUsablePassword;
+  final int deletionGraceDays;
 
   UnifiedLoginResponse({
     required this.access,
@@ -202,6 +204,8 @@ class UnifiedLoginResponse {
     this.fullName,
     this.username,
     this.organizationName,
+    this.hasUsablePassword = true,
+    this.deletionGraceDays = 7,
   });
 
   factory UnifiedLoginResponse.fromJson(Map<String, dynamic> json) {
@@ -230,6 +234,8 @@ class UnifiedLoginResponse {
       fullName: json['full_name'] as String?,
       username: json['username'] as String?,
       organizationName: (json['organization_name'] ?? json['tenant_name']) as String?,
+      hasUsablePassword: json['has_usable_password'] as bool? ?? true,
+      deletionGraceDays: (json['deletion_grace_days'] as num?)?.toInt() ?? 7,
     );
   }
 }

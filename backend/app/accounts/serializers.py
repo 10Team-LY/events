@@ -38,6 +38,13 @@ class UserSerializer(serializers.ModelSerializer):
     def get_permissions(self, obj):
         return RolePermissionsService.get_user_permissions(obj)
 
+    def get_has_usable_password(self, obj):
+        return obj.has_usable_password()
+
+    def get_deletion_grace_days(self, obj):
+        from django.conf import settings
+        return max(0, int(getattr(settings, 'ACCOUNT_DELETION_GRACE_DAYS', 7)))
+
 
 class CurrentUserProfileSerializer(serializers.ModelSerializer):
     """
@@ -50,6 +57,8 @@ class CurrentUserProfileSerializer(serializers.ModelSerializer):
     permissions = serializers.SerializerMethodField()
     default_role = serializers.CharField(read_only=True)
     assignments = serializers.SerializerMethodField()
+    has_usable_password = serializers.SerializerMethodField()
+    deletion_grace_days = serializers.SerializerMethodField()
 
     full_name = serializers.SerializerMethodField()
 
@@ -58,6 +67,7 @@ class CurrentUserProfileSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'username', 'email', 'role', 'default_role', 'tenant_slug', 'tenant_name', 'permissions',
             'first_name', 'last_name', 'full_name', 'phone_number', 'must_change_password', 'assignments',
+            'has_usable_password', 'deletion_grace_days',
         ]
         read_only_fields = fields
 
@@ -139,6 +149,13 @@ class CurrentUserProfileSerializer(serializers.ModelSerializer):
 
     def get_permissions(self, obj):
         return RolePermissionsService.get_user_permissions(obj)
+
+    def get_has_usable_password(self, obj):
+        return obj.has_usable_password()
+
+    def get_deletion_grace_days(self, obj):
+        from django.conf import settings
+        return max(0, int(getattr(settings, 'ACCOUNT_DELETION_GRACE_DAYS', 7)))
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
@@ -282,6 +299,33 @@ class UnifiedLoginSerializer(TokenObtainPairSerializer):
         self.user = authenticated_user
         user_dir = matched_user_dir
 
+        if user_dir and user_dir.tenant and user_dir.tenant.deletion_requested_at is not None:
+            from .deletion_views import (
+                AccountDeletionPendingError,
+                WorkspaceUnavailableError,
+                is_owner_or_organizer,
+            )
+
+            if is_owner_or_organizer(self.user):
+                scheduled_for = (
+                    user_dir.tenant.deletion_scheduled_for.isoformat()
+                    if user_dir.tenant.deletion_scheduled_for
+                    else None
+                )
+                raise AccountDeletionPendingError(
+                    detail={
+                        'code': 'account_deletion_pending',
+                        'scheduled_for': scheduled_for,
+                        'detail': 'Your account is scheduled for deletion.',
+                    }
+                )
+            raise WorkspaceUnavailableError(
+                detail={
+                    'code': 'workspace_unavailable',
+                    'detail': 'This workspace is currently unavailable.',
+                }
+            )
+
         with schema_context(schema_name):
             if getattr(self.user, 'must_change_password', False) and getattr(self.user, 'temp_password_expires_at', None):
                 from django.utils import timezone
@@ -328,6 +372,9 @@ class UnifiedLoginSerializer(TokenObtainPairSerializer):
             data['tenant_name'] = tenant_display_name
             data['organization_name'] = tenant_display_name
             data['must_change_password'] = getattr(self.user, 'must_change_password', False)
+            data['has_usable_password'] = self.user.has_usable_password()
+            from django.conf import settings
+            data['deletion_grace_days'] = max(0, int(getattr(settings, 'ACCOUNT_DELETION_GRACE_DAYS', 7)))
 
         return data
 

@@ -8,11 +8,13 @@ from django.contrib import admin
 from django.urls import path, re_path, include
 from accounts.views import UnifiedLoginView, CurrentUserProfileView
 from accounts.google_views import GoogleLoginView
+from accounts.deletion_views import CancelAccountDeletionView
 from invitations.views import WhatsAppPublicWebhookView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     re_path(r'^api/public/accounts/google-login/?$', GoogleLoginView.as_view(), name='google_login'),
+    re_path(r'^api/public/accounts/cancel-deletion/?$', CancelAccountDeletionView.as_view(), name='cancel_account_deletion'),
     re_path(r'^api/public/accounts/login/?$', UnifiedLoginView.as_view(), name='unified_login'),
     re_path(r'^api/public/accounts/?', include('accounts.urls')),
     re_path(r'^api/accounts/me/?$', CurrentUserProfileView.as_view(), name='public_accounts_me'),

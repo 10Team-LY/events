@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../../core/providers/auth_provider.dart';
 import 'login_provider.dart';
+import 'screens/account_deletion_pending_screen.dart';
 import 'widgets/google_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -50,13 +51,33 @@ class _LoginScreenState extends State<LoginScreen> {
           fullName: provider.fullName,
           username: provider.username,
           organizationName: provider.organizationName,
+          hasUsablePassword: provider.hasUsablePassword,
+          deletionGraceDays: provider.deletionGraceDays,
         );
-      } else if (provider.state == LoginState.failure &&
-          provider.errorMessage != null) {
-        AppToast.error(
-          context,
-          provider.errorMessage ?? AppLocalizations.of(context)!.serverError,
-        );
+      } else if (provider.state == LoginState.failure) {
+        if (provider.errorCode == 'account_deletion_pending') {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ChangeNotifierProvider<LoginProvider>.value(
+                value: provider,
+                child: AccountDeletionPendingScreen(
+                  initialIdentifier: username,
+                  scheduledFor: provider.deletionScheduledFor,
+                ),
+              ),
+            ),
+          );
+        } else if (provider.errorCode == 'workspace_unavailable') {
+          AppToast.error(
+            context,
+            AppLocalizations.of(context)!.workspaceUnavailableMessage,
+          );
+        } else if (provider.errorMessage != null) {
+          AppToast.error(
+            context,
+            provider.errorMessage ?? AppLocalizations.of(context)!.serverError,
+          );
+        }
       }
     } else {
       final errors = _formKey.currentState?.errors;

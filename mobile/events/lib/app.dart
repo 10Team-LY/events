@@ -196,8 +196,11 @@ class _AppState extends State<App> {
 
     // Register central logout hook ensuring complete tenant isolation and cache purging
     _authProvider.registerLogoutHook(() async {
-      await NotificationService.instance.unregisterDeviceToken();
+      await NotificationService.instance.unregisterDeviceToken(
+        skipRemoteRequest: _authProvider.skipRemoteLogoutCleanup,
+      );
       await _syncService.wipeAllAndReset();
+      _navigationProvider.setIndex(0);
       _staffProvider.clear();
       _dashboardProvider.clear();
       _directoryGuestsProvider.clear();
